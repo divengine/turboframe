@@ -54,3 +54,18 @@ def test_no_consumer_is_imported():
                 names = [node.module]
             found += [f"{path.name}: {n}" for n in names if n.split(".")[0] in {"divide", "turbodoo"}]
     assert found == []
+
+
+def test_non_ui_modules_import_no_ui_library():
+    """process and i18n serve a CLI or a core too: no Textual, textual-vision or turboframe.ui (architecture 2.1)."""
+    ui = {"textual", "textual_vision", "rich"}
+    found = []
+    for path in (ROOT / "src" / "turboframe").glob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module]
+            found += [f"{path.name}: {n}" for n in names if n.split(".")[0] in ui or n.startswith("turboframe.ui")]
+    assert found == []

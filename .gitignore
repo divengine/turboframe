@@ -54,6 +54,7 @@ cover/
 
 # Translations
 *.mo
+!src/turboframe/locale/*/LC_MESSAGES/*.mo
 *.pot
 
 # Django stuff:
