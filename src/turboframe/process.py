@@ -1,0 +1,257 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Adapted from divengine/divide, src/divide/run/children.py and src/divide/run/git.py (Result, run),
+# 1d59adf359eea5a8aab8542fba4eed00bb93542b;
+# and divengine/turbodoo, src/turbodoo/services/children.py (options(group=), kill_group) and
+# src/turbodoo/services/git.py (the gather's error read on cancel), a7c65ca882a3fd627f12d880a5ef6a85d03e054e;
+# changes: one module for both; the app's names left out; run() takes any argv instead of git's, kills the
+# group of a group=True process, and keeps a \r\n split between two reads as one line.
+"""The processes an application starts die with it, and never ask on its screen.
+
+Language servers, debuggers, scripts, git: none of them may outlive the
+application, whichever way it ends (its quit command, an error, Ctrl+C, a test
+that leaves, a kill). Two guards:
+
+- every process is started with ``options()``: on Linux the kernel sends it
+  SIGTERM when the application dies (``PR_SET_PDEATHSIG``), even if the
+  application is killed;
+- every process is ``track()``-ed, and ``kill_all()`` (when the app closes,
+  and at exit) kills the ones still running.
+
+``start()`` does both for ``asyncio.create_subprocess_exec``. Once the app
+closes (``closing()``), ``start()`` starts nothing more, and ``settle()`` waits
+until no process is still being started: the app's loop must not close while
+asyncio starts one (CPython gh-103847, Python 3.11 and 3.12). An app does, when
+it unmounts::
+
+    process.closing()
+    await process.settle()
+    process.kill_all()
+
+``options(group=True)`` makes the process lead a session (and process group)
+of its own on POSIX: it has no terminal to ask on (ssh, git), and
+``kill_group()`` also ends what it started (a wrapper that starts node).
+
+``run()`` runs a command to its end with its output line by line, the lines it
+rewrites in place (``Receiving objects: 45%``) apart, an optional timeout, and
+cancellation that kills it.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import atexit
+import re
+import signal
+import sys
+import weakref
+from dataclasses import dataclass
+from os import PathLike
+from typing import Callable, Mapping, Sequence
+
+__all__ = [
+    "Result",
+    "closing",
+    "kill",
+    "kill_all",
+    "kill_group",
+    "opening",
+    "options",
+    "run",
+    "running",
+    "settle",
+    "start",
+    "track",
+]
+
+_PR_SET_PDEATHSIG = 1
+_running: list = []  # asyncio.subprocess.Process (or anything with .returncode and .kill())
+_starting: set = set()  # one future per process asyncio is still starting, done once it has
+_closing: "weakref.WeakSet[asyncio.AbstractEventLoop]" = weakref.WeakSet()  # loops whose app is closing
+
+
+def _die_with_parent() -> None:  # runs in the child, before exec
+    import ctypes
+
+    ctypes.CDLL(None, use_errno=True).prctl(_PR_SET_PDEATHSIG, signal.SIGTERM)
+
+
+def options(*, group: bool = False) -> dict:
+    """Keyword arguments for ``asyncio.create_subprocess_exec``. ``group``: on POSIX the process leads a
+    session (and process group) of its own, so it has no terminal to ask on and ``kill_group`` also ends
+    what it started."""
+    found: dict = {"preexec_fn": _die_with_parent} if sys.platform.startswith("linux") else {}
+    if group and sys.platform != "win32":
+        found["start_new_session"] = True
+    return found
+
+
+def track(process):
+    """Remember ``process`` to kill it when the application ends; returns it."""
+    _running[:] = [p for p in _running if p.returncode is None]
+    if process is not None:
+        _running.append(process)
+    return process
+
+
+async def start(*argv, group: bool = False, **kwargs):
+    """``asyncio.create_subprocess_exec(*argv, **kwargs)`` with ``options(group=group)`` (which ``kwargs``
+    may extend), ``track()``-ed. Raises ``asyncio.CancelledError`` once the app on this loop is closing."""
+    loop = asyncio.get_running_loop()
+    if loop in _closing:
+        # e.g. a timer that fired as the app closed: nothing may start now (see settle())
+        raise asyncio.CancelledError("the application is closing")
+    started = loop.create_future()
+    _starting.add(started)
+    try:
+        return track(await asyncio.create_subprocess_exec(*argv, **{**options(group=group), **kwargs}))
+    finally:
+        _starting.discard(started)
+        started.set_result(None)
+
+
+def closing() -> None:
+    """The app on this loop is closing: ``start()`` starts nothing more on it."""
+    _closing.add(asyncio.get_running_loop())
+
+
+def opening() -> None:
+    """An app runs on this loop (again): ``start()`` starts processes."""
+    _closing.discard(asyncio.get_running_loop())
+
+
+async def settle(timeout: float = 5.0) -> bool:
+    """Wait (at most ``timeout`` seconds) until no process is still being started; True when none is.
+
+    On Python 3.11 and 3.12 (CPython gh-103847, fixed in 3.13), a task cancelled while asyncio
+    starts its process ends only once asyncio has connected that process's pipes. Closing the
+    loop cancels every task at once, asyncio's own pipe connection among them: the task then
+    waits for pipes that never connect, and the loop never closes. So whatever the app is
+    starting must have started, or failed to, before its loop closes: when the app unmounts, it
+    calls ``closing()`` (nothing new starts) and then settles."""
+    loop = asyncio.get_running_loop()
+    pending = [f for f in _starting if f.get_loop() is loop and not f.done()]
+    if pending:
+        await asyncio.wait(pending, timeout=timeout)
+    return not any(f.get_loop() is loop and not f.done() for f in _starting)
+
+
+def kill(process) -> None:
+    """Kill ``process`` if it still runs (one that just ended is not an error)."""
+    try:
+        process.kill()
+    except (ProcessLookupError, OSError):
+        pass
+
+
+def kill_group(process) -> None:
+    """Kill what is left of the process group ``process`` leads (started with ``options(group=True)``), the
+    leader too if it still runs. Call it as the leader ends: its id is not reused while the group has members.
+    On Windows, and for a process that leads no group, it kills ``process`` alone."""
+    if sys.platform == "win32":
+        kill(process)
+        return
+    import os
+
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError, OSError):
+        kill(process)
+
+
+def running() -> list:
+    return [p for p in _running if p.returncode is None]
+
+
+def kill_all() -> None:
+    """Kill every process the application started that still runs."""
+    for process in running():
+        kill(process)
+    _running.clear()
+
+
+atexit.register(kill_all)
+
+
+@dataclass(frozen=True)
+class Result:
+    code: int
+    output: str  # both streams, the lines joined with "\n"; the progress lines are not in it
+
+    @property
+    def ok(self) -> bool:
+        return self.code == 0
+
+
+async def run(argv: Sequence[str], *, cwd: str | PathLike | None = None, env: Mapping[str, str] | None = None,
+              on_line: Callable[[str], None] | None = None, on_progress: Callable[[str], None] | None = None,
+              stdin: str | None = None, timeout: float | None = None, group: bool = False) -> Result:
+    """Run ``argv`` to its end. Its output (both streams) goes line by line to ``on_line``; the lines it
+    rewrites in place (ending in a lone ``\\r``) go to ``on_progress``. ``stdin``: text written to it, else
+    it reads nothing. ``group``: see ``options``; on a timeout or a cancel the whole group is killed.
+
+    Raises ``OSError`` when it cannot start, ``TimeoutError`` after ``timeout`` seconds and
+    ``asyncio.CancelledError`` when cancelled; the process has ended in both cases."""
+    proc = await start(
+        *argv, group=group, cwd=None if cwd is None else str(cwd), env=None if env is None else dict(env),
+        stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+    )
+    output: list[str] = []
+
+    async def feed() -> None:
+        if stdin is not None and proc.stdin is not None:
+            proc.stdin.write(stdin.encode("utf-8"))
+            await proc.stdin.drain()
+            proc.stdin.close()
+
+    async def pump() -> None:
+        assert proc.stdout is not None
+        pending = b""
+        while True:
+            chunk = await proc.stdout.read(4096)
+            if not chunk:
+                break
+            pending += chunk
+            while True:
+                match = re.search(rb"[\r\n]", pending)
+                if match is None:
+                    break
+                end = match.start()
+                if pending[end:] == b"\r":  # its \n (a whole line) may come with the next chunk: wait for it
+                    break
+                text = pending[:end].decode("utf-8", "replace")
+                ending = pending[end:end + 1]
+                pending = pending[end + 1:]
+                if ending == b"\r":
+                    if pending.startswith(b"\n"):  # \r\n: a whole line
+                        pending = pending[1:]
+                    else:
+                        if text and on_progress is not None:
+                            on_progress(text)
+                        continue
+                output.append(text)
+                if on_line is not None:
+                    on_line(text)
+        if pending.endswith(b"\r"):  # the output ended on a line rewritten in place
+            text = pending[:-1].decode("utf-8", "replace")
+            if text and on_progress is not None:
+                on_progress(text)
+        elif pending:
+            text = pending.decode("utf-8", "replace")
+            output.append(text)
+            if on_line is not None:
+                on_line(text)
+
+    gathered = asyncio.gather(feed(), pump(), proc.wait())
+    # a cancelled run (the app closing meanwhile) leaves the gather's error unread: read it, quietly
+    gathered.add_done_callback(lambda done: done.cancelled() or done.exception())
+    try:
+        await asyncio.wait_for(gathered, timeout)
+    except (asyncio.CancelledError, TimeoutError):
+        if group:
+            kill_group(proc)
+        else:
+            kill(proc)
+        await asyncio.shield(proc.wait())
+        raise
+    return Result(proc.returncode or 0, "\n".join(output))
