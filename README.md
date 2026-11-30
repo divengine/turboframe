@@ -1,1 +1,41 @@
-# turboframe
+# TurboFrame
+
+A Python microframework for building desktop-style terminal applications,
+inspired by Turbo Vision and built on
+[Textual](https://github.com/Textualize/textual) and
+[textual-vision](https://github.com/karellen/textual-vision).
+
+**Status: pre-alpha.** The architecture proposal is under review, and the
+package contains no components yet. See [docs/](docs/README.md).
+
+TurboFrame gathers the infrastructure that terminal workbenches need: dialogs
+and their conventions, desktop and window management, progress boxes,
+themes, filters, histories, viewers, child process management and test
+utilities. It does this as small modules with public APIs that any
+application can use. It never depends on a particular application.
+
+## Installation
+
+TurboFrame is distributed from GitHub only. It is not published on PyPI.
+
+```bash
+# a released version (none yet)
+pip install "turboframe @ git+https://github.com/divengine/turboframe@vX.Y.Z"
+
+# a specific commit
+pip install "turboframe @ git+https://github.com/divengine/turboframe@<commit-sha>"
+
+# local development
+git clone https://github.com/divengine/turboframe
+cd turboframe
+python -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest
+```
+
+Python 3.11 or later.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE) and
+[docs/licensing.md](docs/licensing.md).

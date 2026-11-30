@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The package installs, imports and declares its version and licence."""
+
+from __future__ import annotations
+
+import ast
+import re
+import tomllib
+from pathlib import Path
+
+import turboframe
+
+ROOT = Path(__file__).resolve().parents[1]
+SPDX = "# SPDX-License-Identifier: GPL-3.0-or-later"
+
+
+def test_version_matches_version_file():
+    assert turboframe.__version__ == (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+
+
+def test_version_is_pep440_release_or_dev():
+    assert re.fullmatch(r"\d+\.\d+\.\d+(\.dev\d+)?", turboframe.__version__)
+
+
+def test_licence_is_declared():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["license"] == "GPL-3.0-or-later"
+    assert project["license-files"] == ["LICENSE"]
+
+
+def test_typed_marker_is_shipped():
+    assert (ROOT / "src" / "turboframe" / "py.typed").is_file()
+
+
+def test_every_python_file_has_an_spdx_header():
+    missing = [
+        str(path.relative_to(ROOT))
+        for folder in ("src", "tests")
+        for path in (ROOT / folder).rglob("*.py")
+        if not path.read_text(encoding="utf-8").startswith(SPDX)
+    ]
+    assert missing == []
+
+
+def test_no_consumer_is_imported():
+    """TurboFrame never depends on its consumers (docs/architecture.md, 2.1)."""
+    found = []
+    for path in (ROOT / "src").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names = [node.module]
+            found += [f"{path.name}: {n}" for n in names if n.split(".")[0] in {"divide", "turbodoo"}]
+    assert found == []
