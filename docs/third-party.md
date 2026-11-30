@@ -12,6 +12,13 @@ Neither repository names a copyright holder, so none is stated here.
 | `src/turboframe/process.py` | divide `src/divide/run/children.py`; divide `src/divide/run/git.py` (`Result`, `run`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | One module; the app's names left out; `run()` takes any argv, kills the group of a `group=True` process, and keeps a `\r\n` split between two reads as one line. |
 | | turbodoo `src/turbodoo/services/children.py` (`options(group=)`, `kill_group`); turbodoo `src/turbodoo/services/git.py` (the gather's error read on cancel) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | Merged into the above. |
 | `tests/test_process.py` | divide `tests/test_children.py`, `tests/test_exit_settles_workers.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | A bare Textual App closes instead of divide; adds the group kill, the exit kill and `run()`'s tests. |
+| `src/turboframe/i18n.py` | divide `src/divide/i18n.py` (`system_language`, `use`, `_`, `ngettext`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | The `turboframe` domain; the app passes its language to `use()`. |
+| `src/turboframe/locale/es/LC_MESSAGES/turboframe.po` | divide `src/divide/locale/es/LC_MESSAGES/divide.po` (the framework's texts) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | Only TurboFrame's texts. |
+| `src/turboframe/ui/compat.py` | turbodoo `src/turbodoo/tui/compat.py` (from divide `src/divide/app.py` lines 14-35) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | The app's names left out. |
+| `src/turboframe/ui/filter.py` | divide `src/divide/ui/filter.py`; turbodoo `src/turbodoo/tui/filter.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | TurboFrame's i18n. |
+| `src/turboframe/ui/windows.py` | turbodoo `src/turbodoo/tui/windows.py` (from divide `src/divide/ui/windows.py`: `_overlay`, `RuleFrame`, `IndicatorFrame`, `Rule`, `VRule`, `HRule`, `WheelList`, `PassiveScrollBar`, `FrameScrollBar`, `_TVWindow`, `MessageItem`, `MessageList`, `LocationsWindow`) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e`; `1d59adf359eea5a8aab8542fba4eed00bb93542b` | `_TVWindow` is `TVWindow`, the old name kept. |
+| `src/turboframe/ui/desktop.py` | turbodoo `src/turbodoo/tui/shell.py` (from divide `src/divide/app.py`: `DropMenuBar`, `SPINNER`, `HintStatusLine`) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e`; `1d59adf359eea5a8aab8542fba4eed00bb93542b` | Adds `FRAMEWORK_COMMANDS` and `check_commands`. |
+| `tests/test_compat.py` | turbodoo `tests/test_alt_keys.py` (from divide `tests/test_alt_keys.py`) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | TurboFrame's module. |
 
 ## Dependencies (not copied)
 
