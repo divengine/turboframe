@@ -4,7 +4,7 @@
 # action_window, _cycle, busy, run_dialog), 44f714b131395d3528155268cfb4ebc6fb877e01; and divengine/turbodoo,
 # src/turbodoo/tui/app.py (TurbodooApp: the same, dialog_open), 1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1;
 # changes: one base class for both; the store gives the palette and the colour depth; $tf- roles.
-"""The desktop application both applications are: what every TurboFrame app does before its own features.
+"""The base of a TurboFrame application: what every desktop does before its own features.
 
 ``DesktopApp`` is a textual-vision ``Application`` that:
 

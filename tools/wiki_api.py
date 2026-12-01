@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The wiki's API reference, generated from the code: one page per public module.
+
+    python tools/wiki_api.py --out ../turboframe.wiki
+
+Each page lists what the module exports (its ``__all__``), with each function's and method's signature and
+docstring, so the reference never says something the code does not. A module's docstring opens its page.
+Pages: ``API-<module>.md`` (``API-turboframe.ui.dialogs.md``) and ``API-Reference.md``, the index.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import inspect
+import re
+from pathlib import Path
+
+MODULES = [
+    "turboframe.process", "turboframe.git", "turboframe.search", "turboframe.lsp", "turboframe.text",
+    "turboframe.i18n", "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows", "turboframe.ui.filter",
+    "turboframe.ui.dialogs", "turboframe.ui.history", "turboframe.ui.progress", "turboframe.ui.themes",
+    "turboframe.ui.colors", "turboframe.ui.shadow", "turboframe.ui.icons", "turboframe.ui.diffview",
+    "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.terminal",
+]
+REPO = "https://github.com/divengine/turboframe/blob/main/src/"
+
+
+def text(doc: str | None) -> str:
+    """A docstring as Markdown: its reST double backquotes as code, its lines unwrapped into paragraphs."""
+    if not doc:
+        return ""
+    doc = inspect.cleandoc(doc)
+    doc = re.sub(r"``([^`]+)``", r"`\1`", doc)
+    doc = re.sub(r":(?:func|class|mod|meth):`([^`]+)`", r"`\1`", doc)
+    blocks, out = re.split(r"\n\s*\n", doc), []
+    for block in blocks:
+        lines = block.split("\n")
+        if any(line.startswith(("    ", "- ", "* ")) for line in lines) or block.rstrip().endswith("::"):
+            if block.rstrip().endswith("::"):
+                out.append(block.rstrip()[:-1])
+            elif all(line.startswith("    ") for line in lines):
+                out.append("```python\n" + "\n".join(line[4:] for line in lines) + "\n```")
+            else:
+                out.append(block)
+        else:
+            out.append(" ".join(line.strip() for line in lines))
+    joined = "\n\n".join(out)
+    # an indented block after "::" in the same paragraph group
+    return re.sub(r"\n\n((?:    .*\n?)+)", lambda m: "\n\n```python\n" + "\n".join(
+        line[4:] for line in m.group(1).rstrip("\n").split("\n")) + "\n```", joined)
+
+
+def signature(obj) -> str:
+    try:
+        sig = inspect.signature(obj)
+    except (TypeError, ValueError):
+        return "(...)"
+    # annotations are strings here (from __future__ import annotations): shown as written, without quotes
+    params = [p.replace(annotation=p.annotation if not isinstance(p.annotation, str) else _Raw(p.annotation))
+              for p in sig.parameters.values()]
+    ret = sig.return_annotation
+    sig = sig.replace(parameters=params,
+                      return_annotation=_Raw(ret) if isinstance(ret, str) else ret)
+    return re.sub(r" at 0x[0-9a-f]+", "", str(sig))
+
+
+class _Raw:
+    """An annotation written as text, shown without quotes."""
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def __repr__(self) -> str:
+        return self.text
+
+
+def own_methods(cls) -> list[tuple[str, object]]:
+    found = []
+    for name, value in cls.__dict__.items():
+        if name.startswith("_") and name != "__init__":
+            continue
+        if isinstance(value, (staticmethod, classmethod)):
+            value = value.__func__
+        if name.startswith(("on_", "watch_", "compose", "get_default_screen", "render")) and not value.__doc__:
+            continue
+        if inspect.isfunction(value):
+            found.append((name, value))
+        elif isinstance(value, property) and value.__doc__:
+            found.append((name, value))
+    return found
+
+
+def describe(module, name: str) -> list[str]:
+    obj = getattr(module, name)
+    lines: list[str] = []
+    if inspect.isclass(obj):
+        bases = ", ".join(b.__name__ for b in obj.__bases__ if b is not object)
+        lines += [f"### class `{name}`", ""]
+        init = obj.__dict__.get("__init__")
+        call = signature(init).replace("(self, ", "(").replace("(self)", "()") if init is not None else ""
+        lines += ["```python", f"class {name}" + (f"({bases})" if bases else ""),
+                  *([f"{name}{call.replace(' -> None', '')}"] if call else []), "```", ""]
+        if obj.__doc__ and obj.__module__ == module.__name__:
+            lines += [text(obj.__doc__), ""]
+        for meth_name, meth in own_methods(obj):
+            if meth_name == "__init__":
+                if meth.__doc__:
+                    lines += [text(meth.__doc__), ""]
+                continue
+            if isinstance(meth, property):
+                lines += [f"- **`{meth_name}`** (property): {text(meth.__doc__)}"]
+            else:
+                sig = signature(meth).replace("(self, ", "(").replace("(self)", "()")
+                kind = "async " if inspect.iscoroutinefunction(meth) else ""
+                lines += [f"- **`{kind}{meth_name}{sig}`**: {text(meth.__doc__) or ''}".rstrip(": ")]
+        lines.append("")
+    elif inspect.isfunction(obj) or inspect.isbuiltin(obj):
+        kind = "async " if inspect.iscoroutinefunction(obj) else ""
+        lines += [f"### `{name}`", "", "```python", f"{kind}def {name}{signature(obj)}", "```", ""]
+        if obj.__doc__:
+            lines += [text(obj.__doc__), ""]
+        if getattr(obj, "_pytestfixturefunction", None) or "fixture" in type(obj).__name__.lower():
+            lines += ["A pytest fixture.", ""]
+    else:
+        shown = repr(obj)
+        if len(shown) > 100:
+            shown = f"{type(obj).__name__} ({len(obj)} entries)" if hasattr(obj, "__len__") else type(obj).__name__
+        lines += [f"### `{name}`", "", f"`{shown}`", ""]
+    return lines
+
+
+def page(name: str) -> str:
+    module = importlib.import_module(name)
+    path = name.replace(".", "/") + ("/__init__.py" if Path(module.__file__).name == "__init__.py" else ".py")
+    lines = [f"# `{name}`", "", f"Source: [{path}]({REPO}{path}). Generated from the code by `tools/wiki_api.py`.",
+             "", text(module.__doc__), "", "## Contents", ""]
+    names = list(module.__all__)
+    lines += [", ".join(f"[`{n}`](#{anchor(module, n)})" for n in names), ""]
+    for n in names:
+        lines += describe(module, n)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def anchor(module, name: str) -> str:
+    """GitHub's anchor of the heading describe() writes for ``name``."""
+    obj = getattr(module, name)
+    heading = f"class {name}" if inspect.isclass(obj) else name
+    return re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+
+
+SUMMARY = {
+    "turboframe.process": "child processes that end with the application; run a command",
+    "turboframe.git": "git through its machine formats: status, log, diffs, branches, remotes",
+    "turboframe.search": "find and replace in plain text",
+    "turboframe.lsp": "Language Server Protocol positions, snippets and hovers",
+    "turboframe.text": "the glyph policy: ASCII and CP437",
+    "turboframe.i18n": "the framework's language",
+    "turboframe.ui.app": "DesktopApp, the base of an application",
+    "turboframe.ui.desktop": "the menu bar, the status line, the command range",
+    "turboframe.ui.windows": "windows, scroll bars, lists, the locations window",
+    "turboframe.ui.filter": "type-to-filter lists and trees",
+    "turboframe.ui.dialogs": "message boxes, file, find, go to line, input dialogs",
+    "turboframe.ui.history": "input lines that remember",
+    "turboframe.ui.progress": "the progress box",
+    "turboframe.ui.themes": "palettes, colour roles, colour depth",
+    "turboframe.ui.colors": "Options > Colors",
+    "turboframe.ui.shadow": "Turbo Vision's drop shadows",
+    "turboframe.ui.icons": "file marks",
+    "turboframe.ui.diffview": "the diff viewer",
+    "turboframe.ui.compat": "terminal compatibility (Alt keys)",
+    "turboframe.testing": "test helpers and fixtures",
+    "turboframe.testing.terminal": "the real-terminal test plugin",
+}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    index = ["# API reference", "", "Every public module, generated from the code (`tools/wiki_api.py`): what it "
+             "exports, with signatures and docstrings. The guides explain how the pieces fit; this is the contract.",
+             "", "| Module | What it is |", "|---|---|"]
+    for name in MODULES:
+        (args.out / f"API-{name}.md").write_text(page(name), encoding="utf-8")
+        index.append(f"| [[`{name}`|API-{name}]] | {SUMMARY[name]} |")
+        print("wrote", f"API-{name}.md")
+    (args.out / "API-Reference.md").write_text("\n".join(index) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
