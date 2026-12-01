@@ -21,6 +21,10 @@ Neither repository names a copyright holder, so none is stated here.
 | `tests/test_compat.py` | turbodoo `tests/test_alt_keys.py` (from divide `tests/test_alt_keys.py`) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | TurboFrame's module. |
 | `src/turboframe/search.py` | divide `src/divide/editor/search.py`; turbodoo `src/turbodoo/core/search.py` (`find_wrapping`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | The messages in TurboFrame's i18n. |
 | `tests/test_search.py` | divide `tests/test_search.py` (the search core's tests) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | Adds `find_wrapping` and the messages in Spanish. |
+| `src/turboframe/ui/themes.py` | divide `src/divide/themes.py`; turbodoo `src/turbodoo/tui/themes.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | The palettes, roles and colour logic shared; each application registers its own token kinds (`token()`) and phosphor attributes; `$tf-<role>` variables with `add_css_alias()` for an application's old prefix; labels are msgids (`N_`). |
+| `src/turboframe/ui/shadow.py` | divide `src/divide/ui/shadow.py`; turbodoo `src/turbodoo/tui/shadow.py` (the same code) | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | TurboFrame's themes; the `enabled` switch. |
+| `tests/test_themes.py` | divide `tests/test_themes.py` (the palette tests) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | `$tf-*`; Div's token kinds left out; adds token registration, the alias and the translated labels. |
+| `tests/test_shadow.py` | divide `tests/test_shadow.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | The menu's shadow on the example desktop; the switch. |
 
 ## Dependencies (not copied)
 

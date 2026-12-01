@@ -25,3 +25,91 @@ msgstr "Expresión regular incorrecta: {exc}"
 #: src/turboframe/search.py
 msgid "Bad replacement: {exc}"
 msgstr "Reemplazo incorrecto: {exc}"
+
+#: src/turboframe/ui/themes.py
+msgid "Turbo ~P~ascal"
+msgstr "Turbo ~P~ascal"
+
+#: src/turboframe/ui/themes.py
+msgid "Turbo Vision's colours: gray menus, blue windows, yellow text."
+msgstr "Los colores de Turbo Vision: menús grises, ventanas azules, texto amarillo."
+
+#: src/turboframe/ui/themes.py
+msgid "Turbo ~C~"
+msgstr "Turbo ~C~"
+
+#: src/turboframe/ui/themes.py
+msgid "Turbo C 2.01's: as Turbo Pascal, white-on-black menu hotkeys."
+msgstr "Los de Turbo C 2.01: como Turbo Pascal, con las teclas de los menús en blanco sobre negro."
+
+#: src/turboframe/ui/themes.py
+msgid "~F~ree Pascal"
+msgstr "~F~ree Pascal"
+
+#: src/turboframe/ui/themes.py
+msgid "Turbo Vision's layout in Windows Terminal's Campbell colours."
+msgstr "El diseño de Turbo Vision con los colores Campbell de Windows Terminal."
+
+#: src/turboframe/ui/themes.py
+msgid "~M~odern dark"
+msgstr "~M~oderno oscuro"
+
+#: src/turboframe/ui/themes.py
+msgid "Deep grays, light text and a blue accent, high contrast."
+msgstr "Grises profundos, texto claro y un acento azul, alto contraste."
+
+#: src/turboframe/ui/themes.py
+msgid "Phosphor ~W~hite"
+msgstr "Fósforo ~b~lanco"
+
+#: src/turboframe/ui/themes.py
+msgid "A monochrome screen: white and grays on black, nothing told by hue."
+msgstr "Una pantalla monocroma: blanco y grises sobre negro, nada dicho solo con el color."
+
+#: src/turboframe/ui/themes.py
+msgid "Phosphor ~G~reen"
+msgstr "Fósforo ~v~erde"
+
+#: src/turboframe/ui/themes.py
+msgid "Green phosphor on dark green glass, nothing told by hue."
+msgstr "Fósforo verde sobre cristal verde oscuro, nada dicho solo con el color."
+
+#: src/turboframe/ui/themes.py
+msgid "Phosphor Green ~B~lack"
+msgstr "Fósforo verde sobre ~n~egro"
+
+#: src/turboframe/ui/themes.py
+msgid "The same green phosphor on a black screen."
+msgstr "El mismo fósforo verde sobre una pantalla negra."
+
+#: src/turboframe/ui/themes.py
+msgid "Phosphor Ambe~r~"
+msgstr "Fósf~o~ro ámbar"
+
+#: src/turboframe/ui/themes.py
+msgid "Amber phosphor on dark amber glass, nothing told by hue."
+msgstr "Fósforo ámbar sobre cristal ámbar oscuro, nada dicho solo con el color."
+
+#: src/turboframe/ui/themes.py
+msgid "Phosphor Amber B~l~ack"
+msgstr "Fósforo ámbar sobre ne~g~ro"
+
+#: src/turboframe/ui/themes.py
+msgid "The same amber phosphor on a black screen."
+msgstr "El mismo fósforo ámbar sobre una pantalla negra."
+
+#: src/turboframe/ui/themes.py
+msgid "~A~utomatic (what the terminal says)"
+msgstr "~A~utomática (la que diga el terminal)"
+
+#: src/turboframe/ui/themes.py
+msgid "~T~rue colour (24-bit)"
+msgstr "Color ~r~eal (24 bits)"
+
+#: src/turboframe/ui/themes.py
+msgid "~2~56 colours"
+msgstr "~2~56 colores"
+
+#: src/turboframe/ui/themes.py
+msgid "~1~6 colours (ANSI)"
+msgstr "~1~6 colores (ANSI)"

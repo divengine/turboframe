@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The example desktop runs: its menus open with F10 and Alt+letter, a theme switch reaches the $tf-* roles,
+and a place in the filtered list goes where it says."""
+
+import sys
+import time
+from pathlib import Path
+
+from textual_vision.events import CommandMessage
+from textual_vision.menus import MenuBox
+
+from turboframe.ui import themes
+from turboframe.ui.windows import LocationsWindow
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
+from desktop import CM_THEME, THEME_NAMES, Desktop  # noqa: E402
+
+
+async def wait_for(pilot, predicate, *, timeout: float = 10.0, what: str = "") -> None:
+    deadline = time.monotonic() + timeout
+    while not predicate():
+        if time.monotonic() > deadline:
+            raise AssertionError(f"timed out waiting for {what or predicate}")
+        await pilot.pause(0.02)
+
+
+async def test_the_example_desktop_runs():
+    app = Desktop("modern-dark")
+    async with app.run_test(size=(100, 30)) as pilot:
+        window = app.query_one(LocationsWindow)
+        await wait_for(pilot, lambda: len(window.items) > 3, what="the places")
+        assert app.get_css_variables()["tf-desktop"] == themes.get("modern-dark").colour("desktop")
+        await pilot.press("f10")
+        await wait_for(pilot, lambda: app.screen.query(MenuBox), what="F10's menu")
+        await pilot.press("escape", "escape")
+        app.post_message(CommandMessage(CM_THEME + THEME_NAMES.index("phosphor-amber")))
+        await wait_for(pilot, lambda: themes.current().name == "phosphor-amber", what="the theme switch")
+        assert app.get_css_variables()["tf-desktop"] == themes.get("phosphor-amber").colour("desktop")
+        window.list.focus()
+        await pilot.press("g", "o", "t", "o")  # every place says desktop.py: only one says goto
+        await wait_for(pilot, lambda: window.list.filter_counts()[0] == 1, what="the filter")
+        await pilot.press("enter")
+        await wait_for(pilot, lambda: app.went, what="goto_location")
+        assert app.went[0][0].name == "desktop.py"

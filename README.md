@@ -5,8 +5,8 @@ inspired by Turbo Vision and built on
 [Textual](https://github.com/Textualize/textual) and
 [textual-vision](https://github.com/karellen/textual-vision).
 
-**Status: pre-alpha.** The architecture proposal is under review, and the
-package contains no components yet. See [docs/](docs/README.md).
+**Status: pre-alpha.** Used by [turbodoo](https://github.com/divengine/turbodoo); components are
+extracted one at a time from proven applications. See [docs/](docs/README.md).
 
 TurboFrame gathers the infrastructure that terminal workbenches need: dialogs
 and their conventions, desktop and window management, progress boxes,
@@ -34,6 +34,9 @@ python -m venv .venv
 ```
 
 Python 3.11 or later.
+
+A minimal desktop (themes, shadows, menus, a filtered list of places):
+`python examples/desktop.py [theme]`.
 
 ## License
 

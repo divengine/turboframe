@@ -18,7 +18,7 @@ import gettext
 import os
 from pathlib import Path
 
-__all__ = ["DOMAIN", "LOCALE_DIR", "SOURCE", "available", "current", "system_language", "use", "_", "ngettext"]
+__all__ = ["DOMAIN", "LOCALE_DIR", "SOURCE", "available", "current", "system_language", "use", "_", "N_", "ngettext"]
 
 DOMAIN = "turboframe"
 LOCALE_DIR = Path(__file__).parent / "locale"
@@ -62,6 +62,12 @@ def use(language: str) -> str:
 def _(text: str) -> str:
     """``text`` in the interface's language."""
     return _translation.gettext(text)
+
+
+def N_(text: str) -> str:
+    """Mark ``text`` for translation without translating it now: a text made at import, before the
+    application chose its language, is translated with ``_()`` where it is shown."""
+    return text
 
 
 def ngettext(singular: str, plural: str, n: int) -> str:
