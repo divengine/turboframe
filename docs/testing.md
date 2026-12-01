@@ -44,18 +44,22 @@ replace their own copies of `until`.
 
 One workflow, `tests.yml`, kept small:
 
-- `test` job: Linux with Python 3.11 and 3.12, and Windows with Python 3.12.
-  It installs `-e .[dev]` and runs `pytest`.
+- `test` job: Linux with Python 3.11 and 3.12 (required), and Windows with
+  Python 3.12 (secondary, `continue-on-error`). It installs `-e .[dev]` and
+  runs `pytest`.
 - `package` job: builds the sdist and the wheel, installs the wheel in a
   clean virtual environment, imports `turboframe`, and checks the version
   against `VERSION`.
-- macOS is not in the required matrix for now. This is the same policy as
-  divide: experimental until there is a reason to support it.
+- `macos.yml` runs only by hand (`workflow_dispatch`).
+
+Platform policy for the first stage: Linux is the only supported platform. A
+pull request that passes on Linux can be merged; a Windows or macOS failure
+never blocks it. The cross-platform code stays.
 - The real-terminal job (Linux only) is added with the desktop app base.
 - A `release.yml` is added with the first release (see
   [packaging-and-releases.md](packaging-and-releases.md)).
 
-No retries and no `continue-on-error`. A flaky test is a bug.
+No retries. A flaky test is a bug. The only `continue-on-error` is Windows'.
 
 ## 5. QA evidence
 

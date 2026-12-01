@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A minimal Turbo Vision desktop built with TurboFrame: themes with their $tf-* roles, drop shadows, F10 and
 Alt+letter menus, a status line with a hint, a window with a filtered list of places, and a dialog with its
-history (File > Go to line).
+history (File > Go to line), and Options > Colors.
 
 Run it from a checkout:  python examples/desktop.py [theme]   (Options > Theme switches it; Alt+X exits)
 """
@@ -19,22 +19,25 @@ from textual_vision.status_line import StatusDef, StatusItem, StatusLine
 
 from turboframe.i18n import _
 from turboframe.ui import themes
+from turboframe.ui.colors import ColorsMixin
 from turboframe.ui.compat import fix_alt_keys
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS, DropMenuBar, HintStatusLine, check_commands
 from turboframe.ui.dialogs import DialogScreen, GotoLineDialog
+from turboframe.ui.history import MemoryStore
 from turboframe.ui.shadow import ShadowScreen
 from turboframe.ui.windows import LocationsWindow, MessageItem
 
 # An application numbers its own commands from Command.USER, below TurboFrame's range.
 CM_PLACES = Command.USER + 1
 CM_GOTO = Command.USER + 2
+CM_COLORS = Command.USER + 3
 CM_THEME = Command.USER + 100  # + the index of the theme
 THEME_NAMES = list(themes.THEMES)
-check_commands([CM_PLACES, CM_GOTO, *(CM_THEME + n for n in range(len(THEME_NAMES)))])
+check_commands([CM_PLACES, CM_GOTO, CM_COLORS, *(CM_THEME + n for n in range(len(THEME_NAMES)))])
 assert CM_THEME + len(THEME_NAMES) < FRAMEWORK_COMMANDS.start
 
 
-class Desktop(Application):
+class Desktop(ColorsMixin, Application):
     TITLE = "TurboFrame desktop"
     ENABLE_COMMAND_PALETTE = False
     CSS = """
@@ -51,6 +54,7 @@ class Desktop(Application):
             self.register_theme(p.textual_theme())  # textual-vision's chrome, with the $tf-* roles
         self.theme = palette if palette in themes.THEMES else themes.DEFAULT  # (the watcher calls themes.use)
         self.went: list[tuple] = []
+        self.colors_store = MemoryStore()  # a real application keeps "palette" and "colors" in its config
 
     def get_default_screen(self) -> ShadowScreen:
         return ShadowScreen(id="_default")
@@ -70,7 +74,8 @@ class Desktop(Application):
             SubMenu(_("~F~ile"), MenuItem(_("~P~laces"), CM_PLACES, "f3"),
                     MenuItem(_("~G~o to line"), CM_GOTO, "ctrl+g"), Separator(),
                     MenuItem(_("E~x~it"), Command.QUIT, "alt+x")),
-            SubMenu(_("~O~ptions"), *(MenuItem(_(themes.get(n).label), CM_THEME + i) for i, n in enumerate(THEME_NAMES))),
+            SubMenu(_("~O~ptions"), MenuItem(_("Color~s~..."), CM_COLORS), Separator(),
+                    *(MenuItem(_(themes.get(n).label), CM_THEME + i) for i, n in enumerate(THEME_NAMES))),
         ])
 
     def init_status_line(self) -> list[StatusDef]:
@@ -87,6 +92,8 @@ class Desktop(Application):
             self.show_places()
         elif command == CM_GOTO:
             self.go_to_line()
+        elif command == CM_COLORS:
+            self.run_worker(self.choose_colors())
         elif CM_THEME <= command < CM_THEME + len(THEME_NAMES):
             self.theme = THEME_NAMES[command - CM_THEME]
         else:

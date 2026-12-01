@@ -1,12 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# macOS is experimental (D-5): this workflow is required by nothing, so it never blocks a merge,
-# but a consumer that runs on macOS (turbodoo) sees here first whether TurboFrame works there.
+# macOS is not supported in the first stage: this workflow runs only by hand (workflow_dispatch). To run it
+# on every push and pull request again, add back:  push: {branches: [main]}  and  pull_request:
 name: macos
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:

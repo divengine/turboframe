@@ -5,7 +5,7 @@ inspired by Turbo Vision and built on
 [Textual](https://github.com/Textualize/textual) and
 [textual-vision](https://github.com/karellen/textual-vision).
 
-**Status: pre-alpha.** Used by [turbodoo](https://github.com/divengine/turbodoo); components are
+**Status: pre-alpha.** Used by [divide](https://github.com/divengine/divide) and [turbodoo](https://github.com/divengine/turbodoo); components are
 extracted one at a time from proven applications. See [docs/](docs/README.md).
 
 TurboFrame gathers the infrastructure that terminal workbenches need: dialogs
@@ -13,6 +13,9 @@ and their conventions, desktop and window management, progress boxes,
 themes, filters, histories, viewers, child process management and test
 utilities. It does this as small modules with public APIs that any
 application can use. It never depends on a particular application.
+
+**Platforms:** Linux (Python 3.11 and 3.12) is the supported platform in this first stage; Windows is
+secondary, macOS untested.
 
 ## Installation
 
