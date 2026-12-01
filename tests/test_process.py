@@ -328,6 +328,20 @@ async def test_cancelling_a_group_run_kills_the_whole_group(tmp_path):
     assert await asyncio.to_thread(gone, grandchild)
 
 
+async def test_a_timeout_is_a_timeout_even_under_an_oserror_handler():
+    """TimeoutError is an OSError: the docstring's pattern keeps it a timeout (found adopting it in turbodoo)."""
+    async def mapped():
+        try:
+            await process.run(py("import time; time.sleep(30)"), timeout=1)
+        except TimeoutError:
+            raise
+        except OSError:
+            return "could not start"
+
+    with pytest.raises(TimeoutError):
+        await mapped()
+
+
 async def test_run_raises_oserror_when_it_cannot_start(tmp_path):
     with pytest.raises(OSError):
         await process.run([str(tmp_path / "no-such-program")])

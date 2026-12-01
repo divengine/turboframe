@@ -21,7 +21,11 @@ that leaves, a kill). Two guards:
 closes (``closing()``), ``start()`` starts nothing more, and ``settle()`` waits
 until no process is still being started: the app's loop must not close while
 asyncio starts one (CPython gh-103847, Python 3.11 and 3.12). An app does, when
-it unmounts::
+it mounts (another app may have closed on the same loop before, as in tests)::
+
+    process.opening()
+
+and when it unmounts::
 
     process.closing()
     await process.settle()
@@ -190,7 +194,15 @@ async def run(argv: Sequence[str], *, cwd: str | PathLike | None = None, env: Ma
     it reads nothing. ``group``: see ``options``; on a timeout or a cancel the whole group is killed.
 
     Raises ``OSError`` when it cannot start, ``TimeoutError`` after ``timeout`` seconds and
-    ``asyncio.CancelledError`` when cancelled; the process has ended in both cases."""
+    ``asyncio.CancelledError`` when cancelled; the process has ended in both cases. ``TimeoutError`` is an
+    ``OSError`` too: a caller that maps a failed start catches ``TimeoutError`` first::
+
+        try:
+            result = await process.run(argv, timeout=60)
+        except TimeoutError:
+            raise                       # still a timeout
+        except OSError as exc:
+            raise MyError(f"could not start: {exc}") from None"""
     proc = await start(
         *argv, group=group, cwd=None if cwd is None else str(cwd), env=None if env is None else dict(env),
         stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
