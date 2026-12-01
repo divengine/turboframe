@@ -887,7 +887,9 @@ async def test_a_change_during_a_reload_is_still_shown(tmp_path, monkeypatch):
         await wait_for(pilot, lambda: "orders.py" in labels(tree.root), what="the new file")
 
 
-async def test_a_batch_gathered_before_the_folders_changed_still_counts(tmp_path):
+async def test_a_stale_batch_is_dropped(tmp_path):
+    """A batch gathered for another set of folders (or after the watcher stopped) reads nothing: the folders
+    watched now have batches of their own (divide's rule)."""
     from turboframe.watch import Batch
 
     root = shop(tmp_path)
@@ -897,13 +899,12 @@ async def test_a_batch_gathered_before_the_folders_changed_still_counts(tmp_path
         await wait_for(pilot, lambda: root in tree.watcher.folders, what="the folder watched")
         tree.watcher.is_current = lambda batch: False  # the watched set changed since it was gathered
         (root / "late.py").write_bytes(b"")
-        tree._apply_changes(Batch(0, frozenset({root, root / "gone"})))
-        await wait_for(pilot, lambda: "late.py" in names(tree.root), what="the change shown")
-        tree.watcher.stop()  # another folder's watcher, or the window closing: nothing is read
-        (root / "later.py").write_bytes(b"")
         tree._apply_changes(Batch(0, frozenset({root})))
         await pilot.pause(0.2)
-        assert "later.py" not in names(tree.root)
+        assert "late.py" not in names(tree.root)
+        tree.watcher.is_current = lambda batch: True
+        tree._apply_changes(Batch(0, frozenset({root})))
+        await wait_for(pilot, lambda: "late.py" in names(tree.root), what="a current batch read")
 
 
 # ---------------------------------------------------------------- outside changes (watchdog)

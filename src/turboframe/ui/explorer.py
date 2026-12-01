@@ -394,13 +394,9 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
         """The UI thread: the folders that changed outside the application, read again (only those, and only
         when what they hold is not what is shown)."""
         watcher = self.watcher
-        if watcher is None or getattr(watcher, "stopped", False) or not self.is_attached:
-            return  # another folder's batch, or the window closed
-        # a batch gathered before the watched folders changed (a folder opened meanwhile) still counts for the
-        # folders watched now: a change in them would be lost otherwise
-        folders = batch.folders if watcher.is_current(batch) else frozenset(batch.folders) & set(watcher.folders)
-        if folders:
-            self.run_worker(self._refresh_folders(folders), group="explorer-watch")
+        if watcher is None or not watcher.is_current(batch) or not self.is_attached:
+            return  # a stale batch: another folder, folders changed since, the window closed
+        self.run_worker(self._refresh_folders(batch.folders), group="explorer-watch")
 
     async def _refresh_folders(self, folders) -> None:
         root = Path(self.path)
