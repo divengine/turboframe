@@ -1,29 +1,27 @@
 # Component extraction matrix
 
-Status: released in v0.1.0, with the module that holds each: rows 1 and 2 (`turboframe.process`), 3
-(`turboframe.testing`), 4 (`turboframe.text`), 5 (`turboframe.ui.compat`), 6 (`turboframe.ui.filter`), 7
-(`turboframe.search`), 8 (`turboframe.ui.themes`), 9 (`turboframe.ui.shadow`), 10 and 18
-(`turboframe.ui.windows`), 11 (`turboframe.ui.history`), 12 (`turboframe.ui.dialogs`), 13
-(`turboframe.ui.progress`), 14 (`turboframe.ui.desktop`), 15 (`turboframe.ui.app`), 16
-(`turboframe.ui.diffview`), 17 (`turboframe.git`), 19's domain (`turboframe.i18n`), 21
-(`turboframe.ui.colors`), 22 (`turboframe.lsp`), 29 (`turboframe.testing.terminal`), and the file marks
-(`turboframe.ui.icons`). Extracted since v0.1.0, for v0.2.0: 19's tooling (`turboframe.i18n.Domain` and
-`choose_language`, `turboframe.i18n_tools`, extra `i18n`, and `turboframe.testing.i18n`), 20
-(`turboframe.ui.findfiles`), 23 (`turboframe.lsp.session`, extra `lsp`), 24 (`turboframe.ui.completion`), 25
-(`turboframe.ui.explorer`, and its local menu, `turboframe.ui.localmenu`), 26 (`turboframe.watch`, extra
-`watch`), 27 (`turboframe.ui.editor`, and `themes.treesitter_tokens`), 28 (`turboframe.ui.git`, and its log
-window, `turboframe.ui.editor.LogWindow`); the files of a project, opened, saved and listed
-(`turboframe.files`, from turbodoo's `services/files.py` and the listing shared by 20 and the palette). Rows
-30 to 34 stay in the applications. Also found by the second survey and extracted: the settings' JSON store
-(`turboframe.config`), the debugger's list windows (`turboframe.ui.debugwindows`), the log window
-(`ui.editor.LogWindow`), and `process.communicate`, `command_line`, `split_arguments`. Also from the third
-survey: the application flows both apps repeated, as mixins: the editors' open, save, save as, close and go to
-line (`turboframe.ui.editing`), Find, Replace and Search again (`turboframe.ui.searching`), and the language
-server in the editor (`turboframe.ui.lsp`). Stage 1's listed rows are all extracted. Also extracted since, the
-last generic pieces of divide alone: Go to file and the command palette (`turboframe.ui.palette`), Options >
-Language (`turboframe.ui.language`), the recent folders and files over a store (`turboframe.recent`), and
-Textual's scroll bars drawn in whole cells (`turboframe.ui.compat.install_cell_scrollbars`, `DesktopApp`'s
-default).
+Status: stage 1 is complete in **v0.2.0**. Every row of the matrix is extracted or has a reason to stay in the
+applications, and so is everything generic the second survey found beyond the matrix (section 4).
+
+- In v0.1.0: rows 1 and 2 (`turboframe.process`), 3 (`turboframe.testing`), 4 (`turboframe.text`), 5
+  (`turboframe.ui.compat`), 6 (`turboframe.ui.filter`), 7 (`turboframe.search`), 8 (`turboframe.ui.themes`), 9
+  (`turboframe.ui.shadow`), 10 and 18 (`turboframe.ui.windows`), 11 (`turboframe.ui.history`), 12
+  (`turboframe.ui.dialogs`), 13 (`turboframe.ui.progress`), 14 (`turboframe.ui.desktop`), 15
+  (`turboframe.ui.app`), 16 (`turboframe.ui.diffview`), 17 (`turboframe.git`), 19's domain (`turboframe.i18n`),
+  21 (`turboframe.ui.colors`), 22 (`turboframe.lsp`), 29 (`turboframe.testing.terminal`), and the file marks
+  (`turboframe.ui.icons`).
+- In v0.2.0: 19's tooling (`i18n.Domain`, `i18n.choose_language`, `turboframe.i18n_tools` with the extra
+  `i18n`, `turboframe.testing.i18n`), 20 (`turboframe.ui.findfiles`), 23 (`turboframe.lsp.session`, extra
+  `lsp`), 24 (`turboframe.ui.completion`), 25 (`turboframe.ui.explorer`, `turboframe.ui.localmenu`), 26
+  (`turboframe.watch`, extra `watch`), 27 (`turboframe.ui.editor`, `themes.treesitter_tokens`), 28
+  (`turboframe.ui.git`).
+- In v0.2.0, found by the second survey: a project's files opened, saved and listed (`turboframe.files`), the
+  settings' JSON store (`turboframe.config`), the recent files (`turboframe.recent`), `process.communicate`,
+  `command_line` and `split_arguments`, the log window (`ui.editor.LogWindow`), the debugger's list windows
+  (`turboframe.ui.debugwindows`), the application flows as mixins (`turboframe.ui.editing`,
+  `turboframe.ui.searching`, `turboframe.ui.lsp`), the command palette (`turboframe.ui.palette`), Options >
+  Language (`turboframe.ui.language`) and whole-cell scroll bars (`ui.compat.install_cell_scrollbars`).
+- Rows 30 to 34, and the other parts listed in section 4, stay in the applications.
 
 The original proposal follows. The evidence is in the
 [comparative study](comparative-study.md). The source paths are relative to
@@ -116,3 +114,23 @@ flowchart LR
    [licensing.md](licensing.md)).
 6. Nothing is removed from divide or turbodoo by TurboFrame. Each app
    replaces its copy in its own integration PR, after a TurboFrame release.
+
+## 4. What stays in the applications, and why
+
+The second survey (stage 1's completion) read both applications again in full. What it found generic was
+extracted (the status above). These stay, each for a technical reason:
+
+| Part | Application | Why it stays |
+|---|---|---|
+| Help engine (manual, full-text search) | divide | One consumer; a content system (books, their sync tool, SQLite FTS5, which some SQLite builds lack) whose model is divide's. Extract when a second application has a manual. |
+| MCP server (protocol, HTTP, stdio) | divide | One consumer, security-sensitive (loopback binding, origin checks, tokens), and its transport is bound to divide's tool registry and token storage. Row 32. |
+| DAP debugger session | turbodoo | One consumer: divide's debugger speaks DBGp (PHP, Xdebug). The shared windows are extracted (`ui.debugwindows`); the session moves when a second application speaks DAP. Row 31. |
+| DBGp, web server, runner, tracer | divide | PHP and Xdebug specific. Row 31. |
+| JSON tree viewer | divide | Bound to divide's span-preserving JSON parser and its references. |
+| Language, Odoo and generator logic | both | The applications' domains: dialects, lexers, includes, outlines, Odoo models, addons, RAD, sessions, scaffolding. Row 33. |
+| Server tables and setup dialogs | both | Which language servers an application offers and how they are configured (divide's PHP servers, turbodoo's Python setup) are its own; they plug into `ui.lsp`'s hooks. |
+| Credentials and trust | both | turbodoo keeps instance credentials, divide per-file digests: different semantics, one consumer each. |
+| CI policy script (`ci_policy.py`) | both | It gates CI and runs before anything is installed, so it cannot be imported from TurboFrame; sharing it would need a submodule or a copy kept in sync, which the coordination rules exclude. Revisit as a reusable workflow. |
+| Screenshot and screencast tools | both, and TurboFrame | Development tools around external programs (rsvg-convert, ffmpeg), whose scenes are each application's; TurboFrame's `tools/wiki_media.py` is the reference copy. Not part of the library. |
+| Packaging recipes and release workflows | both | Binaries, installers and store submissions per application. Row 34. |
+| About box, welcome window | both | Each application's own content. |

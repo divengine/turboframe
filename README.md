@@ -30,7 +30,10 @@ and it runs anywhere there is a terminal: locally, over SSH, inside tmux.
   colour roles your CSS and your code share, and a colour depth from 16 colours to true colour.
 - **Tasks**: a progress box with Esc to stop, a command runner that streams output and never waits on a
   prompt, and a git service.
-- **Tests**: Pilot helpers and a pytest plugin that drives your application in a real terminal.
+- **An editor and its tools**: a code editor with completion, signatures and diagnostics from a language server,
+  a project explorer that follows changes on disk, git windows (changes, history, branches, blame), find in
+  files, a command palette.
+- **Tests**: Pilot helpers, catalogue checks, and a pytest plugin that drives your application in a real terminal.
 
 ![Windows, F6, Tile and a filtered list](https://raw.githubusercontent.com/wiki/divengine/turboframe/images/windows.gif)
 
@@ -39,7 +42,7 @@ and it runs anywhere there is a terminal: locally, over SSH, inside tmux.
 TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, Linux or Windows.
 
 ```bash
-pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.1.0"
+pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.2.0"
 ```
 
 The wheel, the sdist and their `SHA256SUMS` are on the
