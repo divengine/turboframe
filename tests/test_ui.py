@@ -34,7 +34,7 @@ class Desk(Application):
         self.went: list[tuple] = []
 
     def init_menu_bar(self):
-        return Menu([SubMenu("~F~ile", Menu([MenuItem("E~x~it", Command.QUIT, "alt+x")]))])
+        return Menu([SubMenu("~F~ile", MenuItem("E~x~it", Command.QUIT, "alt+x"))])
 
     def init_status_line(self):
         return [StatusDef(0, 0xFFFF, [StatusItem("~Alt+X~ Exit", "", Command.QUIT)])]
