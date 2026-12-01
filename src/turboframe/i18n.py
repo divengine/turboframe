@@ -7,8 +7,9 @@
 TurboFrame's texts are written in English and marked ``_("...")``;
 ``locale/<lang>/LC_MESSAGES/turboframe.mo`` holds each translation. An
 application keeps its own domain for its own texts, and calls ``use()`` with
-the language it chose, so both speak the same one. Until it does, the
-system's language is used. A language without a catalogue is English.
+the language it chose, so both speak the same one. Until it does, TurboFrame
+speaks English, so an English-only application never shows a translated
+framework text. A language without a catalogue is English.
 """
 
 from __future__ import annotations
@@ -65,6 +66,3 @@ def _(text: str) -> str:
 
 def ngettext(singular: str, plural: str, n: int) -> str:
     return _translation.ngettext(singular, plural, n)
-
-
-use(system_language())
