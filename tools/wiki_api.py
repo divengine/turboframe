@@ -22,8 +22,8 @@ MODULES = [
     "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows", "turboframe.ui.filter",
     "turboframe.ui.findfiles", "turboframe.ui.dialogs", "turboframe.ui.history", "turboframe.ui.progress",
     "turboframe.ui.themes", "turboframe.ui.colors", "turboframe.ui.shadow", "turboframe.ui.icons",
-    "turboframe.ui.diffview", "turboframe.ui.completion", "turboframe.ui.compat", "turboframe.testing",
-    "turboframe.testing.i18n", "turboframe.testing.terminal",
+    "turboframe.ui.diffview", "turboframe.ui.completion", "turboframe.ui.editor", "turboframe.ui.compat",
+    "turboframe.testing", "turboframe.testing.i18n", "turboframe.testing.terminal",
 ]
 REPO = "https://github.com/divengine/turboframe/blob/main/src/"
 
@@ -181,6 +181,7 @@ SUMMARY = {
     "turboframe.ui.icons": "file marks",
     "turboframe.ui.diffview": "the diff viewer",
     "turboframe.ui.completion": "the completion list and the signature or documentation box",
+    "turboframe.ui.editor": "the editor, its window, the Output window",
     "turboframe.ui.compat": "terminal compatibility (Alt keys)",
     "turboframe.testing": "test helpers and fixtures",
     "turboframe.testing.i18n": "checks of an application's catalogues, for its tests",

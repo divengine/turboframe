@@ -62,6 +62,9 @@ msgstr "Colores"
 msgid "Colour ~d~epth (from the next start)"
 msgstr "Profun~d~idad de color (desde el próximo inicio)"
 
+msgid "Completion is not available in this file."
+msgstr "No hay completado en este archivo."
+
 msgid "Deep grays, light text and a blue accent, high contrast."
 msgstr "Grises profundos, texto claro y un acento azul, alto contraste."
 
@@ -125,6 +128,9 @@ msgstr "Opciones"
 
 msgid "Origin"
 msgstr "Origen"
+
+msgid "Output"
+msgstr "Salida"
 
 msgid "O~K~"
 msgstr "O~K~"
