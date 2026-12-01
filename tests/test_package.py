@@ -57,12 +57,12 @@ def test_no_consumer_is_imported():
 
 
 def test_non_ui_modules_import_no_ui_library():
-    """The core (process, i18n, search, git, lsp, files) serves a CLI or a service too: no Textual, textual-vision,
-    Rich or turboframe.ui (architecture 2.1). text (Rich's cell widths) and testing (Pilot) are for screens and
+    """The core (process, i18n, search, git, lsp, files, watch) serves a CLI or a service too: no Textual,
+    textual-vision, Rich or turboframe.ui (architecture 2.1). text (Rich's cell widths) and testing (Pilot) are for screens and
     tests."""
     ui = {"textual", "textual_vision", "rich"}
     found = []
-    core = ("process", "i18n", "search", "git", "lsp", "files")
+    core = ("process", "i18n", "search", "git", "lsp", "files", "watch")
     for path in [ROOT / "src" / "turboframe" / f"{name}.py" for name in core]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []

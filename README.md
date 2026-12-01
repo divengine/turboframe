@@ -83,7 +83,7 @@ are in [examples/tutorial](examples/tutorial), and every one is tested.
 git clone https://github.com/divengine/turboframe
 cd turboframe
 python -m venv .venv
-.venv/bin/pip install -e ".[dev,terminal]"
+.venv/bin/pip install -e ".[dev,terminal,watch]"
 .venv/bin/pytest                      # unit and component tests
 .venv/bin/pytest acceptance/terminal  # in a real terminal
 ```
