@@ -69,3 +69,29 @@ def test_non_ui_modules_import_no_ui_library():
                 names = [node.module]
             found += [f"{path.name}: {n}" for n in names if n.split(".")[0] in ui or n.startswith("turboframe.ui")]
     assert found == []
+
+
+MODULES = sorted(".".join(p.relative_to(ROOT / "src").with_suffix("").parts) for p in (ROOT / "src").rglob("*.py")
+                 if p.name != "__init__.py")
+
+
+def test_every_module_declares_its_public_names_and_has_them():
+    import importlib
+
+    for name in MODULES:
+        module = importlib.import_module(name)
+        public = getattr(module, "__all__", None)
+        assert public, f"{name}: no __all__"
+        assert [n for n in public if not hasattr(module, n)] == [], name
+        assert len(set(public)) == len(public), name
+
+
+def test_every_adapted_file_is_in_the_provenance_table():
+    """A file adapted from a consumer says so in its header and has its row in docs/third-party.md, and every
+    row names a file that exists."""
+    table = (ROOT / "docs" / "third-party.md").read_text(encoding="utf-8")
+    rows = set(re.findall(r"^\| `((?:src|tests|examples)/[^`]+)` \|", table, re.M))
+    adapted = {str(p.relative_to(ROOT)) for folder in ("src", "tests", "examples") for p in (ROOT / folder).rglob("*.py")
+               if "\n# Adapted from " in p.read_text(encoding="utf-8").split('"""', 1)[0]}
+    assert adapted - rows == set(), "adapted, without a row"
+    assert [r for r in rows if not (ROOT / r).exists()] == []

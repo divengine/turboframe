@@ -43,6 +43,10 @@ from textual_vision.themes import THEME_TURBO_C, THEME_TURBO_PASCAL
 
 from turboframe.i18n import N_
 
+__all__ = ["CGA", "CSS_PREFIX", "DEFAULT", "DEPTHS", "DEPTH_LABELS", "PHOSPHORS", "PHOSPHOR_ATTRS", "SLOTS",
+           "SYNTAX_ROLES", "THEMES", "TOKENS", "UI_ROLES", "Palette", "Phosphor", "add_css_alias", "ansi16", "current",
+           "get", "recolour", "set_ansi16", "token", "use"]
+
 SLOTS = (
     "black", "blue", "green", "cyan", "red", "magenta", "brown", "lightgray",
     "darkgray", "lightblue", "lightgreen", "lightcyan", "lightred", "lightmagenta", "yellow", "white",
