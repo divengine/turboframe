@@ -12,6 +12,7 @@ from textual_vision.app import Application
 
 from turboframe import i18n
 from turboframe.ui import progress, themes
+from turboframe.testing import wait_for
 from turboframe.ui.progress import BLOCK, ProgressDialog, ProgressScreen, bar_text, run_with_progress
 
 
@@ -100,8 +101,9 @@ async def test_a_success_closes_by_itself():
 
         dialog = ProgressDialog("Working", [])
         result = start(app, dialog, job())
-        await pilot.pause(0.3)
-        assert result == ["done"] and dialog.ok and not isinstance(app.screen, ProgressScreen)
+        await wait_for(pilot, lambda: result == ["done"] and not isinstance(app.screen, ProgressScreen),
+                       what="the box closed by itself")  # not a fixed pause: a loaded CI machine is slower
+        assert dialog.ok
         assert dialog._bar().plain  # the box closed: its bar is still asked for safely
 
 
