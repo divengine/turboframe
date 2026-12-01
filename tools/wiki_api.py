@@ -17,12 +17,12 @@ import re
 from pathlib import Path
 
 MODULES = [
-    "turboframe.process", "turboframe.files", "turboframe.git", "turboframe.search", "turboframe.lsp",
-    "turboframe.text", "turboframe.i18n", "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows",
-    "turboframe.ui.filter", "turboframe.ui.findfiles", "turboframe.ui.dialogs", "turboframe.ui.history",
-    "turboframe.ui.progress", "turboframe.ui.themes", "turboframe.ui.colors", "turboframe.ui.shadow",
-    "turboframe.ui.icons", "turboframe.ui.diffview", "turboframe.ui.completion", "turboframe.ui.compat",
-    "turboframe.testing", "turboframe.testing.terminal",
+    "turboframe.process", "turboframe.files", "turboframe.watch", "turboframe.git", "turboframe.search",
+    "turboframe.lsp", "turboframe.text", "turboframe.i18n", "turboframe.ui.app", "turboframe.ui.desktop",
+    "turboframe.ui.windows", "turboframe.ui.filter", "turboframe.ui.findfiles", "turboframe.ui.dialogs",
+    "turboframe.ui.history", "turboframe.ui.progress", "turboframe.ui.themes", "turboframe.ui.colors",
+    "turboframe.ui.shadow", "turboframe.ui.icons", "turboframe.ui.diffview", "turboframe.ui.completion",
+    "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.terminal",
 ]
 REPO = "https://github.com/divengine/turboframe/blob/main/src/"
 
@@ -158,6 +158,7 @@ def anchor(module, name: str) -> str:
 SUMMARY = {
     "turboframe.process": "child processes that end with the application; run a command",
     "turboframe.files": "a project's files: open and save them safely, list them, read them to search",
+    "turboframe.watch": "folders watched for changes made outside the application",
     "turboframe.git": "git through its machine formats: status, log, diffs, branches, remotes",
     "turboframe.search": "find and replace in plain text",
     "turboframe.lsp": "Language Server Protocol positions, snippets and hovers",

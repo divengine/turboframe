@@ -50,11 +50,15 @@ Neither repository names a copyright holder, so none is stated here.
 | `tests/test_files.py` | turbodoo `tests/test_ide.py` (the files' tests); divide `tests/test_palette.py` (`test_project_files`) | `55f26beb9ed62dc09ceb0715ad6faf8c921b6cbd`; `303f798bc2e6ffb1e021edcbf8c885ab80777eb7` | Adds new files, overwrite, Spanish messages, git's list and `read_text`. |
 | `src/turboframe/ui/findfiles.py` | turbodoo `src/turbodoo/tui/findfiles.py`; divide `src/divide/ui/findfiles.py` (the same code without the time budget) | `d3e92f8d8683ce493726d0947dcc60ef7f07119b`; `303f798bc2e6ffb1e021edcbf8c885ab80777eb7` | `turboframe.files`; `MASK_HINT`; the application's parts are hooks of the mixin with defaults; divide's untitled-editor guard; TurboFrame's i18n. |
 | `tests/test_findfiles.py` | divide `tests/test_findfiles.py` | `303f798bc2e6ffb1e021edcbf8c885ab80777eb7` | A small DesktopApp instead of divide; adds the bounds, the hooks, an untitled editor, no folder, Spanish. |
+| `src/turboframe/watch.py` | divide `src/divide/run/fswatch.py` | `568f7901ea9329b5f1e4e8fdd991842926719ba9` | TurboFrame's i18n; the application's name out of the docstring; watchdog in the `watch` extra. |
+| `tests/test_watch.py` | divide `tests/test_fswatch.py` (the watcher's tests) | `568f7901ea9329b5f1e4e8fdd991842926719ba9` | `turboframe.watch`; skipped without watchdog. |
 
 ## Dependencies (not copied)
 
 - [Textual](https://github.com/Textualize/textual): MIT.
 - [textual-vision](https://github.com/karellen/textual-vision) 0.0.1:
   Apache-2.0, pinned exactly.
+- [watchdog](https://github.com/gorakhargosh/watchdog) 6 or 7: Apache-2.0, only in the optional `watch` extra
+  (`turboframe.watch`).
 - [tui-test](https://github.com/microsoft/tui-test) 0.1.1 and [psutil](https://github.com/giampaolo/psutil):
   MIT and BSD-3-Clause, only in the optional `terminal` extra (real-terminal tests).

@@ -429,3 +429,7 @@ msgstr "La carpeta tiene más de {n} archivos: solo se buscan los primeros {n}"
 #: src/turboframe/ui/findfiles.py
 msgid "Find in files stopped after {n} seconds: narrow the files or the text"
 msgstr "Buscar en archivos se detuvo a los {n} segundos: acote los archivos o el texto"
+
+#: src/turboframe/watch.py
+msgid "more than {n} folders open"
+msgstr "más de {n} carpetas abiertas"
