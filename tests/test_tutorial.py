@@ -126,7 +126,7 @@ async def test_step5_tasks(tmp_path):
         await wait_for(pilot, lambda: any("exit code 0" in i.text for w in app.query(LocationsWindow) for i in w.items),
                        what="the output")
         app.post_message(CommandMessage(step5_tasks.CM_CHANGES))
-        await wait_for(pilot, lambda: app.query(step5_tasks.DiffWindow) and app.query_one(DiffView).rows,
-                       what="the diff")
+        # the window may be there before its view is composed: query, never query_one, while waiting
+        await wait_for(pilot, lambda: any(view.rows for view in app.query(DiffView)), what="the diff")
         rows = app.query_one(DiffView).rows_text()
         assert any("x = 2" in r for r in rows) and any("x = 1" in r for r in rows)
