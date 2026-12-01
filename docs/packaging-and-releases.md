@@ -1,6 +1,6 @@
 # Packaging and releases (GitHub only)
 
-Status: proposal, for review. No release has been published.
+Status: in use since v0.1.0. Releases: https://github.com/divengine/turboframe/releases
 
 ## 1. Principles
 
@@ -18,8 +18,8 @@ Status: proposal, for review. No release has been published.
 - `src/` layout, version from a `VERSION` file (as both consumers do).
 - `requires-python = ">=3.11"`.
 - Required dependencies: `textual>=8.2,<9`, `textual-vision==0.0.1`.
-- Extras: `lsp`, `watch` and `dev`, added when the component that needs them
-  is extracted.
+- Extras: `dev` (pytest) and `terminal` (tui-test, psutil, for
+  `turboframe.testing.terminal`). Others are added when a component needs them.
 - `py.typed` is shipped, so consumers get type checking.
 
 ## 3. How a consumer installs TurboFrame
@@ -63,14 +63,16 @@ Notes:
    for each consumer (see [coordination.md](coordination.md)).
 2. Merge to `main` through a PR with green CI.
 3. Create the annotated tag `vX.Y.Z` on that commit and push it.
-4. The `release` workflow builds the sdist and the wheel, installs the wheel
-   in a clean environment, runs the tests against it, and creates the GitHub
-   Release with the two files and `releases/X.Y.Z.md` as notes.
+4. The `release` workflow (`.github/workflows/release.yml`) builds the sdist
+   and the wheel and their `SHA256SUMS`, installs the wheel in a clean
+   environment on Linux and on Windows, runs the unit and real-terminal tests
+   against it, and creates the GitHub Release with the two files,
+   `SHA256SUMS` and `releases/X.Y.Z.md` as notes.
 5. Bump `VERSION` on `main` to the next `.dev0`.
 
-CI checks that `releases/<VERSION>.md` exists for a non-dev version. The
-release workflow is added together with the first component. It is not part
-of the packaging skeleton.
+A test (`tests/test_package.py`) checks that `releases/<VERSION>.md` exists
+for a non-dev version, and the release workflow refuses a tag that does not
+match `VERSION`.
 
 ## 6. pipx
 

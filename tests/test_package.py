@@ -96,3 +96,10 @@ def test_every_adapted_file_is_in_the_provenance_table():
                if "\n# Adapted from " in p.read_text(encoding="utf-8").split('"""', 1)[0]}
     assert adapted - rows == set(), "adapted, without a row"
     assert [r for r in rows if not (ROOT / r).exists()] == []
+
+
+def test_a_release_version_has_its_notes():
+    """A version without .dev is released with releases/<VERSION>.md as its notes (docs/packaging-and-releases.md)."""
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    if ".dev" not in version:
+        assert (ROOT / "releases" / f"{version}.md").is_file()
