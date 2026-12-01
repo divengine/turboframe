@@ -5,6 +5,7 @@
 [![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)](https://github.com/divengine/turboframe/wiki/Installation)
 [![Platforms: Linux | Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-informational)](https://github.com/divengine/turboframe/wiki/Platforms)
 [![Built on Textual](https://img.shields.io/badge/built%20on-Textual-5a4fcf)](https://github.com/Textualize/textual)
+[![Release](https://img.shields.io/github/v/release/divengine/turboframe)](https://github.com/divengine/turboframe/releases)
 [![Wiki](https://img.shields.io/badge/docs-wiki-success)](https://github.com/divengine/turboframe/wiki)
 
 **Desktop applications for the terminal, the Turbo Vision way, in Python.**
@@ -38,10 +39,12 @@ and it runs anywhere there is a terminal: locally, over SSH, inside tmux.
 TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, Linux or Windows.
 
 ```bash
-pip install "turboframe @ git+https://github.com/divengine/turboframe@main"
+pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.1.0"
 ```
 
-Pin a commit in your project for repeatable builds: see [Installation](https://github.com/divengine/turboframe/wiki/Installation).
+The wheel, the sdist and their `SHA256SUMS` are on the
+[Releases](https://github.com/divengine/turboframe/releases) page. More in
+[Installation](https://github.com/divengine/turboframe/wiki/Installation).
 
 ## Hello, desktop
 
@@ -87,7 +90,7 @@ python -m venv .venv
 
 TurboFrame's components come from two applications that use it,
 [divide](https://github.com/divengine/divide) and [turbodoo](https://github.com/divengine/turbodoo). It is
-pre-alpha: the API may still change before the first release.
+alpha: before 1.0, a minor release may change the API, and its notes say how to migrate.
 
 ## License
 

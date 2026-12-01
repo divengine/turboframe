@@ -1,8 +1,12 @@
 # Roadmap
 
-Status: proposal, for review. Each step is one or a few small PRs. No step
-starts before the previous one is merged, and no consumer is migrated by
-this workstream.
+Status: steps 0 to 5 are done and were released together as **v0.1.0**,
+not as the separate releases planned below. The extractions listed under
+"Later" complete stage 1 and are planned for v0.2.0. New features (stage 2)
+come after that.
+
+Each step is one or a few small PRs. No step starts before the previous one
+is merged, and no consumer is migrated by this workstream.
 
 ## Step 0: proposal and packaging skeleton (this PR)
 
