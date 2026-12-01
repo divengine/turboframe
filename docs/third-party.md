@@ -19,6 +19,8 @@ Neither repository names a copyright holder, so none is stated here.
 | `src/turboframe/ui/windows.py` | turbodoo `src/turbodoo/tui/windows.py` (from divide `src/divide/ui/windows.py`: `_overlay`, `RuleFrame`, `IndicatorFrame`, `Rule`, `VRule`, `HRule`, `WheelList`, `PassiveScrollBar`, `FrameScrollBar`, `_TVWindow`, `MessageItem`, `MessageList`, `LocationsWindow`) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e`; `1d59adf359eea5a8aab8542fba4eed00bb93542b` | `_TVWindow` is `TVWindow`, the old name kept. |
 | `src/turboframe/ui/desktop.py` | turbodoo `src/turbodoo/tui/shell.py` (from divide `src/divide/app.py`: `DropMenuBar`, `SPINNER`, `HintStatusLine`) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e`; `1d59adf359eea5a8aab8542fba4eed00bb93542b` | Adds `FRAMEWORK_COMMANDS` and `check_commands`. |
 | `tests/test_compat.py` | turbodoo `tests/test_alt_keys.py` (from divide `tests/test_alt_keys.py`) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | TurboFrame's module. |
+| `src/turboframe/search.py` | divide `src/divide/editor/search.py`; turbodoo `src/turbodoo/core/search.py` (`find_wrapping`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | The messages in TurboFrame's i18n. |
+| `tests/test_search.py` | divide `tests/test_search.py` (the search core's tests) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | Adds `find_wrapping` and the messages in Spanish. |
 
 ## Dependencies (not copied)
 
