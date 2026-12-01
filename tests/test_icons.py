@@ -3,12 +3,22 @@
 
 from pathlib import Path
 
+import pytest
 from rich.cells import cell_len
 
 from turboframe.ui import icons, themes
 
 
-def test_marks_by_name_then_extension_in_the_theme():
+@pytest.fixture
+def true_colour():
+    """In full colour, whatever an earlier test detected (a CI terminal has 16 colours)."""
+    was = themes.ansi16()
+    themes.set_ansi16(False)
+    yield
+    themes.set_ansi16(was)
+
+
+def test_marks_by_name_then_extension_in_the_theme(true_colour):
     palette = themes.get("turbo-pascal")
     assert icons.mark_for(Path("a/b.PY"), palette) == ("@", palette.hex("yellow"))  # the case of the suffix
     assert icons.mark_for(Path("LICENSE"), palette) == ("c", palette.hex("lightgray"))
