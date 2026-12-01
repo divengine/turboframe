@@ -942,8 +942,19 @@ async def watching(pilot, app) -> ExplorerTree:
 async def opened(pilot, tree, folder: Path):
     await watch_wait(pilot, lambda: tree._node_for(folder) is not None, what=f"{folder.name} in the tree")
     tree._node_for(folder).expand()
-    await watch_wait(pilot, lambda: tree._node_for(folder) is not None and tree._node_for(folder).data.loaded
-                   and folder in tree.watcher.folders, what=f"{folder.name} open")
+
+    def state() -> str:  # what a failure says: which of the three never came
+        node = tree._node_for(folder)
+        watched = sorted(p.name for p in tree.watcher.folders)
+        refused = sorted(p.name for p in getattr(tree.watcher, "_refused", ()))
+        return (f"node={node is not None} expanded={node is not None and node.is_expanded} "
+                f"loaded={node is not None and node.data.loaded} watched={watched} refused={refused}")
+
+    try:
+        await watch_wait(pilot, lambda: tree._node_for(folder) is not None and tree._node_for(folder).data.loaded
+                         and folder in tree.watcher.folders, what=f"{folder.name} open")
+    except AssertionError as failed:
+        raise AssertionError(f"{failed}: {state()}") from None
     return tree._node_for(folder)
 
 
