@@ -24,9 +24,11 @@ Neither repository names a copyright holder, so none is stated here.
 | `src/turboframe/ui/themes.py` | divide `src/divide/themes.py`; turbodoo `src/turbodoo/tui/themes.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | The palettes, roles and colour logic shared; each application registers its own token kinds (`token()`) and phosphor attributes; `$tf-<role>` variables with `add_css_alias()` for an application's old prefix; labels are msgids (`N_`). |
 | `src/turboframe/ui/shadow.py` | divide `src/divide/ui/shadow.py`; turbodoo `src/turbodoo/tui/shadow.py` (the same code) | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | TurboFrame's themes; the `enabled` switch. |
 | `src/turboframe/ui/history.py` | divide `src/divide/ui/history.py`; turbodoo `src/turbodoo/tui/history.py` | `44f714b131395d3528155268cfb4ebc6fb877e01`; `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1` | The application gives the store (`set_store`), in memory until then; `$tf-history-*` roles. |
+| `src/turboframe/ui/dialogs.py` | divide `src/divide/ui/dialogs.py`; turbodoo `src/turbodoo/tui/dialogs.py` | `44f714b131395d3528155268cfb4ebc6fb877e01`; `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1` | One module for both (Enter on the focused control, cell widths, the default button, extra FileDialog buttons, `select_name`); `_Dialog` is `TVDialog`; the applications' own boxes left out; `CM_CHANGE_ALL` and `CM_BROWSE` in TurboFrame's command range; `$tf-*` roles; the Spanish texts from divide's catalogue. |
 | `tests/test_themes.py` | divide `tests/test_themes.py` (the palette tests) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | `$tf-*`; Div's token kinds left out; adds token registration, the alias and the translated labels. |
 | `tests/test_shadow.py` | divide `tests/test_shadow.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | The menu's shadow on the example desktop; the switch. |
 | `tests/test_history.py` | divide `tests/test_history.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | A given store; the line in a bare screen instead of File > Open; the offer. |
+| `tests/test_dialogs.py` | divide `tests/test_history.py` and `tests/test_search.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | The dialogs run on a bare desktop instead of through divide's editor. |
 
 ## Dependencies (not copied)
 

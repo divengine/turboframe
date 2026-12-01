@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A minimal Turbo Vision desktop built with TurboFrame: themes with their $tf-* roles, drop shadows, F10 and
-Alt+letter menus, a status line with a hint, and a window with a filtered list of places.
+Alt+letter menus, a status line with a hint, a window with a filtered list of places, and a dialog with its
+history (File > Go to line).
 
 Run it from a checkout:  python examples/desktop.py [theme]   (Options > Theme switches it; Alt+X exits)
 """
@@ -10,6 +11,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from textual import work
 from textual_vision.app import Application
 from textual_vision.constants import Command
 from textual_vision.menus import Menu, MenuBar, MenuItem, Separator, SubMenu
@@ -19,14 +21,16 @@ from turboframe.i18n import _
 from turboframe.ui import themes
 from turboframe.ui.compat import fix_alt_keys
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS, DropMenuBar, HintStatusLine, check_commands
+from turboframe.ui.dialogs import DialogScreen, GotoLineDialog
 from turboframe.ui.shadow import ShadowScreen
 from turboframe.ui.windows import LocationsWindow, MessageItem
 
 # An application numbers its own commands from Command.USER, below TurboFrame's range.
 CM_PLACES = Command.USER + 1
+CM_GOTO = Command.USER + 2
 CM_THEME = Command.USER + 100  # + the index of the theme
 THEME_NAMES = list(themes.THEMES)
-check_commands([CM_PLACES, *(CM_THEME + n for n in range(len(THEME_NAMES)))])
+check_commands([CM_PLACES, CM_GOTO, *(CM_THEME + n for n in range(len(THEME_NAMES)))])
 assert CM_THEME + len(THEME_NAMES) < FRAMEWORK_COMMANDS.start
 
 
@@ -63,7 +67,8 @@ class Desktop(Application):
 
     def init_menu_bar(self) -> Menu:
         return Menu([
-            SubMenu(_("~F~ile"), MenuItem(_("~P~laces"), CM_PLACES, "f3"), Separator(),
+            SubMenu(_("~F~ile"), MenuItem(_("~P~laces"), CM_PLACES, "f3"),
+                    MenuItem(_("~G~o to line"), CM_GOTO, "ctrl+g"), Separator(),
                     MenuItem(_("E~x~it"), Command.QUIT, "alt+x")),
             SubMenu(_("~O~ptions"), *(MenuItem(_(themes.get(n).label), CM_THEME + i) for i, n in enumerate(THEME_NAMES))),
         ])
@@ -80,6 +85,8 @@ class Desktop(Application):
         command = message.command
         if command == CM_PLACES:
             self.show_places()
+        elif command == CM_GOTO:
+            self.go_to_line()
         elif CM_THEME <= command < CM_THEME + len(THEME_NAMES):
             self.theme = THEME_NAMES[command - CM_THEME]
         else:
@@ -103,6 +110,12 @@ class Desktop(Application):
             for n, line in enumerate(here.read_text(encoding="utf-8").splitlines(), 1) if line.startswith("class ")
             or line.startswith("    def ")
         ])
+
+    @work
+    async def go_to_line(self) -> None:
+        dialog = GotoLineDialog(1)  # its line remembers the numbers given (turboframe.ui.history)
+        if await self.push_screen_wait(DialogScreen(dialog)) == Command.OK:
+            self.hint(f"line {dialog.line}")
 
     def goto_location(self, path, start, end) -> None:
         """LocationsWindow calls this on Enter: a real application opens its editor there."""
