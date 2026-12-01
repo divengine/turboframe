@@ -381,3 +381,51 @@ msgstr "{name} no se puede guardar: {reason}"
 #: src/turboframe/files.py
 msgid "{name} cannot be saved in {folder}: {reason}"
 msgstr "{name} no se puede guardar en {folder}: {reason}"
+
+#: src/turboframe/ui/findfiles.py
+msgid "Find in files"
+msgstr "Buscar en archivos"
+
+#: src/turboframe/ui/findfiles.py
+msgid "~F~iles ({masks})"
+msgstr "~A~rchivos ({masks})"
+
+#: src/turboframe/ui/findfiles.py
+msgid "(nothing found)"
+msgstr "(no se encontró nada)"
+
+#: src/turboframe/ui/findfiles.py
+msgid "Enter go to the match"
+msgstr "Enter ir a la coincidencia"
+
+#: src/turboframe/ui/findfiles.py
+msgid "{n} match"
+msgid_plural "{n} matches"
+msgstr[0] "{n} coincidencia"
+msgstr[1] "{n} coincidencias"
+
+#: src/turboframe/ui/findfiles.py
+msgid "{n} file"
+msgid_plural "{n} files"
+msgstr[0] "{n} archivo"
+msgstr[1] "{n} archivos"
+
+#: src/turboframe/ui/findfiles.py
+msgid "\"{query}\" in {mask}: {count} in {files}"
+msgstr "\"{query}\" en {mask}: {count} en {files}"
+
+#: src/turboframe/ui/findfiles.py
+msgid "Open a folder first."
+msgstr "Abra primero una carpeta."
+
+#: src/turboframe/ui/findfiles.py
+msgid "Finding in files"
+msgstr "Buscando en archivos"
+
+#: src/turboframe/ui/findfiles.py
+msgid "The folder has more than {n} files: only the first {n} are searched"
+msgstr "La carpeta tiene más de {n} archivos: solo se buscan los primeros {n}"
+
+#: src/turboframe/ui/findfiles.py
+msgid "Find in files stopped after {n} seconds: narrow the files or the text"
+msgstr "Buscar en archivos se detuvo a los {n} segundos: acote los archivos o el texto"
