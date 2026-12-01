@@ -134,7 +134,8 @@ def test_a_burst_is_one_batch_without_repeats(tree, watching):
     assert seen.wait_for(lambda: seen.batches)
     time.sleep(0.6)
     assert 1 <= len(seen.batches) <= 3 and all(b.folders == frozenset({tree / "a"}) for b in seen.batches)
-    assert watcher.events >= 300
+    # Windows' ReadDirectoryChangesW merges events in a busy folder: fewer arrive, the batch is the same
+    assert watcher.events >= (1 if sys.platform == "win32" else 300)
 
 
 @needs_watchdog

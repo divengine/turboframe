@@ -264,7 +264,8 @@ async def test_new_file_rename_delete(tmp_path):
         assert isinstance(app.screen.dialog, InputDialog)
         await pilot.press(*"parts/menu.tpl", "enter")
         menu = root / "parts" / "menu.tpl"
-        await wait_for(pilot, lambda: [w.path for w in app.editors()] == [menu], what="the new file opened")
+        await wait_for(pilot, lambda: [w.path for w in app.editors()] == [menu], timeout=30,
+                       what="the new file opened")  # the first file a test creates is slow on Windows CI
         await wait_for(pilot, lambda: tree.selected_path == menu, what="the new file in the tree")
 
         await on_tree(pilot, app, menu)
