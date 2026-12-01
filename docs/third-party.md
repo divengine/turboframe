@@ -46,6 +46,8 @@ Neither repository names a copyright holder, so none is stated here.
 | `tests/test_progress.py` | divide `tests/test_progress.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | A bare desktop; Esc, an error, a success closing by itself, Spanish. |
 | `tools/wiki_media.py` | divide `tools/wiki_shots.py` (rasterise, the SVG fixes) and `tools/screencast.py` (the recorder, the captions, the GIF palette) | `44f714b131395d3528155268cfb4ebc6fb877e01` | One tool for both; it drives the tutorial and the example. |
 | `src/turboframe/ui/completion.py` | turbodoo `src/turbodoo/tui/completion.py`; divide `src/divide/ui/completion.py` (the same popups), `src/divide/lang/div/complete.py` (`CARET`, `Completion`, `CompletionResult`) | `b3e76eefd5bb3ad8bb5f9ffd9badf6716f170e75`; `558aef3f231a4ab1f61406e89fffae36e2416d6b` | None to the code. |
+| `src/turboframe/files.py` | turbodoo `src/turbodoo/services/files.py`, `src/turbodoo/tui/findfiles.py` (`project_files`, `read_text`), `src/turbodoo/tui/explorer.py` (`HIDDEN_NAMES`); divide `src/divide/ui/palette.py` (`project_files`) | `d3e92f8d8683ce493726d0947dcc60ef7f07119b`; `303f798bc2e6ffb1e021edcbf8c885ab80777eb7` | The messages in TurboFrame's i18n; TurboFrame's temporary suffix; `project_files` takes what it hides. |
+| `tests/test_files.py` | turbodoo `tests/test_ide.py` (the files' tests); divide `tests/test_palette.py` (`test_project_files`) | `55f26beb9ed62dc09ceb0715ad6faf8c921b6cbd`; `303f798bc2e6ffb1e021edcbf8c885ab80777eb7` | Adds new files, overwrite, Spanish messages, git's list and `read_text`. |
 
 ## Dependencies (not copied)
 
