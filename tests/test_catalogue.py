@@ -26,20 +26,31 @@ def marked() -> set[str]:
     return found
 
 
-def po_entries() -> dict[str, str]:
-    """msgid -> msgstr of the .po (no plural entries in it)."""
-    entries, key, current = {}, None, {}
-    for line in PO.read_text(encoding="utf-8").splitlines():
-        if line.startswith(("msgid ", "msgstr ")):
+def po_records() -> list[dict[str, str]]:
+    """The .po's entries: msgid, msgstr, and for a plural msgid_plural, msgstr[0] and msgstr[1]."""
+    records, current, key = [], {}, None
+    for line in PO.read_text(encoding="utf-8").splitlines() + [""]:
+        if line.startswith(("msgid ", "msgid_plural ", "msgstr ", "msgstr[")):
             key, rest = line.split(" ", 1)
+            if key == "msgid" and current:
+                records.append(current)
+                current = {}
             current[key] = ast.literal_eval(rest)
-            if key == "msgstr":
-                entries[current["msgid"]] = current[key]
         elif line.startswith('"') and key:
             current[key] += ast.literal_eval(line)
-            if key == "msgstr":
-                entries[current["msgid"]] = current[key]
-    entries.pop("", None)  # the header
+    if current:
+        records.append(current)
+    return [r for r in records if r["msgid"]]  # not the header
+
+
+def po_entries() -> dict[str, str]:
+    """msgid -> its translation; a plural gives its singular and its plural, each with its form."""
+    entries = {}
+    for r in po_records():
+        if "msgid_plural" in r:
+            entries[r["msgid"]], entries[r["msgid_plural"]] = r["msgstr[0]"], r["msgstr[1]"]
+        else:
+            entries[r["msgid"]] = r["msgstr"]
     return entries
 
 
@@ -63,4 +74,9 @@ def test_every_text_is_translated_with_its_placeholders_and_hotkey():
 def test_the_compiled_catalogue_is_up_to_date():
     with (PO.with_suffix(".mo")).open("rb") as mo:
         compiled = gettext.GNUTranslations(mo)
-    assert {k: compiled.gettext(k) for k in po_entries()} == po_entries(), "pybabel compile -d src/turboframe/locale -D turboframe"
+    for r in po_records():
+        if "msgid_plural" in r:
+            got = [compiled.ngettext(r["msgid"], r["msgid_plural"], n) for n in (1, 2)]
+            assert got == [r["msgstr[0]"], r["msgstr[1]"]], "pybabel compile -d src/turboframe/locale -D turboframe"
+        else:
+            assert compiled.gettext(r["msgid"]) == r["msgstr"], "pybabel compile -d src/turboframe/locale -D turboframe"

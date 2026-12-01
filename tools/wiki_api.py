@@ -17,12 +17,12 @@ import re
 from pathlib import Path
 
 MODULES = [
-    "turboframe.process", "turboframe.files", "turboframe.git", "turboframe.search", "turboframe.lsp", "turboframe.text",
-    "turboframe.i18n", "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows", "turboframe.ui.filter",
-    "turboframe.ui.dialogs", "turboframe.ui.history", "turboframe.ui.progress", "turboframe.ui.themes",
-    "turboframe.ui.colors", "turboframe.ui.shadow", "turboframe.ui.icons", "turboframe.ui.diffview",
-    "turboframe.ui.completion",
-    "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.terminal",
+    "turboframe.process", "turboframe.files", "turboframe.git", "turboframe.search", "turboframe.lsp",
+    "turboframe.text", "turboframe.i18n", "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows",
+    "turboframe.ui.filter", "turboframe.ui.findfiles", "turboframe.ui.dialogs", "turboframe.ui.history",
+    "turboframe.ui.progress", "turboframe.ui.themes", "turboframe.ui.colors", "turboframe.ui.shadow",
+    "turboframe.ui.icons", "turboframe.ui.diffview", "turboframe.ui.completion", "turboframe.ui.compat",
+    "turboframe.testing", "turboframe.testing.terminal",
 ]
 REPO = "https://github.com/divengine/turboframe/blob/main/src/"
 
@@ -167,6 +167,7 @@ SUMMARY = {
     "turboframe.ui.desktop": "the menu bar, the status line, the command range",
     "turboframe.ui.windows": "windows, scroll bars, lists, the locations window",
     "turboframe.ui.filter": "type-to-filter lists and trees",
+    "turboframe.ui.findfiles": "find in files: the dialog, the search, the results window",
     "turboframe.ui.dialogs": "message boxes, file, find, go to line, input dialogs",
     "turboframe.ui.history": "input lines that remember",
     "turboframe.ui.progress": "the progress box",
