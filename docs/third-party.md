@@ -14,7 +14,7 @@ Neither repository names a copyright holder, so none is stated here.
 | | turbodoo `src/turbodoo/services/children.py` (`options(group=)`, `kill_group`); turbodoo `src/turbodoo/services/git.py` (the gather's error read on cancel) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | Merged into the above. |
 | `tests/test_lsp.py` | divide and turbodoo `tests/test_lsp.py` (the pure helpers) | `44f714b131395d3528155268cfb4ebc6fb877e01`; `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1` | No language server. |
 | `tests/test_process.py` | divide `tests/test_children.py`, `tests/test_exit_settles_workers.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | A bare Textual App closes instead of divide; adds the group kill, the exit kill and `run()`'s tests. |
-| `src/turboframe/i18n.py` | divide `src/divide/i18n.py` (`system_language`, `use`, `_`, `ngettext`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | The `turboframe` domain; the app passes its language to `use()`. |
+| `src/turboframe/i18n.py` | divide `src/divide/i18n.py` (`system_language`, `use`, `_`, `ngettext`; later `argv_language`, `chosen`, the domain's `use`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `44f714b131395d3528155268cfb4ebc6fb877e01` | The `turboframe` domain; the app passes its language to `use()`; an application's domain is a `Domain`; `choose_language` takes the language's sources as parameters. |
 | `src/turboframe/locale/es/LC_MESSAGES/turboframe.po` | divide `src/divide/locale/es/LC_MESSAGES/divide.po` (the framework's texts) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | Only TurboFrame's texts. |
 | `src/turboframe/ui/compat.py` | turbodoo `src/turbodoo/tui/compat.py` (from divide `src/divide/app.py` lines 14-35) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | The app's names left out. |
 | `src/turboframe/ui/filter.py` | divide `src/divide/ui/filter.py`; turbodoo `src/turbodoo/tui/filter.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | TurboFrame's i18n. |
@@ -55,6 +55,9 @@ Neither repository names a copyright holder, so none is stated here.
 | `src/turboframe/lsp/session.py` | turbodoo `src/turbodoo/services/lsp.py` (the session, its answers, its temp directories); divide `src/divide/lsp/client.py` (the same session, initialization options, translated failures), `src/divide/lsp/__init__.py` (`ServerSpec`, `find_command`) | `a8fc86ffca3ad67eac3e3afeee0e7173142a61cd`; `705453d2bf4dceed35bb7ccd3987052057042675` | Class attributes and hooks for the application (`CLIENT_NAME`, `APP_NAME`, `settings()`, `prepare()`); both apps' `ServerSpec` fields; `find_command(folders=)` without PHAR handling; `diagnostics_in(keep=)`; TurboFrame's i18n. |
 | `tests/fake_lsp_server.py` | divide `tests/fake_lsp_server.py` | `705453d2bf4dceed35bb7ccd3987052057042675` | Answers `workspace/configuration` through a hover, and references. |
 | `tests/test_lsp_session.py` | divide `tests/test_lsp.py` (`test_find_command`, the temp directories) | `705453d2bf4dceed35bb7ccd3987052057042675` | Adds the session against the fake server, settings, references, failures, stop and cancel while starting. |
+| `src/turboframe/i18n_tools.py` | divide `tools/i18n.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | Any domain and folders as arguments; `N_` a keyword; Babel's placeholder headers left out; a `check` command. |
+| `src/turboframe/testing/i18n.py` | divide `tests/test_i18n.py` (`fields`, the checks); TurboFrame `tests/test_catalogue.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | Functions that return the problems, for any domain; a .po reader without Babel. |
+| `tests/test_i18n.py` | divide `tests/test_i18n.py` (`test_language_choice`, the checks' cases) | `44f714b131395d3528155268cfb4ebc6fb877e01` | `Domain`, `choose_language`; the checks and the tool on catalogues made for the test. |
 
 ## Dependencies (not copied)
 
@@ -65,5 +68,7 @@ Neither repository names a copyright holder, so none is stated here.
   (`turboframe.watch`).
 - [pygls](https://github.com/openlawlibrary/pygls) 2 and its lsprotocol: Apache-2.0, only in the optional `lsp`
   extra (`turboframe.lsp.session`).
+- [Babel](https://github.com/python-babel/babel): BSD-3-Clause, only in the optional `i18n` extra
+  (`turboframe.i18n_tools`, a development tool).
 - [tui-test](https://github.com/microsoft/tui-test) 0.1.1 and [psutil](https://github.com/giampaolo/psutil):
   MIT and BSD-3-Clause, only in the optional `terminal` extra (real-terminal tests).
