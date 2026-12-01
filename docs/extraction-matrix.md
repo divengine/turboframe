@@ -1,6 +1,15 @@
 # Component extraction matrix
 
-Status: proposal, for review. The evidence is in the
+Status: stage 1 done. Extracted, with the module that holds each: rows 1 and 2 (`turboframe.process`), 3
+(`turboframe.testing`), 4 (`turboframe.text`), 5 (`turboframe.ui.compat`), 6 (`turboframe.ui.filter`), 7
+(`turboframe.search`), 8 (`turboframe.ui.themes`), 9 (`turboframe.ui.shadow`), 10 and 18
+(`turboframe.ui.windows`), 11 (`turboframe.ui.history`), 12 (`turboframe.ui.dialogs`), 13
+(`turboframe.ui.progress`), 14 (`turboframe.ui.desktop`), 15 (`turboframe.ui.app`), 16
+(`turboframe.ui.diffview`), 17 (`turboframe.git`), 19's domain (`turboframe.i18n`), 21 (`turboframe.ui.colors`),
+22 (`turboframe.lsp`), 29 (`turboframe.testing.terminal`), and the file marks (`turboframe.ui.icons`).
+Left for stage 2: 19's tooling, 20, 23 to 28. Rows 30 to 34 stay in the applications.
+
+The original proposal follows. The evidence is in the
 [comparative study](comparative-study.md). The source paths are relative to
 `src/divide/` (D) and `src/turbodoo/` (T), at the commits named there.
 
