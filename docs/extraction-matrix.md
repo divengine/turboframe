@@ -11,10 +11,10 @@ Extracted since v0.1.0, for v0.2.0: 19's tooling (`turboframe.i18n.Domain` and `
 `turboframe.i18n_tools`, extra `i18n`, and `turboframe.testing.i18n`), 20 (`turboframe.ui.findfiles`), 23
 (`turboframe.lsp.session`, extra `lsp`), 24 (`turboframe.ui.completion`), 25 (`turboframe.ui.explorer`, and
 its local menu, `turboframe.ui.localmenu`), 26 (`turboframe.watch`, extra `watch`), 27
-(`turboframe.ui.editor`, and `themes.treesitter_tokens`); the files of a project, opened, saved and listed
-(`turboframe.files`, from turbodoo's `services/files.py` and the listing shared by 20 and the palette). Stage
-1 is complete when 28 is extracted, or has a reason to stay in the applications. Rows 30 to 34 stay in the
-applications.
+(`turboframe.ui.editor`, and `themes.treesitter_tokens`), 28 (`turboframe.ui.git`, and its log window,
+`turboframe.ui.editor.LogWindow`); the files of a project, opened, saved and listed (`turboframe.files`, from
+turbodoo's `services/files.py` and the listing shared by 20 and the palette). Rows 30 to 34 stay in the
+applications. Stage 1's listed rows are all extracted.
 
 The original proposal follows. The evidence is in the
 [comparative study](comparative-study.md). The source paths are relative to

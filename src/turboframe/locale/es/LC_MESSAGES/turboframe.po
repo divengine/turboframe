@@ -11,9 +11,18 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid " (the newest)"
+msgstr " (los más recientes)"
+
+msgid " · no upstream"
+msgstr " · sin upstream"
+
 #, python-brace-format
 msgid "\"{query}\" in {mask}: {count} in {files}"
 msgstr "\"{query}\" en {mask}: {count} en {files}"
+
+msgid "(no differences in the text)"
+msgstr "(sin diferencias en el texto)"
 
 msgid "(nothing found)"
 msgstr "(no se encontró nada)"
@@ -39,8 +48,24 @@ msgstr ""
 "Una pantalla monocroma: blanco y grises sobre negro, nada dicho solo con "
 "el color."
 
+msgid "Abort the merge"
+msgstr "Cancelar la fusión"
+
+msgid "Abort the merge and go back to how the files were before it?"
+msgstr "¿Cancelar la fusión y volver a como estaban los archivos antes?"
+
+msgid "Abort the ~m~erge"
+msgstr "Ca~n~celar la fusión"
+
 msgid "Amber phosphor on dark amber glass, nothing told by hue."
 msgstr "Fósforo ámbar sobre cristal ámbar oscuro, nada dicho solo con el color."
+
+msgid "Apply it, ~k~eeping it"
+msgstr "Aplicarlo ~m~anteniéndolo"
+
+#, python-brace-format
+msgid "Author  {who} <{email}>"
+msgstr "Autor   {who} <{email}>"
 
 #, python-brace-format
 msgid "Bad regular expression: {exc}"
@@ -52,6 +77,16 @@ msgstr "Reemplazo incorrecto: {exc}"
 
 msgid "Binary file: not shown"
 msgstr "Archivo binario: no se muestra"
+
+#, python-brace-format
+msgid "Blame: {file}"
+msgstr "Autoría: {file}"
+
+msgid "Bl~a~me"
+msgstr "Au~t~oría (blame)"
+
+msgid "Branch"
+msgstr "Rama"
 
 msgid "Cancel"
 msgstr "Cancelar"
@@ -79,14 +114,59 @@ msgstr "No se puede renombrar: {exc}"
 msgid "Change ~a~ll"
 msgstr "Cambiar t~o~do"
 
+#, python-brace-format
+msgid "Changed on disk, not read again (they have unsaved changes): {files}"
+msgstr ""
+"Cambiados en disco, no se leen de nuevo (tienen cambios sin guardar): "
+"{files}"
+
+msgid "Changes"
+msgstr "Cambios"
+
+#, python-brace-format
+msgid "Changes back from {ref}"
+msgstr "Cambios recuperados de {ref}"
+
+msgid "Changes put aside: Git > Branches > Stashes brings them back"
+msgstr "Cambios guardados aparte: Git > Ramas > Stashes los recupera"
+
 msgid "Colors"
 msgstr "Colores"
 
 msgid "Colour ~d~epth (from the next start)"
 msgstr "Profun~d~idad de color (desde el próximo inicio)"
 
+msgid "Commit"
+msgstr "Commit"
+
+#, python-brace-format
+msgid "Commit  {oid}"
+msgstr "Commit  {oid}"
+
+#, python-brace-format
+msgid "Commit by {who}"
+msgstr "Commit de {who}"
+
+msgid "Commit the merge"
+msgstr "Commit de la fusión"
+
+#, python-brace-format
+msgid "Commit {oid}"
+msgstr "Commit {oid}"
+
+#, python-brace-format
+msgid "Committed: {summary}"
+msgstr "Commit hecho: {summary}"
+
 msgid "Completion is not available in this file."
 msgstr "No hay completado en este archivo."
+
+msgid "Conflicts"
+msgstr "Conflictos"
+
+#, python-brace-format
+msgid "Copied: {oid}"
+msgstr "Copiado: {oid}"
 
 msgid "Copy"
 msgstr "Copiar"
@@ -94,8 +174,27 @@ msgstr "Copiar"
 msgid "Cop~y~"
 msgstr "Cop~i~ar"
 
+msgid "Ctrl+K"
+msgstr "Ctrl+K"
+
+msgid "Current"
+msgstr "Actual"
+
+msgid "C~o~mmit"
+msgstr "C~o~mmit"
+
+msgid "C~o~mmit..."
+msgstr "C~o~mmit..."
+
 msgid "C~u~t"
 msgstr "C~o~rtar"
+
+msgid "Date"
+msgstr "Fecha"
+
+#, python-brace-format
+msgid "Date  {when}"
+msgstr "Fecha  {when}"
 
 msgid "Deep grays, light text and a blue accent, high contrast."
 msgstr "Grises profundos, texto claro y un acento azul, alto contraste."
@@ -105,6 +204,13 @@ msgstr "Supr"
 
 msgid "Delete"
 msgstr "Eliminar"
+
+msgid "Delete branch"
+msgstr "Borrar rama"
+
+#, python-brace-format
+msgid "Delete the branch {branch}?"
+msgstr "¿Borrar la rama {branch}?"
 
 #, python-brace-format
 msgid "Delete the folder {rel} and the {n} item in it?"
@@ -117,11 +223,19 @@ msgid "Delete the folder {rel}?"
 msgstr "¿Eliminar la carpeta {rel}?"
 
 #, python-brace-format
+msgid "Delete {file}? It is not in git: it cannot be brought back."
+msgstr "¿Borrar {file}? No está en git: no se podrá recuperar."
+
+#, python-brace-format
 msgid "Delete {rel}?"
 msgstr "¿Eliminar {rel}?"
 
 msgid "De~l~ete..."
 msgstr "~E~liminar..."
+
+#, python-brace-format
+msgid "Diff: {file}"
+msgstr "Diff: {file}"
 
 msgid "Direction"
 msgstr "Dirección"
@@ -129,17 +243,87 @@ msgstr "Dirección"
 msgid "Directory"
 msgstr "Carpeta"
 
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Drop the stash"
+msgstr "Borrar el stash"
+
+#, python-brace-format
+msgid "Drop {ref} ({message})? Its changes are lost."
+msgstr "¿Borrar {ref} ({message})? Sus cambios se pierden."
+
 msgid "Empty search text"
 msgstr "Texto de búsqueda vacío"
 
 msgid "Enter"
 msgstr "Enter"
 
+msgid "Enter brings its changes back (and drops it); Del drops it."
+msgstr "Enter recupera sus cambios (y lo borra); Supr lo borra."
+
 msgid "Enter go to the match"
 msgstr "Enter ir a la coincidencia"
 
+msgid "Enter its diff · Ctrl+R reload · Alt+F10 copy the hash"
+msgstr "Enter su diff · Ctrl+R recargar · Alt+F10 copiar el hash"
+
+msgid "Enter its diff · Ctrl+R reload · Alt+F10 new branch here, copy the hash"
+msgstr "Enter su diff · Ctrl+R recargar · Alt+F10 rama nueva aquí, copiar el hash"
+
 msgid "Enter new line ~n~umber"
 msgstr "~N~úmero de línea"
+
+msgid ""
+"Enter open the file there · N/P next/previous change · S side by side or "
+"unified · Alt+F3 close"
+msgstr ""
+"Enter abrir el archivo ahí · N/P cambio siguiente/anterior · S lado a "
+"lado o unificado · Alt+F3 cerrar"
+
+msgid "Enter switch to it · Del delete · Alt+F10 more"
+msgstr "Enter cambiar a ella · Supr borrar · Alt+F10 más"
+
+msgid "Enter switch to it · Ins new branch · Del delete · Alt+F10 more"
+msgstr "Enter cambiar a ella · Ins rama nueva · Supr borrar · Alt+F10 más"
+
+msgid ""
+"Enter switches to the branch under the bar; a remote one gets its local "
+"branch."
+msgstr "Enter cambia a la rama bajo la barra; una remota obtiene su rama local."
+
+msgid "Enter the commit of the line · Ctrl+F find · Alt+F3 close"
+msgstr "Enter el commit de la línea · Ctrl+F buscar · Alt+F3 cerrar"
+
+msgid "Exit code"
+msgstr "Código de salida"
+
+msgid "Failed"
+msgstr "Falló"
+
+msgid "Fetching from the remotes"
+msgstr "Fetch de los remotos"
+
+msgid "File h~i~story"
+msgstr "Historial del ~a~rchivo"
+
+msgid "Files changed since the last commit, not staged yet: Space stages them."
+msgstr ""
+"Archivos cambiados desde el último commit, aún sin preparar: Espacio los "
+"prepara."
+
+msgid ""
+"Files git could not merge by itself: edit them, then Space marks them "
+"solved."
+msgstr ""
+"Archivos que git no pudo fusionar solo: edítalos y luego Espacio los "
+"marca resueltos."
+
+msgid "Files git does not follow yet: Space stages them, Del deletes them."
+msgstr "Archivos que git aún no sigue: Espacio los prepara, Supr los borra."
+
+msgid "Files git does not follow yet: Space stages them."
+msgstr "Archivos que git aún no sigue: Espacio los prepara."
 
 msgid "Find"
 msgstr "Buscar"
@@ -159,6 +343,29 @@ msgstr "Buscando en archivos"
 msgid "Forwar~d~"
 msgstr "Hacia a~d~elante"
 
+msgid "From the current commit; it becomes the current branch"
+msgstr "Desde el commit actual; pasa a ser la rama actual"
+
+#, python-brace-format
+msgid "From {start}"
+msgstr "Desde {start}"
+
+msgid "Git"
+msgstr "Git"
+
+msgid "Git: branches"
+msgstr "Git: ramas"
+
+msgid "Git: changes"
+msgstr "Git: cambios"
+
+msgid "Git: history"
+msgstr "Git: historial"
+
+#, python-brace-format
+msgid "Git: history of {file}"
+msgstr "Git: historial de {file}"
+
 msgid "Go to Line Number"
 msgstr "Ir a la línea"
 
@@ -176,6 +383,35 @@ msgstr ""
 msgid "Invalid name."
 msgstr "Nombre no válido."
 
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Last commit"
+msgstr "Último commit"
+
+#, python-brace-format
+msgid "Local  {n}"
+msgstr "Locales  {n}"
+
+msgid "Merge"
+msgstr "Fusionar"
+
+#, python-brace-format
+msgid "Merge of {parents}"
+msgstr "Fusión de {parents}"
+
+#, python-brace-format
+msgid "Merge {branch} into {current}?"
+msgstr "¿Fusionar {branch} en {current}?"
+
+msgid "Merging: no conflicts left, Ctrl+K commits the merge"
+msgstr "Fusionando: no quedan conflictos, Ctrl+K hace el commit de la fusión"
+
+msgid "Merging: solve the conflicts (Space marks one solved), then Ctrl+K"
+msgstr ""
+"Fusionando: resuelve los conflictos (Espacio marca uno resuelto) y luego "
+"Ctrl+K"
+
 msgid "Move"
 msgstr "Mover"
 
@@ -185,6 +421,9 @@ msgstr "¿Mover {rel} a {folder}?"
 
 msgid "Nested folders are fine (a/b/c)"
 msgstr "Se admiten carpetas anidadas (a/b/c)"
+
+msgid "New branch"
+msgstr "Rama nueva"
 
 msgid "New file"
 msgstr "Archivo nuevo"
@@ -201,8 +440,17 @@ msgstr "~N~uevo archivo..."
 msgid "New ~n~ame"
 msgstr "~N~uevo nombre"
 
+msgid "No branch is checked out (detached HEAD): switch to a branch first."
+msgstr "No hay ninguna rama activa (HEAD separado): cambia antes a una rama."
+
 msgid "No changes in its text"
 msgstr "Sin cambios en su texto"
+
+msgid "No commits yet"
+msgstr "Aún no hay commits"
+
+msgid "No merge is halfway"
+msgstr "No hay ninguna fusión a medias"
 
 #, python-brace-format
 msgid "No such folder: {parent}"
@@ -211,20 +459,46 @@ msgstr "No existe la carpeta: {parent}"
 msgid "Not a line number"
 msgstr "No es un número de línea"
 
+msgid "Not committed yet · "
+msgstr "Aún sin commit · "
+
 #, python-brace-format
 msgid "Not watched for outside changes: {name} ({why}). Ctrl+R refreshes."
 msgstr "Sin vigilar los cambios hechos fuera: {name} ({why}). Ctrl+R actualiza."
+
+msgid "Nothing changed since the last commit"
+msgstr "Nada ha cambiado desde el último commit"
+
+msgid "Nothing changed: the working tree is the last commit."
+msgstr "Nada ha cambiado: los archivos son los del último commit."
 
 msgid "Nothing cut or copied: Ctrl+X or Ctrl+C on a file or a folder first"
 msgstr ""
 "Nada cortado ni copiado: primero Ctrl+X o Ctrl+C sobre un archivo o una "
 "carpeta"
 
+msgid ""
+"Nothing is staged: stage files (Space in Git > Changes) or tick Stage "
+"every change first."
+msgstr ""
+"No hay nada preparado: prepara archivos (Espacio en Git > Cambios) o "
+"marca Preparar todos los cambios antes."
+
+msgid "Nothing to put aside: nothing changed"
+msgstr "No hay nada que guardar aparte: nada ha cambiado"
+
+#, python-brace-format
+msgid "On {branch} now"
+msgstr "Ahora en {branch}"
+
 msgid "Only its mode changed"
 msgstr "Solo cambiaron sus permisos"
 
 msgid "Open"
 msgstr "Abrir"
+
+msgid "Open a file of the repository first"
+msgstr "Abre antes un archivo del repositorio"
 
 msgid "Open a folder first."
 msgstr "Abra primero una carpeta."
@@ -259,8 +533,26 @@ msgstr "Fósforo ~b~lanco"
 msgid "Press Esc to stop"
 msgstr "Pulsa Esc para detener"
 
+#, python-brace-format
+msgid "Pulling {branch}"
+msgstr "Pull de {branch}"
+
+#, python-brace-format
+msgid "Pushing {branch}"
+msgstr "Push de {branch}"
+
+msgid "P~u~sh"
+msgstr "Pu~s~h"
+
 msgid "Refre~s~h"
 msgstr "Ac~t~ualizar"
+
+#, python-brace-format
+msgid "Refs    {refs}"
+msgstr "Refs    {refs}"
+
+msgid "Remote branches are deleted on the remote (git push --delete)"
+msgstr "Las ramas remotas se borran en el remoto (git push --delete)"
 
 msgid "Rename"
 msgstr "Renombrar"
@@ -282,6 +574,42 @@ msgstr "Reemplazar"
 msgid "Replace this occurrence?"
 msgstr "¿Reemplazar esta coincidencia?"
 
+msgid "Repository"
+msgstr "Repositorio"
+
+msgid "Some files are in conflict: solve them first."
+msgstr "Hay archivos en conflicto: resuélvelos antes."
+
+msgid "Space"
+msgstr "Espacio"
+
+msgid ""
+"Space stage/unstage · Enter open · Ctrl+K commit · Tab the diff · Ctrl+R "
+"reload · Alt+F10 more"
+msgstr ""
+"Espacio preparar/quitar · Enter abrir · Ctrl+K commit · Tab el diff · "
+"Ctrl+R recargar · Alt+F10 más"
+
+msgid ""
+"Space stage/unstage · Enter open · Del discard · Ctrl+K commit · Tab the "
+"diff · Alt+F10 more"
+msgstr ""
+"Espacio preparar/quitar · Enter abrir · Supr descartar · Ctrl+K commit · "
+"Tab el diff · Alt+F10 más"
+
+msgid "Stage ~e~verything"
+msgstr "Preparar ~t~odo"
+
+msgid "Staged (the next commit)"
+msgstr "Preparados (el próximo commit)"
+
+msgid "Stash"
+msgstr "Stash"
+
+#, python-brace-format
+msgid "Stashes  {n}"
+msgstr "Stashes  {n}"
+
 msgid "Stopped"
 msgstr "Detenido"
 
@@ -292,16 +620,45 @@ msgstr "Deteniendo..."
 msgid "Subfolders are created too ({example})"
 msgstr "También se crean las subcarpetas ({example})"
 
+msgid "Success"
+msgstr "Correcto"
+
+msgid "S~t~ash the changes..."
+msgstr "~G~uardar los cambios aparte (stash)..."
+
+msgid "The changes go aside, the files go back to the last commit"
+msgstr "Los cambios se guardan aparte y los archivos vuelven al último commit"
+
 #, python-brace-format
 msgid "The colours could not be kept for the next start: {why}"
 msgstr "No se pudieron guardar los colores para el próximo inicio: {why}"
+
+msgid "The first line is the summary; a blank line, then the details."
+msgstr "La primera línea es el resumen; una línea en blanco y luego los detalles."
 
 #, python-brace-format
 msgid "The folder has more than {n} files: only the first {n} are searched"
 msgstr "La carpeta tiene más de {n} archivos: solo se buscan los primeros {n}"
 
+msgid ""
+"The open folder is not in a git repository (no .git in it or above it). "
+"In a terminal, git init makes one."
+msgstr ""
+"La carpeta abierta no está en un repositorio git (no hay .git en ella ni "
+"más arriba). En una terminal, git init crea uno."
+
 msgid "The open folder itself is not deleted from here."
 msgstr "La carpeta abierta no se elimina desde aquí."
+
+msgid "The repository has no commits yet: Git > Commit makes the first one."
+msgstr "El repositorio aún no tiene commits: Git > Commit hace el primero."
+
+msgid ""
+"The repository has no remote: add one in a terminal (git remote add "
+"origin <url>)."
+msgstr ""
+"El repositorio no tiene remoto: añade uno en una terminal (git remote add"
+" origin <url>)."
 
 msgid "The same amber phosphor on a black screen."
 msgstr "El mismo fósforo ámbar sobre una pantalla negra."
@@ -309,12 +666,28 @@ msgstr "El mismo fósforo ámbar sobre una pantalla negra."
 msgid "The same green phosphor on a black screen."
 msgstr "El mismo fósforo verde sobre una pantalla negra."
 
+msgid "This is the current branch: merge another one into it"
+msgstr "Es la rama actual: fusiona otra en ella"
+
+msgid "This is the current branch: switch to another one first"
+msgstr "Es la rama actual: cambia antes a otra"
+
+msgid "This line is not committed yet"
+msgstr "Esta línea aún no tiene commit"
+
 #, python-brace-format
 msgid "This terminal gets {shown} now."
 msgstr "Este terminal recibe ahora {shown}."
 
+#, python-brace-format
+msgid "Throw away the changes to {file}? They cannot be brought back."
+msgstr "¿Descartar los cambios de {file}? No se podrán recuperar."
+
 msgid "Time"
 msgstr "Tiempo"
+
+msgid "Tracking"
+msgstr "Seguimiento"
 
 msgid "Turbo C 2.01's: as Turbo Pascal, white-on-black menu hotkeys."
 msgstr ""
@@ -338,25 +711,64 @@ msgstr "Turbo ~P~ascal"
 msgid "Type a name."
 msgstr "Escribe un nombre."
 
+msgid "Unstage it first (Space): Del throws away what is not staged"
+msgstr ""
+"Quítalo antes de lo preparado (Espacio): Supr descarta lo que no está "
+"preparado"
+
+msgid "Untracked"
+msgstr "Sin seguimiento"
+
+msgid "Upstream"
+msgstr "Upstream"
+
 msgid "Use a folder inside the project."
 msgstr "Usa una carpeta dentro del proyecto."
 
 msgid "Use a name inside the project folder."
 msgstr "Usa un nombre dentro de la carpeta del proyecto."
 
+msgid "U~n~stage everything"
+msgstr "Q~u~itar todo lo preparado"
+
+msgid "What the next commit takes (Ctrl+K commits it). Space takes a file out."
+msgstr ""
+"Lo que llevará el próximo commit (Ctrl+K lo hace). Espacio quita un "
+"archivo."
+
 msgid "Working..."
 msgstr "Trabajando..."
+
+msgid "Write a message: what this commit does, in a line."
+msgstr "Escribe un mensaje: qué hace este commit, en una línea."
+
+#, python-brace-format
+msgid "[exit code {code}]"
+msgstr "[código de salida {code}]"
+
+msgid "[stopped]"
+msgstr "[detenido]"
 
 #, python-brace-format
 msgid "cannot start {command}: {exc}"
 msgstr "no se puede iniciar {command}: {exc}"
 
+#, python-brace-format
+msgid "detached at {oid}"
+msgstr "separado en {oid}"
+
 msgid "git blame failed"
 msgstr "git blame falló"
+
+msgid "git commit failed"
+msgstr "git commit falló"
 
 #, python-brace-format
 msgid "git could not start: {exc}"
 msgstr "git no pudo arrancar: {exc}"
+
+msgid "git merge failed"
+msgstr "git merge falló"
 
 msgid ""
 "git was not found: install it (https://git-scm.com) and start the "
@@ -369,12 +781,21 @@ msgstr ""
 msgid "git {command} failed"
 msgstr "git {command} falló"
 
+msgid "local"
+msgstr "local"
+
 #, python-brace-format
 msgid "more than {n} folders open"
 msgstr "más de {n} carpetas abiertas"
 
 msgid "no colours"
 msgstr "ningún color"
+
+msgid "not committed"
+msgstr "sin commit"
+
+msgid "remote"
+msgstr "remota"
 
 msgid "the project folder"
 msgstr "la carpeta del proyecto"
@@ -384,6 +805,45 @@ msgstr "color real"
 
 msgid "type to filter"
 msgstr "escribe para filtrar"
+
+msgid "yes"
+msgstr "sí"
+
+#, python-brace-format
+msgid "{branch} has commits that are in no other branch: delete it and lose them?"
+msgstr ""
+"{branch} tiene commits que no están en ninguna otra rama: ¿borrarla y "
+"perderlos?"
+
+#, python-brace-format
+msgid "{branch} has no upstream to pull from: push it first (it is set then)."
+msgstr ""
+"{branch} no tiene upstream del que hacer pull: haz push antes (así se "
+"establece)."
+
+#, python-brace-format
+msgid "{branch} merged into {current}"
+msgstr "{branch} fusionada en {current}"
+
+#, python-brace-format
+msgid "{file} is not in the repository"
+msgstr "{file} no está en el repositorio"
+
+#, python-brace-format
+msgid "{file} is not there (deleted)"
+msgstr "{file} no está (borrado)"
+
+#, python-brace-format
+msgid "{file}: no changes since the last commit"
+msgstr "{file}: sin cambios desde el último commit"
+
+#, python-brace-format
+msgid ""
+"{name} cannot be a branch name: no spaces or symbols such as .. : ? * [ "
+"^, and not starting with - or ."
+msgstr ""
+"{name} no puede ser nombre de rama: sin espacios ni símbolos como .. : ? "
+"* [ ^, y sin empezar por - ni ."
 
 #, python-brace-format
 msgid "{name} cannot be read: {reason}"
@@ -434,10 +894,50 @@ msgid "{name} was changed on disk by another program since it was opened"
 msgstr "Otro programa cambió {name} en el disco después de abrirlo"
 
 #, python-brace-format
+msgid "{n} branch"
+msgid_plural "{n} branches"
+msgstr[0] "{n} rama"
+msgstr[1] "{n} ramas"
+
+#, python-brace-format
+msgid "{n} changed"
+msgid_plural "{n} changed"
+msgstr[0] "{n} cambiado"
+msgstr[1] "{n} cambiados"
+
+#, python-brace-format
+msgid "{n} commit"
+msgid_plural "{n} commits"
+msgstr[0] "{n} commit"
+msgstr[1] "{n} commits"
+
+#, python-brace-format
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} archivo"
 msgstr[1] "{n} archivos"
+
+#, python-brace-format
+msgid "{n} file changed:"
+msgid_plural "{n} files changed:"
+msgstr[0] "{n} archivo cambiado:"
+msgstr[1] "{n} archivos cambiados:"
+
+#, python-brace-format
+msgid "{n} file in conflict: solve it, Space marks it solved, then commit"
+msgid_plural "{n} files in conflict: solve them, Space marks each solved, then commit"
+msgstr[0] ""
+"{n} archivo en conflicto: resuélvelo, Espacio lo marca resuelto y luego "
+"haz commit"
+msgstr[1] ""
+"{n} archivos en conflicto: resuélvelos, Espacio marca cada uno resuelto y"
+" luego haz commit"
+
+#, python-brace-format
+msgid "{n} file staged"
+msgid_plural "{n} files staged"
+msgstr[0] "{n} archivo preparado"
+msgstr[1] "{n} archivos preparados"
 
 #, python-brace-format
 msgid "{n} match"
@@ -458,6 +958,18 @@ msgstr[0] ""
 msgstr[1] ""
 "{n} ventanas abiertas tienen cambios sin guardar: solo quedarían en esas "
 "ventanas."
+
+#, python-brace-format
+msgid "{n} other change"
+msgid_plural "{n} other changes"
+msgstr[0] "{n} cambio más"
+msgstr[1] "{n} cambios más"
+
+#, python-brace-format
+msgid "{n} remote"
+msgid_plural "{n} remotes"
+msgstr[0] "{n} remoto"
+msgstr[1] "{n} remotos"
 
 #, python-brace-format
 msgid "{n} window with unsaved changes kept open"
@@ -512,11 +1024,23 @@ msgstr "~2~56 colores"
 msgid "~A~ll"
 msgstr "~T~odas"
 
+msgid "~A~mend the last commit (replace it)"
+msgstr "~E~nmendar el último commit (reemplazarlo)"
+
+msgid "~A~mend the last commit..."
+msgstr "~E~nmendar el último commit..."
+
 msgid "~A~utomatic (what the terminal says)"
 msgstr "~A~utomática (la que diga el terminal)"
 
 msgid "~B~ackward"
 msgstr "~H~acia atrás"
+
+msgid "~B~ranches"
+msgstr "~R~amas"
+
+msgid "~B~ring it back (and drop it)"
+msgstr "~R~ecuperarlo (y borrarlo)"
 
 msgid "~B~rowse..."
 msgstr "~E~xaminar..."
@@ -524,8 +1048,35 @@ msgstr "~E~xaminar..."
 msgid "~C~ase sensitive"
 msgstr "~M~ayúsculas y minúsculas"
 
+msgid "~C~hanges"
+msgstr "~C~ambios"
+
+msgid "~C~ommit..."
+msgstr "~C~ommit..."
+
+msgid "~C~opy the hash"
+msgstr "~C~opiar el hash"
+
+msgid "~D~elete"
+msgstr "~B~orrar"
+
+msgid "~D~iff of the commit"
+msgstr "~D~iff del commit"
+
+msgid "~D~iff of the file"
+msgstr "~D~iff del archivo"
+
+msgid "~D~iscard the changes"
+msgstr "~D~escartar los cambios"
+
+msgid "~D~rop it"
+msgstr "~B~orrarlo"
+
 msgid "~E~ntire scope"
 msgstr "Todo el te~x~to"
+
+msgid "~F~etch"
+msgstr "~F~etch"
 
 msgid "~F~iles"
 msgstr "A~r~chivos"
@@ -543,6 +1094,15 @@ msgstr "~F~ree Pascal"
 msgid "~F~rom cursor"
 msgstr "Desde el ~c~ursor"
 
+msgid "~H~istory"
+msgstr "~H~istorial"
+
+msgid "~M~erge into the current branch"
+msgstr "Fusionar en la ~r~ama actual"
+
+msgid "~M~essage"
+msgstr "~M~ensaje"
+
 msgid "~M~odern dark"
 msgstr "~M~oderno oscuro"
 
@@ -559,6 +1119,12 @@ msgstr "~N~ombre (. es la carpeta de abajo)"
 msgid "~N~ame (in {where}/)"
 msgstr "~N~ombre (en {where}/)"
 
+msgid "~N~ew branch here..."
+msgstr "~N~ueva rama aquí..."
+
+msgid "~N~ew branch..."
+msgstr "~N~ueva rama..."
+
 msgid "~N~ew text"
 msgstr "Texto ~n~uevo"
 
@@ -571,17 +1137,32 @@ msgstr "~O~K"
 msgid "~O~pen"
 msgstr "~A~brir"
 
+msgid "~O~pen the file"
+msgstr "~A~brir el archivo"
+
 msgid "~P~aste"
 msgstr "~P~egar"
 
 msgid "~P~rompt on replace"
 msgstr "Pre~g~untar al reemplazar"
 
+msgid "~P~ull"
+msgstr "Pu~l~l"
+
 msgid "~R~egular expression"
 msgstr "Expresión ~r~egular"
 
 msgid "~R~ename..."
 msgstr "~R~enombrar..."
+
+msgid "~S~tage / unstage"
+msgstr "~P~reparar / quitar"
+
+msgid "~S~tage every change first"
+msgstr "~P~reparar todos los cambios antes"
+
+msgid "~S~witch to it"
+msgstr "~C~ambiar a ella"
 
 msgid "~T~ext to find"
 msgstr "~T~exto a buscar"
@@ -594,6 +1175,9 @@ msgstr "~A~ la carpeta"
 
 msgid "~T~rue colour (24-bit)"
 msgstr "Color ~r~eal (24 bits)"
+
+msgid "~W~hat it is (optional)"
+msgstr "~Q~ué es (opcional)"
 
 msgid "~W~hole words only"
 msgstr "~P~alabras completas"

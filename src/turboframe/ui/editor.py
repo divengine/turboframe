@@ -10,6 +10,10 @@
 # (kind=OUTPUT) and offset marks, drawn like the diagnostics; untitled windows; the window's editor class an
 # attribute; the application's callbacks optional; TurboFrame's files, themes, completion and i18n; new
 # diagnostics or marks clear TextArea's line cache (its key does not know them: they showed late).
+# LogWindow adapted from divengine/divide, src/divide/ui/git.py (GitLogWindow), src/divide/ui/composer.py
+# (ComposerLogWindow) and src/divide/ui/webserver.py (ServerLogWindow), bdb5697d5c0a11f6ea02786bf2dd50faddd160d7;
+# and divengine/turbodoo, src/turbodoo/tui/git.py (GitLogWindow), 7de5bc78b56da688133e04ee2d4700bcc15afea1;
+# changes: one class for the four copies, an OutputWindow; the bound is LIMIT; set_lines() for a log kept elsewhere.
 """The editor: a Textual ``TextArea`` with syntax colours, in a Turbo Vision window.
 
 ``CodeEditor`` is a ``TextArea`` as a selectable Turbo Vision view: the
@@ -27,6 +31,8 @@ the stamp of the file on disk (``turboframe.files``), and its editor. It is
 *dirty* while the editor's text differs from the saved one; its bottom border
 shows ``* 12:5``. A window without a file is untitled (``NONAME01``).
 ``OutputWindow`` shows text read-only in Turbo Pascal's Output colours.
+``LogWindow`` is an Output window that follows a log: the last ``LIMIT``
+lines, the cursor at the end.
 
 Textual's tree-sitter grammars colour the languages it knows when
 ``textual[syntax]`` is installed; their capture names are TurboFrame's token
@@ -57,7 +63,7 @@ from turboframe.ui.windows import IndicatorFrame, TVWindow
 
 __all__ = ["EDITOR", "OUTPUT", "SELECTION", "MARGIN_MARKS", "COMPLETE_KEYS", "LANGUAGES", "theme_name",
            "editor_theme", "output_theme", "all_themes", "language_for", "CodeEditor", "EditorWindow",
-           "OutputWindow"]
+           "OutputWindow", "LogWindow"]
 
 LANGUAGES: dict[str, str | None] = {
     ".py": "python", ".xml": "xml", ".js": "javascript", ".css": "css", ".json": "json", ".md": "markdown",
@@ -754,3 +760,35 @@ class OutputWindow(TVWindow):
     def show(self, title: str, text: str) -> None:
         self.title = title
         self.view.load_text(text)
+
+
+class LogWindow(OutputWindow):
+    """What a program said, line by line (git, a package manager, a web server): read only, in the Output
+    window's colours, at most ``LIMIT`` lines (the oldest go), the cursor on the last one. ``add(line)`` appends
+    a line; ``set_lines(lines)`` replaces them all (a log kept elsewhere)."""
+
+    LIMIT = 2000
+
+    def __init__(self, title: str = "", number: int = 0) -> None:
+        super().__init__(title, number=number)
+        self.lines: list[str] = []
+
+    def on_mount(self) -> None:
+        super().on_mount()
+        self.call_after_refresh(self._show)
+
+    def add(self, line: str) -> None:
+        self.lines.append(line)
+        del self.lines[:-self.LIMIT]
+        self.call_after_refresh(self._show)
+
+    def set_lines(self, lines) -> None:
+        self.lines = list(lines)[-self.LIMIT:]
+        self.call_after_refresh(self._show)
+
+    def _show(self) -> None:
+        text = "\n".join(self.lines)
+        if text != self.view.text:
+            self.view.load_text(text)
+            last = len(self.lines) - 1
+            self.view.move_cursor((max(0, last), len(self.lines[last]) if self.lines else 0))  # the end: no bracket
