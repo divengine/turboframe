@@ -63,7 +63,7 @@ def test_non_ui_modules_import_no_ui_library():
     ui = {"textual", "textual_vision", "rich"}
     found = []
     core = ("process", "i18n", "i18n_tools", "search", "git", "lsp/__init__", "lsp/session", "files", "watch",
-            "config")
+            "config", "recent")
     for path in [ROOT / "src" / "turboframe" / f"{name}.py" for name in core]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []

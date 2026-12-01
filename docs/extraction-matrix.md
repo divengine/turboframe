@@ -5,21 +5,25 @@ Status: released in v0.1.0, with the module that holds each: rows 1 and 2 (`turb
 (`turboframe.search`), 8 (`turboframe.ui.themes`), 9 (`turboframe.ui.shadow`), 10 and 18
 (`turboframe.ui.windows`), 11 (`turboframe.ui.history`), 12 (`turboframe.ui.dialogs`), 13
 (`turboframe.ui.progress`), 14 (`turboframe.ui.desktop`), 15 (`turboframe.ui.app`), 16
-(`turboframe.ui.diffview`), 17 (`turboframe.git`), 19's domain (`turboframe.i18n`), 21 (`turboframe.ui.colors`),
-22 (`turboframe.lsp`), 29 (`turboframe.testing.terminal`), and the file marks (`turboframe.ui.icons`).
-Extracted since v0.1.0, for v0.2.0: 19's tooling (`turboframe.i18n.Domain` and `choose_language`,
-`turboframe.i18n_tools`, extra `i18n`, and `turboframe.testing.i18n`), 20 (`turboframe.ui.findfiles`), 23
-(`turboframe.lsp.session`, extra `lsp`), 24 (`turboframe.ui.completion`), 25 (`turboframe.ui.explorer`, and
-its local menu, `turboframe.ui.localmenu`), 26 (`turboframe.watch`, extra `watch`), 27
-(`turboframe.ui.editor`, and `themes.treesitter_tokens`), 28 (`turboframe.ui.git`, and its log window,
-`turboframe.ui.editor.LogWindow`); the files of a project, opened, saved and listed (`turboframe.files`, from
-turbodoo's `services/files.py` and the listing shared by 20 and the palette). Rows 30 to 34 stay in the
-applications. Also found by the second survey and extracted: the settings' JSON store (`turboframe.config`),
-the debugger's list windows (`turboframe.ui.debugwindows`), the log window (`ui.editor.LogWindow`), and
-`process.communicate`, `command_line`, `split_arguments`. Also from the third survey: the application flows
-both apps repeated, as mixins: the editors' open, save, save as, close and go to line
-(`turboframe.ui.editing`), Find, Replace and Search again (`turboframe.ui.searching`), and the language server
-in the editor (`turboframe.ui.lsp`). Stage 1's listed rows are all extracted.
+(`turboframe.ui.diffview`), 17 (`turboframe.git`), 19's domain (`turboframe.i18n`), 21
+(`turboframe.ui.colors`), 22 (`turboframe.lsp`), 29 (`turboframe.testing.terminal`), and the file marks
+(`turboframe.ui.icons`). Extracted since v0.1.0, for v0.2.0: 19's tooling (`turboframe.i18n.Domain` and
+`choose_language`, `turboframe.i18n_tools`, extra `i18n`, and `turboframe.testing.i18n`), 20
+(`turboframe.ui.findfiles`), 23 (`turboframe.lsp.session`, extra `lsp`), 24 (`turboframe.ui.completion`), 25
+(`turboframe.ui.explorer`, and its local menu, `turboframe.ui.localmenu`), 26 (`turboframe.watch`, extra
+`watch`), 27 (`turboframe.ui.editor`, and `themes.treesitter_tokens`), 28 (`turboframe.ui.git`, and its log
+window, `turboframe.ui.editor.LogWindow`); the files of a project, opened, saved and listed
+(`turboframe.files`, from turbodoo's `services/files.py` and the listing shared by 20 and the palette). Rows
+30 to 34 stay in the applications. Also found by the second survey and extracted: the settings' JSON store
+(`turboframe.config`), the debugger's list windows (`turboframe.ui.debugwindows`), the log window
+(`ui.editor.LogWindow`), and `process.communicate`, `command_line`, `split_arguments`. Also from the third
+survey: the application flows both apps repeated, as mixins: the editors' open, save, save as, close and go to
+line (`turboframe.ui.editing`), Find, Replace and Search again (`turboframe.ui.searching`), and the language
+server in the editor (`turboframe.ui.lsp`). Stage 1's listed rows are all extracted. Also extracted since, the
+last generic pieces of divide alone: Go to file and the command palette (`turboframe.ui.palette`), Options >
+Language (`turboframe.ui.language`), the recent folders and files over a store (`turboframe.recent`), and
+Textual's scroll bars drawn in whole cells (`turboframe.ui.compat.install_cell_scrollbars`, `DesktopApp`'s
+default).
 
 The original proposal follows. The evidence is in the
 [comparative study](comparative-study.md). The source paths are relative to

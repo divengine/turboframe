@@ -147,6 +147,9 @@ msgstr ""
 msgid "Colour ~d~epth (from the next start)"
 msgstr ""
 
+msgid "Commands"
+msgstr ""
+
 msgid "Commit"
 msgstr ""
 
@@ -381,6 +384,9 @@ msgstr ""
 msgid "Git: history of {file}"
 msgstr ""
 
+msgid "Go to File"
+msgstr ""
+
 msgid "Go to Line Number"
 msgstr ""
 
@@ -393,7 +399,13 @@ msgstr ""
 msgid "Ins new file · F7 folder · F2 rename · Del delete · Alt+F10 menu"
 msgstr ""
 
+msgid "Interface language"
+msgstr ""
+
 msgid "Invalid name."
+msgstr ""
+
+msgid "It applies from the next start."
 msgstr ""
 
 msgid "Kind"
@@ -467,7 +479,13 @@ msgstr ""
 msgid "No changes in its text"
 msgstr ""
 
+msgid "No command matches"
+msgstr ""
+
 msgid "No commits yet"
+msgstr ""
+
+msgid "No file matches"
 msgstr ""
 
 #, python-brace-format
@@ -695,6 +713,13 @@ msgstr ""
 msgid "The folder has more than {n} files: only the first {n} are searched"
 msgstr ""
 
+msgid "The language chosen applies the next time the application starts."
+msgstr ""
+
+#, python-brace-format
+msgid "The language could not be kept for the next start: {why}"
+msgstr ""
+
 msgid ""
 "The open folder is not in a git repository (no .git in it or above it). "
 "In a terminal, git init makes one."
@@ -753,6 +778,12 @@ msgid "Turbo ~C~"
 msgstr ""
 
 msgid "Turbo ~P~ascal"
+msgstr ""
+
+msgid "Type a command · delete the > for the files · Enter run · Esc close"
+msgstr ""
+
+msgid "Type a file name · > for the commands · Enter open · Esc close"
 msgstr ""
 
 msgid "Type a name."
@@ -1117,6 +1148,9 @@ msgstr ""
 msgid "~A~mend the last commit..."
 msgstr ""
 
+msgid "~A~utomatic (the system's)"
+msgstr ""
+
 msgid "~A~utomatic (what the terminal says)"
 msgstr ""
 
@@ -1185,6 +1219,9 @@ msgid "~F~rom cursor"
 msgstr ""
 
 msgid "~H~istory"
+msgstr ""
+
+msgid "~L~anguage"
 msgstr ""
 
 msgid "~M~erge into the current branch"

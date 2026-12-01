@@ -36,13 +36,14 @@ src/turboframe/
   git.py             git service: status, log, diffs, branches, remotes    stdlib
   files.py           open and save files safely, list a project's files     stdlib
   config.py          an application's settings in a JSON file (JsonStore)   stdlib
+  recent.py          the recent folders and files over a store (Recent)    stdlib
   watch.py           folders watched through the system (extra: watch)     watchdog
   lsp/
     __init__.py      LSP positions (UTF-16), snippets, hovers              stdlib
     session.py       a language server's session (extra: lsp)              pygls
   text.py            glyph policy: CP437, screen_text, check_glyphs        Rich
   ui/                everything that needs Textual and textual-vision
-    compat.py        terminal compatibility (Alt keys)
+    compat.py        terminal compatibility (Alt keys, whole-cell scroll bars)
     themes.py        palettes, colour roles ($tf-*), colour depth
     shadow.py        drop shadows (switchable)
     filter.py        filtered lists and trees
@@ -53,9 +54,11 @@ src/turboframe/
     dialogs.py       DialogScreen, MessageBox, FileDialog, Find, Go to line
     progress.py      the progress box, run_with_progress
     colors.py        Options > Colors (ColorsDialog, ColorsMixin)
+    language.py      Options > Language (LanguageDialog, LanguageMixin)
     icons.py         file marks
     diffview.py      DiffView
     findfiles.py     find in files: dialog, bounded search, results
+    palette.py       Go to file and the command palette (PaletteMixin)
     completion.py    the completion list and the signature box
     debugwindows.py  a debugger's list windows and call stack
     editor.py        CodeEditor, EditorWindow, OutputWindow, LogWindow, themes
