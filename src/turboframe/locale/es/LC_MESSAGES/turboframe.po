@@ -24,6 +24,12 @@ msgstr "\"{query}\" en {mask}: {count} en {files}"
 msgid "(no differences in the text)"
 msgstr "(sin diferencias en el texto)"
 
+msgid "(no problems in the open files)"
+msgstr "(ningún problema en los archivos abiertos)"
+
+msgid "(no references)"
+msgstr "(ninguna referencia)"
+
 msgid "(not running)"
 msgstr "(no se ejecuta)"
 
@@ -65,6 +71,10 @@ msgstr "Fósforo ámbar sobre cristal ámbar oscuro, nada dicho solo con el colo
 
 msgid "Apply it, ~k~eeping it"
 msgstr "Aplicarlo ~m~anteniéndolo"
+
+#, python-brace-format
+msgid "Asking {name}..."
+msgstr "Preguntando a {name}..."
 
 #, python-brace-format
 msgid "Author  {who} <{email}>"
@@ -271,6 +281,12 @@ msgstr "Enter recupera sus cambios (y lo borra); Supr lo borra."
 msgid "Enter go to the match"
 msgstr "Enter ir a la coincidencia"
 
+msgid "Enter go to the place · Alt+Left back"
+msgstr "Intro ir al lugar · Alt+Izquierda volver"
+
+msgid "Enter go to the problem"
+msgstr "Intro ir al problema"
+
 msgid "Enter its diff · Ctrl+R reload · Alt+F10 copy the hash"
 msgstr "Enter su diff · Ctrl+R recargar · Alt+F10 copiar el hash"
 
@@ -312,6 +328,9 @@ msgstr "Falló"
 
 msgid "Fetching from the remotes"
 msgstr "Fetch de los remotos"
+
+msgid "File changed on disk"
+msgstr "El archivo cambió en el disco"
 
 msgid "File h~i~story"
 msgstr "Historial del ~a~rchivo"
@@ -395,12 +414,22 @@ msgstr "Nombre no válido."
 msgid "Kind"
 msgstr "Tipo"
 
+msgid "Language server"
+msgstr "Servidor de lenguaje"
+
+#, python-brace-format
+msgid "Language server: {why}"
+msgstr "Servidor de lenguaje: {why}"
+
 msgid "Last commit"
 msgstr "Último commit"
 
 #, python-brace-format
 msgid "Local  {n}"
 msgstr "Locales  {n}"
+
+msgid "Looking for references..."
+msgstr "Buscando referencias..."
 
 msgid "Merge"
 msgstr "Fusionar"
@@ -458,8 +487,19 @@ msgstr "Sin cambios en su texto"
 msgid "No commits yet"
 msgstr "Aún no hay commits"
 
+#, python-brace-format
+msgid "No language server for {language}"
+msgstr "No hay servidor de lenguaje para {language}"
+
+#, python-brace-format
+msgid "No language server for {language}: install {names}"
+msgstr "No hay servidor de lenguaje para {language}: instala {names}"
+
 msgid "No merge is halfway"
 msgstr "No hay ninguna fusión a medias"
+
+msgid "No place to go back to"
+msgstr "No hay ningún lugar al que volver"
 
 #, python-brace-format
 msgid "No such folder: {parent}"
@@ -506,6 +546,9 @@ msgstr "Solo cambiaron sus permisos"
 msgid "Open"
 msgstr "Abrir"
 
+msgid "Open File"
+msgstr "Abrir archivo"
+
 msgid "Open a file of the repository first"
 msgstr "Abre antes un archivo del repositorio"
 
@@ -542,6 +585,9 @@ msgstr "Fósforo ~b~lanco"
 msgid "Press Esc to stop"
 msgstr "Pulsa Esc para detener"
 
+msgid "Problems"
+msgstr "Problemas"
+
 #, python-brace-format
 msgid "Pulling {branch}"
 msgstr "Pull de {branch}"
@@ -552,6 +598,9 @@ msgstr "Push de {branch}"
 
 msgid "P~u~sh"
 msgstr "Pu~s~h"
+
+msgid "References"
+msgstr "Referencias"
 
 msgid "Refre~s~h"
 msgstr "Ac~t~ualizar"
@@ -586,6 +635,26 @@ msgstr "¿Reemplazar esta coincidencia?"
 msgid "Repository"
 msgstr "Repositorio"
 
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Save As"
+msgstr "Guardar como"
+
+msgid "Save File As"
+msgstr "Guardar archivo como"
+
+#, python-brace-format
+msgid "Saved {name}"
+msgstr "{name} guardado"
+
+#, python-brace-format
+msgid "Search string not found: {text}"
+msgstr "No se encontró el texto buscado: {text}"
+
+msgid "Search wrapped around"
+msgstr "La búsqueda volvió al principio"
+
 msgid "Some files are in conflict: solve them first."
 msgstr "Hay archivos en conflicto: resuélvelos antes."
 
@@ -611,6 +680,10 @@ msgstr "Preparar ~t~odo"
 
 msgid "Staged (the next commit)"
 msgstr "Preparados (el próximo commit)"
+
+#, python-brace-format
+msgid "Starting {name}..."
+msgstr "Iniciando {name}..."
 
 msgid "Stash"
 msgstr "Stash"
@@ -720,6 +793,9 @@ msgstr "Turbo ~P~ascal"
 msgid "Type a name."
 msgstr "Escribe un nombre."
 
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
 msgid "Unstage it first (Space): Del throws away what is not staged"
 msgstr ""
 "Quítalo antes de lo preparado (Espacio): Supr descarta lo que no está "
@@ -790,6 +866,9 @@ msgstr ""
 msgid "git {command} failed"
 msgstr "git {command} falló"
 
+msgid "it did not start"
+msgstr "no se inició"
+
 msgid "local"
 msgstr "local"
 
@@ -808,6 +887,12 @@ msgstr "remota"
 
 msgid "the project folder"
 msgstr "la carpeta del proyecto"
+
+msgid "this"
+msgstr "esto"
+
+msgid "this file"
+msgstr "este archivo"
 
 msgid "true colour"
 msgstr "color real"
@@ -833,6 +918,10 @@ msgstr ""
 #, python-brace-format
 msgid "{branch} merged into {current}"
 msgstr "{branch} fusionada en {current}"
+
+#, python-brace-format
+msgid "{count} occurrences replaced"
+msgstr "{count} coincidencias reemplazadas"
 
 #, python-brace-format
 msgid "{file} is not in the repository"
@@ -879,6 +968,26 @@ msgid "{name} did not answer"
 msgstr "{name} no respondió"
 
 #, python-brace-format
+msgid "{name} did not answer in time"
+msgstr "{name} no respondió a tiempo"
+
+#, python-brace-format
+msgid "{name} does not know where this is defined"
+msgstr "{name} no sabe dónde está definido"
+
+#, python-brace-format
+msgid "{name} exists. Replace it?"
+msgstr "{name} ya existe. ¿Reemplazarlo?"
+
+#, python-brace-format
+msgid "{name} failed: {why}"
+msgstr "{name} falló: {why}"
+
+#, python-brace-format
+msgid "{name} has been modified. Save it?"
+msgstr "{name} ha cambiado. ¿Guardarlo?"
+
+#, python-brace-format
 msgid ""
 "{name} is not UTF-8 (byte {at}): not opened, so that saving cannot "
 "rewrite it"
@@ -891,12 +1000,36 @@ msgid "{name} is not a regular file"
 msgstr "{name} no es un archivo normal"
 
 #, python-brace-format
+msgid "{name} is open in another window"
+msgstr "{name} está abierto en otra ventana"
+
+#, python-brace-format
+msgid "{name} is ready"
+msgstr "{name} está listo"
+
+#, python-brace-format
+msgid "{name} is starting..."
+msgstr "{name} se está iniciando..."
+
+#, python-brace-format
 msgid "{name} is {size:,} bytes: larger than {limit:,}, not opened"
 msgstr "{name} tiene {size:,} bytes: más de {limit:,}, no se abre"
 
 #, python-brace-format
+msgid "{name} knows nothing about {this}"
+msgstr "{name} no sabe nada de {this}"
+
+#, python-brace-format
 msgid "{name} looks binary: not opened"
 msgstr "{name} parece binario: no se abre"
+
+#, python-brace-format
+msgid ""
+"{name} was changed by another program since it was opened.\n"
+"Overwrite it with the editor's text?"
+msgstr ""
+"{name} fue cambiado por otro programa después de abrirlo.\n"
+"¿Sobrescribirlo con el texto del editor?"
 
 #, python-brace-format
 msgid "{name} was changed on disk by another program since it was opened"
@@ -973,6 +1106,12 @@ msgid "{n} other change"
 msgid_plural "{n} other changes"
 msgstr[0] "{n} cambio más"
 msgstr[1] "{n} cambios más"
+
+#, python-brace-format
+msgid "{n} reference"
+msgid_plural "{n} references"
+msgstr[0] "{n} referencia"
+msgstr[1] "{n} referencias"
 
 #, python-brace-format
 msgid "{n} remote"
@@ -1053,6 +1192,9 @@ msgstr "~R~ecuperarlo (y borrarlo)"
 
 msgid "~B~rowse..."
 msgstr "~E~xaminar..."
+
+msgid "~C~ancel"
+msgstr "~C~ancelar"
 
 msgid "~C~ase sensitive"
 msgstr "~M~ayúsculas y minúsculas"
@@ -1149,6 +1291,9 @@ msgstr "~A~brir"
 msgid "~O~pen the file"
 msgstr "~A~brir el archivo"
 
+msgid "~O~verwrite"
+msgstr "~S~obrescribir"
+
 msgid "~P~aste"
 msgstr "~P~egar"
 
@@ -1163,6 +1308,9 @@ msgstr "Expresión ~r~egular"
 
 msgid "~R~ename..."
 msgstr "~R~enombrar..."
+
+msgid "~S~ave"
+msgstr "~G~uardar"
 
 msgid "~S~tage / unstage"
 msgstr "~P~reparar / quitar"

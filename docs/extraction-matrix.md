@@ -16,7 +16,10 @@ its local menu, `turboframe.ui.localmenu`), 26 (`turboframe.watch`, extra `watch
 turbodoo's `services/files.py` and the listing shared by 20 and the palette). Rows 30 to 34 stay in the
 applications. Also found by the second survey and extracted: the settings' JSON store (`turboframe.config`),
 the debugger's list windows (`turboframe.ui.debugwindows`), the log window (`ui.editor.LogWindow`), and
-`process.communicate`, `command_line`, `split_arguments`. Stage 1's listed rows are all extracted.
+`process.communicate`, `command_line`, `split_arguments`. Also from the third survey: the application flows
+both apps repeated, as mixins: the editors' open, save, save as, close and go to line
+(`turboframe.ui.editing`), Find, Replace and Search again (`turboframe.ui.searching`), and the language server
+in the editor (`turboframe.ui.lsp`). Stage 1's listed rows are all extracted.
 
 The original proposal follows. The evidence is in the
 [comparative study](comparative-study.md). The source paths are relative to
