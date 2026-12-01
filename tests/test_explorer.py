@@ -191,7 +191,12 @@ async def on_tree(pilot, app, path: Path) -> ExplorerTree:
     tree = app.tree
     tree.focus()
     await tree.reveal(path)
-    await wait_for(pilot, lambda: tree.selected_path == path and app.focused is tree, what=f"the bar on {path.name}")
+    try:
+        await wait_for(pilot, lambda: tree.selected_path == path and app.focused is tree,
+                       what=f"the bar on {path.name}")
+    except AssertionError as failed:
+        raise AssertionError(f"{failed}: bar on {tree.selected_path}, focus on {app.focused!r}, "
+                             f"top window {app.active_window()!r}") from None
     return tree
 
 
