@@ -58,7 +58,7 @@ jobs:
       - name: Install the wheel with its extras
         run: |
           cd dist && sha256sum -c SHA256SUMS && cd ..
-          python -m pip install "$(ls dist/*.whl)[dev,terminal,watch]"
+          python -m pip install "$(ls dist/*.whl)[dev,terminal,watch,lsp]"
       - name: The installed package is the one under test
         run: |
           cd "$RUNNER_TEMP"

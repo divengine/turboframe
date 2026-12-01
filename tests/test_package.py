@@ -62,7 +62,7 @@ def test_non_ui_modules_import_no_ui_library():
     tests."""
     ui = {"textual", "textual_vision", "rich"}
     found = []
-    core = ("process", "i18n", "search", "git", "lsp", "files", "watch")
+    core = ("process", "i18n", "search", "git", "lsp/__init__", "lsp/session", "files", "watch")
     for path in [ROOT / "src" / "turboframe" / f"{name}.py" for name in core]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []
@@ -74,6 +74,7 @@ def test_non_ui_modules_import_no_ui_library():
     assert found == []
 
 
+OPTIONAL = {"pygls", "lsprotocol"}  # the lsp extra (turboframe.lsp.session); watchdog is imported only when used
 MODULES = sorted(".".join(p.relative_to(ROOT / "src").with_suffix("").parts) for p in (ROOT / "src").rglob("*.py")
                  if p.name != "__init__.py")
 
@@ -82,7 +83,11 @@ def test_every_module_declares_its_public_names_and_has_them():
     import importlib
 
     for name in MODULES:
-        module = importlib.import_module(name)
+        try:
+            module = importlib.import_module(name)
+        except ModuleNotFoundError as missing:  # a module of an optional extra, without it installed
+            assert missing.name.split(".")[0] in OPTIONAL, missing
+            continue
         public = getattr(module, "__all__", None)
         assert public, f"{name}: no __all__"
         assert [n for n in public if not hasattr(module, n)] == [], name

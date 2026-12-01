@@ -18,11 +18,11 @@ from pathlib import Path
 
 MODULES = [
     "turboframe.process", "turboframe.files", "turboframe.watch", "turboframe.git", "turboframe.search",
-    "turboframe.lsp", "turboframe.text", "turboframe.i18n", "turboframe.ui.app", "turboframe.ui.desktop",
-    "turboframe.ui.windows", "turboframe.ui.filter", "turboframe.ui.findfiles", "turboframe.ui.dialogs",
-    "turboframe.ui.history", "turboframe.ui.progress", "turboframe.ui.themes", "turboframe.ui.colors",
-    "turboframe.ui.shadow", "turboframe.ui.icons", "turboframe.ui.diffview", "turboframe.ui.completion",
-    "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.terminal",
+    "turboframe.lsp", "turboframe.lsp.session", "turboframe.text", "turboframe.i18n", "turboframe.ui.app",
+    "turboframe.ui.desktop", "turboframe.ui.windows", "turboframe.ui.filter", "turboframe.ui.findfiles",
+    "turboframe.ui.dialogs", "turboframe.ui.history", "turboframe.ui.progress", "turboframe.ui.themes",
+    "turboframe.ui.colors", "turboframe.ui.shadow", "turboframe.ui.icons", "turboframe.ui.diffview",
+    "turboframe.ui.completion", "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.terminal",
 ]
 REPO = "https://github.com/divengine/turboframe/blob/main/src/"
 
@@ -162,6 +162,7 @@ SUMMARY = {
     "turboframe.git": "git through its machine formats: status, log, diffs, branches, remotes",
     "turboframe.search": "find and replace in plain text",
     "turboframe.lsp": "Language Server Protocol positions, snippets and hovers",
+    "turboframe.lsp.session": "a language server's session: start it, speak to it, end it",
     "turboframe.text": "the glyph policy: ASCII and CP437",
     "turboframe.i18n": "the framework's language",
     "turboframe.ui.app": "DesktopApp, the base of an application",

@@ -433,3 +433,11 @@ msgstr "Buscar en archivos se detuvo a los {n} segundos: acote los archivos o el
 #: src/turboframe/watch.py
 msgid "more than {n} folders open"
 msgstr "más de {n} carpetas abiertas"
+
+#: src/turboframe/lsp/session.py
+msgid "cannot start {command}: {exc}"
+msgstr "no se puede iniciar {command}: {exc}"
+
+#: src/turboframe/lsp/session.py
+msgid "{name} did not answer"
+msgstr "{name} no respondió"
