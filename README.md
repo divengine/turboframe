@@ -1,46 +1,94 @@
 # TurboFrame
 
-A Python microframework for building desktop-style terminal applications,
-inspired by Turbo Vision and built on
-[Textual](https://github.com/Textualize/textual) and
-[textual-vision](https://github.com/karellen/textual-vision).
+[![tests](https://github.com/divengine/turboframe/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/divengine/turboframe/actions/workflows/tests.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+[![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)](https://github.com/divengine/turboframe/wiki/Installation)
+[![Platforms: Linux | Windows](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows-informational)](https://github.com/divengine/turboframe/wiki/Platforms)
+[![Built on Textual](https://img.shields.io/badge/built%20on-Textual-5a4fcf)](https://github.com/Textualize/textual)
+[![Wiki](https://img.shields.io/badge/docs-wiki-success)](https://github.com/divengine/turboframe/wiki)
 
-**Status: pre-alpha.** Used by [divide](https://github.com/divengine/divide) and [turbodoo](https://github.com/divengine/turbodoo); components are
-extracted one at a time from proven applications. See [docs/](docs/README.md).
+**Desktop applications for the terminal, the Turbo Vision way, in Python.**
 
-TurboFrame gathers the infrastructure that terminal workbenches need: dialogs
-and their conventions, desktop and window management, progress boxes,
-themes, filters, histories, viewers, child process management and test
-utilities. It does this as small modules with public APIs that any
-application can use. It never depends on a particular application.
+TurboFrame is a Python framework for desktop-style terminal applications: overlapping numbered windows,
+drop-down menus, dialogs with shadows, a status line that always shows the next key, themes from Turbo
+Pascal's blue to green phosphor, and a progress box for long jobs. It is built on
+[Textual](https://github.com/Textualize/textual) and [textual-vision](https://github.com/karellen/textual-vision),
+and it runs anywhere there is a terminal: locally, over SSH, inside tmux.
 
-**Platforms:** Linux (Python 3.11, 3.12) and Windows (Python 3.12) are supported and tested; macOS is untested.
+![A TurboFrame desktop: windows, menus and a status line](https://raw.githubusercontent.com/wiki/divengine/turboframe/images/desktop.png)
 
-## Installation
+## What it gives you
 
-TurboFrame is distributed from GitHub only. It is not published on PyPI.
+- **A desktop application base** (`DesktopApp`): themes, shadows, menus, a status line with hints and a
+  spinner, numbered windows (Alt+1..9, F6), modal dialogs, and child processes that never outlive the app.
+- **Dialogs**: message boxes, File Open with folders and wildcards, Find and Replace, Go to line, input lines
+  with histories, Options > Colors.
+- **Windows and lists**: framed windows with Turbo Vision's scroll bars, lists and trees you filter by typing,
+  a locations window, a diff viewer (unified or side by side).
+- **Themes**: nine palettes, from Turbo Pascal and Turbo C to modern dark and the phosphor screens, with
+  colour roles your CSS and your code share, and a colour depth from 16 colours to true colour.
+- **Tasks**: a progress box with Esc to stop, a command runner that streams output and never waits on a
+  prompt, and a git service.
+- **Tests**: Pilot helpers and a pytest plugin that drives your application in a real terminal.
+
+![Windows, F6, Tile and a filtered list](https://raw.githubusercontent.com/wiki/divengine/turboframe/images/windows.gif)
+
+## Install
+
+TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, Linux or Windows.
 
 ```bash
-# a released version (none yet)
-pip install "turboframe @ git+https://github.com/divengine/turboframe@vX.Y.Z"
+pip install "turboframe @ git+https://github.com/divengine/turboframe@main"
+```
 
-# a specific commit
-pip install "turboframe @ git+https://github.com/divengine/turboframe@<commit-sha>"
+Pin a commit in your project for repeatable builds: see [Installation](https://github.com/divengine/turboframe/wiki/Installation).
 
-# local development
+## Hello, desktop
+
+```python
+from textual_vision.constants import Command
+from textual_vision.menus import Menu, MenuItem, SubMenu
+from textual_vision.status_line import StatusDef, StatusItem
+
+from turboframe.ui.app import DesktopApp
+
+
+class Hello(DesktopApp):
+    def init_menu_bar(self):
+        return Menu([SubMenu("~F~ile", MenuItem("E~x~it", Command.QUIT, "Alt+X"))])
+
+    def init_status_line(self):
+        return [StatusDef(0, 0xFFFF, [StatusItem("~Alt+X~ Exit", "alt+x", Command.QUIT)])]
+
+
+Hello().run()
+```
+
+Then follow the tutorial, from this to a desktop with windows, dialogs, themes and tasks:
+[Your First Application](https://github.com/divengine/turboframe/wiki/Your-First-Application). Its five steps
+are in [examples/tutorial](examples/tutorial), and every one is tested.
+
+## Documentation
+
+- [The wiki](https://github.com/divengine/turboframe/wiki): installation, the tutorial, a guide to each
+  component, the API reference, testing, packaging, platforms and troubleshooting.
+- [docs/](docs/README.md): the design: architecture, layer rules, licensing, the extraction matrix.
+
+## Develop TurboFrame
+
+```bash
 git clone https://github.com/divengine/turboframe
 cd turboframe
 python -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-.venv/bin/pytest
+.venv/bin/pip install -e ".[dev,terminal]"
+.venv/bin/pytest                      # unit and component tests
+.venv/bin/pytest acceptance/terminal  # in a real terminal
 ```
 
-Python 3.11 or later.
-
-A minimal desktop (themes, shadows, menus, a filtered list of places):
-`python examples/desktop.py [theme]`.
+TurboFrame's components come from two applications that use it,
+[divide](https://github.com/divengine/divide) and [turbodoo](https://github.com/divengine/turbodoo). It is
+pre-alpha: the API may still change before the first release.
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE) and
-[docs/licensing.md](docs/licensing.md).
+GPL-3.0-or-later. See [LICENSE](LICENSE) and [docs/licensing.md](docs/licensing.md).

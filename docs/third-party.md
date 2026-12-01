@@ -44,6 +44,7 @@ Neither repository names a copyright holder, so none is stated here.
 | `tests/test_dialogs.py` | divide `tests/test_history.py` and `tests/test_search.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | The dialogs run on a bare desktop instead of through divide's editor. |
 | `tests/test_diffview.py` | divide `tests/test_diffview.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | The store and the colours given; `highlight_spans` on a stand-in editor. |
 | `tests/test_progress.py` | divide `tests/test_progress.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | A bare desktop; Esc, an error, a success closing by itself, Spanish. |
+| `tools/wiki_media.py` | divide `tools/wiki_shots.py` (rasterise, the SVG fixes) and `tools/screencast.py` (the recorder, the captions, the GIF palette) | `44f714b131395d3528155268cfb4ebc6fb877e01` | One tool for both; it drives the tutorial and the example. |
 
 ## Dependencies (not copied)
 

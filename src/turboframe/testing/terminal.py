@@ -10,11 +10,11 @@ An application's ``acceptance/conftest.py`` says::
 
     pytest_plugins = ["turboframe.testing.terminal"]
 
-and its ``pyproject.toml`` names its variables' prefix (``DIVIDE`` gives
-``DIVIDE_ACCEPTANCE_RUN``, ``DIVIDE_ACCEPTANCE_ARTIFACTS``...)::
+and its ``pyproject.toml`` names its variables' prefix (``MYAPP`` gives
+``MYAPP_ACCEPTANCE_RUN``, ``MYAPP_ACCEPTANCE_ARTIFACTS``...)::
 
     [tool.pytest.ini_options]
-    turboframe_acceptance_prefix = "DIVIDE"
+    turboframe_acceptance_prefix = "MYAPP"
 
 It needs ``tui-test`` and ``psutil`` (``pip install "turboframe[terminal]"``).
 
@@ -57,7 +57,7 @@ COLS, ROWS = 120, 34
 
 
 def pytest_addoption(parser) -> None:
-    parser.addini("turboframe_acceptance_prefix", "the prefix of the acceptance tests' variables (DIVIDE...)",
+    parser.addini("turboframe_acceptance_prefix", "the prefix of the acceptance tests' variables (MYAPP gives MYAPP_ACCEPTANCE_RUN...)",
                   default="TURBOFRAME")
 
 
