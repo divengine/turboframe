@@ -79,7 +79,7 @@ class Desk(DesktopApp):
 
 def source(tmp_path: Path, name: str, text: str):
     path = tmp_path / name
-    path.write_text(text, encoding="utf-8")
+    path.write_bytes(text.encode("utf-8"))  # as given: no \r\n on Windows, so offsets into ``text`` hold
     return read_source(path)
 
 
@@ -225,10 +225,13 @@ async def test_go_to_selects_and_reveals_with_the_line_in_the_middle(tmp_path):
         window.zoom()
         editor = window.editor
         editor.go_to(150, 20, len("target"))
-        await wait_for(pilot, lambda: editor.scroll_y > 100 and editor.scroll_x == 0, what="the scroll")
+
+        def centred() -> bool:  # the line in the middle, the line's start in view
+            height = editor.scrollable_content_region.height
+            return editor.scroll_x == 0 and abs((150 - editor.scroll_y) - height // 2) <= 1
+
+        await wait_for(pilot, centred, what="the line in the middle")
         assert editor.selected_text == "target"
-        height = editor.scrollable_content_region.height
-        assert abs((150 - editor.scroll_y) - height // 2) <= 1
 
 
 async def test_completion_through_the_application(tmp_path):
