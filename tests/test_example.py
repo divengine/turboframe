@@ -10,11 +10,12 @@ from textual_vision.events import CommandMessage
 from textual_vision.menus import MenuBox
 
 from turboframe.ui import history, themes
+from turboframe.ui.colors import ColorsDialog
 from turboframe.ui.dialogs import GotoLineDialog
 from turboframe.ui.windows import LocationsWindow
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
-from desktop import CM_GOTO, CM_THEME, THEME_NAMES, Desktop  # noqa: E402
+from desktop import CM_COLORS, CM_GOTO, CM_THEME, THEME_NAMES, Desktop  # noqa: E402
 
 
 async def wait_for(pilot, predicate, *, timeout: float = 10.0, what: str = "") -> None:
@@ -56,3 +57,17 @@ async def test_the_example_go_to_line_remembers():
         await pilot.press("4", "2", "enter")
         await wait_for(pilot, lambda: not app.screen.query(GotoLineDialog), what="OK")
         assert history.entries("line") == ["42"]
+
+
+async def test_the_example_colors_keeps_the_theme():
+    app = Desktop()
+    async with app.run_test(size=(100, 32)) as pilot:
+        app.post_message(CommandMessage(CM_COLORS))
+        await wait_for(pilot, lambda: app.screen.query(ColorsDialog), what="the dialog")
+        dialog = app.screen.query_one(ColorsDialog)
+        dialog.themes.focus()
+        await pilot.press("down")
+        await wait_for(pilot, lambda: app.theme != themes.DEFAULT, what="the preview")
+        await pilot.click("#ok")
+        await wait_for(pilot, lambda: "palette" in app.colors_store.load(), what="OK")
+        assert app.colors_store.load()["palette"] == app.theme == themes.current().name

@@ -273,3 +273,43 @@ msgstr "{verdict}: pulsa una tecla"
 #: src/turboframe/ui/progress.py
 msgid "Stopping..."
 msgstr "Deteniendo..."
+
+#: src/turboframe/ui/colors.py
+msgid "true colour"
+msgstr "color real"
+
+#: src/turboframe/ui/colors.py
+msgid "256 colours"
+msgstr "256 colores"
+
+#: src/turboframe/ui/colors.py
+msgid "16 colours"
+msgstr "16 colores"
+
+#: src/turboframe/ui/colors.py
+msgid "16 colours (Windows console)"
+msgstr "16 colores (consola de Windows)"
+
+#: src/turboframe/ui/colors.py
+msgid "no colours"
+msgstr "ningún color"
+
+#: src/turboframe/ui/colors.py
+msgid "Colors"
+msgstr "Colores"
+
+#: src/turboframe/ui/colors.py
+msgid "~T~heme"
+msgstr "~T~ema"
+
+#: src/turboframe/ui/colors.py
+msgid "Colour ~d~epth (from the next start)"
+msgstr "Profun~d~idad de color (desde el próximo inicio)"
+
+#: src/turboframe/ui/colors.py
+msgid "This terminal gets {shown} now."
+msgstr "Este terminal recibe ahora {shown}."
+
+#: src/turboframe/ui/colors.py
+msgid "The colours could not be kept for the next start: {why}"
+msgstr "No se pudieron guardar los colores para el próximo inicio: {why}"
