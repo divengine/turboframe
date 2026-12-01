@@ -57,6 +57,8 @@ src/turboframe/
     findfiles.py     find in files: dialog, bounded search, results
     completion.py    the completion list and the signature box
     editor.py        CodeEditor, EditorWindow, OutputWindow, editor themes
+    localmenu.py     LocalMenu: Alt+F10 / right-click menu at a screen place
+    explorer.py      ExplorerTree, ExplorerWindow, ExplorerMixin (file ops)
   testing/           pytest helpers (wait_for, isolated_config), catalogue
                      checks (i18n.py), and the real-terminal plugin
                      (terminal.py, extra: terminal)
