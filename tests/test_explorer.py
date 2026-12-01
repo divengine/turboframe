@@ -18,6 +18,7 @@ import importlib.util
 import os
 import re
 import shutil
+import sys
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -906,6 +907,14 @@ async def test_a_batch_gathered_before_the_folders_changed_still_counts(tmp_path
 
 
 # ---------------------------------------------------------------- outside changes (watchdog)
+# The real watcher on a loaded Windows CI machine: notifications take longer there.
+WATCH_WAIT = 30.0 if sys.platform == "win32" else 10.0
+
+
+async def watch_wait(pilot, predicate, *, what: str = "") -> None:
+    await wait_for(pilot, predicate, timeout=WATCH_WAIT, what=what)
+
+
 @pytest.fixture
 def watched(tmp_path):
     root = tmp_path / "p"
@@ -917,22 +926,22 @@ def watched(tmp_path):
 
 async def watching(pilot, app) -> ExplorerTree:
     tree = await ready(pilot, app)
-    await wait_for(pilot, lambda: tree.watcher is not None and tree.watcher.folders, what="the folder watched")
+    await watch_wait(pilot, lambda: tree.watcher is not None and tree.watcher.folders, what="the folder watched")
     # the system's watch is in place once a change made now is heard (it may take a moment on a loaded machine)
     probe = Path(tree.path) / "probe.txt"
     probe.write_text("", encoding="utf-8")
-    await wait_for(pilot, lambda: "probe.txt" in names(tree.root), what="the watch in place")
+    await watch_wait(pilot, lambda: "probe.txt" in names(tree.root), what="the watch in place")
     probe.unlink()
-    await wait_for(pilot, lambda: "probe.txt" not in names(tree.root) and names(tree.root), what="the probe gone")
+    await watch_wait(pilot, lambda: "probe.txt" not in names(tree.root) and names(tree.root), what="the probe gone")
     async with tree.lock:  # (a reload at work has ended)
         pass
     return tree
 
 
 async def opened(pilot, tree, folder: Path):
-    await wait_for(pilot, lambda: tree._node_for(folder) is not None, what=f"{folder.name} in the tree")
+    await watch_wait(pilot, lambda: tree._node_for(folder) is not None, what=f"{folder.name} in the tree")
     tree._node_for(folder).expand()
-    await wait_for(pilot, lambda: tree._node_for(folder) is not None and tree._node_for(folder).data.loaded
+    await watch_wait(pilot, lambda: tree._node_for(folder) is not None and tree._node_for(folder).data.loaded
                    and folder in tree.watcher.folders, what=f"{folder.name} open")
     return tree._node_for(folder)
 
@@ -942,20 +951,20 @@ async def test_outside_changes_appear_and_moves_show_on_both_sides(watched):
     app = Desk(watched)
     async with app.run_test(size=(100, 30)) as pilot:
         t = await watching(pilot, app)
-        await wait_for(pilot, lambda: t.watcher.folders == {watched}, what="the folder watched")
+        await watch_wait(pilot, lambda: t.watcher.folders == {watched}, what="the folder watched")
         await opened(pilot, t, watched / "a")
         await opened(pilot, t, watched / "b")
         (watched / "made.txt").write_text("", encoding="utf-8")
         (watched / "newdir").mkdir()
-        await wait_for(pilot, lambda: {"made.txt", "newdir"} <= set(names(t.root)), what="the creations")
+        await watch_wait(pilot, lambda: {"made.txt", "newdir"} <= set(names(t.root)), what="the creations")
         os.replace(watched / "a" / "x.txt", watched / "b" / "x.txt")
-        await wait_for(pilot, lambda: "x.txt" not in names(t._node_for(watched / "a"))
+        await watch_wait(pilot, lambda: "x.txt" not in names(t._node_for(watched / "a"))
                        and "x.txt" in names(t._node_for(watched / "b")), what="the move on both sides")
         (watched / "made.txt").rename(watched / "renamed.txt")
-        await wait_for(pilot, lambda: "renamed.txt" in names(t.root) and "made.txt" not in names(t.root),
+        await watch_wait(pilot, lambda: "renamed.txt" in names(t.root) and "made.txt" not in names(t.root),
                        what="the rename")
         shutil.rmtree(watched / "newdir")
-        await wait_for(pilot, lambda: "newdir" not in names(t.root), what="the deletion")
+        await watch_wait(pilot, lambda: "newdir" not in names(t.root), what="the deletion")
 
 
 @needs_watchdog
@@ -967,11 +976,11 @@ async def test_the_tree_keeps_its_place(watched):
         t = await watching(pilot, app)
         await opened(pilot, t, watched / "a")
         t.move_cursor(t._node_for(watched / "file30.txt"))
-        await wait_for(pilot, lambda: t.scroll_offset.y > 0, what="the scroll")
+        await watch_wait(pilot, lambda: t.scroll_offset.y > 0, what="the scroll")
         await pilot.pause(0.2)
         y, line = t.scroll_offset.y, t.cursor_line
         (watched / "file99.txt").write_text("", encoding="utf-8")  # below: nothing should move
-        await wait_for(pilot, lambda: "file99.txt" in names(t.root), what="the new file")
+        await watch_wait(pilot, lambda: "file99.txt" in names(t.root), what="the new file")
         await pilot.pause(0.2)
         assert t.selected_path == watched / "file30.txt" and t.cursor_line == line and t.scroll_offset.y == y
         assert t._node_for(watched / "a").is_expanded  # what was open stays open
@@ -984,10 +993,10 @@ async def test_watches_follow_folding_and_closed_folders_load_fresh(watched):
         t = await watching(pilot, app)
         a = await opened(pilot, t, watched / "a")
         a.collapse()
-        await wait_for(pilot, lambda: t.watcher.folders == {watched}, what="the closed folder unwatched")
+        await watch_wait(pilot, lambda: t.watcher.folders == {watched}, what="the closed folder unwatched")
         (watched / "a" / "while-closed.txt").write_text("", encoding="utf-8")
         await opened(pilot, t, watched / "a")
-        await wait_for(pilot, lambda: "while-closed.txt" in names(t._node_for(watched / "a")),
+        await watch_wait(pilot, lambda: "while-closed.txt" in names(t._node_for(watched / "a")),
                        what="read again when it opened")
 
 
@@ -1003,8 +1012,8 @@ async def test_a_deleted_open_folder_and_the_editors_are_left_alone(watched):
         editor.insert("unsaved ")
         x.write_text("changed outside", encoding="utf-8")
         shutil.rmtree(watched / "a" / "deep")
-        await wait_for(pilot, lambda: "deep" not in names(t._node_for(watched / "a")), what="the deleted folder gone")
-        await wait_for(pilot, lambda: watched / "a" / "deep" not in t.watcher.folders, what="its watch dropped")
+        await watch_wait(pilot, lambda: "deep" not in names(t._node_for(watched / "a")), what="the deleted folder gone")
+        await watch_wait(pilot, lambda: watched / "a" / "deep" not in t.watcher.folders, what="its watch dropped")
         assert editor.text == "unsaved x"  # the editor is never reloaded from the disk
 
 
@@ -1015,7 +1024,7 @@ async def test_closing_the_window_stops_the_watcher(watched):
         t = await watching(pilot, app)
         watcher = t.watcher
         app.explorer_window().close()
-        await wait_for(pilot, lambda: watcher.stopped and t.watcher is None, what="the watcher stopped")
+        await watch_wait(pilot, lambda: watcher.stopped and t.watcher is None, what="the watcher stopped")
 
 
 async def test_ctrl_r_still_refreshes_without_a_watcher(watched):
@@ -1027,7 +1036,7 @@ async def test_ctrl_r_still_refreshes_without_a_watcher(watched):
         await pilot.pause(0.3)
         assert "manual.txt" not in names(t.root)
         await pilot.press("ctrl+r")
-        await wait_for(pilot, lambda: "manual.txt" in names(t.root), what="Ctrl+R's refresh")
+        await watch_wait(pilot, lambda: "manual.txt" in names(t.root), what="Ctrl+R's refresh")
         assert app.done == ["refresh"]
 
 
@@ -1037,9 +1046,9 @@ async def test_a_filter_survives_outside_changes(watched):
     async with app.run_test(size=(100, 30)) as pilot:
         t = await watching(pilot, app)
         await pilot.press(*"txt")
-        await wait_for(pilot, lambda: t.filter_text == "txt", what="the filter")
+        await watch_wait(pilot, lambda: t.filter_text == "txt", what="the filter")
         (watched / "other.txt").write_text("", encoding="utf-8")
-        await wait_for(pilot, lambda: "other.txt" in names(t.root), what="the new file under the filter")
+        await watch_wait(pilot, lambda: "other.txt" in names(t.root), what="the new file under the filter")
         assert t.filter_text == "txt"
 
 
@@ -1064,7 +1073,7 @@ async def test_a_folder_closed_or_reloaded_while_it_is_read(watched, monkeypatch
         # 1. the folder closes while its listing is read: nothing is reloaded, nothing fails
         (watched / "a" / "one.txt").write_text("", encoding="utf-8")
         refresh = asyncio.ensure_future(t._refresh_folders([watched / "a"]))
-        await wait_for(pilot, reading.is_set, what="the listing read")
+        await watch_wait(pilot, reading.is_set, what="the listing read")
         t._node_for(watched / "a").collapse()
         gate.set()
         await asyncio.wait_for(refresh, LIMIT)
@@ -1076,11 +1085,11 @@ async def test_a_folder_closed_or_reloaded_while_it_is_read(watched, monkeypatch
         await opened(pilot, t, watched / "a")
         (watched / "a" / "two.txt").write_text("", encoding="utf-8")
         refresh = asyncio.ensure_future(t._refresh_folders([watched / "a"]))
-        await wait_for(pilot, reading.is_set, what="the listing read")
+        await watch_wait(pilot, reading.is_set, what="the listing read")
         await t.reload_node(t._node_for(watched / "a"))  # the tree changes under the worker
         gate.set()
         await asyncio.wait_for(refresh, LIMIT)
-        await wait_for(pilot, lambda: "two.txt" in names(t._node_for(watched / "a")), what="the new file")
+        await watch_wait(pilot, lambda: "two.txt" in names(t._node_for(watched / "a")), what="the new file")
         shown = names(t._node_for(watched / "a"))
         assert shown.count("two.txt") == 1 and shown.count("one.txt") == 1
 
@@ -1096,13 +1105,13 @@ async def test_the_explorer_speaks_the_framework_language(tmp_path):
             tree = await on_tree(pilot, app, root / "page.tpl")
             assert tree.hint() == "Ins nuevo archivo · F7 carpeta · F2 renombrar · Supr eliminar · Alt+F10 menú"
             await pilot.press("delete")
-            await wait_for(pilot, lambda: dialog_ready(app), what="the question")
+            await watch_wait(pilot, lambda: dialog_ready(app), what="the question")
             assert message(app) == "¿Eliminar page.tpl?"
             await pilot.press("escape")
-            await wait_for(pilot, lambda: not isinstance(app.screen, DialogScreen), what="the answer")
+            await watch_wait(pilot, lambda: not isinstance(app.screen, DialogScreen), what="the answer")
             await on_tree(pilot, app, root / "parts")
             await pilot.press("delete")
-            await wait_for(pilot, lambda: dialog_ready(app), what="the question")
+            await watch_wait(pilot, lambda: dialog_ready(app), what="the question")
             assert message(app) == "¿Eliminar la carpeta parts y el 1 elemento que contiene?"
             assert local_menu(True).items[0].name == "~A~brir"
     finally:
