@@ -1128,3 +1128,20 @@ async def test_the_explorer_speaks_the_framework_language(tmp_path):
             assert local_menu(True).items[0].name == "~A~brir"
     finally:
         i18n.use("en")
+
+
+async def test_a_folder_opened_is_watched_even_when_the_update_ran_first(tmp_path):
+    """The watched set is asked for when a folder opens, and Textual marks the folder loaded only afterwards:
+    an update that runs in between leaves it out, and an empty folder is never populated to ask again."""
+    root = tmp_path / "p"
+    (root / "empty").mkdir(parents=True)
+    app = Desk(root, explorer=OutlineWindow)  # a stand-in watcher: the folders it is given
+    async with app.run_test(size=(100, 30)) as pilot:
+        tree = await ready(pilot, app)
+        node = tree._node_for(root / "empty")
+        assert node is not None and not node.data.loaded
+        node._expanded = True  # opened: Textual's handler has not queued it yet
+        tree.watcher.set_folders(tree.watched_folders())  # the expansion's update, run in between: not loaded
+        assert root / "empty" not in tree.watcher.folders
+        tree._add_to_load_queue(node)  # Textual's handler: loaded now
+        await wait_for(pilot, lambda: root / "empty" in tree.watcher.folders, what="the empty folder watched")

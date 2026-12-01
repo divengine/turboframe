@@ -631,6 +631,14 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
     def on_tree_node_collapsed(self, event) -> None:
         self.watch_update()
 
+    def _add_to_load_queue(self, node):
+        """A folder is read for the first time: it is marked loaded now, so the watched folders follow it. The
+        update the expansion asks for may run before this (a slow machine), and an empty folder is never
+        populated, so nothing else would add it: changes in it would go unseen."""
+        done = super()._add_to_load_queue(node)
+        self.watch_update()
+        return done
+
     async def _on_tree_node_expanded(self, event) -> None:
         data = event.node.data
         if (type(data) is DirEntry and data.loaded and self.watcher is not None
