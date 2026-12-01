@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Spanish translations for TurboFrame, adapted from divengine/divide's divide.po.
+# Spanish translations for TurboFrame, adapted from divengine/divide's
+# divide.po.
 msgid ""
 msgstr ""
 "Project-Id-Version: turboframe\n"
@@ -10,434 +11,370 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/turboframe/ui/filter.py
-msgid "type to filter"
-msgstr "escribe para filtrar"
+#, python-brace-format
+msgid "\"{query}\" in {mask}: {count} in {files}"
+msgstr "\"{query}\" en {mask}: {count} en {files}"
 
-#: src/turboframe/search.py
-msgid "Empty search text"
-msgstr "Texto de búsqueda vacío"
-
-#: src/turboframe/search.py
-msgid "Bad regular expression: {exc}"
-msgstr "Expresión regular incorrecta: {exc}"
-
-#: src/turboframe/search.py
-msgid "Bad replacement: {exc}"
-msgstr "Reemplazo incorrecto: {exc}"
-
-#: src/turboframe/ui/themes.py
-msgid "Turbo ~P~ascal"
-msgstr "Turbo ~P~ascal"
-
-#: src/turboframe/ui/themes.py
-msgid "Turbo Vision's colours: gray menus, blue windows, yellow text."
-msgstr "Los colores de Turbo Vision: menús grises, ventanas azules, texto amarillo."
-
-#: src/turboframe/ui/themes.py
-msgid "Turbo ~C~"
-msgstr "Turbo ~C~"
-
-#: src/turboframe/ui/themes.py
-msgid "Turbo C 2.01's: as Turbo Pascal, white-on-black menu hotkeys."
-msgstr "Los de Turbo C 2.01: como Turbo Pascal, con las teclas de los menús en blanco sobre negro."
-
-#: src/turboframe/ui/themes.py
-msgid "~F~ree Pascal"
-msgstr "~F~ree Pascal"
-
-#: src/turboframe/ui/themes.py
-msgid "Turbo Vision's layout in Windows Terminal's Campbell colours."
-msgstr "El diseño de Turbo Vision con los colores Campbell de Windows Terminal."
-
-#: src/turboframe/ui/themes.py
-msgid "~M~odern dark"
-msgstr "~M~oderno oscuro"
-
-#: src/turboframe/ui/themes.py
-msgid "Deep grays, light text and a blue accent, high contrast."
-msgstr "Grises profundos, texto claro y un acento azul, alto contraste."
-
-#: src/turboframe/ui/themes.py
-msgid "Phosphor ~W~hite"
-msgstr "Fósforo ~b~lanco"
-
-#: src/turboframe/ui/themes.py
-msgid "A monochrome screen: white and grays on black, nothing told by hue."
-msgstr "Una pantalla monocroma: blanco y grises sobre negro, nada dicho solo con el color."
-
-#: src/turboframe/ui/themes.py
-msgid "Phosphor ~G~reen"
-msgstr "Fósforo ~v~erde"
-
-#: src/turboframe/ui/themes.py
-msgid "Green phosphor on dark green glass, nothing told by hue."
-msgstr "Fósforo verde sobre cristal verde oscuro, nada dicho solo con el color."
-
-#: src/turboframe/ui/themes.py
-msgid "Phosphor Green ~B~lack"
-msgstr "Fósforo verde sobre ~n~egro"
-
-#: src/turboframe/ui/themes.py
-msgid "The same green phosphor on a black screen."
-msgstr "El mismo fósforo verde sobre una pantalla negra."
-
-#: src/turboframe/ui/themes.py
-msgid "Phosphor Ambe~r~"
-msgstr "Fósf~o~ro ámbar"
-
-#: src/turboframe/ui/themes.py
-msgid "Amber phosphor on dark amber glass, nothing told by hue."
-msgstr "Fósforo ámbar sobre cristal ámbar oscuro, nada dicho solo con el color."
-
-#: src/turboframe/ui/themes.py
-msgid "Phosphor Amber B~l~ack"
-msgstr "Fósforo ámbar sobre ne~g~ro"
-
-#: src/turboframe/ui/themes.py
-msgid "The same amber phosphor on a black screen."
-msgstr "El mismo fósforo ámbar sobre una pantalla negra."
-
-#: src/turboframe/ui/themes.py
-msgid "~A~utomatic (what the terminal says)"
-msgstr "~A~utomática (la que diga el terminal)"
-
-#: src/turboframe/ui/themes.py
-msgid "~T~rue colour (24-bit)"
-msgstr "Color ~r~eal (24 bits)"
-
-#: src/turboframe/ui/themes.py
-msgid "~2~56 colours"
-msgstr "~2~56 colores"
-
-#: src/turboframe/ui/themes.py
-msgid "~1~6 colours (ANSI)"
-msgstr "~1~6 colores (ANSI)"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Directory"
-msgstr "Carpeta"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Replace"
-msgstr "Reemplazar"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Replace this occurrence?"
-msgstr "¿Reemplazar esta coincidencia?"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~O~pen"
-msgstr "~A~brir"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~C~ase sensitive"
-msgstr "~M~ayúsculas y minúsculas"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~W~hole words only"
-msgstr "~P~alabras completas"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~R~egular expression"
-msgstr "Expresión ~r~egular"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~O~K"
-msgstr "~O~K"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~P~rompt on replace"
-msgstr "Pre~g~untar al reemplazar"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Forwar~d~"
-msgstr "Hacia a~d~elante"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~B~ackward"
-msgstr "~H~acia atrás"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~F~rom cursor"
-msgstr "Desde el ~c~ursor"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~E~ntire scope"
-msgstr "Todo el te~x~to"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~T~ext to find"
-msgstr "~T~exto a buscar"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~Y~es"
-msgstr "~S~í"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~N~o"
-msgstr "~N~o"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~A~ll"
-msgstr "~T~odas"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Cancel"
-msgstr "Cancelar"
-
-#: src/turboframe/ui/dialogs.py
-msgid "O~K~"
-msgstr "O~K~"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Go to Line Number"
-msgstr "Ir a la línea"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Enter new line ~n~umber"
-msgstr "~N~úmero de línea"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Find"
-msgstr "Buscar"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~N~ew text"
-msgstr "Texto ~n~uevo"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Not a line number"
-msgstr "No es un número de línea"
-
-#: src/turboframe/ui/dialogs.py
-msgid "No such folder: {parent}"
-msgstr "No existe la carpeta: {parent}"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Options"
-msgstr "Opciones"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Direction"
-msgstr "Dirección"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Origin"
-msgstr "Origen"
-
-#: src/turboframe/ui/dialogs.py
-msgid "Change ~a~ll"
-msgstr "Cambiar t~o~do"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~B~rowse..."
-msgstr "~E~xaminar..."
-
-#: src/turboframe/ui/dialogs.py
-msgid "~N~ame (. is the folder below)"
-msgstr "~N~ombre (. es la carpeta de abajo)"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~N~ame"
-msgstr "~N~ombre"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~F~olders"
-msgstr "~C~arpetas"
-
-#: src/turboframe/ui/dialogs.py
-msgid "~F~iles"
-msgstr "A~r~chivos"
-
-#: src/turboframe/ui/progress.py
-msgid "Time"
-msgstr "Tiempo"
-
-#: src/turboframe/ui/progress.py
-msgid "Press Esc to stop"
-msgstr "Pulsa Esc para detener"
-
-#: src/turboframe/ui/progress.py
-msgid "Working..."
-msgstr "Trabajando..."
-
-#: src/turboframe/ui/progress.py
-msgid "Stopped"
-msgstr "Detenido"
-
-#: src/turboframe/ui/progress.py
-msgid "{verdict}: press any key"
-msgstr "{verdict}: pulsa una tecla"
-
-#: src/turboframe/ui/progress.py
-msgid "Stopping..."
-msgstr "Deteniendo..."
-
-#: src/turboframe/ui/colors.py
-msgid "true colour"
-msgstr "color real"
-
-#: src/turboframe/ui/colors.py
-msgid "256 colours"
-msgstr "256 colores"
-
-#: src/turboframe/ui/colors.py
-msgid "16 colours"
-msgstr "16 colores"
-
-#: src/turboframe/ui/colors.py
-msgid "16 colours (Windows console)"
-msgstr "16 colores (consola de Windows)"
-
-#: src/turboframe/ui/colors.py
-msgid "no colours"
-msgstr "ningún color"
-
-#: src/turboframe/ui/colors.py
-msgid "Colors"
-msgstr "Colores"
-
-#: src/turboframe/ui/colors.py
-msgid "~T~heme"
-msgstr "~T~ema"
-
-#: src/turboframe/ui/colors.py
-msgid "Colour ~d~epth (from the next start)"
-msgstr "Profun~d~idad de color (desde el próximo inicio)"
-
-#: src/turboframe/ui/colors.py
-msgid "This terminal gets {shown} now."
-msgstr "Este terminal recibe ahora {shown}."
-
-#: src/turboframe/ui/colors.py
-msgid "The colours could not be kept for the next start: {why}"
-msgstr "No se pudieron guardar los colores para el próximo inicio: {why}"
-
-#: src/turboframe/git.py
-msgid "git was not found: install it (https://git-scm.com) and start the application again"
-msgstr "no se encontró git: instálalo (https://git-scm.com) y vuelve a abrir la aplicación"
-
-#: src/turboframe/git.py
-msgid "git blame failed"
-msgstr "git blame falló"
-
-#: src/turboframe/git.py
-msgid "... {count} more lines not shown"
-msgstr "... {count} líneas más sin mostrar"
-
-#: src/turboframe/git.py
-msgid "git could not start: {exc}"
-msgstr "git no pudo arrancar: {exc}"
-
-#: src/turboframe/git.py
-msgid "git {command} failed"
-msgstr "git {command} falló"
-
-#: src/turboframe/ui/diffview.py
-msgid "Binary file: not shown"
-msgstr "Archivo binario: no se muestra"
-
-#: src/turboframe/ui/diffview.py
-msgid "No changes in its text"
-msgstr "Sin cambios en su texto"
-
-#: src/turboframe/ui/diffview.py
-msgid "Renamed, its content unchanged"
-msgstr "Renombrado, con el mismo contenido"
-
-#: src/turboframe/ui/diffview.py
-msgid "Only its mode changed"
-msgstr "Solo cambiaron sus permisos"
-
-#: src/turboframe/files.py
-msgid "{name} is not a regular file"
-msgstr "{name} no es un archivo normal"
-
-#: src/turboframe/files.py
-msgid "{name} is {size:,} bytes: larger than {limit:,}, not opened"
-msgstr "{name} tiene {size:,} bytes: más de {limit:,}, no se abre"
-
-#: src/turboframe/files.py
-msgid "{name} cannot be read: {reason}"
-msgstr "{name} no se puede leer: {reason}"
-
-#: src/turboframe/files.py
-msgid "{name} looks binary: not opened"
-msgstr "{name} parece binario: no se abre"
-
-#: src/turboframe/files.py
-msgid "{name} is not UTF-8 (byte {at}): not opened, so that saving cannot rewrite it"
-msgstr "{name} no es UTF-8 (byte {at}): no se abre, para que guardarlo no pueda reescribirlo"
-
-#: src/turboframe/files.py
-msgid "{name} was changed on disk by another program since it was opened"
-msgstr "Otro programa cambió {name} en el disco después de abrirlo"
-
-#: src/turboframe/files.py
-msgid "{name} cannot be saved: {reason}"
-msgstr "{name} no se puede guardar: {reason}"
-
-#: src/turboframe/files.py
-msgid "{name} cannot be saved in {folder}: {reason}"
-msgstr "{name} no se puede guardar en {folder}: {reason}"
-
-#: src/turboframe/ui/findfiles.py
-msgid "Find in files"
-msgstr "Buscar en archivos"
-
-#: src/turboframe/ui/findfiles.py
-msgid "~F~iles ({masks})"
-msgstr "~A~rchivos ({masks})"
-
-#: src/turboframe/ui/findfiles.py
 msgid "(nothing found)"
 msgstr "(no se encontró nada)"
 
-#: src/turboframe/ui/findfiles.py
+#, python-brace-format
+msgid "... {count} more lines not shown"
+msgstr "... {count} líneas más sin mostrar"
+
+msgid "16 colours"
+msgstr "16 colores"
+
+msgid "16 colours (Windows console)"
+msgstr "16 colores (consola de Windows)"
+
+msgid "256 colours"
+msgstr "256 colores"
+
+msgid "A monochrome screen: white and grays on black, nothing told by hue."
+msgstr ""
+"Una pantalla monocroma: blanco y grises sobre negro, nada dicho solo con "
+"el color."
+
+msgid "Amber phosphor on dark amber glass, nothing told by hue."
+msgstr "Fósforo ámbar sobre cristal ámbar oscuro, nada dicho solo con el color."
+
+#, python-brace-format
+msgid "Bad regular expression: {exc}"
+msgstr "Expresión regular incorrecta: {exc}"
+
+#, python-brace-format
+msgid "Bad replacement: {exc}"
+msgstr "Reemplazo incorrecto: {exc}"
+
+msgid "Binary file: not shown"
+msgstr "Archivo binario: no se muestra"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Change ~a~ll"
+msgstr "Cambiar t~o~do"
+
+msgid "Colors"
+msgstr "Colores"
+
+msgid "Colour ~d~epth (from the next start)"
+msgstr "Profun~d~idad de color (desde el próximo inicio)"
+
+msgid "Deep grays, light text and a blue accent, high contrast."
+msgstr "Grises profundos, texto claro y un acento azul, alto contraste."
+
+msgid "Direction"
+msgstr "Dirección"
+
+msgid "Directory"
+msgstr "Carpeta"
+
+msgid "Empty search text"
+msgstr "Texto de búsqueda vacío"
+
 msgid "Enter go to the match"
 msgstr "Enter ir a la coincidencia"
 
-#: src/turboframe/ui/findfiles.py
-msgid "{n} match"
-msgid_plural "{n} matches"
-msgstr[0] "{n} coincidencia"
-msgstr[1] "{n} coincidencias"
+msgid "Enter new line ~n~umber"
+msgstr "~N~úmero de línea"
 
-#: src/turboframe/ui/findfiles.py
+msgid "Find"
+msgstr "Buscar"
+
+msgid "Find in files"
+msgstr "Buscar en archivos"
+
+#, python-brace-format
+msgid "Find in files stopped after {n} seconds: narrow the files or the text"
+msgstr ""
+"Buscar en archivos se detuvo a los {n} segundos: acote los archivos o el "
+"texto"
+
+msgid "Finding in files"
+msgstr "Buscando en archivos"
+
+msgid "Forwar~d~"
+msgstr "Hacia a~d~elante"
+
+msgid "Go to Line Number"
+msgstr "Ir a la línea"
+
+msgid "Green phosphor on dark green glass, nothing told by hue."
+msgstr "Fósforo verde sobre cristal verde oscuro, nada dicho solo con el color."
+
+msgid "No changes in its text"
+msgstr "Sin cambios en su texto"
+
+#, python-brace-format
+msgid "No such folder: {parent}"
+msgstr "No existe la carpeta: {parent}"
+
+msgid "Not a line number"
+msgstr "No es un número de línea"
+
+msgid "Only its mode changed"
+msgstr "Solo cambiaron sus permisos"
+
+msgid "Open a folder first."
+msgstr "Abra primero una carpeta."
+
+msgid "Options"
+msgstr "Opciones"
+
+msgid "Origin"
+msgstr "Origen"
+
+msgid "O~K~"
+msgstr "O~K~"
+
+msgid "Phosphor Amber B~l~ack"
+msgstr "Fósforo ámbar sobre ne~g~ro"
+
+msgid "Phosphor Ambe~r~"
+msgstr "Fósf~o~ro ámbar"
+
+msgid "Phosphor Green ~B~lack"
+msgstr "Fósforo verde sobre ~n~egro"
+
+msgid "Phosphor ~G~reen"
+msgstr "Fósforo ~v~erde"
+
+msgid "Phosphor ~W~hite"
+msgstr "Fósforo ~b~lanco"
+
+msgid "Press Esc to stop"
+msgstr "Pulsa Esc para detener"
+
+msgid "Renamed, its content unchanged"
+msgstr "Renombrado, con el mismo contenido"
+
+msgid "Replace"
+msgstr "Reemplazar"
+
+msgid "Replace this occurrence?"
+msgstr "¿Reemplazar esta coincidencia?"
+
+msgid "Stopped"
+msgstr "Detenido"
+
+msgid "Stopping..."
+msgstr "Deteniendo..."
+
+#, python-brace-format
+msgid "The colours could not be kept for the next start: {why}"
+msgstr "No se pudieron guardar los colores para el próximo inicio: {why}"
+
+#, python-brace-format
+msgid "The folder has more than {n} files: only the first {n} are searched"
+msgstr "La carpeta tiene más de {n} archivos: solo se buscan los primeros {n}"
+
+msgid "The same amber phosphor on a black screen."
+msgstr "El mismo fósforo ámbar sobre una pantalla negra."
+
+msgid "The same green phosphor on a black screen."
+msgstr "El mismo fósforo verde sobre una pantalla negra."
+
+#, python-brace-format
+msgid "This terminal gets {shown} now."
+msgstr "Este terminal recibe ahora {shown}."
+
+msgid "Time"
+msgstr "Tiempo"
+
+msgid "Turbo C 2.01's: as Turbo Pascal, white-on-black menu hotkeys."
+msgstr ""
+"Los de Turbo C 2.01: como Turbo Pascal, con las teclas de los menús en "
+"blanco sobre negro."
+
+msgid "Turbo Vision's colours: gray menus, blue windows, yellow text."
+msgstr ""
+"Los colores de Turbo Vision: menús grises, ventanas azules, texto "
+"amarillo."
+
+msgid "Turbo Vision's layout in Windows Terminal's Campbell colours."
+msgstr "El diseño de Turbo Vision con los colores Campbell de Windows Terminal."
+
+msgid "Turbo ~C~"
+msgstr "Turbo ~C~"
+
+msgid "Turbo ~P~ascal"
+msgstr "Turbo ~P~ascal"
+
+msgid "Working..."
+msgstr "Trabajando..."
+
+#, python-brace-format
+msgid "cannot start {command}: {exc}"
+msgstr "no se puede iniciar {command}: {exc}"
+
+msgid "git blame failed"
+msgstr "git blame falló"
+
+#, python-brace-format
+msgid "git could not start: {exc}"
+msgstr "git no pudo arrancar: {exc}"
+
+msgid ""
+"git was not found: install it (https://git-scm.com) and start the "
+"application again"
+msgstr ""
+"no se encontró git: instálalo (https://git-scm.com) y vuelve a abrir la "
+"aplicación"
+
+#, python-brace-format
+msgid "git {command} failed"
+msgstr "git {command} falló"
+
+#, python-brace-format
+msgid "more than {n} folders open"
+msgstr "más de {n} carpetas abiertas"
+
+msgid "no colours"
+msgstr "ningún color"
+
+msgid "true colour"
+msgstr "color real"
+
+msgid "type to filter"
+msgstr "escribe para filtrar"
+
+#, python-brace-format
+msgid "{name} cannot be read: {reason}"
+msgstr "{name} no se puede leer: {reason}"
+
+#, python-brace-format
+msgid "{name} cannot be saved in {folder}: {reason}"
+msgstr "{name} no se puede guardar en {folder}: {reason}"
+
+#, python-brace-format
+msgid "{name} cannot be saved: {reason}"
+msgstr "{name} no se puede guardar: {reason}"
+
+#, python-brace-format
+msgid "{name} did not answer"
+msgstr "{name} no respondió"
+
+#, python-brace-format
+msgid ""
+"{name} is not UTF-8 (byte {at}): not opened, so that saving cannot "
+"rewrite it"
+msgstr ""
+"{name} no es UTF-8 (byte {at}): no se abre, para que guardarlo no pueda "
+"reescribirlo"
+
+#, python-brace-format
+msgid "{name} is not a regular file"
+msgstr "{name} no es un archivo normal"
+
+#, python-brace-format
+msgid "{name} is {size:,} bytes: larger than {limit:,}, not opened"
+msgstr "{name} tiene {size:,} bytes: más de {limit:,}, no se abre"
+
+#, python-brace-format
+msgid "{name} looks binary: not opened"
+msgstr "{name} parece binario: no se abre"
+
+#, python-brace-format
+msgid "{name} was changed on disk by another program since it was opened"
+msgstr "Otro programa cambió {name} en el disco después de abrirlo"
+
+#, python-brace-format
 msgid "{n} file"
 msgid_plural "{n} files"
 msgstr[0] "{n} archivo"
 msgstr[1] "{n} archivos"
 
-#: src/turboframe/ui/findfiles.py
-msgid "\"{query}\" in {mask}: {count} in {files}"
-msgstr "\"{query}\" en {mask}: {count} en {files}"
+#, python-brace-format
+msgid "{n} match"
+msgid_plural "{n} matches"
+msgstr[0] "{n} coincidencia"
+msgstr[1] "{n} coincidencias"
 
-#: src/turboframe/ui/findfiles.py
-msgid "Open a folder first."
-msgstr "Abra primero una carpeta."
+#, python-brace-format
+msgid "{verdict}: press any key"
+msgstr "{verdict}: pulsa una tecla"
 
-#: src/turboframe/ui/findfiles.py
-msgid "Finding in files"
-msgstr "Buscando en archivos"
+msgid "~1~6 colours (ANSI)"
+msgstr "~1~6 colores (ANSI)"
 
-#: src/turboframe/ui/findfiles.py
-msgid "The folder has more than {n} files: only the first {n} are searched"
-msgstr "La carpeta tiene más de {n} archivos: solo se buscan los primeros {n}"
+msgid "~2~56 colours"
+msgstr "~2~56 colores"
 
-#: src/turboframe/ui/findfiles.py
-msgid "Find in files stopped after {n} seconds: narrow the files or the text"
-msgstr "Buscar en archivos se detuvo a los {n} segundos: acote los archivos o el texto"
+msgid "~A~ll"
+msgstr "~T~odas"
 
-#: src/turboframe/watch.py
-msgid "more than {n} folders open"
-msgstr "más de {n} carpetas abiertas"
+msgid "~A~utomatic (what the terminal says)"
+msgstr "~A~utomática (la que diga el terminal)"
 
-#: src/turboframe/lsp/session.py
-msgid "cannot start {command}: {exc}"
-msgstr "no se puede iniciar {command}: {exc}"
+msgid "~B~ackward"
+msgstr "~H~acia atrás"
 
-#: src/turboframe/lsp/session.py
-msgid "{name} did not answer"
-msgstr "{name} no respondió"
+msgid "~B~rowse..."
+msgstr "~E~xaminar..."
+
+msgid "~C~ase sensitive"
+msgstr "~M~ayúsculas y minúsculas"
+
+msgid "~E~ntire scope"
+msgstr "Todo el te~x~to"
+
+msgid "~F~iles"
+msgstr "A~r~chivos"
+
+#, python-brace-format
+msgid "~F~iles ({masks})"
+msgstr "~A~rchivos ({masks})"
+
+msgid "~F~olders"
+msgstr "~C~arpetas"
+
+msgid "~F~ree Pascal"
+msgstr "~F~ree Pascal"
+
+msgid "~F~rom cursor"
+msgstr "Desde el ~c~ursor"
+
+msgid "~M~odern dark"
+msgstr "~M~oderno oscuro"
+
+msgid "~N~ame"
+msgstr "~N~ombre"
+
+msgid "~N~ame (. is the folder below)"
+msgstr "~N~ombre (. es la carpeta de abajo)"
+
+msgid "~N~ew text"
+msgstr "Texto ~n~uevo"
+
+msgid "~N~o"
+msgstr "~N~o"
+
+msgid "~O~K"
+msgstr "~O~K"
+
+msgid "~O~pen"
+msgstr "~A~brir"
+
+msgid "~P~rompt on replace"
+msgstr "Pre~g~untar al reemplazar"
+
+msgid "~R~egular expression"
+msgstr "Expresión ~r~egular"
+
+msgid "~T~ext to find"
+msgstr "~T~exto a buscar"
+
+msgid "~T~heme"
+msgstr "~T~ema"
+
+msgid "~T~rue colour (24-bit)"
+msgstr "Color ~r~eal (24 bits)"
+
+msgid "~W~hole words only"
+msgstr "~P~alabras completas"
+
+msgid "~Y~es"
+msgstr "~S~í"
+

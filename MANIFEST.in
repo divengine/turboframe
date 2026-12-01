@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The sdist is the complete source: the catalogue's .po next to its .mo, and what the tests need to run from it.
 include VERSION
-recursive-include src/turboframe/locale *.po
+recursive-include src/turboframe/locale *.po *.pot
 recursive-include tests *.py
 recursive-include acceptance *.py
 recursive-include examples *.py

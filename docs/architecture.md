@@ -30,7 +30,8 @@ target. It is not created in advance.
 src/turboframe/
   __init__.py        __version__ only
   process.py         child process lifecycle, run(), quiet_env()           stdlib
-  i18n.py            the framework's gettext domain, language choice        stdlib
+  i18n.py            the framework's gettext domain, Domain, language choice stdlib
+  i18n_tools.py      extract, update, compile, check catalogues (extra: i18n) Babel
   search.py          SearchOptions, find, find_wrapping, replace_all       stdlib
   git.py             git service: status, log, diffs, branches, remotes    stdlib
   files.py           open and save files safely, list a project's files     stdlib
@@ -55,8 +56,9 @@ src/turboframe/
     diffview.py      DiffView
     findfiles.py     find in files: dialog, bounded search, results
     completion.py    the completion list and the signature box
-  testing/           pytest helpers (wait_for, isolated_config), and the
-                     real-terminal plugin (terminal.py, extra: terminal)
+  testing/           pytest helpers (wait_for, isolated_config), catalogue
+                     checks (i18n.py), and the real-terminal plugin
+                     (terminal.py, extra: terminal)
 ```
 
 ### 2.1 Layer rules
@@ -64,13 +66,13 @@ src/turboframe/
 These rules are enforced by an import test, as turbodoo's `test_layers.py`
 does:
 
-1. The core modules (`process`, `i18n`, `search`, `git`, `lsp`, `files`,
-   `watch`) never import
+1. The core modules (`process`, `i18n`, `i18n_tools`, `search`, `git`, `lsp`,
+   `files`, `watch`) never import
    Textual, textual-vision, Rich or `turboframe.ui`.
    An application's core and its CLI can use them without loading a UI.
 2. `turboframe.ui` may import the non-UI modules. The reverse is never
    allowed.
-3. An optional extra (`terminal`, `watch`, `lsp`) is imported only by its own
+3. An optional extra (`terminal`, `watch`, `lsp`, `i18n`) is imported only by its own
    module (`watch` imports watchdog only once a folder is watched).
    Importing any other module never requires an extra.
 4. `turboframe.testing` is imported only from tests.
@@ -84,6 +86,7 @@ does:
 | `textual-vision==0.0.1` | required, exact | pre-1.0 with one release; both consumers pin it the same way |
 | `pygls>=2.1,<3` | extra `lsp` | only the LSP session |
 | `watchdog>=6,<8` | extra `watch` | only folder notifications |
+| `babel>=2.12` | extra `i18n` | only the catalogue tool, a development tool |
 | `pytest`, `pytest-asyncio` | extra `dev` | tests |
 
 TurboFrame's pins must stay compatible with its consumers. Widening a range

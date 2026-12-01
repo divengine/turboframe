@@ -18,11 +18,12 @@ from pathlib import Path
 
 MODULES = [
     "turboframe.process", "turboframe.files", "turboframe.watch", "turboframe.git", "turboframe.search",
-    "turboframe.lsp", "turboframe.lsp.session", "turboframe.text", "turboframe.i18n", "turboframe.ui.app",
-    "turboframe.ui.desktop", "turboframe.ui.windows", "turboframe.ui.filter", "turboframe.ui.findfiles",
-    "turboframe.ui.dialogs", "turboframe.ui.history", "turboframe.ui.progress", "turboframe.ui.themes",
-    "turboframe.ui.colors", "turboframe.ui.shadow", "turboframe.ui.icons", "turboframe.ui.diffview",
-    "turboframe.ui.completion", "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.terminal",
+    "turboframe.lsp", "turboframe.lsp.session", "turboframe.text", "turboframe.i18n", "turboframe.i18n_tools",
+    "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows", "turboframe.ui.filter",
+    "turboframe.ui.findfiles", "turboframe.ui.dialogs", "turboframe.ui.history", "turboframe.ui.progress",
+    "turboframe.ui.themes", "turboframe.ui.colors", "turboframe.ui.shadow", "turboframe.ui.icons",
+    "turboframe.ui.diffview", "turboframe.ui.completion", "turboframe.ui.compat", "turboframe.testing",
+    "turboframe.testing.i18n", "turboframe.testing.terminal",
 ]
 REPO = "https://github.com/divengine/turboframe/blob/main/src/"
 
@@ -164,7 +165,8 @@ SUMMARY = {
     "turboframe.lsp": "Language Server Protocol positions, snippets and hovers",
     "turboframe.lsp.session": "a language server's session: start it, speak to it, end it",
     "turboframe.text": "the glyph policy: ASCII and CP437",
-    "turboframe.i18n": "the framework's language",
+    "turboframe.i18n": "the framework's language, an application's domain, the language chosen",
+    "turboframe.i18n_tools": "extract, update, compile and check an application's catalogues",
     "turboframe.ui.app": "DesktopApp, the base of an application",
     "turboframe.ui.desktop": "the menu bar, the status line, the command range",
     "turboframe.ui.windows": "windows, scroll bars, lists, the locations window",
@@ -181,6 +183,7 @@ SUMMARY = {
     "turboframe.ui.completion": "the completion list and the signature or documentation box",
     "turboframe.ui.compat": "terminal compatibility (Alt keys)",
     "turboframe.testing": "test helpers and fixtures",
+    "turboframe.testing.i18n": "checks of an application's catalogues, for its tests",
     "turboframe.testing.terminal": "the real-terminal test plugin",
 }
 

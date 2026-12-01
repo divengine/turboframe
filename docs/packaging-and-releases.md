@@ -20,7 +20,8 @@ Status: in use since v0.1.0. Releases: https://github.com/divengine/turboframe/r
 - Required dependencies: `textual>=8.2,<9`, `textual-vision==0.0.1`.
 - Extras: `dev` (pytest), `terminal` (tui-test, psutil, for
   `turboframe.testing.terminal`), `watch` (watchdog, for
-  `turboframe.watch`) and `lsp` (pygls, for `turboframe.lsp.session`). Others are added when a component needs them.
+  `turboframe.watch`), `lsp` (pygls, for `turboframe.lsp.session`) and `i18n` (Babel, for
+  `turboframe.i18n_tools`). Others are added when a component needs them.
 - `py.typed` is shipped, so consumers get type checking.
 
 ## 3. How a consumer installs TurboFrame
