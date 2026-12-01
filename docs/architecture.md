@@ -33,7 +33,11 @@ src/turboframe/
   i18n.py            the framework's gettext domain, language choice        stdlib
   search.py          SearchOptions, find, find_wrapping, replace_all       stdlib
   git.py             git service: status, log, diffs, branches, remotes    stdlib
-  lsp.py             LSP positions (UTF-16), snippets, hovers              stdlib
+  files.py           open and save files safely, list a project's files     stdlib
+  watch.py           folders watched through the system (extra: watch)     watchdog
+  lsp/
+    __init__.py      LSP positions (UTF-16), snippets, hovers              stdlib
+    session.py       a language server's session (extra: lsp)              pygls
   text.py            glyph policy: CP437, screen_text, check_glyphs        Rich
   ui/                everything that needs Textual and textual-vision
     compat.py        terminal compatibility (Alt keys)
@@ -49,6 +53,8 @@ src/turboframe/
     colors.py        Options > Colors (ColorsDialog, ColorsMixin)
     icons.py         file marks
     diffview.py      DiffView
+    findfiles.py     find in files: dialog, bounded search, results
+    completion.py    the completion list and the signature box
   testing/           pytest helpers (wait_for, isolated_config), and the
                      real-terminal plugin (terminal.py, extra: terminal)
 ```
@@ -58,12 +64,14 @@ src/turboframe/
 These rules are enforced by an import test, as turbodoo's `test_layers.py`
 does:
 
-1. The core modules (`process`, `i18n`, `search`, `git`, `lsp`) never import
+1. The core modules (`process`, `i18n`, `search`, `git`, `lsp`, `files`,
+   `watch`) never import
    Textual, textual-vision, Rich or `turboframe.ui`.
    An application's core and its CLI can use them without loading a UI.
 2. `turboframe.ui` may import the non-UI modules. The reverse is never
    allowed.
-3. An optional extra (`terminal`) is imported only by its own module.
+3. An optional extra (`terminal`, `watch`, `lsp`) is imported only by its own
+   module (`watch` imports watchdog only once a folder is watched).
    Importing any other module never requires an extra.
 4. `turboframe.testing` is imported only from tests.
 5. Nothing in TurboFrame imports `divide`, `turbodoo` or any consumer.

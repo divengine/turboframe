@@ -7,11 +7,11 @@ Status: released in v0.1.0, with the module that holds each: rows 1 and 2 (`turb
 (`turboframe.ui.progress`), 14 (`turboframe.ui.desktop`), 15 (`turboframe.ui.app`), 16
 (`turboframe.ui.diffview`), 17 (`turboframe.git`), 19's domain (`turboframe.i18n`), 21 (`turboframe.ui.colors`),
 22 (`turboframe.lsp`), 29 (`turboframe.testing.terminal`), and the file marks (`turboframe.ui.icons`).
-Extracted since v0.1.0, for v0.2.0: 20 (`turboframe.ui.findfiles`), 24 (`turboframe.ui.completion`), 26
-(`turboframe.watch`, extra `watch`); the files of a project, opened, saved and listed (`turboframe.files`,
-from turbodoo's `services/files.py` and the listing shared by 20 and the palette). Stage 1 is complete when
-the rest of 19's tooling, 23, 25, 27 and 28 are extracted, or have a reason to stay in the applications. Rows
-30 to 34 stay in the applications.
+Extracted since v0.1.0, for v0.2.0: 20 (`turboframe.ui.findfiles`), 23 (`turboframe.lsp.session`, extra
+`lsp`), 24 (`turboframe.ui.completion`), 26 (`turboframe.watch`, extra `watch`); the files of a project,
+opened, saved and listed (`turboframe.files`, from turbodoo's `services/files.py` and the listing shared by 20
+and the palette). Stage 1 is complete when the rest of 19's tooling, 25, 27 and 28 are extracted, or have a
+reason to stay in the applications. Rows 30 to 34 stay in the applications.
 
 The original proposal follows. The evidence is in the
 [comparative study](comparative-study.md). The source paths are relative to

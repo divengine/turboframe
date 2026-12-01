@@ -9,7 +9,7 @@ Neither repository names a copyright holder, so none is stated here.
 
 | TurboFrame file | Adapted from | Commit | Changes |
 |---|---|---|---|
-| `src/turboframe/lsp.py` | turbodoo `src/turbodoo/core/lsp.py`; divide `src/divide/lsp/__init__.py` (the same functions), `src/divide/ui/lsp.py` (`clean_hover`) | `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1`; `44f714b131395d3528155268cfb4ebc6fb877e01` | None to the code. |
+| `src/turboframe/lsp/__init__.py` | turbodoo `src/turbodoo/core/lsp.py`; divide `src/divide/lsp/__init__.py` (the same functions), `src/divide/ui/lsp.py` (`clean_hover`) | `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1`; `44f714b131395d3528155268cfb4ebc6fb877e01` | None to the code. |
 | `src/turboframe/process.py` | divide `src/divide/run/children.py`; divide `src/divide/run/git.py` (`Result`, `run`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | One module; the app's names left out; `run()` takes any argv, kills the group of a `group=True` process, and keeps a `\r\n` split between two reads as one line. `quiet_env()` is both git runners' `_env()` without git's repository variables. |
 | | turbodoo `src/turbodoo/services/children.py` (`options(group=)`, `kill_group`); turbodoo `src/turbodoo/services/git.py` (the gather's error read on cancel) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | Merged into the above. |
 | `tests/test_lsp.py` | divide and turbodoo `tests/test_lsp.py` (the pure helpers) | `44f714b131395d3528155268cfb4ebc6fb877e01`; `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1` | No language server. |
@@ -52,6 +52,9 @@ Neither repository names a copyright holder, so none is stated here.
 | `tests/test_findfiles.py` | divide `tests/test_findfiles.py` | `303f798bc2e6ffb1e021edcbf8c885ab80777eb7` | A small DesktopApp instead of divide; adds the bounds, the hooks, an untitled editor, no folder, Spanish. |
 | `src/turboframe/watch.py` | divide `src/divide/run/fswatch.py` | `568f7901ea9329b5f1e4e8fdd991842926719ba9` | TurboFrame's i18n; the application's name out of the docstring; watchdog in the `watch` extra. |
 | `tests/test_watch.py` | divide `tests/test_fswatch.py` (the watcher's tests) | `568f7901ea9329b5f1e4e8fdd991842926719ba9` | `turboframe.watch`; skipped without watchdog. |
+| `src/turboframe/lsp/session.py` | turbodoo `src/turbodoo/services/lsp.py` (the session, its answers, its temp directories); divide `src/divide/lsp/client.py` (the same session, initialization options, translated failures), `src/divide/lsp/__init__.py` (`ServerSpec`, `find_command`) | `a8fc86ffca3ad67eac3e3afeee0e7173142a61cd`; `705453d2bf4dceed35bb7ccd3987052057042675` | Class attributes and hooks for the application (`CLIENT_NAME`, `APP_NAME`, `settings()`, `prepare()`); both apps' `ServerSpec` fields; `find_command(folders=)` without PHAR handling; `diagnostics_in(keep=)`; TurboFrame's i18n. |
+| `tests/fake_lsp_server.py` | divide `tests/fake_lsp_server.py` | `705453d2bf4dceed35bb7ccd3987052057042675` | Answers `workspace/configuration` through a hover, and references. |
+| `tests/test_lsp_session.py` | divide `tests/test_lsp.py` (`test_find_command`, the temp directories) | `705453d2bf4dceed35bb7ccd3987052057042675` | Adds the session against the fake server, settings, references, failures, stop and cancel while starting. |
 
 ## Dependencies (not copied)
 
@@ -60,5 +63,7 @@ Neither repository names a copyright holder, so none is stated here.
   Apache-2.0, pinned exactly.
 - [watchdog](https://github.com/gorakhargosh/watchdog) 6 or 7: Apache-2.0, only in the optional `watch` extra
   (`turboframe.watch`).
+- [pygls](https://github.com/openlawlibrary/pygls) 2 and its lsprotocol: Apache-2.0, only in the optional `lsp`
+  extra (`turboframe.lsp.session`).
 - [tui-test](https://github.com/microsoft/tui-test) 0.1.1 and [psutil](https://github.com/giampaolo/psutil):
   MIT and BSD-3-Clause, only in the optional `terminal` extra (real-terminal tests).
