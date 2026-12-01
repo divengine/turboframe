@@ -138,6 +138,13 @@ async def test_file_dialog_selects_the_name_when_told(tmp_path):
         assert dialog.input.data == "new.txt"  # typing replaced the wildcard
 
 
+async def test_an_application_selects_the_name_in_all_its_file_dialogs(tmp_path, monkeypatch):
+    monkeypatch.setattr(FileDialog, "SELECT_NAME", True)
+    assert FileDialog("Open", tmp_path).select_name and not FileDialog("Open", tmp_path, select_name=False).select_name
+    monkeypatch.setattr(FileDialog, "SELECT_NAME", False)
+    assert not FileDialog("Open", tmp_path).select_name
+
+
 async def test_find_and_replace_dialogs_collect_their_options():
     app = Desk()
     async with app.run_test(size=(100, 30)) as pilot:
