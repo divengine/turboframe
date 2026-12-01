@@ -249,3 +249,27 @@ msgstr "~C~arpetas"
 #: src/turboframe/ui/dialogs.py
 msgid "~F~iles"
 msgstr "A~r~chivos"
+
+#: src/turboframe/ui/progress.py
+msgid "Time"
+msgstr "Tiempo"
+
+#: src/turboframe/ui/progress.py
+msgid "Press Esc to stop"
+msgstr "Pulsa Esc para detener"
+
+#: src/turboframe/ui/progress.py
+msgid "Working..."
+msgstr "Trabajando..."
+
+#: src/turboframe/ui/progress.py
+msgid "Stopped"
+msgstr "Detenido"
+
+#: src/turboframe/ui/progress.py
+msgid "{verdict}: press any key"
+msgstr "{verdict}: pulsa una tecla"
+
+#: src/turboframe/ui/progress.py
+msgid "Stopping..."
+msgstr "Deteniendo..."
