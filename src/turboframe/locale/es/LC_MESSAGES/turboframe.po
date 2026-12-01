@@ -313,3 +313,23 @@ msgstr "Este terminal recibe ahora {shown}."
 #: src/turboframe/ui/colors.py
 msgid "The colours could not be kept for the next start: {why}"
 msgstr "No se pudieron guardar los colores para el próximo inicio: {why}"
+
+#: src/turboframe/git.py
+msgid "git was not found: install it (https://git-scm.com) and start the application again"
+msgstr "no se encontró git: instálalo (https://git-scm.com) y vuelve a abrir la aplicación"
+
+#: src/turboframe/git.py
+msgid "git blame failed"
+msgstr "git blame falló"
+
+#: src/turboframe/git.py
+msgid "... {count} more lines not shown"
+msgstr "... {count} líneas más sin mostrar"
+
+#: src/turboframe/git.py
+msgid "git could not start: {exc}"
+msgstr "git no pudo arrancar: {exc}"
+
+#: src/turboframe/git.py
+msgid "git {command} failed"
+msgstr "git {command} falló"
