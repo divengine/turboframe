@@ -4,6 +4,8 @@
 # changes: the palettes, roles and colour logic shared; each application registers its own token kinds
 # (token()) and phosphor attributes (PHOSPHOR_ATTRS); the CSS variables are $tf-<role>, and an
 # application's old prefix ($divide-, $turbodoo-) is kept as an alias (add_css_alias()); TurboFrame's i18n.
+# treesitter_tokens: turbodoo's capture table, src/turbodoo/tui/themes.py,
+# d3e92f8d8683ce493726d0947dcc60ef7f07119b; divide's (prefixed ts.) is the same.
 """Colour themes: every colour a Turbo Vision desktop draws, in one place.
 
 A theme (``Palette``) has four parts:
@@ -45,7 +47,7 @@ from turboframe.i18n import N_
 
 __all__ = ["CGA", "CSS_PREFIX", "DEFAULT", "DEPTHS", "DEPTH_LABELS", "PHOSPHORS", "PHOSPHOR_ATTRS", "SLOTS",
            "SYNTAX_ROLES", "THEMES", "TOKENS", "UI_ROLES", "Palette", "Phosphor", "add_css_alias", "ansi16", "current",
-           "get", "recolour", "set_ansi16", "token", "use"]
+           "get", "recolour", "set_ansi16", "token", "treesitter_tokens", "use"]
 
 SLOTS = (
     "black", "blue", "green", "cyan", "red", "magenta", "brown", "lightgray",
@@ -94,6 +96,44 @@ token("diff-mod", "diff.mod", bg="diff-mod-bg")  # our side of a conflict
 token("diff-hunk", "diff.hunk")  # @@ -1,3 +1,4 @@
 token("diff-meta", "diff.meta", **B)  # diff --git, index, ---, +++, a commit's header
 del B
+
+def treesitter_tokens(prefix: str = "") -> None:
+    """Register the capture names of Textual's tree-sitter highlight queries (Python, XML, HTML, JavaScript,
+    CSS, JSON, YAML, TOML, Markdown, SQL, Bash...) as token kinds, each with its syntax role, ``prefix`` before
+    each name (an application whose own highlighter renames them: ``"ts."``). ``turboframe.ui.editor``
+    registers them without a prefix."""
+    def kinds(*names: str) -> list[str]:
+        return [prefix + n for n in names]
+
+    bold = {"bold": True}
+    # in this order: a later line wins for a kind named twice (toml.type is a type)
+    token("keyword", *kinds("keyword", "keyword.function", "keyword.return", "keyword.operator", "conditional",
+                            "repeat", "exception", "include", "storageclass", "import", "media", "charset",
+                            "keyframes", "supports", "namespace", "preproc", "toml.type", "heading",
+                            "markup.heading"), **bold)
+    token("markup", *kinds("tag", "markup"))
+    token("name", *kinds("tag.attribute", "attribute", "property", "css.property", "yaml.field", "field", "label",
+                         "function", "function.builtin", "function.method", "method", "constructor", "json.label"))
+    token("builtin", *kinds("function.call", "method.call"))
+    token("string", *kinds("string", "string.special", "string.special.symbol", "text.literal", "markup.raw",
+                           "inline_code"))
+    token("comment", *kinds("string.documentation"), italic=True)
+    token("string", *kinds("text.uri", "link.uri", "markup.link"), underline=True)
+    token("special", *kinds("string.escape", "link.label", "embedded", "punctuation.special", "regex.operator"))
+    token("comment", *kinds("comment"))
+    token("number", *kinds("number", "float", "toml.datetime"))
+    token("constant", *kinds("constant", "boolean", "json.null"))
+    token("constant", *kinds("constant.builtin"), **bold)
+    token("type", *kinds("type", "type.builtin", "type.definition", "type.qualifier", "class", "type.class",
+                         "toml.type"))
+    token("variable", *kinds("variable", "parameter"))
+    token("variable", *kinds("variable.builtin"), **bold)
+    token("operator", *kinds("operator"))
+    token("punct", *kinds("punctuation.bracket", "punctuation.delimiter", "tag.delimiter", "list.marker",
+                          "heading.marker", "regex.punctuation.bracket"))
+    token("error", *kinds("error", "html.end_tag_error", "toml.error"), bg="error-bg")
+    PHOSPHOR_ATTRS.update({prefix + "comment": {"italic": True}, prefix + "string.documentation": {"italic": True}})
+
 
 SYNTAX_ROLES = (
     "keyword", "name", "variable", "builtin", "string", "type", "number", "constant", "modifier",

@@ -56,6 +56,7 @@ src/turboframe/
     diffview.py      DiffView
     findfiles.py     find in files: dialog, bounded search, results
     completion.py    the completion list and the signature box
+    editor.py        CodeEditor, EditorWindow, OutputWindow, editor themes
   testing/           pytest helpers (wait_for, isolated_config), catalogue
                      checks (i18n.py), and the real-terminal plugin
                      (terminal.py, extra: terminal)

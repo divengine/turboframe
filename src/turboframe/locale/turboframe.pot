@@ -59,6 +59,9 @@ msgstr ""
 msgid "Colour ~d~epth (from the next start)"
 msgstr ""
 
+msgid "Completion is not available in this file."
+msgstr ""
+
 msgid "Deep grays, light text and a blue accent, high contrast."
 msgstr ""
 
@@ -119,6 +122,9 @@ msgid "Options"
 msgstr ""
 
 msgid "Origin"
+msgstr ""
+
+msgid "Output"
 msgstr ""
 
 msgid "O~K~"
