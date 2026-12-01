@@ -91,7 +91,7 @@ def test_every_adapted_file_is_in_the_provenance_table():
     row names a file that exists."""
     table = (ROOT / "docs" / "third-party.md").read_text(encoding="utf-8")
     rows = set(re.findall(r"^\| `((?:src|tests|examples)/[^`]+)` \|", table, re.M))
-    adapted = {str(p.relative_to(ROOT)) for folder in ("src", "tests", "examples") for p in (ROOT / folder).rglob("*.py")
+    adapted = {p.relative_to(ROOT).as_posix() for folder in ("src", "tests", "examples") for p in (ROOT / folder).rglob("*.py")
                if "\n# Adapted from " in p.read_text(encoding="utf-8").split('"""', 1)[0]}
     assert adapted - rows == set(), "adapted, without a row"
     assert [r for r in rows if not (ROOT / r).exists()] == []
