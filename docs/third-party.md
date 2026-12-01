@@ -45,6 +45,7 @@ Neither repository names a copyright holder, so none is stated here.
 | `tests/test_diffview.py` | divide `tests/test_diffview.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | The store and the colours given; `highlight_spans` on a stand-in editor. |
 | `tests/test_progress.py` | divide `tests/test_progress.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | A bare desktop; Esc, an error, a success closing by itself, Spanish. |
 | `tools/wiki_media.py` | divide `tools/wiki_shots.py` (rasterise, the SVG fixes) and `tools/screencast.py` (the recorder, the captions, the GIF palette) | `44f714b131395d3528155268cfb4ebc6fb877e01` | One tool for both; it drives the tutorial and the example. |
+| `src/turboframe/ui/completion.py` | turbodoo `src/turbodoo/tui/completion.py`; divide `src/divide/ui/completion.py` (the same popups), `src/divide/lang/div/complete.py` (`CARET`, `Completion`, `CompletionResult`) | `b3e76eefd5bb3ad8bb5f9ffd9badf6716f170e75`; `558aef3f231a4ab1f61406e89fffae36e2416d6b` | None to the code. |
 
 ## Dependencies (not copied)
 

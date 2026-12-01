@@ -21,6 +21,7 @@ MODULES = [
     "turboframe.i18n", "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows", "turboframe.ui.filter",
     "turboframe.ui.dialogs", "turboframe.ui.history", "turboframe.ui.progress", "turboframe.ui.themes",
     "turboframe.ui.colors", "turboframe.ui.shadow", "turboframe.ui.icons", "turboframe.ui.diffview",
+    "turboframe.ui.completion",
     "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.terminal",
 ]
 REPO = "https://github.com/divengine/turboframe/blob/main/src/"
@@ -94,7 +95,12 @@ def own_methods(cls) -> list[tuple[str, object]]:
 def describe(module, name: str) -> list[str]:
     obj = getattr(module, name)
     lines: list[str] = []
-    if inspect.isclass(obj):
+    if "fixture" in type(obj).__name__.lower() and hasattr(obj, "__wrapped__"):
+        lines += [f"### `{name}`", "", "```python", f"def {name}{signature(obj.__wrapped__)}", "```", ""]
+        if obj.__doc__:
+            lines += [text(obj.__doc__), ""]
+        lines += ["A pytest fixture.", ""]
+    elif inspect.isclass(obj):
         bases = ", ".join(b.__name__ for b in obj.__bases__ if b is not object)
         lines += [f"### class `{name}`", ""]
         init = obj.__dict__.get("__init__")
@@ -168,6 +174,7 @@ SUMMARY = {
     "turboframe.ui.shadow": "Turbo Vision's drop shadows",
     "turboframe.ui.icons": "file marks",
     "turboframe.ui.diffview": "the diff viewer",
+    "turboframe.ui.completion": "the completion list and the signature or documentation box",
     "turboframe.ui.compat": "terminal compatibility (Alt keys)",
     "turboframe.testing": "test helpers and fixtures",
     "turboframe.testing.terminal": "the real-terminal test plugin",
