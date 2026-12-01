@@ -110,6 +110,17 @@ def test_matches_ignores_case():
     assert matches("Find Results", "res") and not matches("Find", "x")
 
 
+def test_the_framework_speaks_english_until_the_app_chooses(monkeypatch):
+    import importlib
+
+    monkeypatch.setenv("LANGUAGE", "es")
+    fresh = importlib.reload(i18n)
+    try:
+        assert fresh.current == "en" and fresh._("type to filter") == "type to filter"
+    finally:
+        importlib.reload(i18n)
+
+
 def test_the_framework_speaks_the_app_language():
     try:
         assert i18n.use("es") == "es"
