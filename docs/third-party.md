@@ -21,8 +21,9 @@ Neither repository names a copyright holder, so none is stated here.
 | `tests/test_compat.py` | turbodoo `tests/test_alt_keys.py` (from divide `tests/test_alt_keys.py`) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | TurboFrame's module. |
 | `src/turboframe/search.py` | divide `src/divide/editor/search.py`; turbodoo `src/turbodoo/core/search.py` (`find_wrapping`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | The messages in TurboFrame's i18n. |
 | `src/turboframe/git.py` | divide `src/divide/run/git.py` (turbodoo `src/turbodoo/services/git.py` is a slice of it) | `44f714b131395d3528155268cfb4ebc6fb877e01`; `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1` | The application's name left out of its texts; `process.quiet_env()`; TurboFrame's i18n. |
+| `src/turboframe/testing/terminal.py` | divide `acceptance/conftest.py`, `acceptance/support/` (isolation, processes, checkpoints, pilot's `screen`, terminal); turbodoo `acceptance/` (the same) | `44f714b131395d3528155268cfb4ebc6fb877e01`; `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1` | One pytest plugin; the variables' prefix is the application's (`turboframe_acceptance_prefix`); the command is the test's. |
 | `src/turboframe/text.py` | divide `src/divide/glyphs.py` and `tests/test_glyphs.py`; turbodoo `tests/test_glyphs.py` | `44f714b131395d3528155268cfb4ebc6fb877e01`; `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1` | The check is `check_glyphs()`, which an application's test calls on its sources. |
-| `src/turboframe/testing.py` | turbodoo `tests/helpers.py`, `tests/conftest.py`; divide `tests/conftest.py` | `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1`; `44f714b131395d3528155268cfb4ebc6fb877e01` | One module; `isolated_config` covers Windows' `APPDATA` too. |
+| `src/turboframe/testing/__init__.py` | turbodoo `tests/helpers.py`, `tests/conftest.py`; divide `tests/conftest.py` | `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1`; `44f714b131395d3528155268cfb4ebc6fb877e01` | One module; `isolated_config` covers Windows' `APPDATA` too. |
 | `tests/test_search.py` | divide `tests/test_search.py` (the search core's tests) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | Adds `find_wrapping` and the messages in Spanish. |
 | `tests/test_git.py` | divide `tests/test_git.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | `turboframe.git`. |
 | `tests/test_text.py` | divide `tests/test_glyphs.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | TurboFrame's sources through `check_glyphs`; a planted file. |
@@ -47,3 +48,5 @@ Neither repository names a copyright holder, so none is stated here.
 - [Textual](https://github.com/Textualize/textual): MIT.
 - [textual-vision](https://github.com/karellen/textual-vision) 0.0.1:
   Apache-2.0, pinned exactly.
+- [tui-test](https://github.com/microsoft/tui-test) 0.1.1 and [psutil](https://github.com/giampaolo/psutil):
+  MIT and BSD-3-Clause, only in the optional `terminal` extra (real-terminal tests).

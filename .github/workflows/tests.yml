@@ -28,8 +28,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[dev,terminal]"
       - run: python -m pytest -q
+
+  terminal:
+    # Real-terminal tests (acceptance/terminal, tui-test): the bytes a terminal sends, the screen it shows,
+    # the processes left when the application ends.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev,terminal]"
+      - name: TurboFrame in a real terminal
+        env:
+          TURBOFRAME_ACCEPTANCE_STRICT: "1"
+          TURBOFRAME_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/terminal-evidence
+        run: python -m pytest -v -p no:cacheprovider -rs acceptance/terminal
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: terminal-evidence-${{ matrix.os }}
+          path: ${{ runner.temp }}/terminal-evidence
+          if-no-files-found: ignore
 
   package:
     runs-on: ubuntu-latest
