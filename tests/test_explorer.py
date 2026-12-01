@@ -255,7 +255,7 @@ def test_the_local_menu_commands():
 # ---------------------------------------------------------------- operations
 async def test_new_file_rename_delete(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         tree = await ready(pilot, app)
         assert app.focused is tree and ".git" not in names(tree.root)
@@ -288,7 +288,7 @@ async def test_new_file_rename_delete(tmp_path):
 
 async def test_local_menu_new_folder_and_bad_names(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         tree = await ready(pilot, app)
         await pilot.press("alt+f10")
@@ -311,7 +311,7 @@ async def test_local_menu_new_folder_and_bad_names(tmp_path):
 
 async def test_the_application_adds_its_own_local_items(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         await ready(pilot, app)
         await pilot.press("alt+f10")
@@ -347,7 +347,7 @@ async def test_delete_warns_about_unsaved_windows_and_keeps_them(tmp_path):
 
 async def test_the_open_folder_is_not_deleted_and_folders_say_what_they_hold(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         await ready(pilot, app)
         tree = await on_tree(pilot, app, root / "parts")
@@ -374,7 +374,7 @@ async def test_the_open_folder_is_not_deleted_and_folders_say_what_they_hold(tmp
 
 async def test_right_click_opens_the_local_menu_not_the_file(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         tree = await ready(pilot, app)
         line = node_of(tree, root / "page.tpl").line
@@ -387,7 +387,7 @@ async def test_right_click_opens_the_local_menu_not_the_file(tmp_path):
 
 async def test_a_click_puts_the_bar_on_a_file_a_double_click_opens_it(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         tree = await ready(pilot, app)
         line = node_of(tree, root / "page.tpl").line
@@ -463,7 +463,7 @@ async def test_copy_paste_makes_a_copy_and_asks_before_replacing(tmp_path):
     root = project(tmp_path)
     page = root / "page.tpl"
     (root / "a.tpl").write_text("old", encoding="utf-8")
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         await ready(pilot, app)
         tree = await on_tree(pilot, app, page)
@@ -503,7 +503,7 @@ async def test_a_paste_from_the_terminal_pastes_what_was_cut(tmp_path):
     the tree that is Ctrl+V too."""
     root = project(tmp_path)
     page = root / "page.tpl"
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         await ready(pilot, app)
         tree = await on_tree(pilot, app, page)
@@ -522,7 +522,7 @@ async def test_the_window_closed_while_a_paste_shows_where_it_went(tmp_path):
     left to show, and the application goes on."""
     root = project(tmp_path)
     page = root / "page.tpl"
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         await ready(pilot, app)
         tree = await on_tree(pilot, app, page)
@@ -547,7 +547,7 @@ async def test_the_window_closed_while_a_paste_shows_where_it_went(tmp_path):
 
 async def test_a_tree_taken_off_has_no_lines_to_show(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         tree = await ready(pilot, app)
         await wait_for(pilot, lambda: tree.last_line > 0, what="the lines")
@@ -564,7 +564,7 @@ async def test_a_tree_taken_off_has_no_lines_to_show(tmp_path):
 
 async def test_a_folder_does_not_go_inside_itself_and_move_to(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         await ready(pilot, app)
         tree = await on_tree(pilot, app, root / "parts")
@@ -593,7 +593,7 @@ async def test_a_folder_does_not_go_inside_itself_and_move_to(tmp_path):
 
 async def test_rename_with_a_path_moves_it(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         await ready(pilot, app)
         tree = await on_tree(pilot, app, root / "parts" / "a.tpl")
@@ -608,7 +608,7 @@ async def test_rename_with_a_path_moves_it(tmp_path):
 
 async def test_drag_a_file_onto_a_folder(tmp_path):
     root = project(tmp_path)
-    app = Desk(root)
+    app = Desk(root, explorer=UnwatchedWindow)  # file operations, not watching: no late notices
     async with app.run_test(size=(100, 30)) as pilot:
         await ready(pilot, app)
         tree = await on_tree(pilot, app, root / "page.tpl")
