@@ -273,6 +273,10 @@ async def test_new_file_rename_delete(tmp_path):
         await wait_for(pilot, lambda: [w.path for w in app.editors()] == [menu], timeout=30,
                        what="the new file opened")  # the first file a test creates is slow on Windows CI
         await wait_for(pilot, lambda: tree.selected_path == menu, what="the new file in the tree")
+        # the new editor takes the focus once it is up: only then is the tree given it back (else the late focus
+        # of the editor takes it away again, seen on Windows CI)
+        await wait_for(pilot, lambda: app.editors() and app.focused is app.editors()[0].editor, timeout=30,
+                       what="the new editor focused")
 
         await on_tree(pilot, app, menu)
         await pilot.press("f2")  # the name without the extension is selected
