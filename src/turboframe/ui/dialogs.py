@@ -264,6 +264,8 @@ class FileDialog(TVDialog):
     ``folders`` it lists only folders and OK on ``.`` chooses the one shown.
     """
 
+    SELECT_NAME = False  # an application sets it once for all its file dialogs, browse_into's too
+
     DEFAULT_CSS = """
     FileDialog { width: 66; height: 22; }
     FileDialog > .tv-window-content { margin: 1 1; }
@@ -283,12 +285,13 @@ class FileDialog(TVDialog):
 
     def __init__(
         self, title: str, directory: Path, *, name: str = "", pattern: str = "*", ok_label: str | None = None,
-        folders: bool = False, buttons: Sequence[tuple[str, Command, str]] = (), select_name: bool = False,
+        folders: bool = False, buttons: Sequence[tuple[str, Command, str]] = (), select_name: bool | None = None,
     ) -> None:
         super().__init__(title=title)
         self.folders = folders
         self.extra_buttons = tuple(buttons)  # (label, command, id): each ends the dialog with its command
-        self.select_name = select_name  # the name line starts selected: typing replaces the name or the wildcard
+        # the name line starts selected (typing replaces the name or the wildcard): SELECT_NAME unless told
+        self.select_name = self.SELECT_NAME if select_name is None else select_name
         if folders:
             pattern = "."
         self.directory = directory.resolve()
