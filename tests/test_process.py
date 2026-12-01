@@ -345,3 +345,11 @@ async def test_a_timeout_is_a_timeout_even_under_an_oserror_handler():
 async def test_run_raises_oserror_when_it_cannot_start(tmp_path):
     with pytest.raises(OSError):
         await process.run([str(tmp_path / "no-such-program")])
+
+
+def test_quiet_env_turns_prompts_and_pagers_off():
+    env = process.quiet_env({"PATH": "/bin", "PAGER": "less"})
+    assert env == {"PATH": "/bin", "PAGER": "cat", "GIT_PAGER": "cat", "GIT_TERMINAL_PROMPT": "0",
+                   "GCM_INTERACTIVE": "never"}
+    assert process.quiet_env()["PATH"] == os.environ["PATH"]  # the process's own environment by default
+

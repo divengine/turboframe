@@ -14,8 +14,7 @@ themes, filters, histories, viewers, child process management and test
 utilities. It does this as small modules with public APIs that any
 application can use. It never depends on a particular application.
 
-**Platforms:** Linux (Python 3.11 and 3.12) is the supported platform in this first stage; Windows is
-secondary, macOS untested.
+**Platforms:** Linux (Python 3.11, 3.12) and Windows (Python 3.12) are supported and tested; macOS is untested.
 
 ## Installation
 

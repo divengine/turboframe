@@ -4,7 +4,9 @@
 # and divengine/turbodoo, src/turbodoo/services/children.py (options(group=), kill_group) and
 # src/turbodoo/services/git.py (the gather's error read on cancel), a7c65ca882a3fd627f12d880a5ef6a85d03e054e;
 # changes: one module for both; the app's names left out; run() takes any argv instead of git's, kills the
-# group of a group=True process, and keeps a \r\n split between two reads as one line.
+# group of a group=True process, and keeps a \r\n split between two reads as one line; quiet_env() is the
+# environment both git runners built (src/divide/run/git.py, src/turbodoo/services/git.py: _env), without git's
+# repository variables.
 """The processes an application starts die with it, and never ask on its screen.
 
 Language servers, debuggers, scripts, git: none of them may outlive the
@@ -35,6 +37,9 @@ and when it unmounts::
 of its own on POSIX: it has no terminal to ask on (ssh, git), and
 ``kill_group()`` also ends what it started (a wrapper that starts node).
 
+``quiet_env()`` is an environment in which nothing asks or pages: no
+terminal prompt for credentials (git, its credential manager), no pager.
+
 ``run()`` runs a command to its end with its output line by line, the lines it
 rewrites in place (``Receiving objects: 45%``) apart, an optional timeout, and
 cancellation that kills it.
@@ -44,6 +49,7 @@ from __future__ import annotations
 
 import asyncio
 import atexit
+import os
 import re
 import signal
 import sys
@@ -60,6 +66,7 @@ __all__ = [
     "kill_group",
     "opening",
     "options",
+    "quiet_env",
     "run",
     "running",
     "settle",
@@ -87,6 +94,13 @@ def options(*, group: bool = False) -> dict:
     if group and sys.platform != "win32":
         found["start_new_session"] = True
     return found
+
+
+def quiet_env(base: Mapping[str, str] | None = None) -> dict[str, str]:
+    """``base`` (``os.environ`` by default) with prompts and pagers off: what a command started for the
+    application, not for the user at a terminal, runs with (``run(..., env=quiet_env())``)."""
+    return {**(os.environ if base is None else base), "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never",
+            "GIT_PAGER": "cat", "PAGER": "cat"}
 
 
 def track(process):
@@ -154,8 +168,6 @@ def kill_group(process) -> None:
     if sys.platform == "win32":
         kill(process)
         return
-    import os
-
     try:
         os.killpg(process.pid, signal.SIGKILL)
     except (ProcessLookupError, PermissionError, OSError):
