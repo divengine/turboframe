@@ -349,3 +349,35 @@ msgstr "Renombrado, con el mismo contenido"
 #: src/turboframe/ui/diffview.py
 msgid "Only its mode changed"
 msgstr "Solo cambiaron sus permisos"
+
+#: src/turboframe/files.py
+msgid "{name} is not a regular file"
+msgstr "{name} no es un archivo normal"
+
+#: src/turboframe/files.py
+msgid "{name} is {size:,} bytes: larger than {limit:,}, not opened"
+msgstr "{name} tiene {size:,} bytes: más de {limit:,}, no se abre"
+
+#: src/turboframe/files.py
+msgid "{name} cannot be read: {reason}"
+msgstr "{name} no se puede leer: {reason}"
+
+#: src/turboframe/files.py
+msgid "{name} looks binary: not opened"
+msgstr "{name} parece binario: no se abre"
+
+#: src/turboframe/files.py
+msgid "{name} is not UTF-8 (byte {at}): not opened, so that saving cannot rewrite it"
+msgstr "{name} no es UTF-8 (byte {at}): no se abre, para que guardarlo no pueda reescribirlo"
+
+#: src/turboframe/files.py
+msgid "{name} was changed on disk by another program since it was opened"
+msgstr "Otro programa cambió {name} en el disco después de abrirlo"
+
+#: src/turboframe/files.py
+msgid "{name} cannot be saved: {reason}"
+msgstr "{name} no se puede guardar: {reason}"
+
+#: src/turboframe/files.py
+msgid "{name} cannot be saved in {folder}: {reason}"
+msgstr "{name} no se puede guardar en {folder}: {reason}"
