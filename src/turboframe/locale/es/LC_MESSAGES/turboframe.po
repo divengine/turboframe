@@ -13,3 +13,15 @@ msgstr ""
 #: src/turboframe/ui/filter.py
 msgid "type to filter"
 msgstr "escribe para filtrar"
+
+#: src/turboframe/search.py
+msgid "Empty search text"
+msgstr "Texto de búsqueda vacío"
+
+#: src/turboframe/search.py
+msgid "Bad regular expression: {exc}"
+msgstr "Expresión regular incorrecta: {exc}"
+
+#: src/turboframe/search.py
+msgid "Bad replacement: {exc}"
+msgstr "Reemplazo incorrecto: {exc}"
