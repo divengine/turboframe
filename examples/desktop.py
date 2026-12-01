@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""A minimal Turbo Vision desktop built with TurboFrame: themes with their $tf-* roles, drop shadows, F10 and
-Alt+letter menus, a status line with a hint, a window with a filtered list of places, and a dialog with its
-history (File > Go to line), a progress box over a job with file marks (File > Count lines), and
-Options > Colors.
+"""A minimal Turbo Vision desktop built with TurboFrame's DesktopApp: themes with their $tf-* roles, drop
+shadows, F10 and Alt+letter menus, a status line with a hint, a numbered window with a filtered list of places
+(Alt+1), a dialog with its history (File > Go to line), a progress box over a job with file marks
+(File > Count lines), and Options > Colors.
 
 Run it from a checkout:  python examples/desktop.py [theme]   (Options > Theme switches it; Alt+X exits)
 """
@@ -14,20 +14,17 @@ import sys
 from pathlib import Path
 
 from textual import work
-from textual_vision.app import Application
 from textual_vision.constants import Command
-from textual_vision.menus import Menu, MenuBar, MenuItem, Separator, SubMenu
-from textual_vision.status_line import StatusDef, StatusItem, StatusLine
+from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
+from textual_vision.status_line import StatusDef, StatusItem
 
 from turboframe.i18n import _
 from turboframe.ui import icons, themes
-from turboframe.ui.colors import ColorsMixin
-from turboframe.ui.compat import fix_alt_keys
-from turboframe.ui.desktop import FRAMEWORK_COMMANDS, DropMenuBar, HintStatusLine, check_commands
-from turboframe.ui.dialogs import DialogScreen, GotoLineDialog
+from turboframe.ui.app import DesktopApp
+from turboframe.ui.desktop import FRAMEWORK_COMMANDS, check_commands
+from turboframe.ui.dialogs import GotoLineDialog
 from turboframe.ui.history import MemoryStore
 from turboframe.ui.progress import ProgressDialog, run_with_progress
-from turboframe.ui.shadow import ShadowScreen
 from turboframe.ui.windows import LocationsWindow, MessageItem
 
 # An application numbers its own commands from Command.USER, below TurboFrame's range.
@@ -41,38 +38,14 @@ check_commands([CM_PLACES, CM_GOTO, CM_COLORS, CM_COUNT, *(CM_THEME + n for n in
 assert CM_THEME + len(THEME_NAMES) < FRAMEWORK_COMMANDS.start
 
 
-class Desktop(ColorsMixin, Application):
+class Desktop(DesktopApp):
     TITLE = "TurboFrame desktop"
-    ENABLE_COMMAND_PALETTE = False
-    CSS = """
-    MenuBar .menubar--item-active, MenuBox .menubox--item-active { color: $tf-menu-active; }
-    MenuBar .menubar--hotkey, MenuBox .menubox--hotkey, Button .button--hotkey { text-style: $tf-hotkey-style; }
-    Background { background: $tf-desktop; color: $tf-desktop-pattern; }
-    """
 
-    def __init__(self, palette: str = themes.DEFAULT) -> None:
-        fix_alt_keys()
-        super().__init__(theme=themes.DEFAULT)  # textual-vision knows only its own themes
-        themes.set_ansi16(self.console.color_system in ("standard", "windows"))
-        for p in themes.THEMES.values():
-            self.register_theme(p.textual_theme())  # textual-vision's chrome, with the $tf-* roles
-        self.theme = palette if palette in themes.THEMES else themes.DEFAULT  # (the watcher calls themes.use)
+    def __init__(self, palette: str | None = None) -> None:
+        self.colors_store = MemoryStore()  # a real application keeps "palette" and "colors" in its config
+        super().__init__(palette=palette)
         self.went: list[tuple] = []
         self.counted: int | None = None
-        self.colors_store = MemoryStore()  # a real application keeps "palette" and "colors" in its config
-
-    def get_default_screen(self) -> ShadowScreen:
-        return ShadowScreen(id="_default")
-
-    def compose(self):
-        for widget in super().compose():
-            if isinstance(widget, MenuBar):
-                widget = DropMenuBar(menu=widget.menu)
-                self._menu_bar = widget
-            elif isinstance(widget, StatusLine):
-                widget = HintStatusLine(defs=self.init_status_line())
-                self._status_line = widget
-            yield widget
 
     def init_menu_bar(self) -> Menu:
         return Menu([
@@ -107,17 +80,12 @@ class Desktop(ColorsMixin, Application):
         else:
             super().on_command_message(message)
 
-    def hint(self, text: str) -> None:
-        status = getattr(self, "_status_line", None)  # textual-vision sets the theme before it makes the bars
-        if isinstance(status, HintStatusLine):
-            status.set_hint(text)
-
     def watch_theme(self, name: str) -> None:
-        themes.use(name)  # what the code paints (shadows, lists) asks themes.current()
+        super().watch_theme(name)
         self.hint(name)
 
     def show_places(self) -> None:
-        window = LocationsWindow("Places", number=1)
+        window = LocationsWindow("Places", number=self.free_number())
         self.insert_window(window)
         here = Path(__file__)
         self.call_after_refresh(window.show, [
@@ -129,7 +97,7 @@ class Desktop(ColorsMixin, Application):
     @work
     async def go_to_line(self) -> None:
         dialog = GotoLineDialog(1)  # its line remembers the numbers given (turboframe.ui.history)
-        if await self.push_screen_wait(DialogScreen(dialog)) == Command.OK:
+        if await self.run_dialog(dialog) == Command.OK:
             self.hint(f"line {dialog.line}")
 
     @work
@@ -147,8 +115,9 @@ class Desktop(ColorsMixin, Application):
                 await asyncio.sleep(0.02)  # Esc stops it meanwhile
             return total
 
-        self.counted = await run_with_progress(self, dialog, job(),
-                                               lambda total: ("Success", True, [("Lines", str(total))]))
+        with self.busy("Counting"):  # a spinner in the status line meanwhile
+            self.counted = await run_with_progress(self, dialog, job(),
+                                                   lambda total: ("Success", True, [("Lines", str(total))]))
 
     def goto_location(self, path, start, end) -> None:
         """LocationsWindow calls this on Enter: a real application opens its editor there."""
