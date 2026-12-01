@@ -23,8 +23,10 @@ Neither repository names a copyright holder, so none is stated here.
 | `tests/test_search.py` | divide `tests/test_search.py` (the search core's tests) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | Adds `find_wrapping` and the messages in Spanish. |
 | `src/turboframe/ui/themes.py` | divide `src/divide/themes.py`; turbodoo `src/turbodoo/tui/themes.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | The palettes, roles and colour logic shared; each application registers its own token kinds (`token()`) and phosphor attributes; `$tf-<role>` variables with `add_css_alias()` for an application's old prefix; labels are msgids (`N_`). |
 | `src/turboframe/ui/shadow.py` | divide `src/divide/ui/shadow.py`; turbodoo `src/turbodoo/tui/shadow.py` (the same code) | `1d59adf359eea5a8aab8542fba4eed00bb93542b`; `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | TurboFrame's themes; the `enabled` switch. |
+| `src/turboframe/ui/history.py` | divide `src/divide/ui/history.py`; turbodoo `src/turbodoo/tui/history.py` | `44f714b131395d3528155268cfb4ebc6fb877e01`; `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1` | The application gives the store (`set_store`), in memory until then; `$tf-history-*` roles. |
 | `tests/test_themes.py` | divide `tests/test_themes.py` (the palette tests) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | `$tf-*`; Div's token kinds left out; adds token registration, the alias and the translated labels. |
 | `tests/test_shadow.py` | divide `tests/test_shadow.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | The menu's shadow on the example desktop; the switch. |
+| `tests/test_history.py` | divide `tests/test_history.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | A given store; the line in a bare screen instead of File > Open; the offer. |
 
 ## Dependencies (not copied)
 
