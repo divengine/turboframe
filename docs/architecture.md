@@ -35,6 +35,7 @@ src/turboframe/
   search.py          SearchOptions, find, find_wrapping, replace_all       stdlib
   git.py             git service: status, log, diffs, branches, remotes    stdlib
   files.py           open and save files safely, list a project's files     stdlib
+  config.py          an application's settings in a JSON file (JsonStore)   stdlib
   watch.py           folders watched through the system (extra: watch)     watchdog
   lsp/
     __init__.py      LSP positions (UTF-16), snippets, hovers              stdlib
@@ -56,6 +57,7 @@ src/turboframe/
     diffview.py      DiffView
     findfiles.py     find in files: dialog, bounded search, results
     completion.py    the completion list and the signature box
+    debugwindows.py  a debugger's list windows and call stack
     editor.py        CodeEditor, EditorWindow, OutputWindow, LogWindow, themes
     localmenu.py     LocalMenu: Alt+F10 / right-click menu at a screen place
     explorer.py      ExplorerTree, ExplorerWindow, ExplorerMixin (file ops)
