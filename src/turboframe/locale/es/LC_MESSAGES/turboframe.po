@@ -333,3 +333,19 @@ msgstr "git no pudo arrancar: {exc}"
 #: src/turboframe/git.py
 msgid "git {command} failed"
 msgstr "git {command} falló"
+
+#: src/turboframe/ui/diffview.py
+msgid "Binary file: not shown"
+msgstr "Archivo binario: no se muestra"
+
+#: src/turboframe/ui/diffview.py
+msgid "No changes in its text"
+msgstr "Sin cambios en su texto"
+
+#: src/turboframe/ui/diffview.py
+msgid "Renamed, its content unchanged"
+msgstr "Renombrado, con el mismo contenido"
+
+#: src/turboframe/ui/diffview.py
+msgid "Only its mode changed"
+msgstr "Solo cambiaron sus permisos"
