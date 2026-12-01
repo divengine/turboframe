@@ -29,26 +29,28 @@ target. It is not created in advance.
 ```
 src/turboframe/
   __init__.py        __version__ only
-  process.py         child process lifecycle, never-prompting runner       stdlib
-  text.py            glyph policy, cell-width helpers                      Rich
-  search.py          SearchOptions, find, find_wrapping                    stdlib
+  process.py         child process lifecycle, run(), quiet_env()           stdlib
   i18n.py            the framework's gettext domain, language choice        stdlib
-  git/               git service: plain data, no UI                        stdlib
-  lsp/               positions (stdlib); session (extra: lsp)               pygls
-  watch.py           folder notifications (extra: watch)                   watchdog
+  search.py          SearchOptions, find, find_wrapping, replace_all       stdlib
+  git.py             git service: status, log, diffs, branches, remotes    stdlib
+  lsp.py             LSP positions (UTF-16), snippets, hovers              stdlib
+  text.py            glyph policy: CP437, screen_text, check_glyphs        Rich
   ui/                everything that needs Textual and textual-vision
-    compat.py        terminal compatibility shims (Alt keys)
-    themes.py        colour roles, colour depth
-    shadow.py        drop shadows (optional, switchable)
+    compat.py        terminal compatibility (Alt keys)
+    themes.py        palettes, colour roles ($tf-*), colour depth
+    shadow.py        drop shadows (switchable)
     filter.py        filtered lists and trees
-    windows.py       window chrome, scroll bars, wheel lists
-    history.py       input histories over a HistoryStore protocol
-    dialogs.py       DialogScreen, MessageBox, InputDialog, FileDialog, ...
-    progress.py      run_with_progress
-    desktop.py       DesktopApp, DropMenuBar, HintStatusLine, window list
+    windows.py       window chrome, scroll bars, wheel lists, locations
+    desktop.py       DropMenuBar, HintStatusLine, the command range
+    app.py           DesktopApp: start-up, bars, windows, busy, dialogs
+    history.py       input histories over the application's store
+    dialogs.py       DialogScreen, MessageBox, FileDialog, Find, Go to line
+    progress.py      the progress box, run_with_progress
+    colors.py        Options > Colors (ColorsDialog, ColorsMixin)
+    icons.py         file marks
     diffview.py      DiffView
-    locations.py     Locations / Messages window
-  testing/           pytest helpers and fixtures (dev use)
+  testing/           pytest helpers (wait_for, isolated_config), and the
+                     real-terminal plugin (terminal.py, extra: terminal)
 ```
 
 ### 2.1 Layer rules
@@ -56,12 +58,12 @@ src/turboframe/
 These rules are enforced by an import test, as turbodoo's `test_layers.py`
 does:
 
-1. Top-level non-UI modules (`process`, `text`, `search`, `i18n`, `git`,
-   `lsp.positions`) never import Textual, textual-vision or `turboframe.ui`.
+1. The core modules (`process`, `i18n`, `search`, `git`, `lsp`) never import
+   Textual, textual-vision, Rich or `turboframe.ui`.
    An application's core and its CLI can use them without loading a UI.
 2. `turboframe.ui` may import the non-UI modules. The reverse is never
    allowed.
-3. An optional extra (`lsp`, `watch`) is imported only by its own module.
+3. An optional extra (`terminal`) is imported only by its own module.
    Importing any other module never requires an extra.
 4. `turboframe.testing` is imported only from tests.
 5. Nothing in TurboFrame imports `divide`, `turbodoo` or any consumer.

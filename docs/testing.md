@@ -10,7 +10,7 @@ Status: proposal, for review.
 | Component | One widget or screen in a minimal Textual app: dialogs, filter, history, progress, diff view | pytest, `App.run_test()`, `Pilot` | every UI component |
 | Import layers and licensing | The rules of [architecture.md 2.1](architecture.md#21-layer-rules) and SPDX headers | pytest (AST of imports) | always |
 | Examples | Each program in `examples/` starts, does its scripted interaction, and exits | pytest, `Pilot` | each public component |
-| Real terminal (Linux) | Escape sequences that Pilot cannot send: Alt+letter, F10, resize, colour depth | a PTY driver adapted from the consumers' `acceptance/` | from the desktop app base (#15) on |
+| Real terminal (Linux, Windows) | Escape sequences that Pilot cannot send, the screen a terminal shows, the processes left at exit | `turboframe.testing.terminal` (tui-test, psutil), `acceptance/terminal` | the example desktop and a `DesktopApp` with children |
 
 Most behaviour is tested at the unit level, because a UI test starts a whole
 app and costs memory and time (a lesson from divide).
@@ -45,7 +45,10 @@ replace their own copies of `until`.
 One workflow, `tests.yml`, kept small:
 
 - `test` job: Linux with Python 3.11 and 3.12, and Windows with Python 3.12,
-  all required. It installs `-e .[dev]` and runs `pytest`.
+  all required. It installs `-e .[dev,terminal]` and runs `pytest`.
+- `terminal` job: `acceptance/terminal` in a real terminal (tui-test) on Linux
+  and Windows, required; on a failure it keeps the evidence (screen, trace,
+  processes left).
 - `package` job: builds the sdist and the wheel, installs the wheel in a
   clean virtual environment, imports `turboframe`, and checks the version
   against `VERSION`.
