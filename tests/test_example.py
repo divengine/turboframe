@@ -12,10 +12,11 @@ from textual_vision.menus import MenuBox
 from turboframe.ui import history, themes
 from turboframe.ui.colors import ColorsDialog
 from turboframe.ui.dialogs import GotoLineDialog
+from turboframe.ui.progress import ProgressDialog
 from turboframe.ui.windows import LocationsWindow
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
-from desktop import CM_COLORS, CM_GOTO, CM_THEME, THEME_NAMES, Desktop  # noqa: E402
+from desktop import CM_COLORS, CM_COUNT, CM_GOTO, CM_THEME, THEME_NAMES, Desktop  # noqa: E402
 
 
 async def wait_for(pilot, predicate, *, timeout: float = 10.0, what: str = "") -> None:
@@ -71,3 +72,14 @@ async def test_the_example_colors_keeps_the_theme():
         await pilot.click("#ok")
         await wait_for(pilot, lambda: "palette" in app.colors_store.load(), what="OK")
         assert app.colors_store.load()["palette"] == app.theme == themes.current().name
+
+
+async def test_the_example_counts_lines_under_a_progress_box():
+    app = Desktop()
+    async with app.run_test(size=(100, 32)) as pilot:
+        app.post_message(CommandMessage(CM_COUNT))
+        await wait_for(pilot, lambda: app.screen.query(ProgressDialog), what="the box")
+        dialog = app.screen.query_one(ProgressDialog)
+        await wait_for(pilot, lambda: app.counted is not None, what="the count")
+        assert app.counted > 1000 and dialog.ok and dialog.rows["Lines"] == str(app.counted)
+        assert dialog.rows["File"][0] == "@"  # a Python file's mark
