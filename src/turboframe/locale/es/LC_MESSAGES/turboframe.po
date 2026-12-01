@@ -113,3 +113,139 @@ msgstr "~2~56 colores"
 #: src/turboframe/ui/themes.py
 msgid "~1~6 colours (ANSI)"
 msgstr "~1~6 colores (ANSI)"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Directory"
+msgstr "Carpeta"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Replace"
+msgstr "Reemplazar"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Replace this occurrence?"
+msgstr "¿Reemplazar esta coincidencia?"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~O~pen"
+msgstr "~A~brir"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~C~ase sensitive"
+msgstr "~M~ayúsculas y minúsculas"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~W~hole words only"
+msgstr "~P~alabras completas"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~R~egular expression"
+msgstr "Expresión ~r~egular"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~O~K"
+msgstr "~O~K"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~P~rompt on replace"
+msgstr "Pre~g~untar al reemplazar"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Forwar~d~"
+msgstr "Hacia a~d~elante"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~B~ackward"
+msgstr "~H~acia atrás"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~F~rom cursor"
+msgstr "Desde el ~c~ursor"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~E~ntire scope"
+msgstr "Todo el te~x~to"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~T~ext to find"
+msgstr "~T~exto a buscar"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~Y~es"
+msgstr "~S~í"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~N~o"
+msgstr "~N~o"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~A~ll"
+msgstr "~T~odas"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/turboframe/ui/dialogs.py
+msgid "O~K~"
+msgstr "O~K~"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Go to Line Number"
+msgstr "Ir a la línea"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Enter new line ~n~umber"
+msgstr "~N~úmero de línea"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Find"
+msgstr "Buscar"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~N~ew text"
+msgstr "Texto ~n~uevo"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Not a line number"
+msgstr "No es un número de línea"
+
+#: src/turboframe/ui/dialogs.py
+msgid "No such folder: {parent}"
+msgstr "No existe la carpeta: {parent}"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Options"
+msgstr "Opciones"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Direction"
+msgstr "Dirección"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Origin"
+msgstr "Origen"
+
+#: src/turboframe/ui/dialogs.py
+msgid "Change ~a~ll"
+msgstr "Cambiar t~o~do"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~B~rowse..."
+msgstr "~E~xaminar..."
+
+#: src/turboframe/ui/dialogs.py
+msgid "~N~ame (. is the folder below)"
+msgstr "~N~ombre (. es la carpeta de abajo)"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~N~ame"
+msgstr "~N~ombre"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~F~olders"
+msgstr "~C~arpetas"
+
+#: src/turboframe/ui/dialogs.py
+msgid "~F~iles"
+msgstr "A~r~chivos"

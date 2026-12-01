@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The example desktop runs: its menus open with F10 and Alt+letter, a theme switch reaches the $tf-* roles,
-and a place in the filtered list goes where it says."""
+a place in the filtered list goes where it says, and Go to line remembers."""
 
 import sys
 import time
@@ -9,11 +9,12 @@ from pathlib import Path
 from textual_vision.events import CommandMessage
 from textual_vision.menus import MenuBox
 
-from turboframe.ui import themes
+from turboframe.ui import history, themes
+from turboframe.ui.dialogs import GotoLineDialog
 from turboframe.ui.windows import LocationsWindow
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples"))
-from desktop import CM_THEME, THEME_NAMES, Desktop  # noqa: E402
+from desktop import CM_GOTO, CM_THEME, THEME_NAMES, Desktop  # noqa: E402
 
 
 async def wait_for(pilot, predicate, *, timeout: float = 10.0, what: str = "") -> None:
@@ -42,3 +43,16 @@ async def test_the_example_desktop_runs():
         await pilot.press("enter")
         await wait_for(pilot, lambda: app.went, what="goto_location")
         assert app.went[0][0].name == "desktop.py"
+
+
+async def test_the_example_go_to_line_remembers():
+    history.set_store(history.MemoryStore())
+    app = Desktop()
+    async with app.run_test(size=(100, 30)) as pilot:
+        app.post_message(CommandMessage(CM_GOTO))
+        await wait_for(pilot, lambda: app.screen.query(GotoLineDialog), what="the dialog")
+        for _ in range(6):  # the line selects its text after a refresh: typing then replaces it
+            await pilot.pause()
+        await pilot.press("4", "2", "enter")
+        await wait_for(pilot, lambda: not app.screen.query(GotoLineDialog), what="OK")
+        assert history.entries("line") == ["42"]
