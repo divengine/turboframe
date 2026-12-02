@@ -152,6 +152,9 @@ msgstr "Colores"
 msgid "Colour ~d~epth (from the next start)"
 msgstr "Profun~d~idad de color (desde el próximo inicio)"
 
+msgid "Commands"
+msgstr "Comandos"
+
 msgid "Commit"
 msgstr "Commit"
 
@@ -394,6 +397,9 @@ msgstr "Git: historial"
 msgid "Git: history of {file}"
 msgstr "Git: historial de {file}"
 
+msgid "Go to File"
+msgstr "Ir a archivo"
+
 msgid "Go to Line Number"
 msgstr "Ir a la línea"
 
@@ -408,8 +414,14 @@ msgstr ""
 "Ins nuevo archivo · F7 carpeta · F2 renombrar · Supr eliminar · Alt+F10 "
 "menú"
 
+msgid "Interface language"
+msgstr "Idioma de la interfaz"
+
 msgid "Invalid name."
 msgstr "Nombre no válido."
+
+msgid "It applies from the next start."
+msgstr "Se aplica desde el próximo inicio."
 
 msgid "Kind"
 msgstr "Tipo"
@@ -484,8 +496,14 @@ msgstr "No hay ninguna rama activa (HEAD separado): cambia antes a una rama."
 msgid "No changes in its text"
 msgstr "Sin cambios en su texto"
 
+msgid "No command matches"
+msgstr "Ningún comando coincide"
+
 msgid "No commits yet"
 msgstr "Aún no hay commits"
+
+msgid "No file matches"
+msgstr "Ningún archivo coincide"
 
 #, python-brace-format
 msgid "No language server for {language}"
@@ -722,6 +740,13 @@ msgstr "La primera línea es el resumen; una línea en blanco y luego los detall
 msgid "The folder has more than {n} files: only the first {n} are searched"
 msgstr "La carpeta tiene más de {n} archivos: solo se buscan los primeros {n}"
 
+msgid "The language chosen applies the next time the application starts."
+msgstr "El idioma elegido se aplica la próxima vez que se inicie la aplicación."
+
+#, python-brace-format
+msgid "The language could not be kept for the next start: {why}"
+msgstr "No se pudo guardar el idioma para el próximo inicio: {why}"
+
 msgid ""
 "The open folder is not in a git repository (no .git in it or above it). "
 "In a terminal, git init makes one."
@@ -789,6 +814,16 @@ msgstr "Turbo ~C~"
 
 msgid "Turbo ~P~ascal"
 msgstr "Turbo ~P~ascal"
+
+msgid "Type a command · delete the > for the files · Enter run · Esc close"
+msgstr ""
+"Escribe un comando · borra el > para los archivos · Enter ejecutar · Esc "
+"cerrar"
+
+msgid "Type a file name · > for the commands · Enter open · Esc close"
+msgstr ""
+"Escribe un nombre de archivo · > para los comandos · Enter abrir · Esc "
+"cerrar"
 
 msgid "Type a name."
 msgstr "Escribe un nombre."
@@ -1178,6 +1213,9 @@ msgstr "~E~nmendar el último commit (reemplazarlo)"
 msgid "~A~mend the last commit..."
 msgstr "~E~nmendar el último commit..."
 
+msgid "~A~utomatic (the system's)"
+msgstr "~A~utomático (el del sistema)"
+
 msgid "~A~utomatic (what the terminal says)"
 msgstr "~A~utomática (la que diga el terminal)"
 
@@ -1247,6 +1285,9 @@ msgstr "Desde el ~c~ursor"
 
 msgid "~H~istory"
 msgstr "~H~istorial"
+
+msgid "~L~anguage"
+msgstr "~I~dioma"
 
 msgid "~M~erge into the current branch"
 msgstr "Fusionar en la ~r~ama actual"
