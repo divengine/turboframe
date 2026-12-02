@@ -1053,7 +1053,11 @@ class ExplorerMixin:
 
     # ------------------------------------------------------------- hooks
     def editors(self) -> list[EditorWindow]:
-        """The editor windows (the files open): ``EditorWindow`` instances by default."""
+        """The editor windows (the files open): ``EditorWindow`` instances by default. Defers to another
+        mixin's (``turboframe.ui.editing.EditorMixin``) when there is one."""
+        parent = getattr(super(), "editors", None)
+        if parent is not None:
+            return parent()
         return [w for w in self.windows() if isinstance(w, EditorWindow)]  # type: ignore[attr-defined]
 
     def explorer_window(self) -> ExplorerWindow | None:
@@ -1073,7 +1077,11 @@ class ExplorerMixin:
         return window
 
     async def open_file(self, path: Path) -> EditorWindow | None:
-        """``path`` in its editor (opened if it is not), on top; None when it cannot be opened (said)."""
+        """``path`` in its editor (opened if it is not), on top; None when it cannot be opened (said). Defers to
+        another mixin's (``EditorMixin``) when there is one."""
+        parent = getattr(super(), "open_file", None)
+        if parent is not None:
+            return await parent(path)
         path = Path(path).resolve()
         window = next((w for w in self.editors() if w.path == path), None)
         if window is None:
@@ -1089,7 +1097,12 @@ class ExplorerMixin:
         return window
 
     def discard_editor(self, window: EditorWindow) -> None:
-        """Close ``window`` without asking (its file was deleted or replaced, and it held no changes)."""
+        """Close ``window`` without asking (its file was deleted or replaced, and it held no changes). Defers to
+        another mixin's (``EditorMixin``) when there is one."""
+        parent = getattr(super(), "discard_editor", None)
+        if parent is not None:
+            parent(window)
+            return
         window.close()
 
     def go_to_member(self, window: EditorWindow, member: Any) -> None:

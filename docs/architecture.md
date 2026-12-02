@@ -62,6 +62,9 @@ src/turboframe/
     localmenu.py     LocalMenu: Alt+F10 / right-click menu at a screen place
     explorer.py      ExplorerTree, ExplorerWindow, ExplorerMixin (file ops)
     git.py           the Git windows: changes, history, branches, blame, GitMixin
+    editing.py       EditorMixin: new, open, save, save as, close, go to line
+    searching.py     SearchMixin: Find, Replace, Search again in the editor
+    lsp.py           LspMixin: language servers in the editors (extra: lsp)
   testing/           pytest helpers (wait_for, isolated_config), catalogue
                      checks (i18n.py), and the real-terminal plugin
                      (terminal.py, extra: terminal)

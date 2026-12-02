@@ -23,6 +23,12 @@ msgstr ""
 msgid "(no differences in the text)"
 msgstr ""
 
+msgid "(no problems in the open files)"
+msgstr ""
+
+msgid "(no references)"
+msgstr ""
+
 msgid "(not running)"
 msgstr ""
 
@@ -61,6 +67,10 @@ msgid "Amber phosphor on dark amber glass, nothing told by hue."
 msgstr ""
 
 msgid "Apply it, ~k~eeping it"
+msgstr ""
+
+#, python-brace-format
+msgid "Asking {name}..."
 msgstr ""
 
 #, python-brace-format
@@ -266,6 +276,12 @@ msgstr ""
 msgid "Enter go to the match"
 msgstr ""
 
+msgid "Enter go to the place · Alt+Left back"
+msgstr ""
+
+msgid "Enter go to the problem"
+msgstr ""
+
 msgid "Enter its diff · Ctrl+R reload · Alt+F10 copy the hash"
 msgstr ""
 
@@ -304,6 +320,9 @@ msgid "Failed"
 msgstr ""
 
 msgid "Fetching from the remotes"
+msgstr ""
+
+msgid "File changed on disk"
 msgstr ""
 
 msgid "File h~i~story"
@@ -380,11 +399,21 @@ msgstr ""
 msgid "Kind"
 msgstr ""
 
+msgid "Language server"
+msgstr ""
+
+#, python-brace-format
+msgid "Language server: {why}"
+msgstr ""
+
 msgid "Last commit"
 msgstr ""
 
 #, python-brace-format
 msgid "Local  {n}"
+msgstr ""
+
+msgid "Looking for references..."
 msgstr ""
 
 msgid "Merge"
@@ -441,7 +470,18 @@ msgstr ""
 msgid "No commits yet"
 msgstr ""
 
+#, python-brace-format
+msgid "No language server for {language}"
+msgstr ""
+
+#, python-brace-format
+msgid "No language server for {language}: install {names}"
+msgstr ""
+
 msgid "No merge is halfway"
+msgstr ""
+
+msgid "No place to go back to"
 msgstr ""
 
 #, python-brace-format
@@ -485,6 +525,9 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
+msgid "Open File"
+msgstr ""
+
 msgid "Open a file of the repository first"
 msgstr ""
 
@@ -521,6 +564,9 @@ msgstr ""
 msgid "Press Esc to stop"
 msgstr ""
 
+msgid "Problems"
+msgstr ""
+
 #, python-brace-format
 msgid "Pulling {branch}"
 msgstr ""
@@ -530,6 +576,9 @@ msgid "Pushing {branch}"
 msgstr ""
 
 msgid "P~u~sh"
+msgstr ""
+
+msgid "References"
 msgstr ""
 
 msgid "Refre~s~h"
@@ -563,6 +612,26 @@ msgstr ""
 msgid "Repository"
 msgstr ""
 
+msgid "Save"
+msgstr ""
+
+msgid "Save As"
+msgstr ""
+
+msgid "Save File As"
+msgstr ""
+
+#, python-brace-format
+msgid "Saved {name}"
+msgstr ""
+
+#, python-brace-format
+msgid "Search string not found: {text}"
+msgstr ""
+
+msgid "Search wrapped around"
+msgstr ""
+
 msgid "Some files are in conflict: solve them first."
 msgstr ""
 
@@ -583,6 +652,10 @@ msgid "Stage ~e~verything"
 msgstr ""
 
 msgid "Staged (the next commit)"
+msgstr ""
+
+#, python-brace-format
+msgid "Starting {name}..."
 msgstr ""
 
 msgid "Stash"
@@ -685,6 +758,9 @@ msgstr ""
 msgid "Type a name."
 msgstr ""
 
+msgid "Unsaved changes"
+msgstr ""
+
 msgid "Unstage it first (Space): Del throws away what is not staged"
 msgstr ""
 
@@ -749,6 +825,9 @@ msgstr ""
 msgid "git {command} failed"
 msgstr ""
 
+msgid "it did not start"
+msgstr ""
+
 msgid "local"
 msgstr ""
 
@@ -766,6 +845,12 @@ msgid "remote"
 msgstr ""
 
 msgid "the project folder"
+msgstr ""
+
+msgid "this"
+msgstr ""
+
+msgid "this file"
 msgstr ""
 
 msgid "true colour"
@@ -787,6 +872,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{branch} merged into {current}"
+msgstr ""
+
+#, python-brace-format
+msgid "{count} occurrences replaced"
 msgstr ""
 
 #, python-brace-format
@@ -832,6 +921,26 @@ msgid "{name} did not answer"
 msgstr ""
 
 #, python-brace-format
+msgid "{name} did not answer in time"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} does not know where this is defined"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} exists. Replace it?"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} failed: {why}"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} has been modified. Save it?"
+msgstr ""
+
+#, python-brace-format
 msgid ""
 "{name} is not UTF-8 (byte {at}): not opened, so that saving cannot "
 "rewrite it"
@@ -842,11 +951,33 @@ msgid "{name} is not a regular file"
 msgstr ""
 
 #, python-brace-format
+msgid "{name} is open in another window"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} is ready"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} is starting..."
+msgstr ""
+
+#, python-brace-format
 msgid "{name} is {size:,} bytes: larger than {limit:,}, not opened"
 msgstr ""
 
 #, python-brace-format
+msgid "{name} knows nothing about {this}"
+msgstr ""
+
+#, python-brace-format
 msgid "{name} looks binary: not opened"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{name} was changed by another program since it was opened.\n"
+"Overwrite it with the editor's text?"
 msgstr ""
 
 #, python-brace-format
@@ -914,6 +1045,12 @@ msgstr[1] ""
 #, python-brace-format
 msgid "{n} other change"
 msgid_plural "{n} other changes"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid "{n} reference"
+msgid_plural "{n} references"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -993,6 +1130,9 @@ msgid "~B~ring it back (and drop it)"
 msgstr ""
 
 msgid "~B~rowse..."
+msgstr ""
+
+msgid "~C~ancel"
 msgstr ""
 
 msgid "~C~ase sensitive"
@@ -1090,6 +1230,9 @@ msgstr ""
 msgid "~O~pen the file"
 msgstr ""
 
+msgid "~O~verwrite"
+msgstr ""
+
 msgid "~P~aste"
 msgstr ""
 
@@ -1103,6 +1246,9 @@ msgid "~R~egular expression"
 msgstr ""
 
 msgid "~R~ename..."
+msgstr ""
+
+msgid "~S~ave"
 msgstr ""
 
 msgid "~S~tage / unstage"
