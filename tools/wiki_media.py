@@ -1,19 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Adapted from divengine/divide, tools/wiki_shots.py (rasterise, the SVG fixes) and tools/screencast.py (the
 # recorder, the captions band, the GIF palette), 44f714b131395d3528155268cfb4ebc6fb877e01;
-# changes: one tool for both; it drives the tutorial's applications and the example (examples/).
+# changes: one tool for both; it drives the tutorial's applications and the examples (examples/).
 """The wiki's screenshots (PNG) and screencasts (GIF), taken from the real applications in examples/.
 
     python tools/wiki_media.py --out ../turboframe.wiki/images [name ...]
 
-Each shot and each scene starts an application of examples/ (the tutorial's steps, the example desktop) and
-drives it with Textual's Pilot, as a person would: keys, never calls behind its back. A shot exports the
+Each shot and each scene starts an application of examples/ (the tutorial's steps, the workbench, the language
+server, Git, watching and debugger examples) and drives it with Textual's Pilot: keys, and the commands its menus
+send; a few calls only put things in place where keys would take long (a folder unfolded, the cursor on a line,
+a file another program changes). Nothing on screen is drawn by hand. A shot exports the
 screen as SVG and converts it to PNG with rsvg-convert; a scene records a frame at each step, with how long
 it stays and its caption, and ffmpeg makes a GIF with the captions in a band below the screen and a palette
 of its own (a text screen has flat colours: no dithering). Nothing is written outside --out and a temporary
 folder: the applications' settings go to an in-memory store.
 
-Needs rsvg-convert (librsvg), the Liberation Mono font, and ffmpeg with libass (for the GIFs).
+Needs rsvg-convert (librsvg), the Liberation Mono font, and ffmpeg with libass (for the GIFs); for the examples'
+pictures, TurboFrame's watch and lsp extras, git, and textual[syntax] (the editors' syntax colours).
 
 Two fixes make the SVG rasterise as the terminal draws it: Liberation Mono advances 12.0px per cell where
 Textual lays out 12.2px, hence letter-spacing 0.2px; and librsvg drops a text span's leading no-break space,
@@ -48,6 +51,7 @@ from turboframe.ui import history, themes  # noqa: E402
 from turboframe.ui.colors import ColorsDialog  # noqa: E402
 from turboframe.ui.dialogs import FileDialog, SearchDialog  # noqa: E402
 from turboframe.ui.diffview import DiffView  # noqa: E402
+from turboframe.ui.findfiles import FindResultsWindow  # noqa: E402
 from turboframe.ui.history import HistoryList, MemoryStore  # noqa: E402
 from turboframe.ui.progress import ProgressDialog, ProgressScreen  # noqa: E402
 from turboframe.ui.windows import LocationsWindow  # noqa: E402
@@ -421,6 +425,417 @@ async def scene_progress(rec_make) -> Recorder:
 
 SCENES = {"windows": scene_windows, "menus": scene_menus, "dialogs": scene_dialogs, "themes": scene_themes,
           "progress": scene_progress}
+
+
+# ------------------------------------------------------------------ v0.2.0: the example applications
+# The workbench, the language server, Git, watching and the debugger windows (examples/*/). Each runs on a small
+# project made in a temporary folder named like a real one ("shop"), so no path of this machine is on screen.
+WIDE = (110, 32)
+
+
+def shop_project(folder: Path) -> Path:
+    """A small Python project for the workbench's pictures."""
+    root = folder / "shop"
+    (root / "src").mkdir(parents=True)
+    (root / "tests").mkdir()
+    (root / "src" / "shop.py").write_text(
+        '"""A small shop: items, a basket and its total."""\n\nfrom tax import RATE\n\n\n'
+        'class Item:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\n\n'
+        'def subtotal(items):\n    return sum(item.price for item in items)\n\n\n'
+        'def total(items, discount=0.0):\n    # TODO: round to cents\n'
+        '    return subtotal(items) * (1 + RATE) * (1 - discount)\n\n\n'
+        'if __name__ == "__main__":\n    basket = [Item("tea", 3.5), Item("cake", 4.25)]\n'
+        '    print(f"Total: {total(basket):.2f}")\n', encoding="utf-8")
+    (root / "src" / "tax.py").write_text('"""The tax rate."""\n\nRATE = 0.21\n', encoding="utf-8")
+    (root / "tests" / "test_shop.py").write_text(
+        "from shop import Item, total\n\n\ndef test_total():\n    assert round(total([Item('tea', 1.0)]), 2) == 1.21\n",
+        encoding="utf-8")
+    (root / "README.md").write_text("# Shop\n\nA small shop: `python src/shop.py` prints a basket's total.\n",
+                                    encoding="utf-8")
+    return root
+
+
+def examples_module(name: str, folder: str):
+    path = str(ROOT / "examples" / folder)
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    return __import__(name)
+
+
+async def open_in_tree(pilot, app, *names: str) -> None:
+    """Open files from the explorer as a person does: the bar down to the name, Enter."""
+    tree = app.explorer_window().explorer_tree
+    for name in names:
+        tree.focus()
+        await until(pilot, lambda: tree.cursor_node is not None)
+        for _ in range(40):
+            node = tree.cursor_node
+            if node is not None and str(node.label).strip().endswith(name):
+                break
+            await pilot.press("down")
+            await settle(pilot, 2)
+        await pilot.press("enter")
+        await until(pilot, lambda n=name: any(w.path is not None and w.path.name == n for w in app.editors()))
+        await settle(pilot, 4)
+
+
+async def workbench_ready(pilot, app, root: Path) -> None:
+    await until(pilot, lambda: app.explorer_window() is not None)
+    tree = app.explorer_window().explorer_tree
+    await until(pilot, lambda: tree.root.children)
+    for node in tree.root.children:  # src and tests unfolded
+        if node.data is not None and Path(node.data.path).is_dir():
+            node.expand()
+    await settle(pilot, 10)
+
+
+async def shot_workbench() -> None:
+    wb = examples_module("workbench", "workbench")
+    from turboframe.ui.palette import PaletteDialog
+    with tempfile.TemporaryDirectory() as folder:
+        root = shop_project(Path(folder))
+        app = wb.Workbench(root, MemoryStore())
+        async with app.run_test(size=WIDE) as pilot:
+            await workbench_ready(pilot, app, root)
+            await open_in_tree(pilot, app, "shop.py", "README.md")
+            command(app, wb.CM_FIND_IN_FILES)
+            await until(pilot, lambda: dialog_ready(app))
+            save(app, "workbench-find-in-files")
+            await pilot.press(*"total", "enter")
+            await until(pilot, lambda: app.query(FindResultsWindow))
+            await settle(pilot, 12)
+            save(app, "workbench")
+            command(app, wb.CM_GOTO_FILE)
+            await until(pilot, lambda: dialog_ready(app) and app.screen.query(PaletteDialog))
+            await pilot.press(*"ta")
+            await settle(pilot, 8)
+            save(app, "palette-files")
+            await pilot.press("escape")
+            await settle(pilot)
+            command(app, wb.CM_COMMANDS)
+            await until(pilot, lambda: dialog_ready(app) and app.screen.query(PaletteDialog))
+            await pilot.press(*"save")
+            await settle(pilot, 8)
+            save(app, "palette-commands")
+            await pilot.press("escape")
+            await settle(pilot)
+            shop = next(w for w in app.editors() if w.path.name == "shop.py")
+            app.raise_window(shop)
+            shop.editor.focus()
+            await settle(pilot)
+            command(app, wb.CM_RUN)
+            await until(pilot, lambda: any("exit code" in line for w in app.query(wb.LogWindow) for line in w.lines))
+            command(app, wb.CM_CHECK)
+            await until(pilot, lambda: [w for w in app.query(wb.OutputWindow) if not isinstance(w, wb.LogWindow)])
+            await settle(pilot, 12)
+            save(app, "output-and-log")
+            tree = app.explorer_window().explorer_tree
+            tree.focus()
+            await settle(pilot)
+            await pilot.press("alt+f10")
+            await settle(pilot, 8)
+            save(app, "explorer-local-menu")
+
+
+async def shot_workbench_spanish() -> None:
+    wb = examples_module("workbench", "workbench")
+    from turboframe.ui.language import LanguageDialog
+    wb.DOMAIN.use("es")
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            root = shop_project(Path(folder))
+            app = wb.Workbench(root, MemoryStore())
+            async with app.run_test(size=WIDE) as pilot:
+                await workbench_ready(pilot, app, root)
+                await open_in_tree(pilot, app, "shop.py")
+                await pilot.press("alt+b")
+                await settle(pilot, 8)
+                save(app, "workbench-spanish")
+                await pilot.press("escape", "escape")
+                await settle(pilot)
+                command(app, wb.CM_LANGUAGE)
+                await until(pilot, lambda: dialog_ready(app) and app.screen.query(LanguageDialog))
+                await settle(pilot)
+                save(app, "language-dialog")
+    finally:
+        wb.DOMAIN.use("en")
+
+
+def lsp_project(folder: Path) -> Path:
+    root = folder / "shop"
+    root.mkdir()
+    shutil.copy(ROOT / "examples" / "lsp" / "sample" / "shop.py", root / "shop.py")
+    return root / "shop.py"
+
+
+async def lsp_ready(pilot, app) -> object:
+    await until(pilot, lambda: app.editors() and app.editors()[0].editor.diagnostics, tries=600)
+    window = app.editors()[0]
+    await settle(pilot, 8)
+    return window
+
+
+async def shot_lsp() -> None:
+    le = examples_module("lsp_editor", "lsp")
+    from turboframe.ui.completion import CompletionPopup
+    from turboframe.ui.lsp import CM_LSP_PROBLEMS, CM_LSP_REFERENCES, ProblemsWindow, ReferencesWindow
+    with tempfile.TemporaryDirectory() as folder:
+        app = le.LspEditor(lsp_project(Path(folder)))
+        async with app.run_test(size=WIDE) as pilot:
+            window = await lsp_ready(pilot, app)
+            editor = window.editor
+            editor.focus()
+            editor.go_to(11, 6)  # subtotal, where it is defined
+            command(app, CM_LSP_REFERENCES)
+            await until(pilot, lambda: app.query(ReferencesWindow) and app.query_one(ReferencesWindow).items, tries=600)
+            await settle(pilot, 10)
+            save(app, "lsp-references")
+            command(app, CM_LSP_PROBLEMS)
+            await until(pilot, lambda: app.query(ProblemsWindow) and app.query_one(ProblemsWindow).items, tries=600)
+            editor.focus()
+            editor.go_to(16, 6)
+            await settle(pilot, 12)
+            save(app, "lsp-problems")
+            for found in (*app.query(ReferencesWindow), *app.query(ProblemsWindow)):
+                found.remove()
+            editor.focus()
+            editor.go_to(23, 0)
+            await pilot.press("end", "enter", *"print(sub")
+            await pilot.press("ctrl+space")
+            await until(pilot, lambda: app.screen.query(CompletionPopup), tries=600)
+            await settle(pilot, 30)
+            save(app, "completion")
+            await pilot.press("enter")
+            await pilot.press(*"(bas")
+            await until(pilot, lambda: app.screen.query(CompletionPopup), tries=600)
+            await settle(pilot, 30)
+            save(app, "signature")
+
+
+async def shot_git() -> None:
+    gd = examples_module("git_desk", "git")
+    from turboframe.ui.git import CM_GIT_BLAME, CM_GIT_BRANCHES, CM_GIT_CHANGES, CM_GIT_HISTORY
+    with tempfile.TemporaryDirectory() as folder:
+        root = gd.demo_repository(Path(folder) / "shop")
+        app = gd.GitDesk(root, MemoryStore())
+        async with app.run_test(size=WIDE) as pilot:
+            await until(pilot, lambda: app.git_state is not None, tries=600)
+            await settle(pilot, 10)
+            for name, cm in (("git-changes", CM_GIT_CHANGES), ("git-history", CM_GIT_HISTORY),
+                             ("git-branches", CM_GIT_BRANCHES)):
+                command(app, cm)
+                await until(pilot, lambda: len(app.git_windows()) >= 1 and app.active_window() in app.git_windows())
+                await settle(pilot, 20)
+                save(app, name)
+                for window in app.git_windows():
+                    window.remove()
+                await settle(pilot, 6)
+            await app.open_file(root / "src" / "shop.py")
+            await settle(pilot, 10)
+            command(app, CM_GIT_BLAME)
+            await until(pilot, lambda: any(type(w).__name__ == "BlameWindow" for w in app.windows()), tries=600)
+            await settle(pilot, 20)
+            save(app, "git-blame")
+
+
+async def shot_watch() -> None:
+    wf = examples_module("watch_folder", "watch")
+    with tempfile.TemporaryDirectory() as folder:
+        root = shop_project(Path(folder))
+        app = wf.WatchDesk(root)
+        async with app.run_test(size=WIDE) as pilot:
+            await until(pilot, lambda: app.log_window.lines)
+            await workbench_ready(pilot, app, root)  # src and tests unfolded: they are watched
+            (root / "src" / "discounts.py").write_text("RATES = {}\n", encoding="utf-8")
+            await until(pilot, lambda: len(app.log_window.lines) >= 2, tries=400)
+            (root / "CHANGELOG.md").write_text("# Changes\n", encoding="utf-8")
+            await until(pilot, lambda: len(app.log_window.lines) >= 3, tries=400)
+            await settle(pilot, 20)
+            save(app, "watch")
+
+
+async def shot_debugger() -> None:
+    pm = examples_module("post_mortem", "debugger")
+    app = pm.PostMortem(ROOT / "examples" / "debugger" / "sample" / "average.py")
+    async with app.run_test(size=WIDE) as pilot:
+        await until(pilot, lambda: app.frames and app.editors(), tries=600)
+        await until(pilot, lambda: app.focused is app.stack.list)
+        await pilot.press("down", "enter")
+        await until(pilot, lambda: "name = 'nights'" in app.variables.lines)
+        await settle(pilot, 12)
+        save(app, "debugger")
+
+
+# ------------------------------------------------------------------ v0.2.0 scenes (GIF)
+async def scene_workbench(rec_make) -> Recorder:
+    wb = examples_module("workbench", "workbench")
+    from turboframe.ui.palette import PaletteDialog
+    with tempfile.TemporaryDirectory() as folder:
+        root = shop_project(Path(folder))
+        app = wb.Workbench(root, MemoryStore())
+        async with app.run_test(size=WIDE) as pilot:
+            rec = rec_make(app, pilot)
+            await workbench_ready(pilot, app, root)
+            rec.caption("The workbench: the explorer, editors, search, settings kept")
+            await rec.snap(1.6)
+            rec.caption("Enter on a file in the explorer opens it beside the tree")
+            tree = app.explorer_window().explorer_tree
+            tree.focus()
+            for _ in range(10):
+                node = tree.cursor_node
+                if node is not None and str(node.label).strip().endswith("shop.py"):
+                    break
+                await rec.press("down", hold=0.4)
+            await rec.press("enter", hold=1.4)
+            await rec.until(lambda: app.editors())
+            rec.caption("Edit: the window says it has unsaved changes")
+            editor = app.editors()[0].editor
+            editor.go_to(2, 0)  # the start of "from tax import RATE"
+            await rec.type("import math")
+            await rec.press("enter", hold=1.0)
+            rec.caption("F2 saves it, atomically")
+            await rec.press("f2", hold=1.4)
+            rec.caption("Ctrl+P: go to a file by typing a few letters of its name")
+            await rec.press("ctrl+p", hold=0.8)
+            await rec.until(lambda: dialog_ready(app) and app.screen.query(PaletteDialog))
+            await rec.type("tax")
+            await rec.snap(1.0)
+            await rec.press("enter", hold=1.4)
+            rec.caption("F5: find in files, with a results window")
+            await rec.press("f5", hold=0.8)
+            await rec.until(lambda: dialog_ready(app))
+            await rec.type("RATE")
+            await rec.press("enter", hold=1.8)
+            rec.caption("F9 runs the file: its output, line by line")
+            shop = next(w for w in app.editors() if w.path.name == "shop.py")
+            app.raise_window(shop)
+            shop.editor.focus()
+            await rec.snap(0.6)
+            await rec.press("f9", hold=0.6)
+            await rec.until(lambda: any("exit code" in line for w in app.query(wb.LogWindow) for line in w.lines))
+            await rec.snap(2.2)
+            rec.finish()
+            return rec
+
+
+async def scene_lsp(rec_make) -> Recorder:
+    le = examples_module("lsp_editor", "lsp")
+    from turboframe.ui.completion import CompletionPopup
+    from turboframe.ui.lsp import ReferencesWindow
+    with tempfile.TemporaryDirectory() as folder:
+        app = le.LspEditor(lsp_project(Path(folder)))
+        async with app.run_test(size=WIDE) as pilot:
+            rec = rec_make(app, pilot)
+            window = await lsp_ready(pilot, app)
+            editor = window.editor
+            rec.caption("A language server in the editor: its warning drawn in the text")
+            editor.focus()
+            editor.go_to(16, 6)
+            await rec.snap(1.8)
+            rec.caption("Completion as you type, the documentation beside it")
+            editor.go_to(23, 0)
+            await rec.press("end", "enter", hold=0.4)
+            await rec.type("print(sub")
+            await rec.press("ctrl+space", hold=0.4)
+            await rec.until(lambda: app.screen.query(CompletionPopup))
+            await rec.snap(1.6)
+            rec.caption("A call's signature, its parameter marked")
+            await rec.press("enter", hold=0.6)
+            await rec.type("(bas")
+            await rec.snap(1.8)
+            await rec.press("escape", hold=0.3)
+            await rec.press("escape", hold=0.3)
+            rec.caption("F12 goes to a definition")
+            editor.go_to(17, 12)
+            await rec.snap(0.8)
+            await rec.press("f12", hold=1.6)
+            rec.caption("Shift+F12 lists its uses; Enter goes to one")
+            await rec.press("shift+f12", hold=0.6)
+            await rec.until(lambda: app.query(ReferencesWindow) and app.query_one(ReferencesWindow).items)
+            await rec.snap(2.0)
+            rec.finish()
+            return rec
+
+
+async def scene_git(rec_make) -> Recorder:
+    gd = examples_module("git_desk", "git")
+    from turboframe.ui.git import GitChangesWindow, GitHistoryWindow
+    with tempfile.TemporaryDirectory() as folder:
+        root = gd.demo_repository(Path(folder) / "shop")
+        app = gd.GitDesk(root, MemoryStore())
+        async with app.run_test(size=WIDE) as pilot:
+            rec = rec_make(app, pilot)
+            await until(pilot, lambda: app.git_state is not None, tries=600)
+            await settle(pilot, 10)
+            rec.caption("The explorer marks what git sees changed")
+            await rec.snap(1.6)
+            rec.caption("Alt+G: Changes, the diff of the file under the bar")
+            await rec.press("alt+g", hold=0.6)
+            await rec.until(lambda: app.query(GitChangesWindow))
+            await rec.snap(1.8)
+            await rec.press("down", hold=1.2)
+            rec.caption("Alt+H: History, each commit with what it changed")
+            await rec.press("alt+h", hold=0.6)
+            await rec.until(lambda: app.query(GitHistoryWindow))
+            await rec.snap(1.6)
+            await rec.press("down", hold=1.6)
+            rec.finish()
+            return rec
+
+
+async def scene_watch(rec_make) -> Recorder:
+    wf = examples_module("watch_folder", "watch")
+    with tempfile.TemporaryDirectory() as folder:
+        root = shop_project(Path(folder))
+        app = wf.WatchDesk(root)
+        async with app.run_test(size=WIDE) as pilot:
+            rec = rec_make(app, pilot)
+            await until(pilot, lambda: app.log_window.lines)
+            await workbench_ready(pilot, app, root)
+            rec.caption("Another program changes the folder...")
+            await rec.snap(1.4)
+            (root / "src" / "discounts.py").write_text("RATES = {}\n", encoding="utf-8")
+            await rec.until(lambda: len(app.log_window.lines) >= 2, step=0.2, tries=200)
+            rec.caption("...and the explorer shows it: only that folder is read again")
+            await rec.snap(1.8)
+            (root / "notes.md").write_text("# Notes\n", encoding="utf-8")
+            await rec.until(lambda: len(app.log_window.lines) >= 3, step=0.2, tries=200)
+            await rec.snap(1.4)
+            rec.caption("A file renamed or deleted elsewhere moves or goes")
+            (root / "notes.md").rename(root / "TODO.md")
+            await rec.until(lambda: len(app.log_window.lines) >= 4, step=0.2, tries=200)
+            await rec.snap(1.4)
+            (root / "tests" / "test_shop.py").unlink()
+            await rec.until(lambda: len(app.log_window.lines) >= 5, step=0.2, tries=200)
+            await rec.snap(2.0)
+            rec.finish()
+            return rec
+
+
+async def scene_debugger(rec_make) -> Recorder:
+    pm = examples_module("post_mortem", "debugger")
+    app = pm.PostMortem(ROOT / "examples" / "debugger" / "sample" / "average.py")
+    async with app.run_test(size=WIDE) as pilot:
+        rec = rec_make(app, pilot)
+        await until(pilot, lambda: app.frames and app.editors(), tries=600)
+        await until(pilot, lambda: app.focused is app.stack.list)
+        rec.caption("A program failed: the call stack where it did, innermost first")
+        await rec.snap(2.0)
+        rec.caption("Enter on a call: its variables, and its line in the editor")
+        for _ in range(2):
+            await rec.press("down", hold=0.5)
+            await rec.press("enter", hold=1.6)
+        await rec.press("up", hold=0.5)
+        await rec.press("enter", hold=1.8)
+        rec.finish()
+        return rec
+
+
+SHOTS.update({"workbench": shot_workbench, "workbench-spanish": shot_workbench_spanish, "lsp": shot_lsp,
+              "git": shot_git, "watch": shot_watch, "debugger": shot_debugger})
+SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
+               "debugger": scene_debugger})
+
 
 
 def ffmpeg(*args: str) -> None:

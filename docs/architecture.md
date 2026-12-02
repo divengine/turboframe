@@ -1,6 +1,7 @@
 # Architecture
 
-Status: proposal, for review.
+Status: describes v0.2.0 (tag `v0.2.0`). The internals of each subsystem are in
+[internals.md](internals.md), and translation in [i18n.md](i18n.md).
 
 ## 1. Position in the stack
 
@@ -16,206 +17,485 @@ flowchart TB
     TF --> TX
 ```
 
-TurboFrame never re-implements what textual-vision or Textual provide.
-When a needed behaviour is missing upstream, TurboFrame may hold a small,
-tested shim until the upstream release exists (section 6).
+TurboFrame does not re-implement what textual-vision or Textual provide. When
+a needed behaviour is missing upstream, TurboFrame holds a small, tested
+adaptation (section 6) until an upstream release has it.
 
 ## 2. Package layout
 
-One distribution, `turboframe`, one import namespace, `turboframe`.
-Subpackages grow only when a component is extracted. The layout below is the
-target. It is not created in advance.
+One distribution, `turboframe`, one import namespace, `turboframe`. Every
+module below exists in v0.2.0. "Extra" names the optional dependency group a
+module needs (section 2.2); a module without one needs only the required
+dependencies.
 
-```
-src/turboframe/
-  __init__.py        __version__ only
-  process.py         child process lifecycle, run(), quiet_env()           stdlib
-  i18n.py            the framework's gettext domain, Domain, language choice stdlib
-  i18n_tools.py      extract, update, compile, check catalogues (extra: i18n) Babel
-  search.py          SearchOptions, find, find_wrapping, replace_all       stdlib
-  git.py             git service: status, log, diffs, branches, remotes    stdlib
-  files.py           open and save files safely, list a project's files     stdlib
-  config.py          an application's settings in a JSON file (JsonStore)   stdlib
-  recent.py          the recent folders and files over a store (Recent)    stdlib
-  watch.py           folders watched through the system (extra: watch)     watchdog
-  lsp/
-    __init__.py      LSP positions (UTF-16), snippets, hovers              stdlib
-    session.py       a language server's session (extra: lsp)              pygls
-  text.py            glyph policy: CP437, screen_text, check_glyphs        Rich
-  ui/                everything that needs Textual and textual-vision
-    compat.py        terminal compatibility (Alt keys, whole-cell scroll bars)
-    themes.py        palettes, colour roles ($tf-*), colour depth
-    shadow.py        drop shadows (switchable)
-    filter.py        filtered lists and trees
-    windows.py       window chrome, scroll bars, wheel lists, locations
-    desktop.py       DropMenuBar, HintStatusLine, the command range
-    app.py           DesktopApp: start-up, bars, windows, busy, dialogs
-    history.py       input histories over the application's store
-    dialogs.py       DialogScreen, MessageBox, FileDialog, Find, Go to line
-    progress.py      the progress box, run_with_progress
-    colors.py        Options > Colors (ColorsDialog, ColorsMixin)
-    language.py      Options > Language (LanguageDialog, LanguageMixin)
-    icons.py         file marks
-    diffview.py      DiffView
-    findfiles.py     find in files: dialog, bounded search, results
-    palette.py       Go to file and the command palette (PaletteMixin)
-    completion.py    the completion list and the signature box
-    debugwindows.py  a debugger's list windows and call stack
-    editor.py        CodeEditor, EditorWindow, OutputWindow, LogWindow, themes
-    localmenu.py     LocalMenu: Alt+F10 / right-click menu at a screen place
-    explorer.py      ExplorerTree, ExplorerWindow, ExplorerMixin (file ops)
-    git.py           the Git windows: changes, history, branches, blame, GitMixin
-    editing.py       EditorMixin: new, open, save, save as, close, go to line
-    searching.py     SearchMixin: Find, Replace, Search again in the editor
-    lsp.py           LspMixin: language servers in the editors (extra: lsp)
-  testing/           pytest helpers (wait_for, isolated_config), catalogue
-                     checks (i18n.py), and the real-terminal plugin
-                     (terminal.py, extra: terminal)
-```
+### 2.1 Core: no UI library
 
-### 2.1 Layer rules
-
-These rules are enforced by an import test, as turbodoo's `test_layers.py`
-does:
-
-1. The core modules (`process`, `i18n`, `i18n_tools`, `search`, `git`, `lsp`,
-   `files`, `watch`) never import
-   Textual, textual-vision, Rich or `turboframe.ui`.
-   An application's core and its CLI can use them without loading a UI.
-2. `turboframe.ui` may import the non-UI modules. The reverse is never
-   allowed.
-3. An optional extra (`terminal`, `watch`, `lsp`, `i18n`) is imported only by its own
-   module (`watch` imports watchdog only once a folder is watched).
-   Importing any other module never requires an extra.
-4. `turboframe.testing` is imported only from tests.
-5. Nothing in TurboFrame imports `divide`, `turbodoo` or any consumer.
-
-### 2.2 Dependencies
-
-| Dependency | Kind | Reason |
+| Module | Responsibility | Extra |
 |---|---|---|
-| `textual>=8.2,<9` | required | the same range both consumers use |
-| `textual-vision==0.0.1` | required, exact | pre-1.0 with one release; both consumers pin it the same way |
-| `pygls>=2.1,<3` | extra `lsp` | only the LSP session |
-| `watchdog>=6,<8` | extra `watch` | only folder notifications |
-| `babel>=2.12` | extra `i18n` | only the catalogue tool, a development tool |
-| `pytest`, `pytest-asyncio` | extra `dev` | tests |
+| `process` | child process lifecycle (`start`, `track`, `kill`, `kill_group`, `kill_all`, `opening`, `closing`, `settle`), `quiet_env`, `run` (streamed lines, cancel kills), `communicate`, `command_line`, `split_arguments` | |
+| `config` | `JsonStore`: an application's settings in a JSON file; `config_home` | |
+| `recent` | `Recent`: recently opened folders and files over any store | |
+| `files` | `read_source`, `write_source` (atomic, refuses a file changed on disk), `Stamp`, `project_files`, `read_text` | |
+| `watch` | `FolderWatcher`: folders watched through the system's notifications, coalesced into `Batch`es | `watch` (imported only once a folder is watched) |
+| `git` | git through its machine formats: status, log, details, blame, diffs, branches, remotes, stage, commit, discard, switch, fetch, pull, push, merge, stashes | |
+| `search` | `SearchOptions`, `find`, `find_wrapping`, `replace_all` over plain text | |
+| `lsp` | LSP positions in UTF-16, snippets, hovers (pure functions) | |
+| `lsp.session` | `LspSession`, `ServerSpec`, `find_command`, `diagnostics_in`, the servers' temporary directories | `lsp` |
+| `text` | the glyph policy: `CP437`, `screen_text`, `check_glyphs` | (uses Rich's cell widths) |
+| `i18n` | the `turboframe` gettext domain, `Domain`, `choose_language`, `N_` | |
+| `i18n_tools` | `python -m turboframe.i18n_tools`: extract, update, init, compile, check catalogues | `i18n` (Babel, run as a subprocess) |
 
-TurboFrame's pins must stay compatible with its consumers. Widening a range
-is a minor release. Narrowing one is announced to both consumers before it
-lands (see [coordination.md](coordination.md)).
+### 2.2 Test support
 
-Python: `>=3.11`, the same floor as both consumers. CI runs 3.11 and 3.12,
-and adds a newer Python when the consumers do.
+| Module | Responsibility | Extra |
+|---|---|---|
+| `testing` | `wait_for`, `dialog_ready`, the `isolated_config` fixture (a pytest plugin) | `dev` (pytest) |
+| `testing.i18n` | catalogue checks that return the problems: `catalogue_problems`, `local_underscore_problems`, `read_po`, `marked_msgids` | |
+| `testing.terminal` | the real-terminal pytest plugin: `box`, `evidence`, `checkpoint`, `no_process_left`, `terminal` | `terminal` |
+
+### 2.3 UI: Textual and textual-vision
+
+| Module | Responsibility |
+|---|---|
+| `ui.compat` | terminal compatibility: `fix_alt_keys`, `install_cell_scrollbars` |
+| `ui.themes` | nine palettes, colour roles (`$tf-*`), token kinds, colour depth |
+| `ui.shadow` | Turbo Vision drop shadows (`ShadowScreen`, `install_shadows`, the `enabled` switch) |
+| `ui.filter` | lists and trees filtered by typing (`FilteredList`, `FilteredTree`, `Filtered`) |
+| `ui.windows` | `TVWindow`, frames, rules, scroll bars on the border, `WheelList`, `LocationsWindow` |
+| `ui.desktop` | `DropMenuBar`, `HintStatusLine`, `SPINNER`, `FRAMEWORK_COMMANDS`, `check_commands` |
+| `ui.app` | `DesktopApp`, the base of an application |
+| `ui.dialogs` | `DialogScreen`, `TVDialog`, `MessageBox`, `FileDialog`, `SearchDialog`, `GotoLineDialog`, `InputDialog`, prompts |
+| `ui.history` | `HistoryInput` and the histories in the application's store |
+| `ui.progress` | the progress box and `run_with_progress` |
+| `ui.colors` | Options > Colors: `ColorsDialog`, `ColorsMixin` |
+| `ui.language` | Options > Language: `LanguageDialog`, `LanguageMixin` |
+| `ui.icons` | file marks |
+| `ui.diffview` | `DiffView`, unified or side by side |
+| `ui.completion` | the completion list and the signature or documentation box |
+| `ui.editor` | `CodeEditor`, `EditorWindow`, `OutputWindow`, `LogWindow`, editor themes |
+| `ui.localmenu` | `LocalMenu`, `pop_local_menu`: Alt+F10 or right-click menus |
+| `ui.explorer` | `ExplorerTree`, `ExplorerWindow`, `ExplorerMixin` |
+| `ui.git` | the Git windows and `GitMixin` |
+| `ui.findfiles` | find in files: `FindInFilesMixin`, its dialog and results window |
+| `ui.palette` | Go to file and the command palette: `PaletteMixin` |
+| `ui.debugwindows` | a debugger's `ListWindow` and `CallStackWindow` |
+| `ui.editing` | `EditorMixin`: new, open, save, save as, save all, close, go to line |
+| `ui.searching` | `SearchMixin`: Find, Replace, Search again |
+| `ui.lsp` | `LspMixin`: language servers in the editors (needs the `lsp` extra) |
+
+`src/turboframe/locale/` holds the framework's catalogue (`turboframe.pot`,
+`es/LC_MESSAGES/turboframe.po` and its compiled `.mo`). `py.typed` is shipped.
+
+### 2.4 Layer rules
+
+What `tests/test_package.py` enforces:
+
+1. **Core imports no UI library** (`test_non_ui_modules_import_no_ui_library`).
+   The modules `process`, `config`, `recent`, `files`, `watch`, `git`,
+   `search`, `lsp`, `lsp.session`, `i18n` and `i18n_tools` never import
+   `textual`, `textual_vision`, `rich` or `turboframe.ui`, at any level of
+   the module (the test walks the whole syntax tree, so an import inside a
+   function counts). An application's core and its command line can use them
+   without loading a UI. `text` (Rich's cell widths) and `testing` (pytest,
+   Pilot) are left out of the rule on purpose: they serve screens and tests.
+2. **No consumer is imported** (`test_no_consumer_is_imported`). Nothing in
+   `src/` imports `divide` or `turbodoo`.
+3. **Every module declares its public names** (`__all__`), each exists, and
+   none is listed twice. A module may fail to import only because `pygls` or
+   `lsprotocol` (the `lsp` extra) is missing.
+
+Rules kept by review, not by a test:
+
+4. `turboframe.ui` may import the core. The reverse never happens (rule 1
+   checks it).
+5. An optional extra is imported only by the modules that need it:
+   `watchdog` by `watch` (inside `FolderWatcher`, once a folder is watched;
+   `ui.explorer` imports `watch` only when watchdog is installed), `pygls`
+   and `lsprotocol` by `lsp.session` and `ui.lsp`, `tui_test` and `psutil`
+   by `testing.terminal`. Babel is never imported: `i18n_tools` runs it in a
+   subprocess.
+6. `turboframe.testing` is for tests. The one exception is
+   `i18n_tools`'s `check` command, which imports `testing.i18n` inside the
+   function (and with it Rich's cell widths). It is a development tool, so
+   this is accepted.
+
+### 2.5 Dependencies
+
+| Dependency | Kind | Used by |
+|---|---|---|
+| `textual>=8.2,<9` | required | `ui.*`; Rich comes with it (`text`, `testing.i18n`, `ui.*`) |
+| `textual-vision==0.0.1` | required, exact | `ui.*`; pre-1.0 with one release, and TurboFrame uses parts of it that may change |
+| `watchdog>=6,<8` | extra `watch` | `watch` |
+| `pygls>=2.1,<3` (with `lsprotocol`) | extra `lsp` | `lsp.session`, `ui.lsp` |
+| `babel>=2.12` | extra `i18n` | `i18n_tools` (a development tool) |
+| `tui-test==0.1.1`, `psutil>=7` | extra `terminal` | `testing.terminal` |
+| `pytest>=8`, `pytest-asyncio>=0.23` | extra `dev` | the test suites; `testing` imports pytest |
+
+The ranges of `textual` and `textual-vision` are the ones both consumers use.
+Widening a range is a minor release; narrowing one is a `compatibility` issue
+first ([coordination.md](coordination.md)). Python: `>=3.11`, the consumers'
+floor. CI runs 3.11 and 3.12.
+
+Rich is imported directly (`rich.cells`, `rich.segment`, `rich.style`,
+`rich.text`) but is not declared: it comes with Textual, which depends on
+it.
 
 ## 3. Key design decisions
 
-### 3.1 Configuration is injected, not owned
+Each decision states what the code does and why. Earlier versions of a
+decision are in section 8.
 
-The copies read the app's own config module (`divide.config`,
-`turbodoo.services.preferences`). TurboFrame owns no configuration file.
-A component that persists state takes a small protocol from the app:
+### 3.1 Settings are the application's: the store protocol
 
-```python
-class HistoryStore(Protocol):
-    def load(self, key: str) -> list[str]: ...
-    def save(self, key: str, items: list[str]) -> None: ...
-```
+TurboFrame owns no settings file. A component that keeps state takes a
+*store*: any object with `load() -> dict` and `save(dict)`. The component
+reads the whole dict, changes its own key, and saves the whole dict.
 
-TurboFrame may ship a simple JSON implementation under the user
-configuration folder, as an opt-in convenience.
+| Component | Where the store is given | Key(s) |
+|---|---|---|
+| `ui.history` | `history.set_store(store)` (a `MemoryStore` until then) | `"history"` |
+| `ui.colors.ColorsMixin` (and so `DesktopApp`) | `colors_store` class attribute | `"palette"`, `"colors"` |
+| `ui.language.LanguageMixin` | `language_store` (a `MemoryStore` when None) | `"language"` |
+| `ui.diffview.DiffView` | `DiffView.store` class attribute | `"git_diff_side_by_side"` |
+| `ui.lsp.LspMixin` | `lsp_store` | `"lsp"`, `"lsp_commands"` |
+| `recent.Recent` | `Recent(store, key="recent")` | `"recent"` |
+
+`config.JsonStore` is the stock implementation: `<config home>/<app>/config.json`,
+written atomically, read as `{}` when missing or malformed. Why one dict and
+not a key-value protocol: both consumers already kept their settings as one
+JSON document read and written whole (divide's `config`, turbodoo's
+`preferences`, from which `JsonStore` is adapted), so the protocol is the
+shape their settings already had.
+
+A store whose `save` raises `OSError` (a read-only home) does not stop the
+application: `Recent`, `DiffView` and `JsonStore.set_value` keep quiet (the
+choice holds for the session), `ColorsMixin` and `LanguageMixin` say so in a
+notification. `ui.history.add` does not catch it (see [internals.md, 11](internals.md#11-known-limits)).
 
 ### 3.2 Commands: a reserved range, not a registry
 
-textual-vision commands are integers (`Command.USER = 256`, no upper
-bound). The consumers hand-allocate `Command.USER + n` today: divide uses
-offsets 1 to 247, and turbodoo uses 40 to 440. TurboFrame therefore reserves
-a range far above both, `Command.USER + 10000` to `Command.USER + 10999`,
-exposed as `turboframe.ui.desktop.FRAMEWORK_COMMANDS` (a `range`). No
-consumer has to renumber anything. A test in TurboFrame checks that its
-constants stay inside the range. A consumer can add the same check for its
-own constants, to catch a collision.
+textual-vision commands are integers (`Command.USER = 256`, no upper bound).
+The consumers number their own from `Command.USER + n`; at the survey divide
+used offsets 1 to 247 and turbodoo 40 to 440. TurboFrame reserves a range far
+above both: `FRAMEWORK_COMMANDS = range(Command.USER + 10000, Command.USER + 11000)`
+in `ui.desktop`. No consumer renumbers anything.
+`check_commands(values)` raises `ValueError` when an application command falls
+in the range or two are equal; the example desktop calls it.
 
-There is no command registry, palette model or keymap DSL. If a consumer
-later needs one, it is proposed as an API proposal issue (coordination
-plan).
+The range is allocated by index. v0.2.0 uses `FRAMEWORK_COMMANDS[0]` to `[50]`:
 
-### 3.3 Mixins stay an application choice
+| Indexes | Module | Commands |
+|---|---|---|
+| 0, 1 | `ui.dialogs` | `CM_CHANGE_ALL`, `CM_BROWSE` |
+| 2 to 11 | `ui.explorer` | `CM_TREE_OPEN`, `NEW_FILE`, `NEW_FOLDER`, `RENAME`, `DELETE`, `REFRESH`, `CUT`, `COPY`, `PASTE`, `MOVE` |
+| 12 to 37 | `ui.git` | `CM_GIT_CHANGES` (12) to `CM_GIT_APPLY_STASH` (37): menu commands 12 to 21, window and local-menu commands 22 to 37 |
+| 38 | `ui.editing` | `CM_GOTO_LINE` |
+| 39 to 41 | `ui.searching` | `CM_FIND`, `CM_REPLACE`, `CM_SEARCH_AGAIN` |
+| 42 to 47 | `ui.lsp` | `CM_LSP_DEFINITION`, `REFERENCES`, `HOVER`, `BACK`, `PROBLEMS`, `RESTART` |
+| 48, 49 | `ui.palette` | `CM_GOTO_FILE`, `CM_COMMANDS` |
+| 50 | `ui.language` | `CM_LANGUAGE` |
 
-Both consumers compose features as mixins. TurboFrame does not require
-mixins and does not ban them. Its components are plain widgets, screens and
-functions that take the app as an argument when they need it, such as
-`run_with_progress(app, ...)`. A component can be tested alone in that form.
+A new framework command takes the next free index (51 onward); an index is
+never reused for another meaning, since applications bind keys to these
+values. The tests of `ui.dialogs`, `ui.explorer`, `ui.palette` and
+`ui.language` check that their commands are inside the range, and those of
+`ui.git` and `ui.lsp` that theirs are inside their slice. The commands of
+`ui.editing` and `ui.searching` have no such test, and no test checks all
+modules together for overlaps: the table above is the reference.
 
-### 3.4 Private API shims in one place
+The File commands (`Command.NEW`, `OPEN`, `SAVE`, `SAVE_AS`, `SAVE_ALL`,
+`CLOSE`) are textual-vision's own and are reused, not renumbered.
 
-Each use of a private Textual or textual-vision API lives in one module
-(`ui/compat.py`, `ui/shadow.py`, `ui/desktop.py`). The use has a guard test
-that fails when an upgrade breaks it, and a switch to disable it where that
-makes sense (shadows). This is how both consumers already control the risk.
+There is no command registry, palette model or keymap DSL. An application
+binds keys and menus to the values and dispatches them (section 4.3).
 
-### 3.5 Text and glyphs
+### 3.3 Mixins with cooperative hooks and defaults
+
+The applications' flows (open, save, explorer operations, git, language
+servers, find in files, palette, language, colours) are mixins on the
+application, because that is how both consumers built them and how their
+features call each other. The rules every mixin follows:
+
+- **A hook is a method with a working default.** An application overrides
+  only what differs. Defaults suit an application built from TurboFrame's
+  own pieces (`EditorWindow`, `ExplorerWindow`, a `folder` attribute).
+- **Events are cooperative.** `after_open`, `after_save`, `after_close`,
+  `editor_changed` and `cursor_moved` call
+  `getattr(super(), name, None)` first, then do their own work, so every
+  mixin hears them whatever the order of the bases.
+- **Shared operations defer.** `ExplorerMixin` and `GitMixin` define
+  `editors()`, `open_file(path)` and (explorer) `discard_editor(window)` with
+  a fallback, but call the next base's version when there is one. With
+  `EditorMixin` present, its flows (atomic save, the overwrite question) are
+  the ones used.
+- **No `__init__` in a mixin.** State lives in class attributes with
+  defaults, or in the instance `__dict__` created on first use (`LspMixin._ls`,
+  `GitMixin._git_bases`).
+- **Plain handler names.** Textual does not collect `@on()` handlers of a
+  class that is not a widget, so mixins handle messages as
+  `on_<widget>_<message>` methods (`on_explorer_tree_request`,
+  `on_diff_view_line_chosen`).
+- **One dispatcher per mixin.** `editor_command`, `search_command`,
+  `lsp_command`, `palette_command` and `language_command` return True when
+  they ran the command; `git_command` runs it or ignores it and returns None
+  (section 4.3).
+
+### 3.4 Application specifics are class attributes
+
+What varies between applications but not during a run is a class attribute
+on the subclass, not a constructor argument, so a subclass states it once
+and tests can override it on a test subclass:
+
+| Attribute | On | Meaning |
+|---|---|---|
+| `CELL_SCROLLBARS` | `DesktopApp` | whole-cell scroll bar thumbs (default True) |
+| `colors_store` | `DesktopApp` (`ColorsMixin`) | where the palette and depth are kept |
+| `EDITOR_WINDOW` | `EditorMixin` | the editor window class |
+| `EDITOR` | `EditorWindow` | the `CodeEditor` subclass |
+| `LANGUAGES`, `SMART_LANGUAGES`, `NAVIGABLE`, `BREAKPOINT_LANGUAGES`, `INDENT_AFTER` | `CodeEditor` | suffix to language; languages with a server; Ctrl+click elsewhere; breakpoints; indentation |
+| `TREE` | `ExplorerWindow` | the `ExplorerTree` subclass |
+| `EXPLORER`, `NEW_FILE_EXAMPLE` | `ExplorerMixin` | the explorer window class; the New file example |
+| `HIDDEN_NAMES`, `HIDDEN_SUFFIXES`, `GIT_COLOURS`, `watcher_factory` | `ExplorerTree` | what the tree hides; git mark colours; what watches folders |
+| `GIT_FEATURES`, `GIT_REFRESH` | `GitMixin` | the features offered (default all of `FEATURES`); seconds between status reads |
+| `LSP_SERVERS`, `lsp_session_class`, `LSP_NAME`, `LSP_SIGILS`, `LSP_TRIGGERS`, `SYNC_AFTER`, `BACK_DEPTH` | `LspMixin` | servers; session class; completion's name pattern and sigils; trigger characters; debounce; Go back depth |
+| `CLIENT_NAME`, `CLIENT_VERSION`, `APP_NAME` | `LspSession` | what the server is told; the temp folder's application name |
+| `LANGUAGES`, `language_domain` | `LanguageMixin` | language names; the application's `Domain` |
+| `store`, `syntax` | `DiffView` | the side-by-side setting's store; the editor's colours |
+
+### 3.5 Optional extras stay optional
+
+Importing any module that has no extra never requires one (section 2.4,
+rule 5). `ExplorerTree.watcher_factory` defaults to
+`default_watcher_factory()`, which returns `FolderWatcher` only when
+`importlib.util.find_spec("watchdog")` finds it, else None (the tree is then
+refreshed with Ctrl+R). `ui.lsp` is the one UI module that needs an extra;
+an application without the `lsp` extra does not import it.
+
+### 3.6 Colour roles: `$tf-*`
+
+`ui.themes.Palette.textual_theme()` exports every UI role as the CSS variable
+`$tf-<role>` (`CSS_PREFIX = "tf"`), and the code asks `palette.colour(role)`
+for what it paints itself (shadows, lists, diffs). An application whose CSS
+already says `$myapp-<role>` calls `add_css_alias("myapp")` once and keeps
+its stylesheets. Token kinds (syntax colours) are registered by whoever draws
+them: TurboFrame registers only diagnostics and diffs; an application calls
+`token()` for its lexer or `treesitter_tokens(prefix)` for Textual's
+tree-sitter captures. Why: both consumers had the same roles under different
+prefixes, and a single prefix with aliases lets each migrate without
+rewriting CSS.
+
+`DesktopApp.watch_theme` refreshes every widget on a theme change, because
+what the code paints does not follow the CSS by itself.
+
+### 3.7 Saves never lose data
+
+`files.write_source` writes a temporary file next to the target
+(`.<name>.<random>.turboframe-save`), flushes and `fsync`s it, copies the
+target's permissions, and replaces the target with `os.replace`. An
+interrupted save leaves the old file whole. Before writing it compares the
+file's `Stamp` (modification time in nanoseconds and size) with the one taken
+when the file was read; if they differ it raises `ChangedOnDisk`, and
+`EditorMixin` asks before overwriting (`overwrite_changed`).
+`files.read_source` refuses binary and non-UTF-8 files instead of decoding
+them with replacements, because saving such a text would rewrite bytes the
+user never changed, and it keeps `\r\n`. `config.JsonStore` saves the same
+way (without the stamp).
+
+### 3.8 Text and glyphs
 
 The framework's own decorative characters (frames, marks, bars, spinners)
-are ASCII or CP437, as both consumers require. `turboframe.text` provides
-the check, so that apps can apply it to their own strings. External data is
-never rewritten by the framework. turbodoo's study explains why.
+are ASCII or CP437. `text.check_glyphs` lets an application apply the same
+rule to its sources; `tests/test_text.py` applies it to TurboFrame's.
+`ui.compat.install_cell_scrollbars` exists for the same reason: Textual's
+scroll bar thumbs use eighth-cell blocks that are not CP437. Data the user
+owns (file names, records) is never rewritten.
 
-### 3.6 Internationalization
+### 3.9 Small fixes with a reason worth keeping
 
-Framework texts use a `turboframe` gettext domain, with `_()` from the start.
-English is the source language. Catalogues ship in the package. An app keeps
-its own domain for its own texts.
+- **`TVDialog.ready`.** A dialog selects its input line's text after its
+  first refresh. A key typed in that moment was selected and replaced. `ready`
+  becomes True through `call_after_refresh` in `TVDialog.on_mount`, which
+  runs after a subclass's own queued start-up, and
+  `turboframe.testing.dialog_ready` waits for it.
+- **TextArea's line cache.** Textual's `TextArea` caches rendered lines by
+  what it knows (text, selection, highlights). `CodeEditor.set_diagnostics`
+  and `set_marks` clear `_line_cache` after changing their spans; without it
+  new diagnostics or marks showed only after the next edit.
+- **The explorer's watch race.** A folder opened in the tree is marked loaded
+  when Textual queues it for loading. `ExplorerTree._add_to_load_queue` calls
+  `watch_update()` right after that, because the update the expansion asked
+  for may run first on a slow machine, and an empty folder is never
+  populated, so nothing else would add it to the watched set.
 
-## 4. Public API design principles
+## 4. Public API and contracts
 
-1. **Small surface, explicit exports.** Each module declares `__all__`.
-   Anything not exported, and any name starting with `_`, is private.
-2. **Names describe the Turbo Vision concept**, not the app that first had
-   it (`MessageBox`, `run_with_progress`, `HistoryInput`).
-3. **Plain data across boundaries.** Services return frozen dataclasses or
-   tuples, never widgets. A CLI can use them as easily as a TUI.
-4. **Inject, do not reach.** Components receive what they need (an app, a
-   store, a callback). They never import a global application or a config
-   module.
-5. **Composition over inheritance.** A base class is offered only where
-   textual-vision already requires one (`DesktopApp` over `Application`).
-6. **Async where Textual is async.** Dialog and progress helpers are
-   awaitable and run inside workers. Pure helpers are synchronous.
-7. **No hidden side effects at import.** Patches apply when the app calls
-   them (`compat.apply()`), and they are idempotent.
-8. **Fail loudly on unsupported upstream versions.** A private-API shim
-   checks what it patches and raises a clear error. It never misbehaves
-   silently.
-9. **Typed.** Public signatures have type hints, and the package ships
-   `py.typed`.
-10. **Versioned contract.** Before 1.0, a minor version may change the
-    public API, and the release notes list every such change with a
-    migration note. Patch versions never change it.
+### 4.1 Principles
 
-## 5. Extension and composition
+1. **Explicit exports.** Each module declares `__all__` (tested). A name that
+   is not exported, or that starts with `_`, is private.
+2. **Names describe the Turbo Vision concept**, not the application that first
+   had it (`MessageBox`, `run_with_progress`, `HistoryInput`). Old names the
+   consumers use are kept as aliases where cheap (`windows._TVWindow`,
+   `dialogs._Dialog`, `explorer.ProjectTree`).
+3. **Plain data across the core's boundary.** Core services return
+   dataclasses or plain values (`git.Status`, `process.Result`,
+   `files.SourceFile`, `watch.Batch`), never widgets.
+4. **Inject, do not reach.** Components receive a store, an app, a callback
+   or a class attribute. They never import an application's config module.
+5. **Subclass where the upstream class is the extension point.** `DesktopApp`
+   over `Application`, `CodeEditor` over `TextArea`, `ExplorerTree` over
+   `DirectoryTree`, `LspSession` over pygls's client; application flows are
+   mixins (3.3).
+6. **Async where Textual is async.** Dialogs, progress and the flows are
+   awaited from workers. Pure helpers are synchronous.
+7. **No patches at import.** Patches apply when called
+   (`fix_alt_keys()`, `install_cell_scrollbars()`, both idempotent;
+   `DesktopApp.__init__` calls them). Import-time work is limited to a
+   module's own tables (palettes, token kinds), `process` registering
+   `kill_all` with `atexit`, and `ui.explorer` probing for watchdog.
+8. **Typed.** Public signatures have type hints; `py.typed` ships.
+9. **Versioned contract.** Before 1.0 a minor version may change the public
+   API, and the release notes list each change with a migration note. Patch
+   versions never change it.
 
-- **Subclass hooks** only where a component is designed for it. Each hook is
-  documented, for example `FileDialog.accept(path)` or `ProjectTree`'s
-  children-per-file hook.
-- **Callbacks and protocols** for app data: what a locations entry opens,
-  what a history persists, what a diff view uses for syntax colours.
-- **Colour roles**: the app registers its own `$<app>-*` roles next to the
-  framework's base `$tf-*` roles.
-- **Example applications** under `examples/` show each public component in
-  a minimal program. They are the practical test of the public API.
+### 4.2 What an application supplies
+
+| To | It supplies |
+|---|---|
+| `DesktopApp` | `init_menu_bar()`, `init_status_line()`, bindings, its windows; `colors_store`; optionally `palette=` and `colors=` |
+| `EditorMixin` | a `folder` (or `editor_root()`), `place_editor`, the `after_*` hooks it needs, `EDITOR_WINDOW` |
+| `SearchMixin` | `search_target()` if the searched window is not the active editor |
+| `FindInFilesMixin` | `find_files_root()`, `find_files_edited()`, `find_files_selection()`, `find_files_no_root()`, `show_find_results(window)` |
+| `ExplorerMixin` | `folder`; `go_to_member`, `paths_moved`, `extra_local_items`, `extra_local_action`, `after_tree_action`, `explorer_cursor_moved`; an `ExplorerTree` subclass with `unfolds`, `members`, `member_label`, `folder_mark` |
+| `GitMixin` | `GIT_FEATURES`; `git_folder()`, `git_border_window()`, `explorer_tree()`, `place_git_window`, `place_git_log`, `show_git_status(state)`; `DiffView.store` and `DiffView.syntax` |
+| `LspMixin` | `LSP_SERVERS` (`ServerSpec`s), `lsp_store`, `lsp_session_class`; `lsp_root`, `lsp_wants`, `lsp_trigger`, `lsp_in_call`, `lsp_quiet_here`, `lsp_no_server_message`, `lsp_diagnostics_filter`, `lsp_clean`, `lsp_normalize`, `place_lsp_window` |
+| `PaletteMixin` | `palette_root()`, `palette_items(commands=)`, `palette_recent_files()`, `palette_open(path)`, `palette_run(item)` |
+| `LanguageMixin` | `language_store`, `language_domain`, `LANGUAGES`; `language_choices`, `language_label`, `language_saved` |
+| `ColorsMixin` | `colors_sample()` (a widget painted with the themes) |
+| `LspSession` | `settings()`, `prepare(temp)`, the client names |
+| `CodeEditor` | the language attributes (3.4); the application methods it looks for: `lsp_complete`, `lsp_document`, `lsp_signature_changed`, `lsp_go_to_definition`, `toggle_breakpoint_at` |
+| `i18n` | its `Domain` and the language: `Domain.use(choose_language(...))` |
+
+Every hook is documented in its module's docstring and the API reference the
+wiki generates from them (`tools/wiki_api.py`).
+
+### 4.3 Command dispatch
+
+textual-vision posts a `CommandMessage` for a menu item, a status line item
+or a key bound to a command. The application handles it in
+`on_command_message`, stops it, and runs a worker that asks each mixin's
+dispatcher in turn:
+
+```python
+@work(group="command")
+async def run_command(self, command, info=None):
+    if command == Command.QUIT:
+        if await self.close_all():
+            self.exit(0)
+    elif not await self.editor_command(command, info):
+        await self.search_command(command)
+```
+
+(from `tests/test_editing.py`). The dispatchers run from a worker because
+they await dialogs. `git_command` checks `git_commands()` (the features
+offered) and ignores anything else; an application calls it for the values
+in `ui.git.GIT_COMMANDS`. The explorer's commands come from its own tree and
+local menu, not from the application's dispatcher.
+
+## 5. Integration with Textual and textual-vision
+
+### 5.1 What is used
+
+- **textual-vision**: `Application` (the base of `DesktopApp`), `Window`,
+  `Frame`, `MenuBar`, `MenuBox`, `Menu`, `MenuItem`, `SubMenu`, `Separator`,
+  `StatusLine`, `StatusDef`, `Dialog`, `Button`, `InputLine`, `ListBox`,
+  `ListViewer`, `ScrollBar`, `Cluster`, `RadioButtons`, `Label`, `Command`,
+  `CommandMessage`, `TVViewMixin`, and its themes (the Borland themes are its
+  own).
+- **Textual**: `App` workers and `push_screen_wait`, `Screen`,
+  `ModalScreen`, `Widget`, `ScrollView`, `TextArea` (editor and output),
+  `Tree` and `DirectoryTree` (explorer, git windows), `Theme`, `Binding`,
+  `Strip`, the theme signal, `ScrollBar.renderer`.
+- **Rich**: cell widths, segments, styles, text.
+
+### 5.2 Private internals relied upon
+
+Each use below is an accepted risk: it is covered by the module's tests, so
+an upgrade that breaks it fails CI; the ranges in 2.5 bound which upstream
+versions run; and the use is in the module that needs it, named in its
+docstring or comment.
+
+| Module | Upstream | Internal | Why |
+|---|---|---|---|
+| `ui.compat` | Textual | `textual._xterm_parser.XTermParser._sequence_to_key_events`, `textual._ansi_sequences.ANSI_SEQUENCES_KEYS` | Alt+letter and Alt+digit arrive as Alt keys with no character (`fix_alt_keys`) |
+| `ui.shadow` | Textual | `textual._compositor.Compositor`, `_render_chops`, `Screen._compositor` | drop shadows post-process the composited lines |
+| `ui.app` | textual-vision | the desktop's `_z_order`, `_rebuild_layers()` | window list, cycling (F6, Shift+F6) |
+| `ui.desktop` | textual-vision | `MenuBar._menu_box`, `_open_menu_box()`; `StatusLine._hint_text` | F10 opens the first menu; the hint and spinner |
+| `ui.windows`, `ui.dialogs` | textual-vision | `Window._title`, `_window_flags`; `InputLine._cursor_pos`, `_sel_start`, `_sel_end` | frames with the number and indicator; selecting a line's text |
+| `ui.localmenu` | textual-vision | `MenuBox._box_width`, `_item_count` | place the box on the screen |
+| `ui.filter`, `ui.git` | Textual | `Tree._build`, `Tree._invalidate`, `textual.widgets._tree._TreeLine` | filtered trees; repaint on a theme change |
+| `ui.explorer` | Textual | `textual.widgets._directory_tree.DirEntry`, `DirectoryTree._populate_node`, `_add_to_load_queue`, `Tree._tree_nodes`, `Tree._invalidate`, `TreeNode._line`, `_allow_expand` | members under files, the watch race fix (3.9), reloads that keep the bar |
+| `ui.editor` | Textual | `TextArea._line_cache`, `_render_line`, `_highlights`, `wrapped_document._offset_to_line_info` | selection over syntax, diagnostics and marks, gutter clicks |
+| `ui.diffview` | Textual | `TextArea._highlights`, `_build_highlight_map()` | `highlight_spans`: syntax colours in diffs |
+| `lsp.session` | pygls | `BaseLanguageClient._server`, `_async_tasks` | track and kill the server's process group; drain its stderr |
+
+Runtime switches exist where turning a feature off is a sensible fallback:
+`ui.shadow.enabled = False` (no shadows) and `DesktopApp.CELL_SCROLLBARS =
+False` (Textual's own thumbs).
+
+### 5.3 `ui.compat`
+
+- `fix_alt_keys()` removes `ESC f`, `ESC b` (iTerm word moves) and
+  `ESC 0` to `ESC 9` (macOS Option+digit characters) from Textual's sequence
+  table, and wraps the parser so an `alt+<letter>` key carries no character.
+  Without it Alt+F and Alt+B never open menus, Alt+1..9 never select a
+  window, and an input line types the letter before the menus see it.
+- `install_cell_scrollbars()` sets `ScrollBar.renderer` to
+  `CellScrollBarRender` (whole-cell thumbs), the way Textual documents. It
+  changes the class for the whole process.
+
+Both are idempotent and return True only when they applied the change now.
+`DesktopApp.__init__` calls both (the second unless `CELL_SCROLLBARS` is
+False). Nothing is patched at import.
 
 ## 6. Upstream first
 
-A problem that belongs to textual-vision or Textual goes upstream when:
-
-1. it is reproduced on its own, outside TurboFrame and both consumers;
-2. it comes with a test or a minimal script;
-3. the upstream project's process is respected (issue first, then PR).
-
-Until the upstream release exists, TurboFrame keeps the shim (section 3.4)
-and links the upstream issue in the shim's docstring. The shim is removed
-in the first TurboFrame release that can require the fixed upstream version.
-
-Current candidates are listed in the
+A problem that belongs to textual-vision or Textual goes upstream when it is
+reproduced on its own, outside TurboFrame and the consumers, with a test or a
+minimal script, following the upstream project's process (issue first, then
+PR). Until an upstream release has the fix, TurboFrame keeps its adaptation
+(section 5.2) and links the upstream issue next to it. The adaptation is
+removed in the first TurboFrame release that can require the fixed version.
+The candidates found by the survey are in the
 [comparative study, section 6](comparative-study.md#6-improvements-that-belong-upstream).
+
+## 7. Example and tutorial programs
+
+`examples/desktop.py` and `examples/tutorial/step1_hello.py` to
+`step5_tasks.py` are minimal programs over the public API. The examples of
+v0.2.0's components are whole applications, each in its own folder:
+`examples/workbench/` (editor, explorer, search, palette, settings, its own
+catalogue), `examples/lsp/` (with a toy language server on pygls),
+`examples/git/`, `examples/watch/` and `examples/debugger/`. They import
+nothing from divide or turbodoo.
+
+They are the practical test of the API: `tests/test_example.py`,
+`tests/test_tutorial.py`, `tests/test_examples_apps.py` and the
+real-terminal tests drive them, and `tools/wiki_media.py` takes the wiki's
+screenshots and screencasts from them. An example that needs an extra
+(`lsp`, `watch`) or a program (git) is skipped by the tests without it.
+
+## 8. Decision log
+
+| When | Decision | Then | Now |
+|---|---|---|---|
+| Proposal | Store protocol | `HistoryStore` with `load(key)` and `save(key, items)` | `load() -> dict`, `save(dict)` for every component (3.1), the form both consumers' config objects already had |
+| Proposal | Mixins | "an application choice": components as plain widgets and functions taking the app | the application flows are mixins with cooperative hooks (3.3), because the consumers' flows call each other through the app; the widgets and services stay usable alone |
+| Proposal | Private APIs | in three modules (`ui/compat.py`, `ui/shadow.py`, `ui/desktop.py`), each raising a clear error on an unsupported version | spread over the modules that need them, guarded by tests and the dependency ranges (5.2); no runtime version check |
+| Proposal | Alt keys | `compat.apply()` | `fix_alt_keys()`, plus `install_cell_scrollbars()` (v0.2.0) |
+| Proposal | Locations window | `turboframe.ui.locations` | `ui.windows.LocationsWindow` |
+| Proposal | Extras | "`watch` imports watchdog only once a folder is watched" | unchanged; `ui.explorer` checks with `find_spec` (3.5) |
+| v0.1.0 | Command range | `Command.USER + 10000` to `+ 10999` | unchanged; allocation in 3.2 |
+| v0.2.0 | `turboframe.lsp` | a module | a package: the pure helpers in `lsp/__init__.py`, the session in `lsp.session` (no import changed) |
+| v0.2.0 | Scroll bars | Textual's eighth-cell thumbs | whole cells by default (`CELL_SCROLLBARS`) |
+| v0.2.0 | Explorer and git with the editor | each had its own `open_file` | they defer to `EditorMixin` when present |

@@ -1,0 +1,30 @@
+# TurboFrame examples
+
+Every example runs from a checkout of the repository with TurboFrame v0.2.0 installed, and is driven by the
+tests (`tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py`). None of them needs
+divide or turbodoo. The wiki explains each one step by step.
+
+```bash
+pip install "turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.0"
+pip install "textual[syntax]"   # optional: syntax colours in the editors
+```
+
+| Example | Run | Shows | Needs |
+|---|---|---|---|
+| [desktop.py](desktop.py) | `python examples/desktop.py` | a desktop with windows, menus, dialogs and themes | |
+| [tutorial/](tutorial) | `python examples/tutorial/step1_hello.py` (to `step5_tasks.py`) | the tutorial, one step per file | |
+| [workbench/](workbench) | `python examples/workbench/workbench.py [FOLDER] [--language es]` | a small code editor: explorer, editors, Find and Replace, Find in files, Go to file, the command palette, Run, the Output and log windows, Options > Colors and Language, settings and recent files kept in a `JsonStore`, its own Spanish catalogue | `watch` to follow changes on disk (optional) |
+| [lsp/](lsp) | `python examples/lsp/lsp_editor.py [FILE.py]` | a language server in the editor: completion, signatures, hovers, definitions, references, diagnostics and the Problems window; `toy_server.py` is the server | `lsp` |
+| [git/](git) | `python examples/git/git_desk.py --demo` (or a repository) | the Git windows: Changes, History, Branches, Blame, commit, pull and push; the explorer's marks | the git program |
+| [watch/](watch) | `python examples/watch/watch_folder.py [FOLDER]` | folders watched for changes made outside the application, in the explorer and in a log | `watch` |
+| [debugger/](debugger) | `python examples/debugger/post_mortem.py [PROGRAM.py]` | a post-mortem debugger in the debugger windows: the call stack and each call's variables | |
+
+The workbench's catalogue was made with TurboFrame's tool (the `i18n` extra):
+
+```bash
+python -m turboframe.i18n_tools --domain workbench --src examples/workbench --project workbench \
+    --bugs https://github.com/divengine/turboframe/issues extract
+python -m turboframe.i18n_tools --domain workbench --src examples/workbench update
+python -m turboframe.i18n_tools --domain workbench --src examples/workbench compile
+python -m turboframe.i18n_tools --domain workbench --src examples/workbench check
+```

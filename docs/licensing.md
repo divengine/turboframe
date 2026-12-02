@@ -1,11 +1,14 @@
 # Licensing
 
-Status: recommendation, for review. This is an engineering analysis of
-provenance, not legal advice.
+Status: in effect. TurboFrame is GPL-3.0-or-later, and v0.1.0 and v0.2.0
+were released under it. The recommendation below was accepted; the
+permissive alternative (decision D-1) has not been taken. This is an
+engineering analysis of provenance, not legal advice.
 
 ## 1. Facts
 
-Verified on the commits named in the [comparative study](comparative-study.md):
+Verified on the commits named in the [comparative study](comparative-study.md),
+and for this repository at v0.2.0:
 
 | Source | Declared licence | Notices in files | Commit authors (git history) |
 |---|---|---|---|
@@ -13,9 +16,15 @@ Verified on the commits named in the [comparative study](comparative-study.md):
 | turbodoo | GPL-3.0-or-later (`pyproject.toml`, SPDX headers) | SPDX headers, provenance headers on ported files, `docs/third-party.md` | One author, the same person as divide's |
 | textual-vision 0.0.1 | Apache-2.0 | Karellen, Inc. | external; used as a dependency only |
 | Textual, Rich | MIT | Textualize | external; used as a dependency only |
-| pygls, lsprotocol | Apache-2.0, MIT | | external; optional dependency |
-| watchdog | Apache-2.0 | | external; optional dependency |
-| turboframe (this repository) | GPL-3.0 text in `LICENSE` at the initial commit | none yet | |
+| pygls, lsprotocol | Apache-2.0, MIT | | external; optional dependency (`lsp`) |
+| watchdog | Apache-2.0 | | external; optional dependency (`watch`) |
+| Babel | BSD-3-Clause | | external; optional development dependency (`i18n`) |
+| tui-test, psutil | MIT, BSD-3-Clause | | external; optional test dependencies (`terminal`) |
+| pytest, pytest-asyncio | MIT, Apache-2.0 | | external; test dependencies (`dev`) |
+| turboframe (this repository) | GPL-3.0-or-later (`pyproject.toml`, PEP 639), GPL-3.0 text in `LICENSE` | SPDX header on every source file, provenance header on every adapted file, [third-party.md](third-party.md) | |
+
+The full list of dependencies with their versions and licences is in
+[third-party.md](third-party.md#dependencies-not-copied).
 
 Notes:
 
@@ -48,7 +57,7 @@ A more permissive licence (LGPL-3.0-or-later, Apache-2.0 or MIT) would remove
 that limit, but it **cannot be applied to extracted code by assumption**.
 
 It is possible only if the copyright holder (or every holder) of each
-extracted file explicitly grants it. This is decision **D-1** for the owner.
+extracted file explicitly grants it. This is decision **D-1**.
 If it is taken:
 
 1. The holder states the grant in writing in this repository, in a file
@@ -58,9 +67,9 @@ If it is taken:
 3. The new licence applies from that release onward. Earlier releases keep
    GPL-3.0-or-later.
 
-Until D-1 is decided, everything is GPL-3.0-or-later. Nothing in this plan
-depends on the answer, because the order of extraction is the same either
-way.
+No such grant exists in this repository, so everything is
+GPL-3.0-or-later. The extraction did not depend on the answer: the order was
+the same either way.
 
 ## 3. Rules for files in this repository
 
@@ -70,7 +79,8 @@ same way:
 1. `pyproject.toml` declares `license = "GPL-3.0-or-later"` and
    `license-files = ["LICENSE"]` (PEP 639).
 2. Every first-party source file, tests included, starts with
-   `# SPDX-License-Identifier: GPL-3.0-or-later`.
+   `# SPDX-License-Identifier: GPL-3.0-or-later` (Python files, the
+   workflows, the `.po` catalogue).
 3. Every extracted file also carries its provenance:
 
    ```python
@@ -85,11 +95,16 @@ same way:
 5. Existing notices are kept verbatim. No copyright holder is invented.
 6. No code is copied from textual-vision, Textual or any other dependency.
    They are used as dependencies.
-7. A test checks rule 2 (adapted from turbodoo's `test_licensing.py`).
+7. Tests check rules 1, 2 and 4: `tests/test_package.py` checks the
+   declared licence, the SPDX header of every `.py` in `src/` and `tests/`,
+   and that every file in `src/`, `tests/` or `examples/` with an "Adapted
+   from" header has its row in `docs/third-party.md` (and that every row
+   names a file that exists). The headers of `examples/`, `acceptance/`,
+   `tools/` and the workflows are kept by review.
 
 ## 4. Provenance check per extraction
 
-Before a file is extracted, the PR records:
+Before a file is extracted, the pull request records:
 
 - `git log --format='%an %ae' -- <file>` for the source file in both apps,
   following renames, to show every contributor;

@@ -1,6 +1,9 @@
 # Vision
 
-Status: proposal, for review. Nothing described here is implemented yet.
+Status: accepted. Its first stage, one shared implementation of what both
+applications had copied, is delivered in v0.2.0 ([roadmap.md](roadmap.md)).
+The problem below is the situation at the start of the project, kept as the
+reason for it.
 
 ## Problem
 
@@ -60,6 +63,14 @@ and [textual-vision](https://github.com/karellen/textual-vision).
 - Distribution from GitHub only: Git tags and GitHub Releases.
 - Consumers that keep developing independently and adopt new versions when
   they choose.
+
+## Where it stands
+
+- Stage 1 is complete: the shared infrastructure is in TurboFrame, with the
+  fixes from both copies merged ([extraction-matrix.md](extraction-matrix.md)).
+- The consumers are adopting it in their own repositories
+  ([coordination.md](coordination.md)); the framework is frozen meanwhile.
+- Stage 2, towards the third-party applications above, has not started.
 
 ## Non-goals for now
 

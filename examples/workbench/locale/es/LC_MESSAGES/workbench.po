@@ -1,0 +1,159 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Spanish translations for TurboFrame's workbench example.
+msgid ""
+msgstr ""
+"Project-Id-Version: workbench\n"
+"Report-Msgid-Bugs-To: https://github.com/divengine/turboframe/issues\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A workbench made of TurboFrame's components."
+msgstr "Un banco de trabajo hecho con los componentes de TurboFrame."
+
+msgid "About"
+msgstr "Acerca de"
+
+msgid "C~a~scade"
+msgstr "~C~ascada"
+
+msgid "Enter on a file opens it · Ctrl+P go to file · F5 find in files"
+msgstr "Intro en un archivo lo abre · Ctrl+P ir a archivo · F5 buscar en archivos"
+
+msgid "E~x~it"
+msgstr "~S~alir"
+
+msgid "Find in f~i~les..."
+msgstr "Buscar en ~a~rchivos..."
+
+msgid "Go to fil~e~..."
+msgstr "Ir a arc~h~ivo..."
+
+msgid "Go to ~l~ine..."
+msgstr "Ir a la ~l~ínea..."
+
+msgid "Open a Python file to run it."
+msgstr "Abra un archivo de Python para ejecutarlo."
+
+msgid "Output"
+msgstr "Salida"
+
+msgid "Run file"
+msgstr "Ejecutar archivo"
+
+#, python-brace-format
+msgid "Run: {name}"
+msgstr "Ejecución: {name}"
+
+msgid "Running"
+msgstr "Ejecutando"
+
+msgid "Save a~l~l"
+msgstr "Guardar ~t~odo"
+
+msgid "Save ~a~s..."
+msgstr "Guardar ~c~omo..."
+
+#, python-brace-format
+msgid "[exit code {code}]"
+msgstr "[código de salida {code}]"
+
+msgid "[stopped after 60 seconds]"
+msgstr "[detenido tras 60 segundos]"
+
+#, python-brace-format
+msgid "{name}, line {line}: {error}"
+msgstr "{name}, línea {line}: {error}"
+
+#, python-brace-format
+msgid "{name}: no syntax errors."
+msgstr "{name}: sin errores de sintaxis."
+
+msgid "~Alt+X~ Exit"
+msgstr "~Alt+X~ Salir"
+
+msgid "~A~bout..."
+msgstr "~A~cerca de..."
+
+msgid "~Ctrl+P~ Go to file"
+msgstr "~Ctrl+P~ Ir a archivo"
+
+msgid "~C~heck syntax"
+msgstr "~C~omprobar sintaxis"
+
+msgid "~C~lose"
+msgstr "C~e~rrar"
+
+msgid "~C~olors..."
+msgstr "~C~olores..."
+
+msgid "~C~ommands..."
+msgstr "C~o~mandos..."
+
+msgid "~E~xplorer"
+msgstr "~E~xplorador"
+
+msgid "~F10~ Menu"
+msgstr "~F10~ Menú"
+
+msgid "~F2~ Save"
+msgstr "~F2~ Guardar"
+
+msgid "~F3~ Open"
+msgstr "~F3~ Abrir"
+
+msgid "~F5~ Find in files"
+msgstr "~F5~ Buscar en archivos"
+
+msgid "~F9~ Run"
+msgstr "~F9~ Ejecutar"
+
+msgid "~F~ile"
+msgstr "~A~rchivo"
+
+msgid "~F~ind..."
+msgstr "~B~uscar..."
+
+msgid "~H~elp"
+msgstr "Ay~u~da"
+
+msgid "~L~anguage..."
+msgstr "~I~dioma..."
+
+msgid "~N~ew"
+msgstr "~N~uevo"
+
+msgid "~N~ext"
+msgstr "~S~iguiente"
+
+msgid "~O~pen..."
+msgstr "~A~brir..."
+
+msgid "~O~ptions"
+msgstr "~O~pciones"
+
+msgid "~R~eplace..."
+msgstr "~R~eemplazar..."
+
+msgid "~R~un"
+msgstr "~E~jecutar"
+
+msgid "~R~un file"
+msgstr "~E~jecutar archivo"
+
+msgid "~S~ave"
+msgstr "~G~uardar"
+
+msgid "~S~earch"
+msgstr "~B~uscar"
+
+msgid "~S~earch again"
+msgstr "Buscar de ~n~uevo"
+
+msgid "~T~ile"
+msgstr "~M~osaico"
+
+msgid "~W~indow"
+msgstr "~V~entana"
