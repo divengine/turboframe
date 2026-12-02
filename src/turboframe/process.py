@@ -6,7 +6,12 @@
 # changes: one module for both; the app's names left out; run() takes any argv instead of git's, kills the
 # group of a group=True process, and keeps a \r\n split between two reads as one line; quiet_env() is the
 # environment both git runners built (src/divide/run/git.py, src/turbodoo/services/git.py: _env), without git's
-# repository variables.
+# repository variables. communicate(), Output: the start/communicate/timeout/kill both applications repeat
+# (turbodoo src/turbodoo/services/shells.py, a8fc86ffca3ad67eac3e3afeee0e7173142a61cd; divide
+# src/divide/run/render.py, a48de210ec8505fb1185822d18baa000b3cb9e33, src/divide/run/forge.py,
+# 705453d2bf4dceed35bb7ccd3987052057042675, src/divide/lang/php.py, which killed without reaping); command_line,
+# split_arguments: turbodoo src/turbodoo/core/dap.py, 32ce9b7b15197e5fd1ce4d6aa35aea6cb2d842f5, with divide's
+# fallback for bad quoting (src/divide/run/script.py split_args, a48de210ec8505fb1185822d18baa000b3cb9e33).
 """The processes an application starts die with it, and never ask on its screen.
 
 Language servers, debuggers, scripts, git: none of them may outlive the
@@ -42,7 +47,10 @@ terminal prompt for credentials (git, its credential manager), no pager.
 
 ``run()`` runs a command to its end with its output line by line, the lines it
 rewrites in place (``Receiving objects: 45%``) apart, an optional timeout, and
-cancellation that kills it.
+cancellation that kills it. ``communicate()`` runs one to its end with an input
+and its whole output, killed (and reaped) when its time runs out.
+``command_line()`` and ``split_arguments()`` show and read a command line as
+this system's shell does.
 """
 
 from __future__ import annotations
@@ -51,7 +59,9 @@ import asyncio
 import atexit
 import os
 import re
+import shlex
 import signal
+import subprocess
 import sys
 import weakref
 from dataclasses import dataclass
@@ -59,7 +69,11 @@ from os import PathLike
 from typing import Callable, Mapping, Sequence
 
 __all__ = [
+    "Output",
     "Result",
+    "command_line",
+    "communicate",
+    "split_arguments",
     "closing",
     "kill",
     "kill_all",
@@ -279,3 +293,56 @@ async def run(argv: Sequence[str], *, cwd: str | PathLike | None = None, env: Ma
         await asyncio.shield(proc.wait())
         raise
     return Result(proc.returncode or 0, "\n".join(output))
+
+
+@dataclass
+class Output:
+    """What ``communicate`` got: the exit code, standard output and error as bytes, and whether the time ran
+    out (the process was killed then)."""
+
+    code: int | None
+    out: bytes
+    err: bytes
+    timed_out: bool = False
+
+    def text(self, which: str = "out") -> str:
+        """``out`` or ``err`` decoded as UTF-8, bad bytes replaced."""
+        return getattr(self, which).decode("utf-8", "replace")
+
+
+async def communicate(*argv: str, input: bytes | None = None, timeout: float | None = None, group: bool = False,
+                      **kwargs) -> Output:
+    """Run ``argv`` with ``input`` on its standard input, and wait for it (at most ``timeout`` seconds): its
+    exit code and its whole output. Out of time, it is killed (its group, when ``group``), and the output is
+    what it had written. Cancelled (a progress box stopped with Esc), it is killed and the cancel goes on.
+
+    It never waits on a prompt: without ``input`` its standard input is empty. ``OSError`` (a program not
+    found) is the caller's to word. ``kwargs`` go to the process (``cwd``, ``env``)."""
+    process = await start(*argv, group=group, stdin=asyncio.subprocess.PIPE if input is not None
+                          else asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+                          stderr=asyncio.subprocess.PIPE, **kwargs)
+    try:
+        out, err = await asyncio.wait_for(process.communicate(input), timeout)
+    except asyncio.TimeoutError:
+        (kill_group if group else kill)(process)
+        await asyncio.shield(process.wait())
+        return Output(process.returncode, b"", b"", timed_out=True)
+    except asyncio.CancelledError:
+        (kill_group if group else kill)(process)
+        await asyncio.shield(process.wait())
+        raise
+    return Output(process.returncode, out, err)
+
+
+def command_line(argv: list[str]) -> str:
+    """``argv`` as this system's shell would take it: what a user is shown before a launch."""
+    return subprocess.list2cmdline(argv) if sys.platform == "win32" else shlex.join(argv)
+
+
+def split_arguments(text: str) -> list[str]:
+    """Arguments typed on one line (Run > Parameters), as this system's shell splits them: quotes keep spaces;
+    bad quoting splits on spaces."""
+    try:
+        return shlex.split(text, posix=sys.platform != "win32")
+    except ValueError:
+        return text.split()

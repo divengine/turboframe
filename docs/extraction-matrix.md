@@ -14,7 +14,9 @@ its local menu, `turboframe.ui.localmenu`), 26 (`turboframe.watch`, extra `watch
 (`turboframe.ui.editor`, and `themes.treesitter_tokens`), 28 (`turboframe.ui.git`, and its log window,
 `turboframe.ui.editor.LogWindow`); the files of a project, opened, saved and listed (`turboframe.files`, from
 turbodoo's `services/files.py` and the listing shared by 20 and the palette). Rows 30 to 34 stay in the
-applications. Stage 1's listed rows are all extracted.
+applications. Also found by the second survey and extracted: the settings' JSON store (`turboframe.config`),
+the debugger's list windows (`turboframe.ui.debugwindows`), the log window (`ui.editor.LogWindow`), and
+`process.communicate`, `command_line`, `split_arguments`. Stage 1's listed rows are all extracted.
 
 The original proposal follows. The evidence is in the
 [comparative study](comparative-study.md). The source paths are relative to

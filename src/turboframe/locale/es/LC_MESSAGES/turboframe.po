@@ -24,6 +24,9 @@ msgstr "\"{query}\" en {mask}: {count} en {files}"
 msgid "(no differences in the text)"
 msgstr "(sin diferencias en el texto)"
 
+msgid "(not running)"
+msgstr "(no se ejecuta)"
+
 msgid "(nothing found)"
 msgstr "(no se encontró nada)"
 
@@ -87,6 +90,9 @@ msgstr "Au~t~oría (blame)"
 
 msgid "Branch"
 msgstr "Rama"
+
+msgid "Call stack"
+msgstr "Pila de llamadas"
 
 msgid "Cancel"
 msgstr "Cancelar"
@@ -280,6 +286,9 @@ msgid ""
 msgstr ""
 "Enter abrir el archivo ahí · N/P cambio siguiente/anterior · S lado a "
 "lado o unificado · Alt+F3 cerrar"
+
+msgid "Enter show the call and its variables"
+msgstr "Enter muestra la llamada y sus variables"
 
 msgid "Enter switch to it · Del delete · Alt+F10 more"
 msgstr "Enter cambiar a ella · Supr borrar · Alt+F10 más"

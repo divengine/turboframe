@@ -23,6 +23,9 @@ msgstr ""
 msgid "(no differences in the text)"
 msgstr ""
 
+msgid "(not running)"
+msgstr ""
+
 msgid "(nothing found)"
 msgstr ""
 
@@ -83,6 +86,9 @@ msgid "Bl~a~me"
 msgstr ""
 
 msgid "Branch"
+msgstr ""
+
+msgid "Call stack"
 msgstr ""
 
 msgid "Cancel"
@@ -272,6 +278,9 @@ msgstr ""
 msgid ""
 "Enter open the file there · N/P next/previous change · S side by side or "
 "unified · Alt+F3 close"
+msgstr ""
+
+msgid "Enter show the call and its variables"
 msgstr ""
 
 msgid "Enter switch to it · Del delete · Alt+F10 more"

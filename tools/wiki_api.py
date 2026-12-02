@@ -17,14 +17,14 @@ import re
 from pathlib import Path
 
 MODULES = [
-    "turboframe.process", "turboframe.files", "turboframe.watch", "turboframe.git", "turboframe.search",
-    "turboframe.lsp", "turboframe.lsp.session", "turboframe.text", "turboframe.i18n", "turboframe.i18n_tools",
-    "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows", "turboframe.ui.filter",
-    "turboframe.ui.findfiles", "turboframe.ui.dialogs", "turboframe.ui.history", "turboframe.ui.progress",
-    "turboframe.ui.themes", "turboframe.ui.colors", "turboframe.ui.shadow", "turboframe.ui.icons",
-    "turboframe.ui.diffview", "turboframe.ui.completion", "turboframe.ui.editor", "turboframe.ui.localmenu",
-    "turboframe.ui.explorer", "turboframe.ui.git", "turboframe.ui.compat", "turboframe.testing",
-    "turboframe.testing.i18n", "turboframe.testing.terminal",
+    "turboframe.process", "turboframe.config", "turboframe.files", "turboframe.watch", "turboframe.git",
+    "turboframe.search", "turboframe.lsp", "turboframe.lsp.session", "turboframe.text", "turboframe.i18n",
+    "turboframe.i18n_tools", "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows",
+    "turboframe.ui.filter", "turboframe.ui.findfiles", "turboframe.ui.dialogs", "turboframe.ui.history",
+    "turboframe.ui.progress", "turboframe.ui.themes", "turboframe.ui.colors", "turboframe.ui.shadow",
+    "turboframe.ui.icons", "turboframe.ui.diffview", "turboframe.ui.completion", "turboframe.ui.editor",
+    "turboframe.ui.localmenu", "turboframe.ui.explorer", "turboframe.ui.git", "turboframe.ui.debugwindows",
+    "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.i18n", "turboframe.testing.terminal",
 ]
 REPO = "https://github.com/divengine/turboframe/blob/main/src/"
 
@@ -159,6 +159,7 @@ def anchor(module, name: str) -> str:
 
 SUMMARY = {
     "turboframe.process": "child processes that end with the application; run a command",
+    "turboframe.config": "an application's settings in a JSON file: the store the components take",
     "turboframe.files": "a project's files: open and save them safely, list them, read them to search",
     "turboframe.watch": "folders watched for changes made outside the application",
     "turboframe.git": "git through its machine formats: status, log, diffs, branches, remotes",
@@ -186,6 +187,7 @@ SUMMARY = {
     "turboframe.ui.localmenu": "Borland's local menu (Alt+F10, a right click) at a place on the screen",
     "turboframe.ui.explorer": "the file explorer: the folder's tree, its file operations, files that unfold",
     "turboframe.ui.git": "the Git windows: changes, history, branches, blame, commit, pull and push",
+    "turboframe.ui.debugwindows": "a debugger's list windows and call stack",
     "turboframe.ui.compat": "terminal compatibility (Alt keys)",
     "turboframe.testing": "test helpers and fixtures",
     "turboframe.testing.i18n": "checks of an application's catalogues, for its tests",
