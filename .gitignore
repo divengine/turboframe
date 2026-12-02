@@ -55,8 +55,10 @@ cover/
 # Translations
 *.mo
 !src/turboframe/locale/*/LC_MESSAGES/*.mo
+!examples/*/locale/*/LC_MESSAGES/*.mo
 *.pot
 !src/turboframe/locale/*.pot
+!examples/*/locale/*.pot
 
 # Django stuff:
 *.log

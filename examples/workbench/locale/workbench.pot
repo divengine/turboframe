@@ -1,0 +1,160 @@
+# Translations template for workbench.
+# This file is distributed under the same license as the workbench project.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: workbench VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/divengine/turboframe/issues\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "A workbench made of TurboFrame's components."
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "C~a~scade"
+msgstr ""
+
+msgid "Enter on a file opens it · Ctrl+P go to file · F5 find in files"
+msgstr ""
+
+msgid "E~x~it"
+msgstr ""
+
+msgid "Find in f~i~les..."
+msgstr ""
+
+msgid "Go to fil~e~..."
+msgstr ""
+
+msgid "Go to ~l~ine..."
+msgstr ""
+
+msgid "Open a Python file to run it."
+msgstr ""
+
+msgid "Output"
+msgstr ""
+
+msgid "Run file"
+msgstr ""
+
+#, python-brace-format
+msgid "Run: {name}"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Save a~l~l"
+msgstr ""
+
+msgid "Save ~a~s..."
+msgstr ""
+
+#, python-brace-format
+msgid "[exit code {code}]"
+msgstr ""
+
+msgid "[stopped after 60 seconds]"
+msgstr ""
+
+#, python-brace-format
+msgid "{name}, line {line}: {error}"
+msgstr ""
+
+#, python-brace-format
+msgid "{name}: no syntax errors."
+msgstr ""
+
+msgid "~Alt+X~ Exit"
+msgstr ""
+
+msgid "~A~bout..."
+msgstr ""
+
+msgid "~Ctrl+P~ Go to file"
+msgstr ""
+
+msgid "~C~heck syntax"
+msgstr ""
+
+msgid "~C~lose"
+msgstr ""
+
+msgid "~C~olors..."
+msgstr ""
+
+msgid "~C~ommands..."
+msgstr ""
+
+msgid "~E~xplorer"
+msgstr ""
+
+msgid "~F10~ Menu"
+msgstr ""
+
+msgid "~F2~ Save"
+msgstr ""
+
+msgid "~F3~ Open"
+msgstr ""
+
+msgid "~F5~ Find in files"
+msgstr ""
+
+msgid "~F9~ Run"
+msgstr ""
+
+msgid "~F~ile"
+msgstr ""
+
+msgid "~F~ind..."
+msgstr ""
+
+msgid "~H~elp"
+msgstr ""
+
+msgid "~L~anguage..."
+msgstr ""
+
+msgid "~N~ew"
+msgstr ""
+
+msgid "~N~ext"
+msgstr ""
+
+msgid "~O~pen..."
+msgstr ""
+
+msgid "~O~ptions"
+msgstr ""
+
+msgid "~R~eplace..."
+msgstr ""
+
+msgid "~R~un"
+msgstr ""
+
+msgid "~R~un file"
+msgstr ""
+
+msgid "~S~ave"
+msgstr ""
+
+msgid "~S~earch"
+msgstr ""
+
+msgid "~S~earch again"
+msgstr ""
+
+msgid "~T~ile"
+msgstr ""
+
+msgid "~W~indow"
+msgstr ""
+

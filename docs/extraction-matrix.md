@@ -1,36 +1,77 @@
 # Component extraction matrix
 
-Status: stage 1 is complete in **v0.2.0**. Every row of the matrix is extracted or has a reason to stay in the
-applications, and so is everything generic the second survey found beyond the matrix (section 4).
+Status: **final for stage 1** (v0.2.0). Every row of the matrix is extracted
+or has a reason to stay in the applications, and so is everything generic the
+second survey found beyond the matrix. No further extraction is planned
+before stage 2 ([roadmap.md](roadmap.md)).
 
-- In v0.1.0: rows 1 and 2 (`turboframe.process`), 3 (`turboframe.testing`), 4 (`turboframe.text`), 5
-  (`turboframe.ui.compat`), 6 (`turboframe.ui.filter`), 7 (`turboframe.search`), 8 (`turboframe.ui.themes`), 9
-  (`turboframe.ui.shadow`), 10 and 18 (`turboframe.ui.windows`), 11 (`turboframe.ui.history`), 12
-  (`turboframe.ui.dialogs`), 13 (`turboframe.ui.progress`), 14 (`turboframe.ui.desktop`), 15
-  (`turboframe.ui.app`), 16 (`turboframe.ui.diffview`), 17 (`turboframe.git`), 19's domain (`turboframe.i18n`),
-  21 (`turboframe.ui.colors`), 22 (`turboframe.lsp`), 29 (`turboframe.testing.terminal`), and the file marks
-  (`turboframe.ui.icons`).
-- In v0.2.0: 19's tooling (`i18n.Domain`, `i18n.choose_language`, `turboframe.i18n_tools` with the extra
-  `i18n`, `turboframe.testing.i18n`), 20 (`turboframe.ui.findfiles`), 23 (`turboframe.lsp.session`, extra
-  `lsp`), 24 (`turboframe.ui.completion`), 25 (`turboframe.ui.explorer`, `turboframe.ui.localmenu`), 26
-  (`turboframe.watch`, extra `watch`), 27 (`turboframe.ui.editor`, `themes.treesitter_tokens`), 28
-  (`turboframe.ui.git`).
-- In v0.2.0, found by the second survey: a project's files opened, saved and listed (`turboframe.files`), the
-  settings' JSON store (`turboframe.config`), the recent files (`turboframe.recent`), `process.communicate`,
-  `command_line` and `split_arguments`, the log window (`ui.editor.LogWindow`), the debugger's list windows
-  (`turboframe.ui.debugwindows`), the application flows as mixins (`turboframe.ui.editing`,
-  `turboframe.ui.searching`, `turboframe.ui.lsp`), the command palette (`turboframe.ui.palette`), Options >
-  Language (`turboframe.ui.language`) and whole-cell scroll bars (`ui.compat.install_cell_scrollbars`).
-- Rows 30 to 34, and the other parts listed in section 4, stay in the applications.
+## 0. Where each row landed
 
-The original proposal follows. The evidence is in the
-[comparative study](comparative-study.md). The source paths are relative to
-`src/divide/` (D) and `src/turbodoo/` (T), at the commits named there.
+| Row | Component | Result | Release |
+|---|---|---|---|
+| 1, 2 | Process lifecycle, non-prompting runner | `turboframe.process` | v0.1.0 |
+| 3 | Test waiting helper and isolation | `turboframe.testing` | v0.1.0 |
+| 4 | Glyph policy | `turboframe.text` | v0.1.0 |
+| 5 | Alt+letter fix | `turboframe.ui.compat.fix_alt_keys` | v0.1.0 |
+| 6 | List and tree filter | `turboframe.ui.filter` | v0.1.0 |
+| 7 | Search core | `turboframe.search` | v0.1.0 |
+| 8 | Themes and colour roles | `turboframe.ui.themes` (`treesitter_tokens` in v0.2.0) | v0.1.0 |
+| 9 | Drop shadows | `turboframe.ui.shadow` | v0.1.0 |
+| 10, 18 | Window chrome; locations window | `turboframe.ui.windows` | v0.1.0 |
+| 11 | Input histories | `turboframe.ui.history` | v0.1.0 |
+| 12 | Dialogs | `turboframe.ui.dialogs` | v0.1.0 |
+| 13 | Progress box | `turboframe.ui.progress` | v0.1.0 |
+| 14 | Menu bar and status line | `turboframe.ui.desktop` | v0.1.0 |
+| 15 | Desktop app base | `turboframe.ui.app.DesktopApp` | v0.1.0 |
+| 16 | Diff viewer | `turboframe.ui.diffview` | v0.1.0 |
+| 17 | Git service | `turboframe.git` | v0.1.0 |
+| 19 | i18n | domain: `turboframe.i18n` (v0.1.0); tooling: `Domain`, `choose_language`, `turboframe.i18n_tools` (extra `i18n`), `turboframe.testing.i18n` (v0.2.0) | v0.1.0, v0.2.0 |
+| 20 | Find files | `turboframe.ui.findfiles` | v0.2.0 |
+| 21 | Colors dialog | `turboframe.ui.colors` | v0.1.0 |
+| 22 | LSP position helpers | `turboframe.lsp` | v0.1.0 |
+| 23 | LSP session | `turboframe.lsp.session` (extra `lsp`), and the UI side `turboframe.ui.lsp` | v0.2.0 |
+| 24 | Completion popups | `turboframe.ui.completion` | v0.2.0 |
+| 25 | File explorer | `turboframe.ui.explorer`, `turboframe.ui.localmenu` | v0.2.0 |
+| 26 | File watching | `turboframe.watch` (extra `watch`) | v0.2.0 |
+| 27 | Editor chrome | `turboframe.ui.editor` | v0.2.0 |
+| 28 | Git windows | `turboframe.ui.git` | v0.2.0 |
+| 29 | Acceptance and terminal harness | `turboframe.testing.terminal` | v0.1.0 |
+| 30 to 34 | Help engine, debuggers, MCP server, application domains, CI and release recipes | stay in the applications (section 4); the debuggers' shared windows are `turboframe.ui.debugwindows` (v0.2.0) | |
+| | File marks (not a row) | `turboframe.ui.icons` | v0.1.0 |
+
+Found by the second survey, beyond the rows, all in v0.2.0: a project's files
+opened, saved and listed (`turboframe.files`), the settings' JSON store
+(`turboframe.config`), the recent files (`turboframe.recent`),
+`process.communicate`, `command_line` and `split_arguments`, the log window
+(`ui.editor.LogWindow`), the debugger's list windows (`ui.debugwindows`), the
+application flows as mixins (`ui.editing`, `ui.searching`, `ui.lsp`), the
+command palette (`ui.palette`), Options > Language (`ui.language`) and
+whole-cell scroll bars (`ui.compat.install_cell_scrollbars`).
+
+## Original proposal
+
+Sections 1 to 3 are the proposal as it was accepted, kept as the record of
+why each row was taken and in what order. Its "Public API proposal" column
+was a proposal: the final names are in section 0 and in
+[architecture.md](architecture.md). Where they differ: `compat.apply()` is
+`fix_alt_keys()`; `themes.register_roles()` is `token()` and
+`add_css_alias()`; `turboframe.ui.locations` is
+`turboframe.ui.windows.LocationsWindow`; the `HistoryStore` key-based protocol
+is the `load()`/`save(dict)` store; `turboframe.lsp.positions` is
+`turboframe.lsp`, and `LspSession` is in `turboframe.lsp.session`;
+`DesktopApp` is in `turboframe.ui.app`, not `turboframe.ui.desktop`;
+`DesktopWindow` is `TVWindow` and `Dialog` is `TVDialog`; the text helpers
+are `check_glyphs` and `screen_text`.
+
+The evidence is in the [comparative study](comparative-study.md). The source
+paths are relative to `src/divide/` (D) and `src/turbodoo/` (T), at the
+commits named there.
 
 Legend:
 
 - **Baseline**: the copy that extraction starts from. Fixes from the other
-  copy are merged into it, and each merge is named in the extraction PR.
+  copy are merged into it, and each merge is named in the extraction pull
+  request.
 - **Complexity**: S (under a day, pure or nearly), M (a few days, UI with
   tests), L (a week or more, several modules or an API to design), XL (a
   subsystem).
@@ -106,7 +147,7 @@ flowchart LR
 1. One component (or one tightly coupled group) per pull request in
    TurboFrame.
 2. The baseline and every fix merged from the other copy are listed in the
-   PR, with commit SHAs.
+   pull request, with commit SHAs.
 3. App names, config modules and gettext domains are replaced by framework
    ones or by an injected protocol.
 4. Its tests move with it and run without either app.
@@ -118,7 +159,8 @@ flowchart LR
 ## 4. What stays in the applications, and why
 
 The second survey (stage 1's completion) read both applications again in full. What it found generic was
-extracted (the status above). These stay, each for a technical reason:
+extracted (section 0). These stay, each for a technical reason. The list is final for stage 1: a part
+moves only through an `extraction` issue ([coordination.md](coordination.md)), once a second application needs it.
 
 | Part | Application | Why it stays |
 |---|---|---|

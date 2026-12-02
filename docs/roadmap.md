@@ -1,99 +1,86 @@
 # Roadmap
 
-Status: steps 0 to 5 were released together as **v0.1.0**, and the
-extractions listed under "Later", with what the second survey found, as
-**v0.2.0**: stage 1 is complete (see the extraction matrix). New features
-(stage 2) come after the applications adopt it.
+Status: **frozen at v0.2.0.** Stage 1 (the extraction of the shared
+infrastructure) is complete. divide and turbodoo are adopting v0.2.0 in their
+own repositories. Until they have, TurboFrame takes no new features: only a
+defect found during adoption reopens it, as a patch release
+([packaging-and-releases.md, 4.1](packaging-and-releases.md#41-the-current-state-frozen-at-020)).
+Stage 2 has not started.
 
-Each step is one or a few small PRs. No step starts before the previous one
-is merged, and no consumer is migrated by this workstream.
+## 1. Implemented
 
-## Step 0: proposal and packaging skeleton (this PR)
+### 1.1 v0.1.0: the foundation
 
-- The documents in `docs/`.
-- `pyproject.toml`, `VERSION` (`0.1.0.dev0`) and an empty
-  `src/turboframe/` that installs, builds and imports.
-- The `tests.yml` workflow: tests on Linux (3.11, 3.12) and Windows (3.12),
-  and a package build check.
-- Exit: the owner reviews the proposal, and decision D-1 (licence) is
-  answered or explicitly deferred.
+Steps 0 to 5 of the original plan (section 4), released together:
 
-## Step 1: process lifecycle, the first component
+| Area | Modules |
+|---|---|
+| Core | `process`, `git`, `search`, `lsp` (positions, snippets, hovers), `text`, `i18n` (the framework's domain and its Spanish catalogue) |
+| UI | `ui.app` (`DesktopApp`), `ui.desktop` (bars, `FRAMEWORK_COMMANDS`), `ui.windows`, `ui.filter`, `ui.dialogs`, `ui.history`, `ui.progress`, `ui.themes`, `ui.colors`, `ui.shadow`, `ui.icons`, `ui.diffview`, `ui.compat` (Alt keys) |
+| Tests | `testing` (`wait_for`, `isolated_config`), `testing.terminal` (the real-terminal plugin) |
+| Packaging | GitHub Releases with the wheel, the sdist and `SHA256SUMS`; Linux and Windows CI |
 
-**Recommendation: extract child process lifecycle and the never-prompting
-runner first** (matrix rows 1 and 2) as `turboframe.process`.
+Notes: [releases/0.1.0.md](../releases/0.1.0.md).
 
-Why this one:
+### 1.2 v0.2.0: stage 1 complete
 
-- **It is proven.** Both apps rely on it in every session. Without it,
-  language servers and debuggers outlived the IDE.
-- **The divergence is real and documented.** divide has the
-  closing-time fix (`start`, `closing`, `settle`, CPython gh-103847). turbodoo
-  has the process-group kill (`options(group=True)`, `kill_group`). Neither
-  has both. The merged component gives each consumer a fix it lacks, so
-  adoption has a concrete benefit.
-- **It is small and stdlib-only.** It is 112 and 82 lines, with no Textual,
-  no private APIs and no app imports. It does not tie TurboFrame to an
-  upstream version, and it does not force a UI decision.
-- **Its tests exist.** These are divide's `test_children.py` and
-  `test_exit_settles_workers.py`. They wait for process state, not for
-  time.
-- **Adoption is mechanical.** Each consumer replaces one module's imports.
+Every row of the [extraction matrix](extraction-matrix.md) that was left for
+later, and what a second survey of both applications found generic:
 
-Scope: `start`, `track`, `kill_all`, `kill_group`, `options`, `closing`,
-`opening`, `settle`, `quiet_env` and an async `run` that streams lines and
-kills on cancel. Windows Job Objects stay out until a consumer needs them.
+| Area | Modules |
+|---|---|
+| Core | `files`, `config`, `recent`, `watch` (extra `watch`), `lsp.session` (extra `lsp`), `i18n_tools` (extra `i18n`); `i18n.Domain`, `choose_language`; `process.communicate`, `command_line`, `split_arguments` |
+| UI | `ui.editor` (`CodeEditor`, `EditorWindow`, `OutputWindow`, `LogWindow`), `ui.completion`, `ui.editing`, `ui.searching`, `ui.lsp`, `ui.findfiles`, `ui.explorer`, `ui.localmenu`, `ui.git`, `ui.debugwindows`, `ui.palette`, `ui.language`; `themes.treesitter_tokens`; `compat.install_cell_scrollbars` |
+| Tests | `testing.i18n`, `testing.dialog_ready` |
 
-Release: `v0.1.0`, with integration notes for both consumers.
+What stays in the applications, and why, is
+[extraction-matrix.md, section 4](extraction-matrix.md#4-what-stays-in-the-applications-and-why).
+Notes: [releases/0.2.0.md](../releases/0.2.0.md).
 
-## Step 2: test utilities and text policy
+## 2. Now: adoption
 
-- `turboframe.testing.wait_for` and `isolated_config` (matrix row 3).
-- `turboframe.text` with the glyph policy and its check (row 4).
-- `turboframe.ui.compat.apply()` for Alt+letter (row 5), with
-  divide's test and turbodoo's idempotence test.
-- The upstream reproduction for Alt+letter, filed with textual-vision or
-  Textual.
+- Both consumers pin TurboFrame at commit `2d2de2b` (on `main` just before
+  the v0.1.0 release commit) and are moving to v0.2.0, each in its own pull
+  requests, at its own pace ([coordination.md](coordination.md)).
+- The integration notes are the last section of
+  [releases/0.2.0.md](../releases/0.2.0.md).
+- A defect an application meets becomes a `bug` issue here with a test that
+  reproduces it, and a patch release (`0.2.x`). Nothing else changes the
+  framework during the freeze.
 
-Release: `v0.2.0`.
+## 3. Next: stage 2
 
-## Step 3: visual foundation
+Stage 2 is tracked in issue #9 (the epic). It has not started, and it starts
+only after the applications have adopted stage 1. Its scope is decided there,
+not in this document.
 
-Themes and colour roles (8), shadows (9), filter (6), window chrome (10),
-search core (7). This is the first release with UI components, and it comes
-with the first example app.
+## 4. History: the original plan
 
-Release: `v0.3.0`.
+The proposal planned six steps, each with its own release. They were
+delivered together as v0.1.0, and the "later" rows as v0.2.0:
 
-## Step 4: dialogs and progress
-
-Histories with `HistoryStore` (11), dialogs (12), progress box (13), menu
-bar and status line helpers (14). Example: a minimal editor-less desktop
-with File > Open, a message box and a progress job.
-
-Release: `v0.4.0`. From here the terminal E2E job runs.
-
-## Step 5: desktop base, diff and git
-
-`DesktopApp` with the reserved command range (15), the git service (17), the
-diff viewer (16), the locations window (18), and the i18n domain with its
-first catalogue (19).
-
-Release: `v0.5.0`.
-
-## Later (on request through `extraction` issues)
-
-Find files, the Colors dialog, LSP positions and session, completion popups,
-the explorer, file watching, editor chrome, the git windows, and the
-acceptance harness (rows 20 to 29). Each is extracted only when a consumer
-asks for it and the components it depends on are released.
-
-## Decisions requested from the owner
-
-| ID | Decision | Recommendation |
+| Step | Planned | Delivered |
 |---|---|---|
-| D-1 | Licence: keep GPL-3.0-or-later, or grant a permissive licence for extracted code | Keep GPL-3.0-or-later now ([licensing.md](licensing.md)) |
-| D-2 | First component | `turboframe.process` (step 1) |
-| D-3 | Reserved command range `Command.USER + 10000` to `+10999` | Accept ([architecture.md 3.2](architecture.md#32-commands-a-reserved-range-not-a-registry)) |
-| D-4 | Whether the TurboFrame workstream may open informational release issues in the consumer repositories | Yes, announcement only ([coordination.md 3](coordination.md#3-release-and-migration-flow)) |
-| D-5 | macOS outside the required CI matrix | Yes, as in divide |
+| 0 | Documents, packaging skeleton (`0.1.0.dev0`), `tests.yml` | v0.1.0 |
+| 1 | `turboframe.process`, the first component (planned as v0.1.0) | v0.1.0 |
+| 2 | Test utilities, glyph policy, Alt keys (planned as v0.2.0) | v0.1.0 |
+| 3 | Themes, shadows, filter, window chrome, search core (planned as v0.3.0) | v0.1.0 |
+| 4 | Histories, dialogs, progress box, bars (planned as v0.4.0) | v0.1.0 |
+| 5 | `DesktopApp`, git service, diff view, locations window, i18n domain (planned as v0.5.0) | v0.1.0 |
+| Later | Find files, Colors, LSP, completion, explorer, watching, editor, git windows, harness, catalogue tooling | Colors, LSP positions and the harness in v0.1.0; the rest in v0.2.0 |
+
+Why `turboframe.process` came first: both applications relied on it in every
+session; each copy had a fix the other lacked (divide the closing-time fix for
+CPython gh-103847, turbodoo the process-group kill), so the merged component
+gave each consumer something it did not have; it was small, standard library
+only, with no private APIs; its tests already waited for process state.
+
+## 5. Decisions
+
+| ID | Decision | Outcome |
+|---|---|---|
+| D-1 | Licence: keep GPL-3.0-or-later, or grant a permissive licence for extracted code | GPL-3.0-or-later; no grant has been made, and v0.1.0 and v0.2.0 are GPL-3.0-or-later ([licensing.md](licensing.md)) |
+| D-2 | First component | `turboframe.process`, in v0.1.0 |
+| D-3 | Reserved command range `Command.USER + 10000` to `+ 10999` | In use ([architecture.md, 3.2](architecture.md#32-commands-a-reserved-range-not-a-registry)) |
+| D-4 | Whether the TurboFrame workstream may open informational release issues in the consumer repositories | Announcement only, as described in [coordination.md, 4](coordination.md#4-release-and-migration-flow) |
+| D-5 | macOS outside the required CI matrix | In effect: `macos.yml` runs only by hand |

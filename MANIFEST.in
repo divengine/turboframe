@@ -4,7 +4,7 @@ include VERSION
 recursive-include src/turboframe/locale *.po *.pot
 recursive-include tests *.py
 recursive-include acceptance *.py
-recursive-include examples *.py
+recursive-include examples *.py *.md *.po *.pot *.mo
 recursive-include tools *.py
 recursive-include docs *.md
 recursive-include releases *.md

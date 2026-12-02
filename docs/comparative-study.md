@@ -1,6 +1,10 @@
 # Comparative study: divide and turbodoo
 
-Status: research, for review.
+Status: historical. This is the research that started the project, at the
+commits below; it is kept as the evidence for the
+[extraction matrix](extraction-matrix.md) and is not updated. What was
+extracted, and the final names, are in the matrix's section 0 and in
+[architecture.md](architecture.md).
 
 Both repositories were inspected read-only at:
 
@@ -226,7 +230,7 @@ Textual. "App" means it stays in the consumer.
   prompts: `GIT_TERMINAL_PROMPT=0`, pagers off, and `start_new_session` on
   POSIX. turbodoo copied this.
 - **Layer:** framework, with no Textual dependency. This is the safest first
-  extraction (see the [roadmap](roadmap.md#step-1-process-lifecycle-the-first-component)).
+  extraction (see the [roadmap](roadmap.md#4-history-the-original-plan)).
 
 ### 3.13 Progress dialogs
 

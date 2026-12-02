@@ -35,7 +35,7 @@ and it runs anywhere there is a terminal: locally, over SSH, inside tmux.
   files, a command palette.
 - **Tests**: Pilot helpers, catalogue checks, and a pytest plugin that drives your application in a real terminal.
 
-![Windows, F6, Tile and a filtered list](https://raw.githubusercontent.com/wiki/divengine/turboframe/images/windows.gif)
+![The workbench example: the explorer, an editor, Go to file, find in files and a run](https://raw.githubusercontent.com/wiki/divengine/turboframe/images/workbench.gif)
 
 ## Install
 
@@ -43,7 +43,15 @@ TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, L
 
 ```bash
 pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.2.0"
+pip install "turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.0"   # with extras
 ```
+
+| Extra | Installs | For |
+|---|---|---|
+| `watch` | watchdog | folders watched for changes (`turboframe.watch`, the explorer) |
+| `lsp` | pygls | language servers (`turboframe.lsp.session`, `turboframe.ui.lsp`) |
+| `i18n` | Babel | the catalogue tool, `python -m turboframe.i18n_tools` (development) |
+| `terminal` | tui-test, psutil | the real-terminal test plugin (`turboframe.testing.terminal`) |
 
 The wheel, the sdist and their `SHA256SUMS` are on the
 [Releases](https://github.com/divengine/turboframe/releases) page. More in
@@ -73,6 +81,10 @@ Hello().run()
 Then follow the tutorial, from this to a desktop with windows, dialogs, themes and tasks:
 [Your First Application](https://github.com/divengine/turboframe/wiki/Your-First-Application). Its five steps
 are in [examples/tutorial](examples/tutorial), and every one is tested.
+
+Whole applications made of TurboFrame's components are in [examples/](examples/README.md): a workbench with an
+editor, an explorer, search, a command palette and kept settings; a language server in the editor; the Git
+windows; folders watched for changes; and a post-mortem debugger. Each is tested too.
 
 ## Documentation
 

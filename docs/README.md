@@ -1,18 +1,40 @@
 # TurboFrame documentation
 
-Initial research and architecture proposal, for review.
+These documents explain how TurboFrame itself is built, why its decisions
+were taken, and how to maintain and develop it. They describe v0.2.0. How to
+build an application with TurboFrame (installation, the tutorial, a guide to
+each component, the API reference) is in the
+[wiki](https://github.com/divengine/turboframe/wiki), not here.
 
-| # | Deliverable | Document |
-|---|---|---|
-| 1 | Project vision | [vision.md](vision.md) |
-| 2 | Comparative study of divide and turbodoo | [comparative-study.md](comparative-study.md) |
-| 3 | Component extraction matrix | [extraction-matrix.md](extraction-matrix.md) |
-| 4 | Proposed modular architecture | [architecture.md](architecture.md) |
-| 5 | Public API design principles | [architecture.md, section 4](architecture.md#4-public-api-design-principles) |
-| 6 | Licensing recommendation | [licensing.md](licensing.md) |
-| 7 | Incremental development roadmap | [roadmap.md](roadmap.md) |
-| 8 | GitHub-only packaging and release strategy | [packaging-and-releases.md](packaging-and-releases.md) |
-| 9 | Coordination plan for the three workstreams | [coordination.md](coordination.md) |
-| 10 | First component to extract | [roadmap.md, step 1](roadmap.md#step-1-process-lifecycle-the-first-component) |
-| | Testing and QA strategy | [testing.md](testing.md) |
-| | Provenance of adapted code | [third-party.md](third-party.md) |
+State: v0.2.0 is released and stage 1 is complete. The framework is frozen
+while divide and turbodoo adopt it; only defects found during adoption reopen
+it. See [roadmap.md](roadmap.md).
+
+## Design and internals
+
+| Document | What it covers |
+|---|---|
+| [architecture.md](architecture.md) | the stack, every module and its layer, the layer rules and their test, dependencies, the key design decisions, public API principles and contracts, extension points, command dispatch, integration with Textual and textual-vision (private internals relied upon), the decision log |
+| [internals.md](internals.md) | `DesktopApp`'s start-up and shutdown, composing mixins, process management, configuration and persistence, the editor, the explorer, file watching, language servers, git, known limits |
+| [i18n.md](i18n.md) | the framework's gettext domain, an application's `Domain`, choosing the language, the catalogue tool and checks, maintaining the framework's catalogue |
+
+## Process
+
+| Document | What it covers |
+|---|---|
+| [testing.md](testing.md) | test levels, rules against timing-dependent tests, fixtures, the package rules, CI |
+| [packaging-and-releases.md](packaging-and-releases.md) | GitHub-only distribution, metadata and extras, versioning, the frozen state, the release procedure |
+| [coordination.md](coordination.md) | how TurboFrame works with its consumers: boundaries, current state, requests, release and migration flow |
+| [roadmap.md](roadmap.md) | what is implemented (v0.1.0, v0.2.0), the adoption freeze, stage 2, the original plan, decisions |
+
+## Origin and provenance
+
+| Document | What it covers |
+|---|---|
+| [vision.md](vision.md) | why TurboFrame exists, what it is and is not |
+| [comparative-study.md](comparative-study.md) | the original research on divide and turbodoo (historical) |
+| [extraction-matrix.md](extraction-matrix.md) | where each shared component landed, the original matrix, what stays in the applications and why |
+| [licensing.md](licensing.md) | the licence, the rules for files, the provenance check |
+| [third-party.md](third-party.md) | the provenance of every adapted file, and every dependency's licence |
+
+Release notes are in [releases/](../releases/).

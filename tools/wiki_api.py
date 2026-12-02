@@ -28,7 +28,10 @@ MODULES = [
     "turboframe.ui.lsp", "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.i18n",
     "turboframe.testing.terminal",
 ]
-REPO = "https://github.com/divengine/turboframe/blob/main/src/"
+from turboframe import __version__  # noqa: E402
+
+# the sources of the release documented: its tag, so a link shows the code the page was made from
+REPO = f"https://github.com/divengine/turboframe/blob/v{__version__}/src/"
 
 
 def text(doc: str | None) -> str:
@@ -132,6 +135,11 @@ def describe(module, name: str) -> list[str]:
             lines += [text(obj.__doc__), ""]
         if getattr(obj, "_pytestfixturefunction", None) or "fixture" in type(obj).__name__.lower():
             lines += ["A pytest fixture.", ""]
+    elif isinstance(obj, Path):  # a folder of the package: where it is installed is not part of the API
+        package = Path(importlib.import_module("turboframe").__file__).parent
+        shown = f"<the turboframe package>/{obj.relative_to(package).as_posix()}" if obj.is_relative_to(package) \
+            else str(obj)
+        lines += [f"### `{name}`", "", f"`{shown}` (a `Path`)", ""]
     else:
         shown = repr(obj)
         if len(shown) > 100:
@@ -143,7 +151,8 @@ def describe(module, name: str) -> list[str]:
 def page(name: str) -> str:
     module = importlib.import_module(name)
     path = name.replace(".", "/") + ("/__init__.py" if Path(module.__file__).name == "__init__.py" else ".py")
-    lines = [f"# `{name}`", "", f"Source: [{path}]({REPO}{path}). Generated from the code by `tools/wiki_api.py`.",
+    lines = [f"# `{name}`", "", f"Source: [{path}]({REPO}{path}). Generated from the code of TurboFrame {__version__} by "
+             "`tools/wiki_api.py`.",
              "", text(module.__doc__), "", "## Contents", ""]
     names = list(module.__all__)
     lines += [", ".join(f"[`{n}`](#{anchor(module, n)})" for n in names), ""]
@@ -207,12 +216,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    index = ["# API reference", "", "Every public module, generated from the code (`tools/wiki_api.py`): what it "
-             "exports, with signatures and docstrings. The guides explain how the pieces fit; this is the contract.",
+    index = ["# API reference", "", f"Every public module of TurboFrame {__version__}, generated from its code "
+             "(`tools/wiki_api.py`): what it exports, with signatures and docstrings. The guides explain how the "
+             "pieces fit; this is the contract. Each page links to the module's source at the release's tag.",
              "", "| Module | What it is |", "|---|---|"]
     for name in MODULES:
         (args.out / f"API-{name}.md").write_text(page(name), encoding="utf-8")
-        index.append(f"| [[`{name}`|API-{name}]] | {SUMMARY[name]} |")
+        # a Markdown link: a wiki link's "|" would split the table's cell
+        index.append(f"| [`{name}`](API-{name}) | {SUMMARY[name]} |")
         print("wrote", f"API-{name}.md")
     (args.out / "API-Reference.md").write_text("\n".join(index) + "\n", encoding="utf-8")
 

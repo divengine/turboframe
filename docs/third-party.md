@@ -7,6 +7,16 @@ replace them. The policy is in [licensing.md](licensing.md).
 
 Neither repository names a copyright holder, so none is stated here.
 
+Coverage, as of v0.2.0: every module in `src/turboframe/` except the two
+package markers (`__init__.py`, `ui/__init__.py`) is adapted and has its row;
+so do the adapted tests and `tools/wiki_media.py`. The other files are
+TurboFrame's own (among them `tools/wiki_api.py`, `examples/`,
+`acceptance/`, `tests/test_package.py`, `tests/test_catalogue.py`).
+`tests/test_package.py` checks that every file in `src/`, `tests/` or
+`examples/` whose header says "Adapted from" has a row here, and that every
+row names a file that exists; a module adapted from two sources at different
+times has one row per source (`ui/compat.py`, `tests/test_compat.py`).
+
 | TurboFrame file | Adapted from | Commit | Changes |
 |---|---|---|---|
 | `src/turboframe/lsp/__init__.py` | turbodoo `src/turbodoo/core/lsp.py`; divide `src/divide/lsp/__init__.py` (the same functions), `src/divide/ui/lsp.py` (`clean_hover`) | `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1`; `44f714b131395d3528155268cfb4ebc6fb877e01` | None to the code. |
@@ -44,7 +54,7 @@ Neither repository names a copyright holder, so none is stated here.
 | `tests/test_dialogs.py` | divide `tests/test_history.py` and `tests/test_search.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | The dialogs run on a bare desktop instead of through divide's editor. |
 | `tests/test_diffview.py` | divide `tests/test_diffview.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | The store and the colours given; `highlight_spans` on a stand-in editor. |
 | `tests/test_progress.py` | divide `tests/test_progress.py` | `44f714b131395d3528155268cfb4ebc6fb877e01` | A bare desktop; Esc, an error, a success closing by itself, Spanish. |
-| `tools/wiki_media.py` | divide `tools/wiki_shots.py` (rasterise, the SVG fixes) and `tools/screencast.py` (the recorder, the captions, the GIF palette) | `44f714b131395d3528155268cfb4ebc6fb877e01` | One tool for both; it drives the tutorial and the example. |
+| `tools/wiki_media.py` | divide `tools/wiki_shots.py` (rasterise, the SVG fixes) and `tools/screencast.py` (the recorder, the captions, the GIF palette) | `44f714b131395d3528155268cfb4ebc6fb877e01` | One tool for both; it drives the tutorial and the example applications. |
 | `src/turboframe/ui/completion.py` | turbodoo `src/turbodoo/tui/completion.py`; divide `src/divide/ui/completion.py` (the same popups), `src/divide/lang/div/complete.py` (`CARET`, `Completion`, `CompletionResult`) | `b3e76eefd5bb3ad8bb5f9ffd9badf6716f170e75`; `558aef3f231a4ab1f61406e89fffae36e2416d6b` | None to the code. |
 | `src/turboframe/files.py` | turbodoo `src/turbodoo/services/files.py`, `src/turbodoo/tui/findfiles.py` (`project_files`, `read_text`), `src/turbodoo/tui/explorer.py` (`HIDDEN_NAMES`); divide `src/divide/ui/palette.py` (`project_files`) | `d3e92f8d8683ce493726d0947dcc60ef7f07119b`; `303f798bc2e6ffb1e021edcbf8c885ab80777eb7` | The messages in TurboFrame's i18n; TurboFrame's temporary suffix; `project_files` takes what it hides. |
 | `tests/test_files.py` | turbodoo `tests/test_ide.py` (the files' tests); divide `tests/test_palette.py` (`test_project_files`) | `55f26beb9ed62dc09ceb0715ad6faf8c921b6cbd`; `303f798bc2e6ffb1e021edcbf8c885ab80777eb7` | Adds new files, overwrite, Spanish messages, git's list and `read_text`. |
@@ -82,14 +92,20 @@ Neither repository names a copyright holder, so none is stated here.
 
 ## Dependencies (not copied)
 
-- [Textual](https://github.com/Textualize/textual): MIT.
-- [textual-vision](https://github.com/karellen/textual-vision) 0.0.1:
-  Apache-2.0, pinned exactly.
-- [watchdog](https://github.com/gorakhargosh/watchdog) 6 or 7: Apache-2.0, only in the optional `watch` extra
-  (`turboframe.watch`).
-- [pygls](https://github.com/openlawlibrary/pygls) 2 and its lsprotocol: Apache-2.0, only in the optional `lsp`
-  extra (`turboframe.lsp.session`).
-- [Babel](https://github.com/python-babel/babel): BSD-3-Clause, only in the optional `i18n` extra
-  (`turboframe.i18n_tools`, a development tool).
-- [tui-test](https://github.com/microsoft/tui-test) 0.1.1 and [psutil](https://github.com/giampaolo/psutil):
-  MIT and BSD-3-Clause, only in the optional `terminal` extra (real-terminal tests).
+No code is copied from a dependency; each is used through its package.
+
+| Dependency | Licence | How TurboFrame uses it |
+|---|---|---|
+| [Textual](https://github.com/Textualize/textual) `>=8.2,<9` | MIT | required |
+| [Rich](https://github.com/Textualize/rich) | MIT | comes with Textual (not declared); imported by `text`, `testing.i18n` and `ui.*` |
+| [textual-vision](https://github.com/karellen/textual-vision) `==0.0.1` | Apache-2.0 | required, pinned exactly |
+| [watchdog](https://github.com/gorakhargosh/watchdog) `>=6,<8` | Apache-2.0 | extra `watch` (`turboframe.watch`) |
+| [pygls](https://github.com/openlawlibrary/pygls) `>=2.1,<3` | Apache-2.0 | extra `lsp` (`turboframe.lsp.session`, `turboframe.ui.lsp`) |
+| [lsprotocol](https://github.com/microsoft/lsprotocol) | MIT | comes with pygls; imported by `lsp.session` and `ui.lsp` |
+| [Babel](https://github.com/python-babel/babel) `>=2.12` | BSD-3-Clause | extra `i18n` (`turboframe.i18n_tools`, run as a subprocess) |
+| [tui-test](https://github.com/microsoft/tui-test) `==0.1.1` | MIT | extra `terminal` (`turboframe.testing.terminal`) |
+| [psutil](https://github.com/giampaolo/psutil) `>=7` | BSD-3-Clause | extra `terminal` |
+| [pytest](https://github.com/pytest-dev/pytest) `>=8` | MIT | extra `dev`; imported by `turboframe.testing` |
+| [pytest-asyncio](https://github.com/pytest-dev/pytest-asyncio) `>=0.23` | Apache-2.0 | extra `dev` |
+
+All are compatible with GPL-3.0-or-later ([licensing.md](licensing.md)).
