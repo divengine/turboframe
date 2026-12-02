@@ -31,6 +31,9 @@ msgstr "16 colores (consola de Windows)"
 msgid "256 colours"
 msgstr "256 colores"
 
+msgid "A folder cannot go inside itself."
+msgstr "Una carpeta no puede ir dentro de sí misma."
+
 msgid "A monochrome screen: white and grays on black, nothing told by hue."
 msgstr ""
 "Una pantalla monocroma: blanco y grises sobre negro, nada dicho solo con "
@@ -53,6 +56,26 @@ msgstr "Archivo binario: no se muestra"
 msgid "Cancel"
 msgstr "Cancelar"
 
+#, python-brace-format
+msgid "Cannot copy {rel}: {exc}"
+msgstr "No se puede copiar {rel}: {exc}"
+
+#, python-brace-format
+msgid "Cannot create {value}: {exc}"
+msgstr "No se puede crear {value}: {exc}"
+
+#, python-brace-format
+msgid "Cannot delete {rel}: {exc}"
+msgstr "No se puede eliminar {rel}: {exc}"
+
+#, python-brace-format
+msgid "Cannot move {rel}: {exc}"
+msgstr "No se puede mover {rel}: {exc}"
+
+#, python-brace-format
+msgid "Cannot rename: {exc}"
+msgstr "No se puede renombrar: {exc}"
+
 msgid "Change ~a~ll"
 msgstr "Cambiar t~o~do"
 
@@ -65,8 +88,40 @@ msgstr "Profun~d~idad de color (desde el próximo inicio)"
 msgid "Completion is not available in this file."
 msgstr "No hay completado en este archivo."
 
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Cop~y~"
+msgstr "Cop~i~ar"
+
+msgid "C~u~t"
+msgstr "C~o~rtar"
+
 msgid "Deep grays, light text and a blue accent, high contrast."
 msgstr "Grises profundos, texto claro y un acento azul, alto contraste."
+
+msgid "Del"
+msgstr "Supr"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+#, python-brace-format
+msgid "Delete the folder {rel} and the {n} item in it?"
+msgid_plural "Delete the folder {rel} and the {n} items in it?"
+msgstr[0] "¿Eliminar la carpeta {rel} y el {n} elemento que contiene?"
+msgstr[1] "¿Eliminar la carpeta {rel} y los {n} elementos que contiene?"
+
+#, python-brace-format
+msgid "Delete the folder {rel}?"
+msgstr "¿Eliminar la carpeta {rel}?"
+
+#, python-brace-format
+msgid "Delete {rel}?"
+msgstr "¿Eliminar {rel}?"
+
+msgid "De~l~ete..."
+msgstr "~E~liminar..."
 
 msgid "Direction"
 msgstr "Dirección"
@@ -76,6 +131,9 @@ msgstr "Carpeta"
 
 msgid "Empty search text"
 msgstr "Texto de búsqueda vacío"
+
+msgid "Enter"
+msgstr "Enter"
 
 msgid "Enter go to the match"
 msgstr "Enter ir a la coincidencia"
@@ -107,6 +165,42 @@ msgstr "Ir a la línea"
 msgid "Green phosphor on dark green glass, nothing told by hue."
 msgstr "Fósforo verde sobre cristal verde oscuro, nada dicho solo con el color."
 
+msgid "Ins"
+msgstr "Ins"
+
+msgid "Ins new file · F7 folder · F2 rename · Del delete · Alt+F10 menu"
+msgstr ""
+"Ins nuevo archivo · F7 carpeta · F2 renombrar · Supr eliminar · Alt+F10 "
+"menú"
+
+msgid "Invalid name."
+msgstr "Nombre no válido."
+
+msgid "Move"
+msgstr "Mover"
+
+#, python-brace-format
+msgid "Move {rel} to {folder}?"
+msgstr "¿Mover {rel} a {folder}?"
+
+msgid "Nested folders are fine (a/b/c)"
+msgstr "Se admiten carpetas anidadas (a/b/c)"
+
+msgid "New file"
+msgstr "Archivo nuevo"
+
+msgid "New folder"
+msgstr "Carpeta nueva"
+
+msgid "New fol~d~er..."
+msgstr "Nueva ~c~arpeta..."
+
+msgid "New ~f~ile..."
+msgstr "~N~uevo archivo..."
+
+msgid "New ~n~ame"
+msgstr "~N~uevo nombre"
+
 msgid "No changes in its text"
 msgstr "Sin cambios en su texto"
 
@@ -117,8 +211,20 @@ msgstr "No existe la carpeta: {parent}"
 msgid "Not a line number"
 msgstr "No es un número de línea"
 
+#, python-brace-format
+msgid "Not watched for outside changes: {name} ({why}). Ctrl+R refreshes."
+msgstr "Sin vigilar los cambios hechos fuera: {name} ({why}). Ctrl+R actualiza."
+
+msgid "Nothing cut or copied: Ctrl+X or Ctrl+C on a file or a folder first"
+msgstr ""
+"Nada cortado ni copiado: primero Ctrl+X o Ctrl+C sobre un archivo o una "
+"carpeta"
+
 msgid "Only its mode changed"
 msgstr "Solo cambiaron sus permisos"
+
+msgid "Open"
+msgstr "Abrir"
 
 msgid "Open a folder first."
 msgstr "Abra primero una carpeta."
@@ -153,6 +259,20 @@ msgstr "Fósforo ~b~lanco"
 msgid "Press Esc to stop"
 msgstr "Pulsa Esc para detener"
 
+msgid "Refre~s~h"
+msgstr "Ac~t~ualizar"
+
+msgid "Rename"
+msgstr "Renombrar"
+
+#, python-brace-format
+msgid ""
+"Rename, Delete, Cut, Copy and Move work on files and folders: the bar is "
+"on a part of {name}"
+msgstr ""
+"Renombrar, Eliminar, Cortar, Copiar y Mover actúan sobre archivos y "
+"carpetas: la barra está sobre una parte de {name}"
+
 msgid "Renamed, its content unchanged"
 msgstr "Renombrado, con el mismo contenido"
 
@@ -169,12 +289,19 @@ msgid "Stopping..."
 msgstr "Deteniendo..."
 
 #, python-brace-format
+msgid "Subfolders are created too ({example})"
+msgstr "También se crean las subcarpetas ({example})"
+
+#, python-brace-format
 msgid "The colours could not be kept for the next start: {why}"
 msgstr "No se pudieron guardar los colores para el próximo inicio: {why}"
 
 #, python-brace-format
 msgid "The folder has more than {n} files: only the first {n} are searched"
 msgstr "La carpeta tiene más de {n} archivos: solo se buscan los primeros {n}"
+
+msgid "The open folder itself is not deleted from here."
+msgstr "La carpeta abierta no se elimina desde aquí."
 
 msgid "The same amber phosphor on a black screen."
 msgstr "El mismo fósforo ámbar sobre una pantalla negra."
@@ -208,6 +335,15 @@ msgstr "Turbo ~C~"
 msgid "Turbo ~P~ascal"
 msgstr "Turbo ~P~ascal"
 
+msgid "Type a name."
+msgstr "Escribe un nombre."
+
+msgid "Use a folder inside the project."
+msgstr "Usa una carpeta dentro del proyecto."
+
+msgid "Use a name inside the project folder."
+msgstr "Usa un nombre dentro de la carpeta del proyecto."
+
 msgid "Working..."
 msgstr "Trabajando..."
 
@@ -240,6 +376,9 @@ msgstr "más de {n} carpetas abiertas"
 msgid "no colours"
 msgstr "ningún color"
 
+msgid "the project folder"
+msgstr "la carpeta del proyecto"
+
 msgid "true colour"
 msgstr "color real"
 
@@ -257,6 +396,14 @@ msgstr "{name} no se puede guardar en {folder}: {reason}"
 #, python-brace-format
 msgid "{name} cannot be saved: {reason}"
 msgstr "{name} no se puede guardar: {reason}"
+
+#, python-brace-format
+msgid "{name} copied: Ctrl+V in a folder copies it there"
+msgstr "{name} copiado: Ctrl+V en una carpeta lo copia ahí"
+
+#, python-brace-format
+msgid "{name} cut: Ctrl+V in another folder moves it there (Esc: never mind)"
+msgstr "{name} cortado: Ctrl+V en otra carpeta lo mueve ahí (Esc: olvídalo)"
 
 #, python-brace-format
 msgid "{name} did not answer"
@@ -299,8 +446,62 @@ msgstr[0] "{n} coincidencia"
 msgstr[1] "{n} coincidencias"
 
 #, python-brace-format
+msgid ""
+"{n} open window has unsaved changes to it: they would only stay in that "
+"window."
+msgid_plural ""
+"{n} open windows have unsaved changes to it: they would only stay in "
+"those windows."
+msgstr[0] ""
+"{n} ventana abierta tiene cambios sin guardar: solo quedarían en esa "
+"ventana."
+msgstr[1] ""
+"{n} ventanas abiertas tienen cambios sin guardar: solo quedarían en esas "
+"ventanas."
+
+#, python-brace-format
+msgid "{n} window with unsaved changes kept open"
+msgid_plural "{n} windows with unsaved changes kept open"
+msgstr[0] "{n} ventana con cambios sin guardar sigue abierta"
+msgstr[1] "{n} ventanas con cambios sin guardar siguen abiertas"
+
+#, python-brace-format
+msgid "{rel} already exists. Replace it?"
+msgstr "{rel} ya existe. ¿Reemplazarlo?"
+
+#, python-brace-format
+msgid "{rel} already exists: folders are not merged."
+msgstr "{rel} ya existe: las carpetas no se fusionan."
+
+#, python-brace-format
+msgid "{rel} has unsaved changes in a window: save or close it first."
+msgstr ""
+"{rel} tiene cambios sin guardar en una ventana: guárdala o ciérrala "
+"primero."
+
+#, python-brace-format
+msgid "{rel} is no longer there."
+msgstr "{rel} ya no está."
+
+#, python-brace-format
+msgid "{rel} is not a folder."
+msgstr "{rel} no es una carpeta."
+
+#, python-brace-format
+msgid "{rel} · a folder of the project (created if missing)"
+msgstr "{rel} · una carpeta del proyecto (se crea si no existe)"
+
+#, python-brace-format
+msgid "{target} already exists."
+msgstr "{target} ya existe."
+
+#, python-brace-format
 msgid "{verdict}: press any key"
 msgstr "{verdict}: pulsa una tecla"
+
+#, python-brace-format
+msgid "{where} · a path moves it too (../{name})"
+msgstr "{where} · una ruta también lo mueve (../{name})"
 
 msgid "~1~6 colours (ANSI)"
 msgstr "~1~6 colores (ANSI)"
@@ -345,11 +546,18 @@ msgstr "Desde el ~c~ursor"
 msgid "~M~odern dark"
 msgstr "~M~oderno oscuro"
 
+msgid "~M~ove to..."
+msgstr "~M~over a..."
+
 msgid "~N~ame"
 msgstr "~N~ombre"
 
 msgid "~N~ame (. is the folder below)"
 msgstr "~N~ombre (. es la carpeta de abajo)"
+
+#, python-brace-format
+msgid "~N~ame (in {where}/)"
+msgstr "~N~ombre (en {where}/)"
 
 msgid "~N~ew text"
 msgstr "Texto ~n~uevo"
@@ -363,17 +571,26 @@ msgstr "~O~K"
 msgid "~O~pen"
 msgstr "~A~brir"
 
+msgid "~P~aste"
+msgstr "~P~egar"
+
 msgid "~P~rompt on replace"
 msgstr "Pre~g~untar al reemplazar"
 
 msgid "~R~egular expression"
 msgstr "Expresión ~r~egular"
 
+msgid "~R~ename..."
+msgstr "~R~enombrar..."
+
 msgid "~T~ext to find"
 msgstr "~T~exto a buscar"
 
 msgid "~T~heme"
 msgstr "~T~ema"
+
+msgid "~T~o folder"
+msgstr "~A~ la carpeta"
 
 msgid "~T~rue colour (24-bit)"
 msgstr "Color ~r~eal (24 bits)"

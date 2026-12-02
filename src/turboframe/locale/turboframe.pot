@@ -1,11 +1,11 @@
-# Translations template for TurboFrame.
-# This file is distributed under the same license as the TurboFrame project.
+# Translations template for turboframe.
+# This file is distributed under the same license as the turboframe project.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: TurboFrame VERSION\n"
-"Report-Msgid-Bugs-To: https://github.com/divengine/turboframe/issues\n"
+"Project-Id-Version: turboframe VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -30,6 +30,9 @@ msgstr ""
 msgid "256 colours"
 msgstr ""
 
+msgid "A folder cannot go inside itself."
+msgstr ""
+
 msgid "A monochrome screen: white and grays on black, nothing told by hue."
 msgstr ""
 
@@ -50,6 +53,26 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+#, python-brace-format
+msgid "Cannot copy {rel}: {exc}"
+msgstr ""
+
+#, python-brace-format
+msgid "Cannot create {value}: {exc}"
+msgstr ""
+
+#, python-brace-format
+msgid "Cannot delete {rel}: {exc}"
+msgstr ""
+
+#, python-brace-format
+msgid "Cannot move {rel}: {exc}"
+msgstr ""
+
+#, python-brace-format
+msgid "Cannot rename: {exc}"
+msgstr ""
+
 msgid "Change ~a~ll"
 msgstr ""
 
@@ -62,7 +85,39 @@ msgstr ""
 msgid "Completion is not available in this file."
 msgstr ""
 
+msgid "Copy"
+msgstr ""
+
+msgid "Cop~y~"
+msgstr ""
+
+msgid "C~u~t"
+msgstr ""
+
 msgid "Deep grays, light text and a blue accent, high contrast."
+msgstr ""
+
+msgid "Del"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+#, python-brace-format
+msgid "Delete the folder {rel} and the {n} item in it?"
+msgid_plural "Delete the folder {rel} and the {n} items in it?"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid "Delete the folder {rel}?"
+msgstr ""
+
+#, python-brace-format
+msgid "Delete {rel}?"
+msgstr ""
+
+msgid "De~l~ete..."
 msgstr ""
 
 msgid "Direction"
@@ -72,6 +127,9 @@ msgid "Directory"
 msgstr ""
 
 msgid "Empty search text"
+msgstr ""
+
+msgid "Enter"
 msgstr ""
 
 msgid "Enter go to the match"
@@ -102,6 +160,40 @@ msgstr ""
 msgid "Green phosphor on dark green glass, nothing told by hue."
 msgstr ""
 
+msgid "Ins"
+msgstr ""
+
+msgid "Ins new file · F7 folder · F2 rename · Del delete · Alt+F10 menu"
+msgstr ""
+
+msgid "Invalid name."
+msgstr ""
+
+msgid "Move"
+msgstr ""
+
+#, python-brace-format
+msgid "Move {rel} to {folder}?"
+msgstr ""
+
+msgid "Nested folders are fine (a/b/c)"
+msgstr ""
+
+msgid "New file"
+msgstr ""
+
+msgid "New folder"
+msgstr ""
+
+msgid "New fol~d~er..."
+msgstr ""
+
+msgid "New ~f~ile..."
+msgstr ""
+
+msgid "New ~n~ame"
+msgstr ""
+
 msgid "No changes in its text"
 msgstr ""
 
@@ -112,7 +204,17 @@ msgstr ""
 msgid "Not a line number"
 msgstr ""
 
+#, python-brace-format
+msgid "Not watched for outside changes: {name} ({why}). Ctrl+R refreshes."
+msgstr ""
+
+msgid "Nothing cut or copied: Ctrl+X or Ctrl+C on a file or a folder first"
+msgstr ""
+
 msgid "Only its mode changed"
+msgstr ""
+
+msgid "Open"
 msgstr ""
 
 msgid "Open a folder first."
@@ -148,6 +250,18 @@ msgstr ""
 msgid "Press Esc to stop"
 msgstr ""
 
+msgid "Refre~s~h"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Rename, Delete, Cut, Copy and Move work on files and folders: the bar is "
+"on a part of {name}"
+msgstr ""
+
 msgid "Renamed, its content unchanged"
 msgstr ""
 
@@ -164,11 +278,18 @@ msgid "Stopping..."
 msgstr ""
 
 #, python-brace-format
+msgid "Subfolders are created too ({example})"
+msgstr ""
+
+#, python-brace-format
 msgid "The colours could not be kept for the next start: {why}"
 msgstr ""
 
 #, python-brace-format
 msgid "The folder has more than {n} files: only the first {n} are searched"
+msgstr ""
+
+msgid "The open folder itself is not deleted from here."
 msgstr ""
 
 msgid "The same amber phosphor on a black screen."
@@ -197,6 +318,15 @@ msgid "Turbo ~C~"
 msgstr ""
 
 msgid "Turbo ~P~ascal"
+msgstr ""
+
+msgid "Type a name."
+msgstr ""
+
+msgid "Use a folder inside the project."
+msgstr ""
+
+msgid "Use a name inside the project folder."
 msgstr ""
 
 msgid "Working..."
@@ -229,6 +359,9 @@ msgstr ""
 msgid "no colours"
 msgstr ""
 
+msgid "the project folder"
+msgstr ""
+
 msgid "true colour"
 msgstr ""
 
@@ -245,6 +378,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "{name} cannot be saved: {reason}"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} copied: Ctrl+V in a folder copies it there"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} cut: Ctrl+V in another folder moves it there (Esc: never mind)"
 msgstr ""
 
 #, python-brace-format
@@ -286,7 +427,55 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-brace-format
+msgid ""
+"{n} open window has unsaved changes to it: they would only stay in that "
+"window."
+msgid_plural ""
+"{n} open windows have unsaved changes to it: they would only stay in "
+"those windows."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid "{n} window with unsaved changes kept open"
+msgid_plural "{n} windows with unsaved changes kept open"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-brace-format
+msgid "{rel} already exists. Replace it?"
+msgstr ""
+
+#, python-brace-format
+msgid "{rel} already exists: folders are not merged."
+msgstr ""
+
+#, python-brace-format
+msgid "{rel} has unsaved changes in a window: save or close it first."
+msgstr ""
+
+#, python-brace-format
+msgid "{rel} is no longer there."
+msgstr ""
+
+#, python-brace-format
+msgid "{rel} is not a folder."
+msgstr ""
+
+#, python-brace-format
+msgid "{rel} · a folder of the project (created if missing)"
+msgstr ""
+
+#, python-brace-format
+msgid "{target} already exists."
+msgstr ""
+
+#, python-brace-format
 msgid "{verdict}: press any key"
+msgstr ""
+
+#, python-brace-format
+msgid "{where} · a path moves it too (../{name})"
 msgstr ""
 
 msgid "~1~6 colours (ANSI)"
@@ -332,10 +521,17 @@ msgstr ""
 msgid "~M~odern dark"
 msgstr ""
 
+msgid "~M~ove to..."
+msgstr ""
+
 msgid "~N~ame"
 msgstr ""
 
 msgid "~N~ame (. is the folder below)"
+msgstr ""
+
+#, python-brace-format
+msgid "~N~ame (in {where}/)"
 msgstr ""
 
 msgid "~N~ew text"
@@ -350,16 +546,25 @@ msgstr ""
 msgid "~O~pen"
 msgstr ""
 
+msgid "~P~aste"
+msgstr ""
+
 msgid "~P~rompt on replace"
 msgstr ""
 
 msgid "~R~egular expression"
 msgstr ""
 
+msgid "~R~ename..."
+msgstr ""
+
 msgid "~T~ext to find"
 msgstr ""
 
 msgid "~T~heme"
+msgstr ""
+
+msgid "~T~o folder"
 msgstr ""
 
 msgid "~T~rue colour (24-bit)"
