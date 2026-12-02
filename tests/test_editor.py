@@ -3,7 +3,7 @@
 # 44f714b131395d3528155268cfb4ebc6fb877e01; and divengine/turbodoo, tests/test_ide.py (the editor window's
 # dirty state and saving), 5aa257f5a7b343b38855f5cd519c164451d17ac0;
 # changes: turboframe.ui.editor on a small DesktopApp; adds the themes, marks, diagnostics, gutter marks,
-# completion host, untitled and output windows.
+# completion host, untitled, output and log windows.
 """The editor: its colours, what it draws over the text and in the gutter, its keys, its completion, its window."""
 
 from __future__ import annotations
@@ -24,7 +24,8 @@ from turboframe.ui import themes
 from turboframe.ui.app import DesktopApp
 from turboframe.ui.completion import CARET, Completion, CompletionResult
 from turboframe.ui.editor import (
-    EDITOR, OUTPUT, SELECTION, CodeEditor, EditorWindow, OutputWindow, all_themes, language_for, theme_name,
+    EDITOR, OUTPUT, SELECTION, CodeEditor, EditorWindow, LogWindow, OutputWindow, all_themes, language_for,
+    theme_name,
 )
 
 
@@ -143,6 +144,30 @@ async def test_untitled_and_output_windows(tmp_path):
         await pilot.pause()
         assert untitled.editor.theme == "phosphor-green-editor" and output.view.theme == "phosphor-green-output"
 
+
+
+class SmallLog(LogWindow):
+    LIMIT = 3
+
+
+async def test_a_log_window_keeps_its_last_lines_and_follows_them():
+    app = Desk()
+    async with app.run_test(size=(80, 24)) as pilot:
+        log = SmallLog("Log", number=1)
+        log.add("before it shows")  # lines added before the window is on the desktop are not lost
+        app.insert_window(log)
+        await wait_for(pilot, lambda: log.view.text == "before it shows", what="the first line")
+        assert log.title == "Log" and log.view.read_only and log.view.theme == theme_name(themes.current(), OUTPUT)
+        for n in range(1, 6):
+            log.add(f"line {n}")
+        await wait_for(pilot, lambda: log.view.text == "line 3\nline 4\nline 5", what="the last LIMIT lines")
+        assert log.lines == ["line 3", "line 4", "line 5"] and log.view.cursor_location == (2, 6)  # at the end
+        log.set_lines(f"row {n}" for n in range(10))
+        await wait_for(pilot, lambda: log.view.text == "row 7\nrow 8\nrow 9", what="the lines replaced")
+        assert log.view.cursor_location == (2, 5)
+        log.set_lines([])
+        await wait_for(pilot, lambda: log.view.text == "", what="no lines")
+        assert LogWindow.LIMIT == 2000
 
 async def test_enter_keeps_the_indentation_and_esc_stays(tmp_path):
     app = Desk()

@@ -102,8 +102,15 @@ class TVDialog(Dialog):
     TVDialog .dlg-buttons Button { margin: 0 1; }
     """
 
+    ready = False  # True once the dialog's own start-up (a text selected after the first refresh) is done
+
     def compose_content(self) -> ComposeResult:
         yield from ()
+
+    def on_mount(self) -> None:
+        # Textual runs a subclass's on_mount first: what it queues for after the refresh (selecting a line's
+        # text) runs before this, so a key pressed once the dialog is ready is never selected and replaced.
+        self.call_after_refresh(setattr, self, "ready", True)
 
     def compose(self) -> ComposeResult:
         yield RuleFrame(title=self._title, flags=self._window_flags, active=True)

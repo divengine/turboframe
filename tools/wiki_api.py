@@ -23,8 +23,8 @@ MODULES = [
     "turboframe.ui.findfiles", "turboframe.ui.dialogs", "turboframe.ui.history", "turboframe.ui.progress",
     "turboframe.ui.themes", "turboframe.ui.colors", "turboframe.ui.shadow", "turboframe.ui.icons",
     "turboframe.ui.diffview", "turboframe.ui.completion", "turboframe.ui.editor", "turboframe.ui.localmenu",
-    "turboframe.ui.explorer", "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.i18n",
-    "turboframe.testing.terminal",
+    "turboframe.ui.explorer", "turboframe.ui.git", "turboframe.ui.compat", "turboframe.testing",
+    "turboframe.testing.i18n", "turboframe.testing.terminal",
 ]
 REPO = "https://github.com/divengine/turboframe/blob/main/src/"
 
@@ -182,9 +182,10 @@ SUMMARY = {
     "turboframe.ui.icons": "file marks",
     "turboframe.ui.diffview": "the diff viewer",
     "turboframe.ui.completion": "the completion list and the signature or documentation box",
-    "turboframe.ui.editor": "the editor, its window, the Output window",
+    "turboframe.ui.editor": "the editor, its window, the Output and log windows",
     "turboframe.ui.localmenu": "Borland's local menu (Alt+F10, a right click) at a place on the screen",
     "turboframe.ui.explorer": "the file explorer: the folder's tree, its file operations, files that unfold",
+    "turboframe.ui.git": "the Git windows: changes, history, branches, blame, commit, pull and push",
     "turboframe.ui.compat": "terminal compatibility (Alt keys)",
     "turboframe.testing": "test helpers and fixtures",
     "turboframe.testing.i18n": "checks of an application's catalogues, for its tests",

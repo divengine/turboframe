@@ -35,14 +35,16 @@ async def wait_for(pilot, predicate: Callable[[], bool], *, timeout: float = 10.
 
 
 def dialog_ready(app) -> bool:
-    """A dialog is up and takes keys: its screen is pushed, the dialog is mounted, and the widget with the focus
-    is mounted. The screen is pushed first; keys pressed before the rest are lost."""
+    """A dialog is up and takes keys: its screen is pushed, the dialog is mounted and done starting (a dialog of
+    ``turboframe.ui.dialogs``: its text selected), and the widget with the focus is mounted. The screen is pushed
+    first; keys pressed before the rest are lost, or replaced when the text is selected after them."""
     from turboframe.ui.dialogs import DialogScreen
 
     screen = app.screen
     dialog = getattr(screen, "dialog", None)
     focused = screen.focused if isinstance(screen, DialogScreen) else None
-    return dialog is not None and dialog.is_mounted and focused is not None and focused.is_mounted
+    return (dialog is not None and dialog.is_mounted and getattr(dialog, "ready", True) and focused is not None
+            and focused.is_mounted)
 
 
 @pytest.fixture

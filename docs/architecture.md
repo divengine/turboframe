@@ -56,9 +56,10 @@ src/turboframe/
     diffview.py      DiffView
     findfiles.py     find in files: dialog, bounded search, results
     completion.py    the completion list and the signature box
-    editor.py        CodeEditor, EditorWindow, OutputWindow, editor themes
+    editor.py        CodeEditor, EditorWindow, OutputWindow, LogWindow, themes
     localmenu.py     LocalMenu: Alt+F10 / right-click menu at a screen place
     explorer.py      ExplorerTree, ExplorerWindow, ExplorerMixin (file ops)
+    git.py           the Git windows: changes, history, branches, blame, GitMixin
   testing/           pytest helpers (wait_for, isolated_config), catalogue
                      checks (i18n.py), and the real-terminal plugin
                      (terminal.py, extra: terminal)

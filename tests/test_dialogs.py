@@ -204,3 +204,20 @@ async def test_the_dialogs_in_spanish(tmp_path):
             assert "Cancel" not in [b.text for b in dialog.query("Button")]
     finally:
         i18n.use("en")
+
+
+async def test_a_dialog_is_ready_once_its_text_is_selected():
+    """dialog_ready waits for the dialog's own start-up: the line's text selected after the first refresh. A key
+    pressed before that was selected with the text and replaced by the next one (seen as 'ad name' for 'bad
+    name' on a slow machine)."""
+    from turboframe.testing import dialog_ready, wait_for
+
+    app = Desk()
+    async with app.run_test(size=(80, 24)) as pilot:
+        dialog = GotoLineDialog(1234)
+        assert not dialog.ready
+        app.run_dialog(dialog)
+        await wait_for(pilot, lambda: dialog_ready(app), what="the dialog")
+        assert dialog.ready and (dialog.input._sel_start, dialog.input._sel_end) == (0, 4)
+        await pilot.press("5", "6")
+        assert dialog.input.data == "56"
