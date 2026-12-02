@@ -396,3 +396,6 @@ frozen (see [roadmap.md](roadmap.md)). Each one has an issue:
   `ListWindow.EMPTY` is looked up in TurboFrame's catalogue only, and
   `DesktopApp.compose()` calls `init_status_line()` twice:
   [#55](https://github.com/divengine/turboframe/issues/55).
+- Go to file: an Enter typed while the palette is still filling its list
+  (between its frame showing and its first `refilter`) is dropped:
+  [#58](https://github.com/divengine/turboframe/issues/58).
