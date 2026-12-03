@@ -320,7 +320,8 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
         try:
             if path.stat().st_size > MEMBERS_MAX_BYTES:
                 return None
-            return read_source(path).text
+            window_class = getattr(self.app, "EDITOR_WINDOW", None)  # its editors' text: LF or as on disk
+            return read_source(path, lf=bool(getattr(window_class, "LF", False))).text
         except (OSError, FileProblem):
             return None
 
@@ -1086,7 +1087,7 @@ class ExplorerMixin:
         window = next((w for w in self.editors() if w.path == path), None)
         if window is None:
             try:
-                source = read_source(path)
+                source = EditorWindow.read(path)
             except FileProblem as exc:
                 await self.run_dialog(information(_('Open'), str(exc)))  # type: ignore[attr-defined]
                 return None

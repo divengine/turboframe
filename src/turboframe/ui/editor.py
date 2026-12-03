@@ -55,7 +55,7 @@ from textual_vision.constants import Command, OptionFlag
 from textual_vision.events import CommandMessage
 from textual_vision.group import TVViewMixin
 
-from turboframe.files import SourceFile, Stamp
+from turboframe.files import SourceFile, Stamp, read_source
 from turboframe.i18n import N_, _
 from turboframe.ui import themes
 from turboframe.ui.completion import CARET, CompletionPopup, CompletionResult, InfoPopup
@@ -654,11 +654,21 @@ class EditorWindow(TVWindow):
     ``* 12:5`` (modified, line:column).
 
     ``EDITOR`` is the editor's class (an application's ``CodeEditor``). ``root`` names the file relative to it
-    in the title. The application hears ``editor_changed(window)`` and ``cursor_moved(window)``, and the
+    in the title.
+
+    ``LF`` (False by default: the text is the file's, newlines included) set True makes the editor hold ``\\n``
+    text whatever the file uses, and its save write the file's own newlines back (``newline``): an application
+    whose offsets count ``\\n`` newlines (a lexer, an outline) sets it. ``read(path)`` reads a file as it says. The application hears ``editor_changed(window)`` and ``cursor_moved(window)``, and the
     close icon asks it ``request_close(window)`` (to ask about unsaved changes), when it has them."""
 
     EDITOR: type[CodeEditor] = CodeEditor
     UNTITLED = "NONAME{:02d}"  # an untitled window's name, with its number
+    LF = False  # True: the editor holds \n text, the file keeps its newlines on save
+
+    @classmethod
+    def read(cls, path: Path) -> SourceFile:
+        """``path`` read for this window: as it is, or (``LF``) with ``\\n`` newlines and the file's in ``newline``."""
+        return read_source(path, lf=cls.LF)
 
     def __init__(self, source: SourceFile | None = None, *, root: Path | None = None, number: int = 0,
                  untitled: int = 0, read_only: bool = False) -> None:
@@ -667,6 +677,8 @@ class EditorWindow(TVWindow):
         self.untitled = untitled
         self.saved_text = source.text if source is not None else ""
         self.stamp: Stamp | None = source.stamp if source is not None else None
+        # the newline to write back (None: the text is written as it is), from a source read with lf
+        self.newline: str | None = source.newline if source is not None else None
         self.editor = self.EDITOR(self.saved_text, path=self.path, read_only=read_only)
         super().__init__(self.display_name, number=number)
 
@@ -713,6 +725,8 @@ class EditorWindow(TVWindow):
             self.moved(source.path)
         self.saved_text = source.text
         self.stamp = source.stamp
+        if source.newline is not None:
+            self.newline = source.newline
         self.refresh_indicator()
 
     def on_text_area_changed(self, event: TextArea.Changed) -> None:

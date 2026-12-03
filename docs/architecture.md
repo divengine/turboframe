@@ -35,7 +35,7 @@ dependencies.
 | `process` | child process lifecycle (`start`, `track`, `kill`, `kill_group`, `kill_all`, `opening`, `closing`, `settle`), `quiet_env`, `run` (streamed lines, cancel kills), `communicate`, `command_line`, `split_arguments` | |
 | `config` | `JsonStore`: an application's settings in a JSON file; `config_home` | |
 | `recent` | `Recent`: recently opened folders and files over any store | |
-| `files` | `read_source`, `write_source` (atomic, refuses a file changed on disk), `Stamp`, `project_files`, `read_text` | |
+| `files` | `read_source`, `write_source` (atomic, refuses a file changed on disk; `lf=` and `newline=` since v0.2.1), `Stamp`, `SourceFile`, `newline_of`, `lf_text`, `project_files`, `read_text` | |
 | `watch` | `FolderWatcher`: folders watched through the system's notifications, coalesced into `Batch`es | `watch` (imported only once a folder is watched) |
 | `git` | git through its machine formats: status, log, details, blame, diffs, branches, remotes, stage, commit, discard, switch, fetch, pull, push, merge, stashes | |
 | `search` | `SearchOptions`, `find`, `find_wrapping`, `replace_all` over plain text | |
@@ -304,6 +304,23 @@ them with replacements, because saving such a text would rewrite bytes the
 user never changed, and it keeps `\r\n`. `config.JsonStore` saves the same
 way (without the stamp).
 
+Newlines (v0.2.1). By default the text is the file's, `\r\n` included, and a
+save writes it back byte for byte: the v0.2.0 contract, unchanged. Both
+consumers count offsets in `\n` text (lexers, outlines, member text), and
+each worked around the `\r\n` differently: divide converted the text on
+load and so saved its files with `\n`; turbodoo kept `\r\n` and normalized
+where it counted. TurboFrame gives one way, asked for, not imposed:
+`read_source(path, lf=True)` returns `\n` text and the file's newline in
+`SourceFile.newline` (the most frequent one: a mixed file is saved with it;
+`\n` for a file without any), and `write_source(..., newline=)` writes every
+newline as that one. `EditorWindow.LF = True` uses both: the editor holds
+`\n` text, `EditorWindow.read` and Git's reload read with `lf`, the window
+keeps `newline` (updated by `saved()`), and `EditorMixin.save` writes it
+back, Save as included. The explorer's member text follows the
+application's `EDITOR_WINDOW.LF`. An untitled window has no newline and is
+written as typed. The default stays `False`, so no application changes
+behaviour by upgrading.
+
 ### 3.8 Text and glyphs
 
 The framework's own decorative characters (frames, marks, bars, spinners)
@@ -511,3 +528,4 @@ screenshots and screencasts from them. An example that needs an extra
 | v0.2.1 | Window > Tile | textual-vision's `tile()` over the whole desktop, the explorer covered | `ui.desktop.DeskTop.tile()` leaves the docked windows out (#59) |
 | v0.2.1 | Go to file's list | read on the event loop before the dialog showed | read in a thread while the dialog shows; an early Enter waits for the list (#54, #58) |
 | v0.2.1 | An opened editor's focus | given after the next refresh whatever happened meanwhile | only while its window is still the active one (#60) |
+| v0.2.1 | Newlines | the editor's text was the file's, `\r\n` included; each consumer normalized on its own | the same by default; `EditorWindow.LF = True` (with `read_source(lf=)`, `write_source(newline=)`) gives `\n` text and keeps the file's newlines on save (3.7) |

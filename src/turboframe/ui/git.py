@@ -1097,7 +1097,7 @@ class GitMixin:
         window = next((w for w in self.editors() if w.path == path), None)
         if window is None:
             try:
-                source = read_source(path)
+                source = EditorWindow.read(path)
             except FileProblem as exc:
                 await self.run_dialog(information(_('Open'), str(exc)))  # type: ignore[attr-defined]
                 return None
@@ -1644,7 +1644,8 @@ class GitMixin:
             if win.path is None or (wanted is not None and win.path.resolve() not in wanted):
                 continue
             try:
-                source = read_source(win.path) if win.path.exists() else None
+                reader = getattr(type(win), "read", read_source)  # its own way: LF or as on disk
+                source = reader(win.path) if win.path.exists() else None
             except FileProblem:
                 continue
             if source is None or source.text == win.saved_text:

@@ -630,3 +630,25 @@ async def test_git_command_says_whether_the_command_was_gits(tmp_path):
         assert await app.git_command(gitui.CM_GIT_PUSH) is True  # Git's, not offered: nothing done
         assert await app.git_command(gitui.CM_GIT_CHANGES) is True
         await wait_for(pilot, lambda: window(app, gitui.GitChangesWindow) is not None, what="Changes")
+
+
+async def test_an_lf_editor_read_again_after_git_keeps_lf_text(tmp_path):
+    """A file git changed is read again the way its window reads (EditorWindow.LF: \\n text, the file's newline
+    kept for the next save)."""
+    from turboframe.ui.editor import EditorWindow
+
+    class LfWindow(EditorWindow):
+        LF = True
+
+    root = repo(tmp_path / "r")
+    path = root / "dos.txt"
+    path.write_bytes(b"uno\r\n")
+    app = Desk(root)
+    async with app.run_test(size=(120, 34)) as pilot:
+        await pilot.pause()
+        window = LfWindow(LfWindow.read(path), number=5)
+        app.insert_window(window)
+        await pilot.pause()
+        path.write_bytes(b"uno\r\ndos\r\n")  # what a pull wrote
+        app.git_files_changed([path])
+        assert window.editor.text == "uno\ndos\n" and window.newline == "\r\n" and not window.dirty

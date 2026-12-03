@@ -198,7 +198,10 @@ runs in a thread when the UI calls it, and is not tracked.
 - `EditorWindow(TVWindow)`: one file. `saved_text` and `stamp` are what was
   read or last saved; `dirty` is `editor.text != saved_text`; the bottom
   border shows `* line:column`. Untitled windows are `NONAME00`,
-  `NONAME01`... `moved(new)` follows a rename.
+  `NONAME01`... `moved(new)` follows a rename. `LF` (False by default) set
+  True makes the editor hold `\n` text and keeps the file's newline in
+  `newline`, which a save writes back; `read(path)` reads a file the way the
+  class says (`files.read_source(lf=LF)`). See architecture.md, 3.7.
 - `OutputWindow`: read-only text in the Output colours. `LogWindow`: an
   Output window that keeps the last `LIMIT` (2000) lines and follows the end;
   the git log window is one.
@@ -208,8 +211,9 @@ Tree-sitter grammars colour the languages Textual knows when
 their capture names as token kinds.
 
 `ui.editing.EditorMixin` owns the flows: `new_file`, `open_file` (via
-`files.read_source`, or raises the window that has the file),
-`choose_and_open`, `save` (via `files.write_source`; on `ChangedOnDisk` it
+`EDITOR_WINDOW.read`, or raises the window that has the file),
+`choose_and_open`, `save` (via `files.write_source` with the window's
+`newline`; on `ChangedOnDisk` it
 asks `overwrite_changed`; untitled windows go to Save as), `save_as` (asks
 before replacing a file, refuses a file open in another window), `save_all`,
 `close_editor`, `close_window`, `close_all`, `request_close` (the close icon),

@@ -14,7 +14,8 @@ import pytest
 
 from turboframe import i18n
 from turboframe.files import (
-    ChangedOnDisk, FileProblem, changed_on_disk, project_files, read_source, read_text, write_source,
+    ChangedOnDisk, FileProblem, changed_on_disk, lf_text, newline_of, project_files, read_source, read_text,
+    write_source,
 )
 
 
@@ -114,3 +115,43 @@ def test_read_text_for_searching(tmp_path):
     assert read_text(blob) is None
     assert read_text(text, max_bytes=3) is None
     assert read_text(tmp_path / "missing") is None
+
+
+# ------------------------------------------------------------------ newlines: \n text, the file's own kept
+@pytest.mark.parametrize("newline", ["\r\n", "\n", "\r"])
+def test_lf_text_in_and_the_files_newlines_back(tmp_path, newline):
+    """read_source(lf=True) and write_source(newline=): the application counts \\n, the file keeps its newlines."""
+    path = tmp_path / "a.txt"
+    path.write_bytes(newline.join(["uno", "dos", ""]).encode())
+    source = read_source(path, lf=True)
+    assert source.text == "uno\ndos\n" and source.newline == newline
+    saved = write_source(path, source.text + "tres\n", expected=source.stamp, newline=source.newline)
+    assert path.read_bytes() == newline.join(["uno", "dos", "tres", ""]).encode()
+    assert saved.text == "uno\ndos\ntres\n" and saved.newline == newline and saved.stamp is not None
+    assert not changed_on_disk(path, saved.stamp)
+
+
+def test_the_default_contract_is_unchanged(tmp_path):
+    """Without lf and newline, a file reads and writes byte for byte, \\r\\n included (the v0.2.0 contract)."""
+    path = tmp_path / "a.txt"
+    path.write_bytes(b"uno\r\ndos\n")
+    source = read_source(path)
+    assert source.text == "uno\r\ndos\n" and source.newline is None
+    write_source(path, source.text, expected=source.stamp)
+    assert path.read_bytes() == b"uno\r\ndos\n"
+
+
+def test_newlines_mixed_none_and_bad(tmp_path):
+    assert newline_of("a\r\nb\r\nc\n") == "\r\n" and newline_of("a\nb\nc\r\n") == "\n"
+    assert newline_of("one line") == "\n" and newline_of("") == "\n"  # none: \n
+    assert lf_text("a\r\nb\rc\n") == "a\nb\nc\n"
+    path = tmp_path / "mixed.txt"
+    path.write_bytes(b"a\r\nb\r\nc\n")
+    source = read_source(path, lf=True)
+    write_source(path, source.text, expected=source.stamp, newline=source.newline)
+    assert path.read_bytes() == b"a\r\nb\r\nc\r\n"  # a mixed file is saved with its most frequent newline
+    with pytest.raises(ValueError):
+        write_source(path, "x", expected=None, overwrite=True, newline="\t")
+    # text given with \r\n to a newline write is taken as \n text: no \r\r\n
+    write_source(path, "a\r\nb\n", expected=None, overwrite=True, newline="\r\n")
+    assert path.read_bytes() == b"a\r\nb\r\n"
