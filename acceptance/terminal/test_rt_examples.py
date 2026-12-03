@@ -29,9 +29,7 @@ async def test_rt_tf_3_the_workbench(box, evidence, checkpoint, no_process_left,
 
     await terminal.press("Control+p")
     await terminal.get_by_text("Go to File").expect()
-    # the list filled (notes.md shows in it: the explorer's is under the dialog), then the keys: an Enter typed
-    # before that is dropped (#58)
-    await terminal.get_by_text("notes.md").expect()
+    # typed at once, as a user does: the list may not be filled yet, and the Enter waits for it (#58)
     await terminal.type("hel")
     await terminal.press("Enter")
     await terminal.get_by_text('print("hello from the workbench")').expect()
