@@ -7,8 +7,9 @@ each component, the API reference) is in the
 [wiki](https://github.com/divengine/turboframe/wiki), not here.
 
 State: stage 1 is complete and adopted by divide and turbodoo; v0.2.1 is the
-maintenance release that fixes what they met. Stage 2 has not started. See
-[roadmap.md](roadmap.md).
+maintenance release that fixed what they met, and the framework is frozen
+again: only a defect a consumer finds reopens it. Stage 2 has not started.
+See [roadmap.md](roadmap.md).
 
 ## Design and internals
 
