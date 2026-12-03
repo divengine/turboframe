@@ -355,12 +355,23 @@ async def test_a_stop_while_a_server_starts_and_the_exit_start_nothing(tmp_path)
     # once the stop is over; on a slow runner it fired between the discard and the assertion and left a new pending
     # session (#65). This test drives lsp_ensure itself, so the open's sync is kept out of its way.
     app.SYNC_AFTER = 3600
+    gate = asyncio.Event()
+
+    class Held(Session):
+        async def start(self) -> bool:
+            await gate.wait()  # still starting until the test says: the stop comes in that time, whatever the machine
+            return await super().start()
+
+    app.lsp_session_class = Held
     async with app.run_test(size=SIZE) as pilot:
         window = await app.open_file(path)
         editor = window.editor
         task = asyncio.ensure_future(app.lsp_ensure(editor))
         await wait_for(pilot, lambda: app._ls.pending, timeout=WAIT, what="the server starting")
-        await app.lsp_stop()
+        stopping = asyncio.ensure_future(app.lsp_stop())
+        await pilot.pause()
+        gate.set()
+        await asyncio.wait_for(stopping, WAIT)
         assert await asyncio.wait_for(task, WAIT) is None  # discarded, not kept
         assert app.lsp_session(editor) is None and not app._ls.pending
         await app.lsp_shutdown()
@@ -378,13 +389,19 @@ async def test_an_editors_sync_while_a_stopped_start_is_discarded_starts_its_ser
     app.SYNC_AFTER = 3600  # the sync is triggered by hand, below, at the moment that matters
     synced: list = []
 
+    gate = asyncio.Event()
+
     class Slow(Session):
-        stops = 0
+        async def start(self) -> bool:
+            if not synced:
+                await gate.wait()  # the first start stays starting until the stop has come
+            return await super().start()
 
         async def stop(self) -> None:
-            self.stops += 1
-            if self.stops == 2 and not synced:  # lsp_ensure discarding the start the stop cut short (its 2nd stop)
-                synced.append(app._ls.starting.get(self.server.name))  # None: no start to join any more
+            st, name = app._ls, self.server.name
+            if not synced and name not in st.starting and st.pending.get(name) is not self:
+                # lsp_ensure discarding the start the stop cut short: no start to join any more
+                synced.append(None)
                 app.lsp_sync(window)  # the editor's sync comes now
                 await asyncio.sleep(0.2)
             await super().stop()
@@ -395,7 +412,10 @@ async def test_an_editors_sync_while_a_stopped_start_is_discarded_starts_its_ser
         task = asyncio.ensure_future(app.lsp_ensure(window.editor))
         await wait_for(pilot, lambda: app._ls.pending, timeout=WAIT, what="the server starting")
         first = next(iter(app._ls.pending.values()))
-        await app.lsp_stop()
+        stopping = asyncio.ensure_future(app.lsp_stop())
+        await pilot.pause()
+        gate.set()
+        await asyncio.wait_for(stopping, WAIT)
         assert await asyncio.wait_for(task, WAIT) is None  # the first start, discarded
         assert app._ls.pending or app._ls.sessions  # what #65's assertion met: a start already under way again
         await wait_for(pilot, lambda: app.lsp_session(window.editor) is not None, timeout=WAIT,
