@@ -1093,7 +1093,8 @@ class ExplorerMixin:
             window = EditorWindow(source, root=self.folder, number=self.free_number())  # type: ignore[attr-defined]
             self.insert_window(window)  # type: ignore[attr-defined]
         self.raise_window(window)  # type: ignore[attr-defined]
-        self.call_after_refresh(window.editor.focus)  # type: ignore[attr-defined]
+        # focused unless a window opened over it meanwhile (#60)
+        self._focus_when_active(window, window.editor)  # type: ignore[attr-defined]
         return window
 
     def discard_editor(self, window: EditorWindow) -> None:

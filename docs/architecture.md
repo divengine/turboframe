@@ -433,7 +433,8 @@ docstring or comment.
 | `ui.compat` | Textual | `textual._xterm_parser.XTermParser._sequence_to_key_events`, `textual._ansi_sequences.ANSI_SEQUENCES_KEYS` | Alt+letter and Alt+digit arrive as Alt keys with no character (`fix_alt_keys`) |
 | `ui.shadow` | Textual | `textual._compositor.Compositor`, `_render_chops`, `Screen._compositor` | drop shadows post-process the composited lines |
 | `ui.app` | textual-vision | the desktop's `_z_order`, `_rebuild_layers()` | window list, cycling (F6, Shift+F6) |
-| `ui.desktop` | textual-vision | `MenuBar._menu_box`, `_open_menu_box()`; `StatusLine._hint_text` | F10 opens the first menu; the hint and spinner |
+| `ui.desktop` | textual-vision | `MenuBar._menu_box`, `_open_menu_box()`; `StatusLine._hint_text`; `DeskTop.tile(region)` | F10 opens the first menu; the hint and spinner; Tile beside the docked windows |
+| `ui.app` | textual-vision | `StatusLine._defs` | `HintStatusLine` takes the definitions textual-vision's `compose` read (one `init_status_line()` call) |
 | `ui.windows`, `ui.dialogs` | textual-vision | `Window._title`, `_window_flags`; `InputLine._cursor_pos`, `_sel_start`, `_sel_end` | frames with the number and indicator; selecting a line's text |
 | `ui.localmenu` | textual-vision | `MenuBox._box_width`, `_item_count` | place the box on the screen |
 | `ui.filter`, `ui.git` | Textual | `Tree._build`, `Tree._invalidate`, `textual.widgets._tree._TreeLine` | filtered trees; repaint on a theme change |
@@ -507,3 +508,6 @@ screenshots and screencasts from them. An example that needs an extra
 | v0.2.1 | `git_command` | returned None | returns a bool like the other dispatchers (#53) |
 | v0.2.1 | Rich, `lsprotocol` | imported, not declared | declared (#52) |
 | v0.2.1 | `ListWindow.EMPTY` | translated in TurboFrame's catalogue only | through `empty_text()`, which an application overrides with its domain (#55) |
+| v0.2.1 | Window > Tile | textual-vision's `tile()` over the whole desktop, the explorer covered | `ui.desktop.DeskTop.tile()` leaves the docked windows out (#59) |
+| v0.2.1 | Go to file's list | read on the event loop before the dialog showed | read in a thread while the dialog shows; an early Enter waits for the list (#54, #58) |
+| v0.2.1 | An opened editor's focus | given after the next refresh whatever happened meanwhile | only while its window is still the active one (#60) |

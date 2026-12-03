@@ -617,6 +617,9 @@ msgstr "Push de {branch}"
 msgid "P~u~sh"
 msgstr "Pu~s~h"
 
+msgid "Reading the folder's files..."
+msgstr "Leyendo los archivos de la carpeta..."
+
 msgid "References"
 msgstr "Referencias"
 

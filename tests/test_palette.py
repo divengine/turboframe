@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 import pytest
@@ -106,7 +107,8 @@ async def palette_up(pilot, app) -> PaletteDialog:
     await wait_for(pilot, lambda: dialog_ready(app) and isinstance(app.screen.dialog, PaletteDialog),
                    what="the palette")
     dialog = app.screen.dialog
-    await wait_for(pilot, lambda: dialog.list.rows == dialog.shown and dialog.hint.content, what="the list")
+    await wait_for(pilot, lambda: dialog.list_ready and dialog.list.rows == dialog.shown and dialog.hint.content,
+                   what="the list")
     return dialog
 
 
@@ -218,3 +220,71 @@ async def test_the_palette_in_spanish(tmp_path):
         await wait_for(pilot, lambda: dialog.title == "Ir a archivo", what="the files")
         await pilot.press("escape")
         await wait_for(pilot, lambda: not app.dialog_open(), what="the palette to close")
+
+
+class SlowDesk(Desk):
+    """A folder whose listing takes until the test says so: the read is held on an event, in its thread."""
+
+    def __init__(self, folder: Path | None) -> None:
+        super().__init__(folder)
+        self.release = threading.Event()
+        self.listed_in: list[threading.Thread] = []
+
+    def palette_items(self, *, commands: bool):
+        if not commands:
+            self.listed_in.append(threading.current_thread())
+            self.release.wait(30)
+        return super().palette_items(commands=commands)
+
+
+async def test_the_files_are_read_off_the_event_loop_and_the_commands_do_not_wait(tmp_path):
+    """#54: the palette listed the folder on the event loop each time it opened, the command palette too."""
+    app = SlowDesk(project(tmp_path))
+    async with app.run_test(size=SIZE) as pilot:
+        try:
+            await pilot.press("alt+p")  # the commands: shown while the files are still being read
+            await wait_for(pilot, lambda: dialog_ready(app) and isinstance(app.screen.dialog, PaletteDialog),
+                           what="the palette")
+            dialog = app.screen.dialog
+            await wait_for(pilot, lambda: dialog.list_ready and len(dialog.shown) == 3, what="the commands")
+            assert not dialog.files_ready and app.listed_in and app.listed_in[0] is not threading.main_thread()
+            await pilot.press("backspace")  # Go to file: it says it is reading
+            await wait_for(pilot, lambda: str(dialog.hint.content) == "Reading the folder's files...",
+                           what="the reading hint")
+            assert dialog.shown == []
+        finally:
+            app.release.set()
+        await wait_for(pilot, lambda: len(dialog.shown) == 4, what="the files, once read")
+        await pilot.press("escape")
+        await wait_for(pilot, lambda: not app.dialog_open(), what="the palette to close")
+
+
+async def test_an_enter_typed_before_the_list_is_filled_opens_the_match(tmp_path):
+    """#58: Ctrl+P, a name and Enter at once: the Enter came before the list was filled and was dropped."""
+    root = project(tmp_path)
+    app = SlowDesk(root)
+    async with app.run_test(size=SIZE) as pilot:
+        try:
+            await pilot.press("ctrl+p")
+            await wait_for(pilot, lambda: dialog_ready(app) and isinstance(app.screen.dialog, PaletteDialog),
+                           what="the palette")
+            dialog = app.screen.dialog
+            await pilot.press(*"phd", "enter")  # typed at once: the files are not read yet
+            await wait_for(pilot, lambda: dialog.enter_waiting and dialog.input.data == "phd", what="the keys kept")
+            assert app.opened == [] and app.dialog_open()
+        finally:
+            app.release.set()
+        await wait_for(pilot, lambda: app.opened == [root.resolve() / "parts" / "header.tpl"], what="the file")
+        assert not app.dialog_open()
+
+
+async def test_an_enter_before_the_first_refresh_waits_for_the_list(tmp_path):
+    """#58, the dialog alone: an Enter handled before its first refilter acts once the list is filled."""
+    app = Desk(None)
+    async with app.run_test(size=SIZE) as pilot:
+        dialog = PaletteDialog(["a.py", "b/c.py"], [], text="c")
+        assert not dialog.list_ready  # not started: the list does not hold what the line asks yet
+        dialog.enter_waiting = True  # what on_key does with an Enter then
+        app.run_worker(app.run_dialog(dialog))
+        await wait_for(pilot, lambda: dialog.chosen is not None, what="the Enter acted on")
+        assert dialog.chosen.value == "b/c.py" and not dialog.enter_waiting

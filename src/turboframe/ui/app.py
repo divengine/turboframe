@@ -47,7 +47,7 @@ from turboframe import process
 from turboframe.ui import themes
 from turboframe.ui.colors import ColorsMixin
 from turboframe.ui.compat import fix_alt_keys, install_cell_scrollbars
-from turboframe.ui.desktop import DropMenuBar, HintStatusLine
+from turboframe.ui.desktop import DeskTop, DropMenuBar, HintStatusLine
 from turboframe.ui.dialogs import DialogScreen
 from turboframe.ui.shadow import ShadowScreen
 
@@ -99,6 +99,10 @@ class DesktopApp(ColorsMixin, Application):
 
     def get_default_screen(self) -> ShadowScreen:
         return ShadowScreen(id="_default")
+
+    def init_desktop(self) -> DeskTop:
+        """TurboFrame's desktop: Window > Tile (``desktop.tile()``) leaves the explorer uncovered."""
+        return DeskTop()
 
     def compose(self):
         for widget in super().compose():
@@ -159,6 +163,16 @@ class DesktopApp(ColorsMixin, Application):
         """The lowest window number (1 to 9) no window has; 0 when all are taken."""
         used = {w.number for w in self.windows()}
         return next((n for n in range(1, 10) if n not in used), 0)
+
+    def _focus_when_active(self, window: Window, widget) -> None:
+        """Focus ``widget`` (of ``window``) after the next refresh, if ``window`` is still the active one then: a
+        window the application opened over it meanwhile keeps the focus (#60)."""
+
+        def focus() -> None:
+            if self.active_window() is window and widget.is_attached:
+                widget.focus()
+
+        self.call_after_refresh(focus)
 
     def raise_window(self, window: Window) -> None:
         """Bring ``window`` to the top; an application extends it (its status line, its frames)."""

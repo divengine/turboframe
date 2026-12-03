@@ -1104,7 +1104,8 @@ class GitMixin:
             window = EditorWindow(source, root=self.git_folder(), number=self.free_number())
             self.insert_window(window)  # type: ignore[attr-defined]
         self.raise_window(window)  # type: ignore[attr-defined]
-        self.call_after_refresh(window.editor.focus)  # type: ignore[attr-defined]
+        # focused unless a window opened over it meanwhile (#60)
+        self._focus_when_active(window, window.editor)  # type: ignore[attr-defined]
         return window
 
     def git_border_window(self):
