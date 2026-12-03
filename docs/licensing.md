@@ -1,14 +1,14 @@
 # Licensing
 
-Status: in effect. TurboFrame is GPL-3.0-or-later, and v0.1.0 and v0.2.0
-were released under it. The recommendation below was accepted; the
+Status: in effect. TurboFrame is GPL-3.0-or-later, and v0.1.0, v0.2.0 and
+v0.2.1 were released under it. The recommendation below was accepted; the
 permissive alternative (decision D-1) has not been taken. This is an
 engineering analysis of provenance, not legal advice.
 
 ## 1. Facts
 
 Verified on the commits named in the [comparative study](comparative-study.md),
-and for this repository at v0.2.0:
+and for this repository at v0.2.1:
 
 | Source | Declared licence | Notices in files | Commit authors (git history) |
 |---|---|---|---|

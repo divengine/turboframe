@@ -1,14 +1,14 @@
 # TurboFrame documentation
 
 These documents explain how TurboFrame itself is built, why its decisions
-were taken, and how to maintain and develop it. They describe v0.2.0. How to
+were taken, and how to maintain and develop it. They describe v0.2.1. How to
 build an application with TurboFrame (installation, the tutorial, a guide to
 each component, the API reference) is in the
 [wiki](https://github.com/divengine/turboframe/wiki), not here.
 
-State: v0.2.0 is released and stage 1 is complete. The framework is frozen
-while divide and turbodoo adopt it; only defects found during adoption reopen
-it. See [roadmap.md](roadmap.md).
+State: stage 1 is complete and adopted by divide and turbodoo; v0.2.1 is the
+maintenance release that fixes what they met. Stage 2 has not started. See
+[roadmap.md](roadmap.md).
 
 ## Design and internals
 
@@ -25,7 +25,7 @@ it. See [roadmap.md](roadmap.md).
 | [testing.md](testing.md) | test levels, rules against timing-dependent tests, fixtures, the package rules, CI |
 | [packaging-and-releases.md](packaging-and-releases.md) | GitHub-only distribution, metadata and extras, versioning, the frozen state, the release procedure |
 | [coordination.md](coordination.md) | how TurboFrame works with its consumers: boundaries, current state, requests, release and migration flow |
-| [roadmap.md](roadmap.md) | what is implemented (v0.1.0, v0.2.0), the adoption freeze, stage 2, the original plan, decisions |
+| [roadmap.md](roadmap.md) | what is implemented (v0.1.0, v0.2.0, v0.2.1), the adoption and its maintenance release, stage 2, the original plan, decisions |
 
 ## Origin and provenance
 

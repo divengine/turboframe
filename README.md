@@ -42,8 +42,8 @@ and it runs anywhere there is a terminal: locally, over SSH, inside tmux.
 TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, Linux or Windows.
 
 ```bash
-pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.2.0"
-pip install "turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.0"   # with extras
+pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.2.1"
+pip install "turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.1"   # with extras
 ```
 
 | Extra | Installs | For |

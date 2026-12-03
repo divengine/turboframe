@@ -1,6 +1,6 @@
 # Packaging and releases (GitHub only)
 
-Status: in use since v0.1.0. Current release: v0.2.0. Releases:
+Status: in use since v0.1.0. Current release: v0.2.1. Releases:
 https://github.com/divengine/turboframe/releases
 
 ## 1. Principles
@@ -42,11 +42,11 @@ https://github.com/divengine/turboframe/releases
 
 | Need | Requirement |
 |---|---|
-| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.2.0` |
-| With extras | `turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.0` |
+| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.2.1` |
+| With extras | `turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.1` |
 | A specific commit (testing a fix before a release) | `turboframe @ git+https://github.com/divengine/turboframe@<full-sha>` |
 | The latest `main` (never in a consumer's committed dependencies) | `turboframe @ git+https://github.com/divengine/turboframe` |
-| A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.2.0/turboframe-0.2.0-py3-none-any.whl` |
+| A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.2.1/turboframe-0.2.1-py3-none-any.whl` |
 | Local development against a checkout | `pip install -e ../turboframe` |
 
 Notes:
@@ -127,3 +127,6 @@ be added only if a demonstration application were worth installing that way.
 - v0.2.0 (`5a9e869`): stage 1 complete; added the `watch`, `lsp` and `i18n`
   extras, and the release workflow started installing every extra in its
   verification.
+- v0.2.1: the maintenance release after the consumers' adoption: the
+  defects #50 to #56 and #58 to #60, and the opt-in `\n` text with the
+  file's newlines kept; `rich` and `lsprotocol` declared.

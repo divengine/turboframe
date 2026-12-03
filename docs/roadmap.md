@@ -37,6 +37,14 @@ What stays in the applications, and why, is
 [extraction-matrix.md, section 4](extraction-matrix.md#4-what-stays-in-the-applications-and-why).
 Notes: [releases/0.2.0.md](../releases/0.2.0.md).
 
+### 1.3 v0.2.1: maintenance after adoption
+
+The defects divide and turbodoo met while adopting v0.2.0 (#50 to #56, #58
+to #60), each with a regression test, and one opt-in addition for them:
+`EditorWindow.LF` with `files.read_source(lf=)` and `write_source(newline=)`
+(`\n` text, the file's newlines kept). No new component. Notes:
+[releases/0.2.1.md](../releases/0.2.1.md).
+
 ## 2. Now: the 0.2.1 maintenance release
 
 - Both consumers adopted v0.2.0 (divide `0bb7bca`, turbodoo `503048a`), each

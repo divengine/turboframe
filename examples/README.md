@@ -1,11 +1,11 @@
 # TurboFrame examples
 
-Every example runs from a checkout of the repository with TurboFrame v0.2.0 installed, and is driven by the
+Every example runs from a checkout of the repository with TurboFrame v0.2.1 installed, and is driven by the
 tests (`tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py`). None of them needs
 divide or turbodoo. The wiki explains each one step by step.
 
 ```bash
-pip install "turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.0"
+pip install "turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.1"
 pip install "textual[syntax]"   # optional: syntax colours in the editors
 ```
 
