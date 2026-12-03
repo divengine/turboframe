@@ -77,6 +77,9 @@
   // a reload or a closed tab ends the session: the browser asks first
   function keep(event) { event.preventDefault(); event.returnValue = ""; }
   window.addEventListener("beforeunload", keep);
+  // back to this tab or window: the keys go to the terminal again, not to the page
+  window.addEventListener("focus", () => term.focus());
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) term.focus(); });
   window.__turboframe = { term: term, socket: () => socket };  // for the browser tests
   term.focus();
 })();

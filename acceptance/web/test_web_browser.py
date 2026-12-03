@@ -168,7 +168,10 @@ def test_rt_web_1_fixed_size_sessions_and_their_end(browser, tmp_path):
         pids = {int(p.name.split("-")[1]) for p in record.glob("pid-*")}
         other.close()  # its application ends with it
         until(lambda: sum(gone(pid) for pid in pids) == 1, "the closed tab's application to end")
-        # the first one still answers: Alt+X exits it, and the page says the session ended
+        # back to the first tab (its terminal takes the keys again): Alt+X exits it, and the page says so
+        page.bring_to_front()
+        until(lambda: page.evaluate("document.activeElement === window.__turboframe.term.textarea"),
+              "the terminal focused again")
         page.keyboard.press("Alt+x")
         try:
             until(lambda: page.locator("#ended").is_visible(), "the page to say the session ended")
