@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -111,3 +112,36 @@ def test_a_release_version_has_its_notes():
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     if ".dev" not in version:
         assert (ROOT / "releases" / f"{version}.md").is_file()
+
+
+# The distribution that brings each package imported from src/ (the others are the standard library's).
+DISTRIBUTIONS = {"textual": "textual", "textual_vision": "textual-vision", "rich": "rich", "pygls": "pygls",
+                 "lsprotocol": "lsprotocol", "watchdog": "watchdog", "babel": "babel", "tui_test": "tui-test",
+                 "psutil": "psutil", "pytest": "pytest"}
+
+
+def test_every_package_imported_is_declared():
+    """#52: Rich was imported directly but arrived only through Textual. Whatever src/ imports is declared in
+    pyproject.toml, as a dependency or in an extra."""
+    import tomllib
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    requirements = project["dependencies"] + [r for extra in project["optional-dependencies"].values() for r in extra]
+    declared = {re.split(r"[\s<>=!~\[;]", r, maxsplit=1)[0].lower() for r in requirements}
+    imported = set()
+    for path in (ROOT / "src").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                imported |= {alias.name.split(".")[0] for alias in node.names}
+            elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                imported.add(node.module.split(".")[0])
+    outside = {name for name in imported if name not in sys.stdlib_module_names and name != "turboframe"}
+    assert outside - DISTRIBUTIONS.keys() == set(), "a package imported without its distribution here"
+    assert {DISTRIBUTIONS[name] for name in outside} - declared == set()
+
+
+def test_the_package_says_what_it_holds():
+    """#52: the package's docstring still said it held no components."""
+    import turboframe
+
+    assert "no components" not in turboframe.__doc__ and "DesktopApp" in turboframe.__doc__

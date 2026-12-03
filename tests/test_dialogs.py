@@ -221,3 +221,14 @@ async def test_a_dialog_is_ready_once_its_text_is_selected():
         assert dialog.ready and (dialog.input._sel_start, dialog.input._sel_end) == (0, 4)
         await pilot.press("5", "6")
         assert dialog.input.data == "56"
+
+
+def test_the_browse_title_is_translated():
+    """#55: the Browse dialog's title said "browse" in English whatever the language."""
+    dialog = InputDialog("Script", "~F~ile", "", browse=("*.py", Path(".")))
+    assert dialog.title_text() == "Script: browse"
+    i18n.use("es")
+    try:
+        assert dialog.title_text() == "Script: examinar"
+    finally:
+        i18n.use("en")

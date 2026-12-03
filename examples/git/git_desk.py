@@ -92,9 +92,7 @@ class GitDesk(GitMixin, EditorMixin, ExplorerMixin, DesktopApp):
         if command == Command.QUIT:
             if await self.close_all():
                 self.exit()
-        elif command in GIT_COMMANDS:
-            await self.git_command(command)
-        else:
+        elif not await self.git_command(command):  # True: the command was Git's
             await self.editor_command(command, info)
 
     def place_git_window(self, window) -> None:

@@ -1126,6 +1126,10 @@ msgid "{target} already exists."
 msgstr ""
 
 #, python-brace-format
+msgid "{title}: browse"
+msgstr ""
+
+#, python-brace-format
 msgid "{verdict}: press any key"
 msgstr ""
 

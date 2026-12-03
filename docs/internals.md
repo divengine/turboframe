@@ -109,9 +109,27 @@ command's lines to `on_line`, sends lines rewritten in place (`\r`) to
 `on_progress`, keeps a `\r\n` split across two reads as one line, applies a
 timeout, and kills the process (its group with `group=True`) when cancelled.
 `communicate()` runs a command to its end with optional input, kills and
-reaps it on timeout or cancellation, and returns an `Output`.
-`command_line()` and `split_arguments()` show and parse a command line as the
-platform's shell does (`list2cmdline` on Windows, `shlex` elsewhere).
+reaps it on timeout or cancellation, and returns an `Output`. It reads both
+pipes as the process writes and feeds the input at the same time, so neither
+side waits on a full pipe, and a timeout returns what had been written until
+then (`timed_out=True`). After the kill the pipes get `PIPE_GRACE` (1 s) to
+give what is left: a child outside the process group may hold them open.
+
+`command_line()` shows an argv as the platform's shell would take it
+(`list2cmdline` on Windows, `shlex.join` elsewhere), and `split_arguments()`
+is its inverse: the arguments a program receives from one typed line. On
+POSIX that is `shlex.split`; on Windows it is the Microsoft C runtime's rules
+(the ones `list2cmdline` writes for): backslashes are literal except before a
+quote, `\"` is a quote, `""` inside quotes is a quote, and the quotes are not
+part of the argument. Before v0.2.1 Windows used `shlex.split(posix=False)`,
+which keeps the quotes in the arguments
+([#56](https://github.com/divengine/turboframe/issues/56)). The line is never
+a shell expression: no variables, globs, pipes, redirections, `%VAR%` or `^`;
+those characters reach the program as typed. Bad quoting splits on spaces
+(the v0.2.0 contract) or, with `strict=True`, raises `ValueError` for a
+dialog to show. `windows=` picks the rules regardless of the platform, which
+the tests use to check both everywhere; a Windows-only test compares the
+result with what a child Python receives.
 
 Who uses it: `git.run` (with `group=True` and git's own environment),
 `lsp.session` (the server in its own group, tracked, its group killed on
@@ -139,8 +157,13 @@ runs in a thread when the UI calls it, and is not tracked.
 - `LspMixin.lsp_store`: `"lsp"` (language to a server's name, `"auto"` or
   `"off"`) and `"lsp_commands"` (server name to an argv).
 - Language servers' temporary directories: `<cache>/<APP_NAME>/tmp/<pid>-*`
-  (`$XDG_CACHE_HOME` or `~/.cache`), removed when the server stops; those of
-  processes no longer alive are removed when the next one starts.
+  (`$XDG_CACHE_HOME` when set, else `%LOCALAPPDATA%` on Windows and
+  `~/.cache` elsewhere; before v0.2.1 Windows used `~/.cache` too), removed
+  when the server stops; those of processes no longer alive are removed when
+  the next one starts.
+- `ui.history.add` keeps nothing when the store's `save` raises `OSError` (a
+  read-only or full disk) and the dialog goes on, as the other settings do
+  (before v0.2.1 the error reached the dialog).
 
 `turboframe.testing.isolated_config` points `XDG_CONFIG_HOME`,
 `XDG_CACHE_HOME`, `APPDATA` and `LOCALAPPDATA` at temporary folders.
@@ -331,6 +354,8 @@ passphrase fails and says so. `GitError` carries git's message.
   the branch graph; the commit under the list), `GitBranchesWindow` (local,
   remote, stashes), `DiffWindow` (a `DiffView`), `BlameWindow`,
   `GitLogWindow` (a `LogWindow`), `CommitDialog`.
+- `git_command(command)` returns True for every value of `GIT_COMMANDS` and
+  False for anything else, as the other dispatchers (a bool since v0.2.1).
 - `GitMixin.GIT_FEATURES` is a subset of `FEATURES` = blame, branches,
   discard, amend, stash, merge, remote, new_branch. A command whose feature
   is missing is not in `git_commands()` nor in `git_menu_items()`; an action
@@ -365,37 +390,19 @@ passphrase fails and says so. `GitError` carries git's message.
   screen place, kept on screen; it answers only with commands of the menu's
   enabled items.
 - `ui.debugwindows`: `ListWindow` and `CallStackWindow` in the debugger's
-  colours (`debug-*` roles); what a debugger is stays in the application.
+  colours (`debug-*` roles); what a debugger is stays in the application. An
+  empty window shows `empty_text()`: `EMPTY` through TurboFrame's `_()` by
+  default, which an application with its own `EMPTY` overrides to use its
+  domain (v0.2.1, [#55](https://github.com/divengine/turboframe/issues/55)).
 
 ## 11. Known limits
 
 Observed in the v0.2.0 code and left as they are while the framework is
 frozen (see [roadmap.md](roadmap.md)). Each one has an issue:
 
-- `ui.history.add` calls the store's `save` without catching `OSError`, so
-  with `JsonStore` on a read-only home a dialog that remembers its lines
-  raises, where the other components keep quiet or notify
-  (`src/turboframe/ui/history.py`, line 80):
-  [#50](https://github.com/divengine/turboframe/issues/50).
-- `process.communicate` returns empty output when the time runs out
-  (`Output(code, b"", b"", timed_out=True)`), while its docstring says the
-  output is what the process had written (`src/turboframe/process.py`):
-  [#51](https://github.com/divengine/turboframe/issues/51).
-- The package docstring (`src/turboframe/__init__.py`) still says the
-  package holds no components, and Rich is imported directly but not
-  declared in `pyproject.toml` (it comes with Textual):
-  [#52](https://github.com/divengine/turboframe/issues/52).
-- `GitMixin.git_command` returns `None` where the other `*_command`
-  dispatchers return a bool, and `lsp.session.temp_root` uses
-  `$XDG_CACHE_HOME` or `~/.cache` on Windows too, not `%LOCALAPPDATA%`:
-  [#53](https://github.com/divengine/turboframe/issues/53).
 - The command palette builds the Go to file list (`project_files`, a
   synchronous listing) on the event loop each time it opens, the command
   palette included: [#54](https://github.com/divengine/turboframe/issues/54).
-- Minor: the Browse title of `InputDialog` is not translated,
-  `ListWindow.EMPTY` is looked up in TurboFrame's catalogue only, and
-  `DesktopApp.compose()` calls `init_status_line()` twice:
-  [#55](https://github.com/divengine/turboframe/issues/55).
 - Go to file: an Enter typed while the palette is still filling its list
   (between its frame showing and its first `refilter`) is dropped:
   [#58](https://github.com/divengine/turboframe/issues/58).

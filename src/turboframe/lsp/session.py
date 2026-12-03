@@ -559,9 +559,12 @@ def diagnostics_in(text: str, items: list[types.Diagnostic], source: str, *,
 # killed; in /tmp (often a tmpfs, in RAM) those copies add up. So each server gets a temp directory of its own,
 # on disk, removed when it stops; those of applications no longer running are removed when the next one starts.
 def temp_root(app: str = "turboframe") -> Path:
-    """Where ``app``'s servers get their temporary directories: ``<cache>/<app>/tmp``."""
-    base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
-    return Path(base) / app / "tmp"
+    """Where ``app``'s servers get their temporary directories: ``<cache>/<app>/tmp``. The cache is
+    ``$XDG_CACHE_HOME`` when it is set; else ``%LOCALAPPDATA%`` on Windows, ``~/.cache`` elsewhere."""
+    base = os.environ.get("XDG_CACHE_HOME")
+    if not base and sys.platform == "win32":
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+    return Path(base or Path.home() / ".cache") / app / "tmp"
 
 
 def _alive(pid: int) -> bool:

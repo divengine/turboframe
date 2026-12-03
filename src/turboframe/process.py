@@ -12,6 +12,8 @@
 # 705453d2bf4dceed35bb7ccd3987052057042675, src/divide/lang/php.py, which killed without reaping); command_line,
 # split_arguments: turbodoo src/turbodoo/core/dap.py, 32ce9b7b15197e5fd1ce4d6aa35aea6cb2d842f5, with divide's
 # fallback for bad quoting (src/divide/run/script.py split_args, a48de210ec8505fb1185822d18baa000b3cb9e33).
+# v0.2.1: split_arguments splits by the C runtime's rules on Windows (#56); communicate keeps the output written
+# before a timeout (#51).
 """The processes an application starts die with it, and never ask on its screen.
 
 Language servers, debuggers, scripts, git: none of them may outlive the
@@ -314,24 +316,64 @@ async def communicate(*argv: str, input: bytes | None = None, timeout: float | N
                       **kwargs) -> Output:
     """Run ``argv`` with ``input`` on its standard input, and wait for it (at most ``timeout`` seconds): its
     exit code and its whole output. Out of time, it is killed (its group, when ``group``), and the output is
-    what it had written. Cancelled (a progress box stopped with Esc), it is killed and the cancel goes on.
+    what it had written until then (``timed_out`` is True). Cancelled (a progress box stopped with Esc), it is
+    killed and the cancel goes on.
 
     It never waits on a prompt: without ``input`` its standard input is empty. ``OSError`` (a program not
     found) is the caller's to word. ``kwargs`` go to the process (``cwd``, ``env``)."""
     process = await start(*argv, group=group, stdin=asyncio.subprocess.PIPE if input is not None
                           else asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
                           stderr=asyncio.subprocess.PIPE, **kwargs)
+    out, err = bytearray(), bytearray()  # filled as it writes: what it wrote is there when the time runs out
+
+    async def pump(stream: asyncio.StreamReader, sink: bytearray) -> None:
+        while chunk := await stream.read(65536):
+            sink += chunk
+
+    async def feed() -> None:
+        if process.stdin is None:
+            return
+        try:
+            process.stdin.write(input or b"")
+            await process.stdin.drain()
+        except (BrokenPipeError, ConnectionResetError):  # it ended (or closed its input) before reading it all
+            pass
+        process.stdin.close()
+
+    async def whole() -> None:
+        await asyncio.gather(feed(), pump(process.stdout, out), pump(process.stderr, err))
+        await process.wait()
+
+    task = asyncio.ensure_future(whole())
     try:
-        out, err = await asyncio.wait_for(process.communicate(input), timeout)
+        await asyncio.wait_for(asyncio.shield(task), timeout)
     except asyncio.TimeoutError:
         (kill_group if group else kill)(process)
         await asyncio.shield(process.wait())
-        return Output(process.returncode, b"", b"", timed_out=True)
+        await _settle_pipes(task)
+        return Output(process.returncode, bytes(out), bytes(err), timed_out=True)
     except asyncio.CancelledError:
         (kill_group if group else kill)(process)
         await asyncio.shield(process.wait())
+        await _settle_pipes(task)
         raise
-    return Output(process.returncode, out, err)
+    return Output(process.returncode, bytes(out), bytes(err))
+
+
+PIPE_GRACE = 1.0  # seconds a killed process's pipes get to give what is left in them
+
+
+async def _settle_pipes(task: asyncio.Future) -> None:
+    """After a kill: read what is left in the pipes (they end once the process is gone), but not for longer than
+    ``PIPE_GRACE``: a child it started, outside its group, may hold them open."""
+    if not task.done():
+        await asyncio.wait({task}, timeout=PIPE_GRACE)
+    if not task.done():
+        task.cancel()
+    try:
+        await task
+    except (asyncio.CancelledError, OSError):
+        pass
 
 
 def command_line(argv: list[str]) -> str:
@@ -339,10 +381,73 @@ def command_line(argv: list[str]) -> str:
     return subprocess.list2cmdline(argv) if sys.platform == "win32" else shlex.join(argv)
 
 
-def split_arguments(text: str) -> list[str]:
-    """Arguments typed on one line (Run > Parameters), as this system's shell splits them: quotes keep spaces;
-    bad quoting splits on spaces."""
+def split_arguments(text: str, *, strict: bool = False, windows: bool | None = None) -> list[str]:
+    """Arguments typed on one line (Run > Parameters) as a program receives them: ``command_line``'s inverse.
+
+    They are a program's arguments, not a shell's expression: nothing is expanded or interpreted (no variables,
+    no ``*``, no ``|``, ``>``, ``;`` or ``&&``, no ``%VAR%`` or ``^``); those characters are plain text in the
+    arguments. Quotes keep spaces and are not part of the argument; ``""`` (or ``''``) is an empty argument.
+
+    - On POSIX (``windows`` False), the shell's quoting: ``'...'`` keeps everything, ``"..."`` and outside
+      quotes a backslash escapes the next character.
+    - On Windows (``windows`` True; by default, this system's), the Microsoft C runtime's, which a Python
+      program started there applies to its command line and ``subprocess.list2cmdline`` writes for: backslashes
+      are plain (``C:\\Users\\me``) except before a ``"``, where ``\\"`` is a quote in the argument and
+      ``\\\\"`` a backslash before a quote that opens or closes; ``""`` inside quotes is a quote.
+
+    Bad quoting (a quote left open): with ``strict``, ``ValueError``, for a dialog to say; otherwise the text is
+    split on spaces, the quotes kept as typed."""
+    if windows is None:
+        windows = sys.platform == "win32"
     try:
-        return shlex.split(text, posix=sys.platform != "win32")
+        return _split_windows(text) if windows else shlex.split(text)
     except ValueError:
+        if strict:
+            raise
         return text.split()
+
+
+def _split_windows(text: str) -> list[str]:
+    """The C runtime's split of a command line's arguments (after the program's name)."""
+    found: list[str] = []
+    arg: list[str] = []
+    started = quoted = False  # an argument is being read; inside quotes
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch in " \t" and not quoted:
+            if started:
+                found.append("".join(arg))
+                arg, started = [], False
+            i += 1
+            continue
+        started = True
+        if ch == "\\":
+            run = i
+            while i < n and text[i] == "\\":
+                i += 1
+            count = i - run
+            if i < n and text[i] == '"':
+                arg.append("\\" * (count // 2))
+                if count % 2:  # \" : a quote in the argument
+                    arg.append('"')
+                    i += 1
+                # an even count: the quote opens or closes, below
+            else:
+                arg.append("\\" * count)
+            continue
+        if ch == '"':
+            if quoted and i + 1 < n and text[i + 1] == '"':  # "" inside quotes: a quote
+                arg.append('"')
+                i += 2
+                continue
+            quoted = not quoted
+            i += 1
+            continue
+        arg.append(ch)
+        i += 1
+    if quoted:
+        raise ValueError("No closing quotation")
+    if started:
+        found.append("".join(arg))
+    return found

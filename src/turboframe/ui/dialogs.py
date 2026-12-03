@@ -651,7 +651,7 @@ class InputDialog(TVDialog):
                                         folders=self.browse_folders), exclusive=True)
 
     def title_text(self) -> str:
-        return f"{self._title}: browse"
+        return _('{title}: browse').format(title=self._title)
 
     def _place_cursor(self) -> None:
         if self.select is None:

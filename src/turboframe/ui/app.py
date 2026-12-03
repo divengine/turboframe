@@ -103,7 +103,7 @@ class DesktopApp(ColorsMixin, Application):
     def compose(self):
         for widget in super().compose():
             if isinstance(widget, StatusLine) and not isinstance(widget, HintStatusLine):
-                widget = HintStatusLine(defs=self.init_status_line())
+                widget = HintStatusLine(defs=widget._defs)  # textual-vision's, not a second init_status_line()
                 self._status_line = widget
             elif isinstance(widget, MenuBar) and not isinstance(widget, DropMenuBar):
                 widget = DropMenuBar(menu=widget.menu)
