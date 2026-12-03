@@ -1,7 +1,7 @@
 # Coordination between the three workstreams
 
-Status: in use. Current state: v0.2.0 released, frozen while the consumers
-adopt it ([roadmap.md](roadmap.md)).
+Status: in use. Current state: v0.2.0 released and adopted by both
+consumers; maintenance toward 0.2.1 ([roadmap.md](roadmap.md)).
 
 There are three independent workstreams: **divide**, **turbodoo** and
 **TurboFrame**. Each owns its own repository: its code, branches, issues,
@@ -24,13 +24,13 @@ pull requests, CI and releases.
 
 | | TurboFrame | divide | turbodoo |
 |---|---|---|---|
-| Version | v0.2.0 (`5a9e869`), frozen | pins TurboFrame at `2d2de2b` | pins TurboFrame at `2d2de2b` |
-| Work | only defects found during adoption | adopting v0.2.0 in its own repository | adopting v0.2.0 in its own repository |
+| Version | v0.2.0 (`5a9e869`); `main` is `0.2.1.dev0` | pins TurboFrame at `v0.2.0` (adopted in `0bb7bca`) | pins TurboFrame at `5a9e869`, v0.2.0 (adopted in `503048a`) |
+| Work | the 0.2.1 maintenance release: defects found during adoption | keeps a workaround for #56, #59 and #60 until 0.2.1 | keeps its own `split_arguments` (#56) until 0.2.1 |
 
-`2d2de2b` is the commit on TurboFrame's `main` just before the v0.1.0
-release commit, so neither consumer runs any v0.2.0 component yet. What each
-replaces, what it keeps and what it must change are in the integration
-section of [releases/0.2.0.md](../releases/0.2.0.md). In short: each
+Before adopting v0.2.0 both consumers pinned `2d2de2b`, the commit on
+TurboFrame's `main` just before the v0.1.0 release commit. What each
+replaced, what it kept and what it changed are in the integration section of
+[releases/0.2.0.md](../releases/0.2.0.md). In short: each
 application module becomes a subclass or a re-export of TurboFrame's plus its
 own parts, plugged into the hooks ([architecture.md, 4.2](architecture.md#42-what-an-application-supplies));
 turbodoo keeps its narrower Git menu with `GitMixin.GIT_FEATURES =
