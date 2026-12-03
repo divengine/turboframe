@@ -1293,10 +1293,17 @@ class GitMixin:
             view.reload()
         return view
 
-    async def git_command(self, command: int) -> None:
-        """The Git menu's commands (those that are offered: the others do nothing)."""
-        if command not in self.git_commands():
-            return
+    async def git_command(self, command: int) -> bool:
+        """Run one of ``GIT_COMMANDS`` (from a worker): True when ``command`` is one of them, False for another,
+        as the other mixins' dispatchers, so that an application chains them with ``or``. A Git command that is
+        not offered (``GIT_FEATURES``) does nothing, and is still Git's: True."""
+        if command not in GIT_COMMANDS:
+            return False
+        if command in self.git_commands():
+            await self._git_run(command)
+        return True
+
+    async def _git_run(self, command: int) -> None:
         if command == CM_GIT_CHANGES:
             await self.open_git(GitChangesWindow)
         elif command == CM_GIT_HISTORY:

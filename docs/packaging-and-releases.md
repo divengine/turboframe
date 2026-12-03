@@ -74,16 +74,16 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: frozen at 0.2.0
+### 4.1 The current state: maintenance toward 0.2.1
 
-`main` is the `v0.2.0` tag (`5a9e869`) and `VERSION` is `0.2.0`. The step
-that bumps `VERSION` to the next `.dev0` (section 5, step 5) is deferred
-while the framework is frozen for adoption ([roadmap.md](roadmap.md)): no
-functional change lands on `main`, so there is no next version yet. The first
-change that reopens it (a defect found during adoption) bumps `VERSION` to
-the next `.dev0` in the same pull request, so `main` never carries a release
+After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
+adopted it, and the step that bumps `VERSION` to the next `.dev0` (section
+5, step 5) was deferred: no functional change landed on `main`. Both
+consumers have adopted v0.2.0. TurboFrame reopened only for the patch
+release 0.2.1, which fixes the defects found during adoption: the first fix
+merged bumped `VERSION` to `0.2.1.dev0`, so `main` never carries a release
 number for code that differs from its tag. Changes to documentation only do
-not need a bump.
+not need a bump. No new feature and no stage 2 work lands before 0.2.1.
 
 ## 5. Release procedure
 

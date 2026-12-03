@@ -123,10 +123,11 @@ Rules kept by review, not by a test:
 
 | Dependency | Kind | Used by |
 |---|---|---|
-| `textual>=8.2,<9` | required | `ui.*`; Rich comes with it (`text`, `testing.i18n`, `ui.*`) |
+| `textual>=8.2,<9` | required | `ui.*` |
+| `rich>=14.2` | required | `text`, `testing.i18n`, `ui.*`; the floor Textual 8.2 requires (declared since v0.2.1) |
 | `textual-vision==0.0.1` | required, exact | `ui.*`; pre-1.0 with one release, and TurboFrame uses parts of it that may change |
 | `watchdog>=6,<8` | extra `watch` | `watch` |
-| `pygls>=2.1,<3` (with `lsprotocol`) | extra `lsp` | `lsp.session`, `ui.lsp` |
+| `pygls>=2.1,<3`, `lsprotocol>=2025.0.0` | extra `lsp` | `lsp.session`, `ui.lsp` (pygls pins the exact `lsprotocol`) |
 | `babel>=2.12` | extra `i18n` | `i18n_tools` (a development tool) |
 | `tui-test==0.1.1`, `psutil>=7` | extra `terminal` | `testing.terminal` |
 | `pytest>=8`, `pytest-asyncio>=0.23` | extra `dev` | the test suites; `testing` imports pytest |
@@ -136,9 +137,10 @@ Widening a range is a minor release; narrowing one is a `compatibility` issue
 first ([coordination.md](coordination.md)). Python: `>=3.11`, the consumers'
 floor. CI runs 3.11 and 3.12.
 
-Rich is imported directly (`rich.cells`, `rich.segment`, `rich.style`,
-`rich.text`) but is not declared: it comes with Textual, which depends on
-it.
+Every package `src/` imports is declared, as a dependency or in an extra;
+`tests/test_package.py` checks it. Until v0.2.0 Rich and `lsprotocol` were
+imported directly but arrived only through Textual and pygls
+([#52](https://github.com/divengine/turboframe/issues/52)).
 
 ## 3. Key design decisions
 
@@ -236,9 +238,10 @@ features call each other. The rules every mixin follows:
   `on_<widget>_<message>` methods (`on_explorer_tree_request`,
   `on_diff_view_line_chosen`).
 - **One dispatcher per mixin.** `editor_command`, `search_command`,
-  `lsp_command`, `palette_command` and `language_command` return True when
-  they ran the command; `git_command` runs it or ignores it and returns None
-  (section 4.3).
+  `lsp_command`, `palette_command`, `language_command` and `git_command`
+  return True when the command was theirs, False otherwise, so that an
+  application chains them with `or` (section 4.3). `git_command` returned
+  None until v0.2.1 ([#53](https://github.com/divengine/turboframe/issues/53)).
 
 ### 3.4 Application specifics are class attributes
 
@@ -397,9 +400,9 @@ async def run_command(self, command, info=None):
 ```
 
 (from `tests/test_editing.py`). The dispatchers run from a worker because
-they await dialogs. `git_command` checks `git_commands()` (the features
-offered) and ignores anything else; an application calls it for the values
-in `ui.git.GIT_COMMANDS`. The explorer's commands come from its own tree and
+they await dialogs. `git_command` returns True for every value of
+`ui.git.GIT_COMMANDS` and runs those `git_commands()` offers (the features);
+a Git command that is not offered does nothing. The explorer's commands come from its own tree and
 local menu, not from the application's dispatcher.
 
 ## 5. Integration with Textual and textual-vision
@@ -499,3 +502,8 @@ screenshots and screencasts from them. An example that needs an extra
 | v0.2.0 | `turboframe.lsp` | a module | a package: the pure helpers in `lsp/__init__.py`, the session in `lsp.session` (no import changed) |
 | v0.2.0 | Scroll bars | Textual's eighth-cell thumbs | whole cells by default (`CELL_SCROLLBARS`) |
 | v0.2.0 | Explorer and git with the editor | each had its own `open_file` | they defer to `EditorMixin` when present |
+| v0.2.1 | `split_arguments` on Windows | `shlex.split(posix=False)`, quotes kept in the arguments | the C runtime's rules, `command_line`'s inverse; `strict=` and `windows=` added (#56) |
+| v0.2.1 | `communicate` on a timeout | empty output | what the process wrote until then (#51) |
+| v0.2.1 | `git_command` | returned None | returns a bool like the other dispatchers (#53) |
+| v0.2.1 | Rich, `lsprotocol` | imported, not declared | declared (#52) |
+| v0.2.1 | `ListWindow.EMPTY` | translated in TurboFrame's catalogue only | through `empty_text()`, which an application overrides with its domain (#55) |

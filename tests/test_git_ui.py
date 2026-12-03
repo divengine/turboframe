@@ -617,3 +617,16 @@ def test_the_commands_are_in_turboframe_s_range_and_the_menu_in_spanish():
     i18n.use("es")
     assert gitui.GitChangesWindow(Path("."))._title == "Git: cambios"
     assert gitui.area_title("staged") == "Preparados (el próximo commit)"
+
+
+async def test_git_command_says_whether_the_command_was_gits(tmp_path):
+    """#53: git_command returned None; it says True for its commands (offered or not), False for another, as
+    the other dispatchers, so that they chain with ``or``."""
+    root = repo(tmp_path / "r")
+    app = Desk(root, features=frozenset())  # no feature: the commands that need one are not offered
+    async with app.run_test(size=(120, 34)) as pilot:
+        await pilot.pause()
+        assert await app.git_command(Command.QUIT) is False
+        assert await app.git_command(gitui.CM_GIT_PUSH) is True  # Git's, not offered: nothing done
+        assert await app.git_command(gitui.CM_GIT_CHANGES) is True
+        await wait_for(pilot, lambda: window(app, gitui.GitChangesWindow) is not None, what="Changes")

@@ -1,10 +1,10 @@
 # Roadmap
 
-Status: **frozen at v0.2.0.** Stage 1 (the extraction of the shared
-infrastructure) is complete. divide and turbodoo are adopting v0.2.0 in their
-own repositories. Until they have, TurboFrame takes no new features: only a
-defect found during adoption reopens it, as a patch release
-([packaging-and-releases.md, 4.1](packaging-and-releases.md#41-the-current-state-frozen-at-020)).
+Status: **maintenance toward v0.2.1.** Stage 1 (the extraction of the
+shared infrastructure) is complete, and divide and turbodoo have adopted
+v0.2.0. TurboFrame reopened only for the patch release 0.2.1: the defects
+found during adoption, no new features
+([packaging-and-releases.md, 4.1](packaging-and-releases.md#41-the-current-state-maintenance-toward-021)).
 Stage 2 has not started.
 
 ## 1. Implemented
@@ -37,16 +37,16 @@ What stays in the applications, and why, is
 [extraction-matrix.md, section 4](extraction-matrix.md#4-what-stays-in-the-applications-and-why).
 Notes: [releases/0.2.0.md](../releases/0.2.0.md).
 
-## 2. Now: adoption
+## 2. Now: the 0.2.1 maintenance release
 
-- Both consumers pin TurboFrame at commit `2d2de2b` (on `main` just before
-  the v0.1.0 release commit) and are moving to v0.2.0, each in its own pull
-  requests, at its own pace ([coordination.md](coordination.md)).
-- The integration notes are the last section of
-  [releases/0.2.0.md](../releases/0.2.0.md).
+- Both consumers adopted v0.2.0 (divide `0bb7bca`, turbodoo `503048a`), each
+  in its own pull requests ([coordination.md](coordination.md)).
+- The defects they met are issues #50 to #56 and #58 to #60, each fixed with
+  a regression test that fails on v0.2.0. 0.2.1 also offers an opt-in way to
+  hold `\n` text in the editor while a file keeps its own newlines.
 - A defect an application meets becomes a `bug` issue here with a test that
   reproduces it, and a patch release (`0.2.x`). Nothing else changes the
-  framework during the freeze.
+  framework before stage 2.
 
 ## 3. Next: stage 2
 

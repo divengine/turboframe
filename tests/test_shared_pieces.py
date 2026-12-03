@@ -45,6 +45,26 @@ async def test_communicate_kills_and_reaps_when_the_time_runs_out():
     assert all(p.returncode is not None for p in process.running())
 
 
+async def test_communicate_keeps_what_was_written_before_the_time_ran_out():
+    """#51: out of time, the output is what the process had written, not nothing."""
+    process.opening()
+    done = await process.communicate(PY, "-c", "import sys, time; print('started', flush=True); "
+                                     "print('waiting', file=sys.stderr, flush=True); time.sleep(60)",
+                                     timeout=3, group=True)
+    assert done.timed_out and done.code is not None
+    assert done.text().strip() == "started" and done.text("err").strip() == "waiting"
+
+
+async def test_communicate_gives_a_large_input_and_a_large_output():
+    """The pipes are read while the input is written: neither side fills and waits on the other."""
+    process.opening()
+    data = b"x" * 1_000_000
+    done = await process.communicate(PY, "-c", "import sys; d = sys.stdin.buffer.read(); "
+                                     "sys.stdout.buffer.write(d); sys.stderr.write(str(len(d)))", input=data,
+                                     timeout=60)
+    assert done.code == 0 and done.out == data and done.text("err") == "1000000"
+
+
 async def test_communicate_cancelled_kills_it():
     process.opening()
     task = asyncio.create_task(process.communicate(PY, "-c", "import time; time.sleep(60)"))
@@ -66,9 +86,72 @@ def test_command_lines():
         assert process.command_line(["a b", "c"]) == '"a b" c'
     else:
         assert process.command_line(["a b", "c"]) == "'a b' c"
-        assert process.split_arguments('--name "two words" x') == ["--name", "two words", "x"]
+    assert process.split_arguments('--name "two words" x') == ["--name", "two words", "x"]  # on either system
     assert process.split_arguments('x "unclosed') == ["x", '"unclosed']  # bad quoting: split on spaces
     assert process.split_arguments("") == []
+
+
+# The contract of split_arguments (#56), on both systems' rules wherever the tests run.
+SPLITS = [
+    # text, POSIX, Windows
+    ('one "two words" three', ["one", "two words", "three"], ["one", "two words", "three"]),
+    ("a  \t b", ["a", "b"], ["a", "b"]),
+    ('"" x ""', ["", "x", ""], ["", "x", ""]),  # empty arguments
+    ("''", [""], ["''"]),  # single quotes are POSIX's only
+    ("C:\\Users\\me", ["C:Usersme"], ["C:\\Users\\me"]),  # a backslash escapes on POSIX, not on Windows
+    ('"C:\\Program Files\\app\\\\"', ["C:\\Program Files\\app\\"], ["C:\\Program Files\\app\\"]),
+    ('say \\"hi\\"', ['say', '"hi"'], ['say', '"hi"']),
+    ('"a ""b"" c"', ["a b c"], ['a "b" c']),  # "" inside quotes is a quote on Windows
+    ("$HOME %PATH% *.py a|b >out ; && ^x", ["$HOME", "%PATH%", "*.py", "a|b", ">out", ";", "&&", "^x"],
+     ["$HOME", "%PATH%", "*.py", "a|b", ">out", ";", "&&", "^x"]),  # no shell: nothing expanded
+    ("--opt=a\\ b", ["--opt=a b"], ["--opt=a\\", "b"]),
+]
+
+
+@pytest.mark.parametrize("text, posix, windows", SPLITS)
+def test_split_arguments_by_the_systems_rules(text, posix, windows):
+    assert process.split_arguments(text, windows=False) == posix
+    assert process.split_arguments(text, windows=True) == windows
+
+
+def test_split_arguments_on_windows_drops_the_quotes_by_default(monkeypatch):
+    """The report of #56: on Windows a quoted argument reached the program with its quotes."""
+    monkeypatch.setattr(sys, "platform", "win32")
+    assert process.split_arguments('one "two words" three') == ["one", "two words", "three"]
+
+
+@pytest.mark.parametrize("windows", [False, True])
+def test_split_arguments_bad_quoting(windows):
+    for text in ('x "unclosed', 'x "a b'):
+        assert process.split_arguments(text, windows=windows) == text.split()  # split on spaces, quotes kept
+        with pytest.raises(ValueError):
+            process.split_arguments(text, windows=windows, strict=True)  # for a dialog to say
+    assert process.split_arguments('a "b"', windows=windows, strict=True) == ["a", "b"]
+
+
+def test_split_arguments_reads_back_what_command_line_wrote():
+    """``split_arguments`` is ``command_line``'s inverse, by each system's rules (fixed random cases)."""
+    import random
+    import shlex
+    import subprocess
+
+    pieces = ["a", "b", " ", "\t", '"', "\\", "\\\\", "'", "%", "^", "&", "|", "é", "C:\\Program Files\\"]
+    rnd = random.Random(56)
+    for _ in range(2000):
+        argv = ["".join(rnd.choice(pieces) for _ in range(rnd.randint(0, 6))) for _ in range(rnd.randint(0, 5))]
+        assert process.split_arguments(subprocess.list2cmdline(argv), windows=True) == argv
+        assert process.split_arguments(shlex.join(argv), windows=False) == argv
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the C runtime's own split, on Windows")
+def test_split_arguments_is_what_a_program_receives_on_windows():
+    """A child Python started with the line (no shell) gets the same arguments as split_arguments gives."""
+    import subprocess
+
+    for text, _posix, windows in SPLITS:
+        line = subprocess.list2cmdline([PY, "-c", "import json, sys; print(json.dumps(sys.argv[1:]))"]) + " " + text
+        done = subprocess.run(line, capture_output=True, text=True, check=True)
+        assert json.loads(done.stdout) == windows == process.split_arguments(text), text
 
 
 # ------------------------------------------------------------------ the JSON store
@@ -154,3 +237,41 @@ async def test_list_window_says_its_empty_text_in_the_framework_language():
             assert window.lines == ["(no se ejecuta)"]
     finally:
         i18n.use("en")
+
+
+async def test_an_applications_empty_text_is_translated_in_its_own_domain():
+    """#55: an application's EMPTY was looked up in TurboFrame's catalogue only; ``empty_text()`` is its hook."""
+
+    class Breakpoints(ListWindow):
+        EMPTY = "(no breakpoints)"
+
+        def empty_text(self) -> str:
+            return {"(no breakpoints)": "(sin puntos de parada)"}[self.EMPTY]  # the application's own gettext
+
+    app = Desk()
+    async with app.run_test(size=(80, 24)) as pilot:
+        window = Breakpoints("Breakpoints", number=1)
+        plain = ListWindow("Watches", number=2)
+        app.insert_window(window)
+        app.insert_window(plain)
+        await pilot.pause()
+        window.show([])
+        plain.show([])
+        assert window.lines == ["(sin puntos de parada)"] and plain.lines == ["(not running)"]
+
+
+async def test_the_status_line_is_asked_for_once():
+    """#55: DesktopApp built its HintStatusLine with a second init_status_line() call."""
+
+    class Counting(Desk):
+        calls = 0
+
+        def init_status_line(self):
+            type(self).calls += 1
+            return super().init_status_line()
+
+    app = Counting()
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert Counting.calls == 1
+        assert [item.text for d in app.status_line._defs for item in d.items] == ["~Alt+X~ Exit"]

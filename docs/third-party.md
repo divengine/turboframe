@@ -20,7 +20,7 @@ times has one row per source (`ui/compat.py`, `tests/test_compat.py`).
 | TurboFrame file | Adapted from | Commit | Changes |
 |---|---|---|---|
 | `src/turboframe/lsp/__init__.py` | turbodoo `src/turbodoo/core/lsp.py`; divide `src/divide/lsp/__init__.py` (the same functions), `src/divide/ui/lsp.py` (`clean_hover`) | `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1`; `44f714b131395d3528155268cfb4ebc6fb877e01` | None to the code. |
-| `src/turboframe/process.py` | divide `src/divide/run/children.py`; divide `src/divide/run/git.py` (`Result`, `run`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | One module; the app's names left out; `run()` takes any argv, kills the group of a `group=True` process, and keeps a `\r\n` split between two reads as one line. `quiet_env()` is both git runners' `_env()` without git's repository variables. `communicate()` is the start/communicate/timeout/kill both apps repeat (turbodoo `services/shells.py`; divide `run/render.py`, `run/forge.py`, `lang/php.py`); `command_line`, `split_arguments` are turbodoo's `core/dap.py` with divide's fallback. |
+| `src/turboframe/process.py` | divide `src/divide/run/children.py`; divide `src/divide/run/git.py` (`Result`, `run`) | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | One module; the app's names left out; `run()` takes any argv, kills the group of a `group=True` process, and keeps a `\r\n` split between two reads as one line. `quiet_env()` is both git runners' `_env()` without git's repository variables. `communicate()` is the start/communicate/timeout/kill both apps repeat (turbodoo `services/shells.py`; divide `run/render.py`, `run/forge.py`, `lang/php.py`); `command_line`, `split_arguments` are turbodoo's `core/dap.py` with divide's fallback. v0.2.1: `split_arguments` on Windows by the C runtime's rules (#56), `strict=`; `communicate` keeps the output written before a timeout (#51). |
 | | turbodoo `src/turbodoo/services/children.py` (`options(group=)`, `kill_group`); turbodoo `src/turbodoo/services/git.py` (the gather's error read on cancel) | `a7c65ca882a3fd627f12d880a5ef6a85d03e054e` | Merged into the above. |
 | `tests/test_lsp.py` | divide and turbodoo `tests/test_lsp.py` (the pure helpers) | `44f714b131395d3528155268cfb4ebc6fb877e01`; `1b0171c4e7b3bf3cba7124116f01ccca42d3d9b1` | No language server. |
 | `tests/test_process.py` | divide `tests/test_children.py`, `tests/test_exit_settles_workers.py` | `1d59adf359eea5a8aab8542fba4eed00bb93542b` | A bare Textual App closes instead of divide; adds the group kill, the exit kill and `run()`'s tests. |
@@ -97,11 +97,11 @@ No code is copied from a dependency; each is used through its package.
 | Dependency | Licence | How TurboFrame uses it |
 |---|---|---|
 | [Textual](https://github.com/Textualize/textual) `>=8.2,<9` | MIT | required |
-| [Rich](https://github.com/Textualize/rich) | MIT | comes with Textual (not declared); imported by `text`, `testing.i18n` and `ui.*` |
+| [Rich](https://github.com/Textualize/rich) | MIT | required (`rich>=14.2`, also a dependency of Textual); imported by `text`, `testing.i18n` and `ui.*` |
 | [textual-vision](https://github.com/karellen/textual-vision) `==0.0.1` | Apache-2.0 | required, pinned exactly |
 | [watchdog](https://github.com/gorakhargosh/watchdog) `>=6,<8` | Apache-2.0 | extra `watch` (`turboframe.watch`) |
 | [pygls](https://github.com/openlawlibrary/pygls) `>=2.1,<3` | Apache-2.0 | extra `lsp` (`turboframe.lsp.session`, `turboframe.ui.lsp`) |
-| [lsprotocol](https://github.com/microsoft/lsprotocol) | MIT | comes with pygls; imported by `lsp.session` and `ui.lsp` |
+| [lsprotocol](https://github.com/microsoft/lsprotocol) | MIT | extra `lsp` (pygls pins its version); imported by `lsp.session` and `ui.lsp` |
 | [Babel](https://github.com/python-babel/babel) `>=2.12` | BSD-3-Clause | extra `i18n` (`turboframe.i18n_tools`, run as a subprocess) |
 | [tui-test](https://github.com/microsoft/tui-test) `==0.1.1` | MIT | extra `terminal` (`turboframe.testing.terminal`) |
 | [psutil](https://github.com/giampaolo/psutil) `>=7` | BSD-3-Clause | extra `terminal` |

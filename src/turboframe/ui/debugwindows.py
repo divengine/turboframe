@@ -63,7 +63,8 @@ class PickList(WheelList, FilteredList, ListBox):
 
 class ListWindow(TVWindow):
     """Lines in a debugger window; ``show(lines)`` keeps the chosen line when only the lines' text changes.
-    ``EMPTY`` is what an empty window says, ``HINT`` what the status line says while it is active."""
+    ``EMPTY`` is what an empty window says (through ``empty_text()``), ``HINT`` what the status line says while
+    it is active."""
 
     DEFAULT_CSS = debug_css("ListWindow")
     EMPTY = N_("(not running)")
@@ -77,9 +78,15 @@ class ListWindow(TVWindow):
     def compose_content(self) -> ComposeResult:
         yield Filtered(self.list)
 
+    def empty_text(self) -> str:
+        """What an empty window says: ``EMPTY``, looked up in TurboFrame's catalogue (where an application's text
+        is not, so it is shown as it is). An application's subclass with its own ``EMPTY`` translates it here,
+        in its own domain: ``return DOMAIN.gettext(self.EMPTY)``."""
+        return _(self.EMPTY)
+
     def show(self, lines: list[str], keep: int | None = None) -> None:
         """Show ``lines``; ``keep`` the line to choose (by default the chosen one, when the count is the same)."""
-        lines = lines or [_(self.EMPTY)]  # compared as shown: a new window's first empty show says so
+        lines = lines or [self.empty_text()]  # compared as shown: a new window's first empty show says so
         if lines == self.lines and keep is None:
             return
         if keep is None:

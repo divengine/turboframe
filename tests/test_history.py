@@ -127,3 +127,21 @@ async def test_an_offer_instead_of_the_history(store):
         assert not app.screen.query(HistoryList)
         box.remember()  # what is offered is not remembered
         assert history.entries("file") == []
+
+
+def test_a_store_that_cannot_be_written_keeps_nothing_and_goes_on():
+    """#50: add() raised the store's OSError (a read-only or full disk) into the dialog that kept a history."""
+
+    class ReadOnly:
+        def load(self) -> dict:
+            return {"history": {"find": ["old"]}}
+
+        def save(self, data: dict) -> None:
+            raise PermissionError(13, "Permission denied")
+
+    history.set_store(ReadOnly())
+    try:
+        history.add("find", "new")  # no error
+        assert history.entries("find") == ["old"]
+    finally:
+        history.set_store(MemoryStore())

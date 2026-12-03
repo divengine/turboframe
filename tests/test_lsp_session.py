@@ -109,6 +109,20 @@ def test_locations_from_locations_and_links(tmp_path):
     assert locations([plain, link])[0] == Location(target.resolve(), 2, 1, 2, 3)
 
 
+def test_the_temp_root_is_the_systems_cache(monkeypatch, tmp_path):
+    """#53: on Windows the cache is %LOCALAPPDATA% (it was ~/.cache there too); $XDG_CACHE_HOME wins when set."""
+    monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
+    monkeypatch.setattr(sys, "platform", "win32")
+    assert temp_root("app") == tmp_path / "Local" / "app" / "tmp"
+    monkeypatch.setattr(sys, "platform", "linux")
+    assert temp_root("app") == Path.home() / ".cache" / "app" / "tmp"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
+    for platform in ("win32", "linux"):
+        monkeypatch.setattr(sys, "platform", platform)
+        assert temp_root("app") == tmp_path / "xdg" / "app" / "tmp"
+
+
 def test_servers_get_a_temp_dir_of_their_own():
     gone = subprocess.Popen([sys.executable, "-c", "pass"])
     gone.wait()

@@ -68,7 +68,8 @@ def entries(history_id: str) -> list[str]:
 
 
 def add(history_id: str, text: str) -> None:
-    """``text`` at the head of the history (once: an earlier copy goes)."""
+    """``text`` at the head of the history (once: an earlier copy goes). A store that cannot be written (a
+    read-only or full disk: ``OSError``) keeps nothing, and the dialog goes on, as the other settings do."""
     text = text.strip()
     if not text:
         return
@@ -77,7 +78,10 @@ def add(history_id: str, text: str) -> None:
     old = [e for e in histories.get(history_id, []) if isinstance(e, str) and e != text]
     histories[history_id] = [text, *old][:MAX_ENTRIES]
     data["history"] = histories
-    _store.save(data)
+    try:
+        _store.save(data)
+    except OSError:
+        pass
 
 
 class HistoryArrow(Widget):
