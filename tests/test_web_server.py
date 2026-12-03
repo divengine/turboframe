@@ -252,3 +252,17 @@ async def test_a_lone_escape_is_followed_by_ticks_for_the_applications_parser():
     await asyncio.sleep(0.6)
     tick = json.dumps(NUDGE).encode()
     assert packets(session.process.stdin.data) == [(b"D", b"\x1b"), (b"M", tick), (b"M", tick)]
+    session.process.stdin.data = b""
+    await session.handle(json.dumps(["stdin", "\x1bx"]))  # Alt+X: Textual resolves it on a tick too
+    await asyncio.sleep(0.6)
+    assert packets(session.process.stdin.data) == [(b"D", b"\x1bx"), (b"M", tick), (b"M", tick)]
+
+
+def test_textual_resolves_escape_and_alt_keys_on_a_tick():
+    """Why the ticks are needed: Textual's parser gives Escape and Alt+letter only on a later tick, while complete
+    sequences (F10, the mouse) come at once. If this changes upstream, the ticks become unnecessary, not wrong."""
+    from textual._xterm_parser import XTermParser
+
+    for sequence, at_once in (("\x1b", False), ("\x1bx", False), ("\x1b[21~", True), ("\x1b[<0;10;5M", True)):
+        parser = XTermParser()
+        assert bool(list(parser.feed(sequence))) is at_once, repr(sequence)

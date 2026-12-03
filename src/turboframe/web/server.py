@@ -52,10 +52,10 @@ STATIC_FILES = {"xterm.js": "text/javascript", "addon-fit.js": "text/javascript"
 COOKIE = "turboframe_session"
 MAX_MESSAGE = 1 << 20  # bytes a browser message may have (a paste included)
 QUIT_GRACE = 5.0  # seconds a session's application has to quit before it is killed
-# A lone Escape: Textual waits ESCDELAY (100 ms) for what may follow it (Alt+key, a sequence), and resolves it on its
-# parser's next tick. On Windows its web driver reads its input with no timeout, so that tick comes only with the next
-# input: an Escape alone (closing a menu) waited for the next key. A meta packet the driver ignores wakes the read;
-# these are the delays, after the Escape, at which one is sent.
+# An Escape: Textual waits ESCDELAY (100 ms) for what may follow it, and resolves a lone Escape, and an Escape and a
+# letter (Alt+X), on its parser's next tick. On Windows its web driver reads its input with no timeout, so that tick
+# comes only with the next input: Escape (closing a menu) and Alt+letter waited for the next key. A meta packet the
+# driver ignores wakes the read; these are the delays, after keys with an Escape, at which one is sent.
 ESCAPE_NUDGES = (0.15, 0.4)
 NUDGE = {"type": "turboframe-tick"}  # not a type Textual's web driver handles: it only makes its parser tick
 STDERR_KEPT = 64 * 1024  # bytes of a session's error output kept, to show when it fails
@@ -168,7 +168,7 @@ class Session:
             return
         if kind == "stdin" and rest and isinstance(rest[0], str):
             await self._write(packet(b"D", rest[0].encode("utf-8")))
-            if rest[0].endswith("\x1b"):
+            if "\x1b" in rest[0]:
                 self._nudge_after_escape()
         elif kind == "resize" and rest and isinstance(rest[0], dict) and self.server.options.res is None:
             width, height = rest[0].get("width"), rest[0].get("height")
@@ -182,7 +182,7 @@ class Session:
             await self.socket.send_str(json.dumps(["pong", rest[0]]))
 
     def _nudge_after_escape(self) -> None:
-        """Make the application's parser tick once a lone Escape's delay is over (see ``ESCAPE_NUDGES``)."""
+        """Make the application's parser tick once an Escape's delay is over (see ``ESCAPE_NUDGES``)."""
         try:
             delay = int(os.environ.get("ESCDELAY", "100")) / 1000
         except ValueError:

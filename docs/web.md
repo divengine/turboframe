@@ -29,14 +29,16 @@ its web protocol on the process's standard streams instead of driving a terminal
 - In (standard input): `D` packets are the bytes a terminal would send (keys, mouse reports, pastes), `M` packets
   are `resize` (width, height), `focus`, `blur` and `quit`.
 
-A lone Escape, on Windows. Textual waits `ESCDELAY` (100 ms) after an Escape for what may follow it (Alt+key,
-a sequence) and resolves it on its parser's next tick. Its web driver ticks after each read of its input; on Linux
-that read has a timeout, so the tick comes on time, but on Windows (`_input_reader_windows`) it blocks until more
-input arrives: an Escape alone, closing a menu, waited for the next key, and an Alt+X after it was read as Escape,
-Escape, x. The server works around it: after a browser message that ends with an Escape it sends, 150 and 400 ms
+Escape and Alt+letter, on Windows. Textual waits `ESCDELAY` (100 ms) after an Escape for what may follow it, and
+gives a lone Escape, and an Escape and a letter (Alt+X), only on its parser's next tick; complete sequences (F-keys,
+the mouse) come at once (`test_textual_resolves_escape_and_alt_keys_on_a_tick` pins this). Its web driver ticks after
+each read of its input. On Linux that read has a timeout, so the tick comes on time; on Windows
+(`_input_reader_windows`) it blocks until more input arrives, so Escape (closing a menu) and Alt+X waited for the next
+key. The browser tests on Windows found it, and the server's trace showed Alt+X reaching the server but not the
+application. The server works around it: after a browser message with an Escape in it, it sends, 150 and 400 ms
 later (more with a larger `ESCDELAY`), a meta packet of a type the driver ignores (`turboframe-tick`), which only
 wakes the read so the parser ticks. An empty `D` packet would not do: Textual's parser takes empty input as the end
-of its input. The CI browser tests on Windows found this; `tests/test_web_server.py` pins the packets.
+of its input.
 
 Between the page and the server, a WebSocket carries the data as binary messages and JSON text messages from the
 page: `["stdin", text]`, `["resize", {"width", "height"}]`, `["focus"]`, `["blur"]`, `["ping", value]`.
