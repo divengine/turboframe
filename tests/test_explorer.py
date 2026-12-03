@@ -26,6 +26,7 @@ from pathlib import Path
 import pytest
 from rich.text import Text
 from textual import events, work
+from textual.geometry import Region
 from textual_vision.constants import Command, OptionFlag, WindowFlag
 from textual_vision.events import CommandMessage
 from textual_vision.menus import Menu, MenuItem, SubMenu
@@ -38,6 +39,7 @@ from turboframe.ui import history, icons, themes
 from turboframe.ui.app import DesktopApp
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS
 from turboframe.ui.dialogs import DialogScreen, InputDialog
+from turboframe.ui.windows import TVWindow
 from turboframe.ui.explorer import (
     CM_TREE_OPEN, LOCAL_ACTIONS, ExplorerMixin, ExplorerTree, ExplorerWindow, FileEntry, MemberEntry, bad_name,
     disk_entries, find_in_tree, local_menu,
@@ -425,6 +427,47 @@ async def test_the_window_zooms_is_not_tiled_and_its_close_asks_the_application(
         window.post_message(CommandMessage(Command.CLOSE))
         await wait_for(pilot, lambda: closing == [window], what="the close asked")
         assert window.is_attached
+
+
+async def test_tile_arranges_the_editors_beside_the_explorer(tmp_path):
+    """#59: Window > Tile (desktop.tile()) put the editors over the explorer, which is not tileable."""
+    root = project(tmp_path)
+    app = Desk(root, (root / "page.tpl", root / "parts" / "a.tpl"))
+    async with app.run_test(size=(120, 34)) as pilot:
+        await ready(pilot, app)
+        explorer = app.explorer_window()
+        desk = app.desktop.region
+        assert explorer.region.x == desk.x  # against the left edge: docked
+        app.desktop.tile()
+        await wait_for(pilot, lambda: len({w.region.x for w in app.editors()}) == 2, what="the editors tiled")
+        for editor in app.editors():
+            assert not editor.region.overlaps(explorer.region), editor.region
+            assert editor.region.x >= explorer.region.right and editor.region.right <= desk.right
+        assert sum(w.region.width for w in app.editors()) == desk.width - explorer.region.width  # the rest, all
+        # zoomed, the explorer is not docked: the editors take the whole desktop
+        explorer.toggle_zoom()
+        await pilot.pause()
+        assert app.desktop.tile_region() == Region(0, 0, desk.width, desk.height)
+        explorer.toggle_zoom()
+        await pilot.pause()
+        # a window kept out of tiling against the right edge is docked too; one that floats is not
+        right = TVWindow("Watches", number=7)
+        right.tv_options &= ~OptionFlag.TILEABLE
+        floating = TVWindow("Notes", number=8)
+        floating.tv_options &= ~OptionFlag.TILEABLE
+        app.insert_window(right)
+        app.insert_window(floating)
+        right.styles.offset, right.styles.width = (desk.width - 20, 0), 20
+        floating.styles.offset, floating.styles.width = (50, 5), 20
+        await pilot.pause()
+        left = explorer.region.right - desk.x
+        assert app.desktop.tile_region() == Region(left, 0, desk.width - 20 - left, desk.height)
+        right.remove()
+        floating.remove()
+        await pilot.pause()
+        # a region given is used as it is
+        app.desktop.tile(Region(0, 0, 60, desk.height))
+        await wait_for(pilot, lambda: max(w.region.right for w in app.editors()) == desk.x + 60, what="the region")
 
 
 async def test_the_filter_finds_files_in_folders_never_opened(tmp_path):

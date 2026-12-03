@@ -31,6 +31,7 @@ chosen is posted as if chosen in the menu.
 
 from __future__ import annotations
 
+import asyncio
 import inspect
 from dataclasses import dataclass
 from pathlib import Path
@@ -69,6 +70,7 @@ FILES_TITLE = N_('Go to File')  # translated where shown
 COMMANDS_TITLE = N_('Commands')
 FILES_HINT = N_('Type a file name · > for the commands · Enter open · Esc close')
 COMMANDS_HINT = N_('Type a command · delete the > for the files · Enter run · Esc close')
+READING_HINT = N_("Reading the folder's files...")
 RECENT_COMMANDS = "commands"  # the history of the commands run from here
 MAX_SHOWN = 500  # rows of the list
 SEPARATORS = "/\\_-. :>"
@@ -256,8 +258,12 @@ class PaletteDialog(TVDialog):
     """Go to file, or (``>``) the commands. ``chosen`` holds the item once it ends with OK: a file's value is its
     path relative to the folder, a command's (command, param).
 
-    ``files`` are paths relative to the folder (or items: ``file_item``), ``commands`` items (``menu_items``);
-    ``recent_files`` the files open in windows, the one on top first."""
+    ``files`` are paths relative to the folder (or items: ``file_item``), or None while they are being read:
+    ``set_files`` gives them later, and the commands work meanwhile. ``commands`` are items (``menu_items``);
+    ``recent_files`` the files open in windows, the one on top first.
+
+    The keys typed before the list is ready (the dialog's first refresh, the files read) are not lost: the
+    letters go to the line, and an Enter acts on the list as soon as it is filled."""
 
     DEFAULT_CSS = """
     PaletteDialog { width: 76; height: 20; }
@@ -273,14 +279,17 @@ class PaletteDialog(TVDialog):
     PaletteDialog .pl-hint { height: 1; margin: 0 1; color: $text-muted; background: $surface; }
     """
 
-    def __init__(self, files: list[str | Item], commands: list[Item], *, recent_files: list[str] = (),
+    def __init__(self, files: list[str | Item] | None, commands: list[Item], *, recent_files: list[str] = (),
                  text: str = "") -> None:
         super().__init__(title=_(COMMANDS_TITLE) if text.startswith(COMMANDS_PREFIX) else _(FILES_TITLE))
-        self.files = [f if isinstance(f, Item) else file_item(f) for f in files]
+        self.files: list[Item] = []
+        self.files_ready = False  # set_files has given them
         self.commands = list(commands)
-        known = {f.value for f in self.files}
-        self.recent_files = [f for f in recent_files if f in known]
+        self._open_files = list(recent_files)
+        self.recent_files: list[str] = []
         self.chosen: Item | None = None
+        self.started = False  # the first refilter ran: the list holds what the line asks
+        self.enter_waiting = False  # an Enter came before the list was ready
         self.input = InputLine(max_len=256)
         self.input.data = text
         self.list = PaletteList(self)
@@ -288,6 +297,8 @@ class PaletteDialog(TVDialog):
         self.list.v_scroll_bar = self.bar
         self.hint = Static("", classes="pl-hint", markup=False)
         self.shown: list[Item] = []
+        if files is not None:
+            self.set_files(files)
 
     @property
     def commands_mode(self) -> bool:
@@ -307,7 +318,22 @@ class PaletteDialog(TVDialog):
         line = self.input
         line._cursor_pos = len(line.data)
         line.refresh()
+        self.started = True
         self.refilter()
+
+    def set_files(self, files: list[str | Item]) -> None:
+        """The folder's files, once read (``files`` None at the start): Go to file lists them."""
+        self.files = [f if isinstance(f, Item) else file_item(f) for f in files]
+        known = {f.value for f in self.files}
+        self.recent_files = [f for f in self._open_files if f in known]
+        self.files_ready = True
+        if self.started and self.is_attached:
+            self.refilter()
+
+    @property
+    def list_ready(self) -> bool:
+        """The list holds what the line asks for: an Enter acts on it."""
+        return self.started and (self.commands_mode or self.files_ready)
 
     # ------------------------------------------------------------ the list
     def candidates(self) -> list[Item]:
@@ -323,6 +349,11 @@ class PaletteDialog(TVDialog):
         commands = self.commands_mode
         query = self.input.data[len(COMMANDS_PREFIX):] if commands else self.input.data
         self.title = _(COMMANDS_TITLE) if commands else _(FILES_TITLE)
+        if not commands and not self.files_ready:
+            self.shown = []
+            self.list.show([])
+            self.hint.update(_(READING_HINT))
+            return
         items = self.candidates()
         self.shown = rank(query, items) if query.strip() else items[:MAX_SHOWN]
         self.list.show(self.shown)
@@ -330,6 +361,9 @@ class PaletteDialog(TVDialog):
             self.hint.update(_(COMMANDS_HINT) if commands else _(FILES_HINT))
         else:
             self.hint.update(_('No command matches') if commands else _('No file matches'))
+        if self.enter_waiting and self.list_ready:
+            self.enter_waiting = False
+            self.accept(self.list.focused)
 
     def on_input_line_changed(self, message: InputLine.Changed) -> None:
         message.stop()
@@ -351,7 +385,10 @@ class PaletteDialog(TVDialog):
         elif event.key == "enter":
             event.stop()
             event.prevent_default()
-            self.accept(self.list.focused)
+            if self.list_ready:
+                self.accept(self.list.focused)
+            else:
+                self.enter_waiting = True  # acted on when the list is filled (refilter)
         elif self.list.has_focus and event.character and event.character.isprintable() and len(event.character) == 1:
             event.stop()
             event.prevent_default()
@@ -373,7 +410,8 @@ class PaletteMixin:
 
     def palette_items(self, *, commands: bool) -> list[Item]:
         """The items of a mode: the menu bar's entries for the commands; the folder's files (``file_item``) for
-        Go to file, none without a folder."""
+        Go to file, none without a folder. The files are read in a thread (``palette``): an override reads
+        what it needs there, and touches no widget."""
         if commands:
             bar = getattr(self, "menu_bar", None)
             menu = bar.menu if bar is not None else self.init_menu_bar()  # type: ignore[attr-defined]
@@ -415,12 +453,27 @@ class PaletteMixin:
 
     # ------------------------------------------------------------- the commands
     async def palette(self, *, commands: bool = False) -> None:
-        """Go to file (``commands``: the command palette). Call from a worker."""
-        dialog = PaletteDialog(self.palette_items(commands=False), self.palette_items(commands=True),
-                               recent_files=self.palette_recent_files(), text=COMMANDS_PREFIX if commands else "")
-        if await self.run_dialog(dialog) != Command.OK or dialog.chosen is None:  # type: ignore[attr-defined]
+        """Go to file (``commands``: the command palette). Call from a worker.
+
+        The dialog opens at once: the files (``palette_items(commands=False)``, a listing of the folder) are read
+        in a thread meanwhile, and Go to file lists them when they are there."""
+        dialog = PaletteDialog(None, self.palette_items(commands=True), recent_files=self.palette_recent_files(),
+                               text=COMMANDS_PREFIX if commands else "")
+        reading = asyncio.ensure_future(self._palette_read_files(dialog))
+        try:
+            answer = await self.run_dialog(dialog)  # type: ignore[attr-defined]
+        finally:
+            reading.cancel()  # a listing still running in its thread ends there, unused
+        if answer != Command.OK or dialog.chosen is None:
             return
         await self.palette_run(dialog.chosen)
+
+    async def _palette_read_files(self, dialog: PaletteDialog) -> None:
+        try:
+            files = await asyncio.to_thread(self.palette_items, commands=False)
+        except OSError:  # the folder went away meanwhile
+            files = []
+        dialog.set_files(files)
 
     async def palette_command(self, command: int) -> bool:
         """Run one of ``PALETTE_COMMANDS`` (from a worker); False for another command."""

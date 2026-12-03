@@ -37,6 +37,7 @@ from turboframe.ui.editing import (
 from turboframe.ui.editor import CodeEditor, EditorWindow
 from turboframe.ui.explorer import ExplorerMixin, ExplorerTree, ExplorerWindow
 from turboframe.ui.findfiles import FindInFilesMixin
+from turboframe.ui.windows import TVWindow
 from turboframe.ui.searching import CM_FIND, CM_REPLACE, CM_SEARCH_AGAIN, SEARCH_COMMANDS, SearchMixin, initial_query
 
 SIZE = (100, 30)
@@ -181,6 +182,39 @@ async def test_open_edit_save(tmp_path):
         await pilot.press("Y", "ctrl+s")
         await wait_for(pilot, lambda: read(path) == "XYhello\n", what="the second save")
         assert await app.open_file(path) is window and len(app.editors()) == 1  # the same window, raised
+
+
+async def test_a_window_raised_over_a_new_editor_keeps_the_focus(tmp_path):
+    """#60: open_file focused its editor after the next refresh even when the application had put a window of
+    its own over it meanwhile (a view of the file): the next key went to the editor below."""
+    from textual.widgets import Input
+
+    class View(TVWindow):
+        def __init__(self) -> None:
+            super().__init__("View", number=9)
+            self.line = Input()
+
+        def compose_content(self):
+            yield self.line
+
+    path = write(tmp_path / "notes.txt", "hello\n")
+    app = Desk(tmp_path)
+    async with app.run_test(size=SIZE) as pilot:
+        await started(pilot, app)
+        view = View()
+        app.insert_window(view)
+        await wait_for(pilot, lambda: view.line.is_attached, what="the view")
+        window = await app.open_file(path)  # its editor's focus comes after the next refresh
+        app.raise_window(view)  # in the same moment, the view over it, focused
+        view.line.focus()
+        for _ in range(3):
+            await pilot.pause()  # the refreshes after which open_file's focus came
+        assert app.active_window() is view and app.focused is view.line
+        await pilot.press("x")
+        assert view.line.value == "x" and not window.dirty
+        # alone, a file opened still gets the focus
+        other = await app.open_file(write(tmp_path / "other.txt", "x\n"))
+        await wait_for(pilot, lambda: app.focused is other.editor, what="the new editor focused")
 
 
 async def test_a_file_that_cannot_be_opened_is_said(tmp_path):

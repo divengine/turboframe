@@ -39,6 +39,17 @@ While running:
 - `windows()`, `active_window()`, `free_number()` (1 to 9, 0 when all are
   taken), `raise_window(window)`, `action_window(n)` (Alt+1..9) and
   `cycle_windows(forward=)` (F6, Shift+F6) work on the desktop's z-order.
+- The desktop is `ui.desktop.DeskTop` (`init_desktop()`), textual-vision's
+  with one change: `tile()` without a region arranges the tileable windows in
+  `tile_region()`, the desktop less the columns of the docked windows (shown,
+  not tileable, not zoomed, against the left or right edge: the explorer).
+  Until v0.2.1 Window > Tile covered the explorer
+  ([#59](https://github.com/divengine/turboframe/issues/59)).
+- A window that opens focuses its widget after the next refresh only while
+  it is still the active window (`_focus_when_active`, used by the editor's,
+  explorer's and Git's `open_file`): a window the application raised over it
+  in the meantime keeps the focus. Until v0.2.1 the editor took it back
+  ([#60](https://github.com/divengine/turboframe/issues/60)).
 - `busy(label)` is a context manager: a spinner and the label in the status
   line while the block runs (tokens, so nested and parallel jobs stack).
 - `run_dialog(dialog)` runs a dialog modally and returns its end command; it
@@ -383,6 +394,18 @@ passphrase fails and says so. `GitError` carries git's message.
 - `ui.palette.PaletteMixin.palette(commands=)`: one dialog, two modes (`>`
   switches to commands); fuzzy `match` and `rank`; the commands come from the
   menu bar (`menu_items`), the recent ones from the `"commands"` history.
+  The dialog opens at once with `files=None`; the files
+  (`palette_items(commands=False)`, a `git ls-files` or a walk) are read with
+  `asyncio.to_thread` and given with `set_files`, so neither the commands nor
+  the screen wait on the listing; Go to file says it is reading meanwhile.
+  `list_ready` is True once the first `refilter` ran and, in Go to file, the
+  files are there: an Enter that comes before is kept (`enter_waiting`) and
+  acts on the list when `refilter` fills it, so a name and Enter typed at once
+  open the file. Until v0.2.1 the listing ran on the event loop each time the
+  dialog opened ([#54](https://github.com/divengine/turboframe/issues/54)) and
+  such an Enter was dropped
+  ([#58](https://github.com/divengine/turboframe/issues/58)). An override of
+  `palette_items` must therefore be safe in a thread for the files.
 - `ui.progress.run_with_progress(app, ...)`: runs a coroutine under the box;
   Esc cancels it (and with it any `communicate` or `run` it awaits, which
   kill their process).
@@ -397,12 +420,8 @@ passphrase fails and says so. `GitError` carries git's message.
 
 ## 11. Known limits
 
-Observed in the v0.2.0 code and left as they are while the framework is
-frozen (see [roadmap.md](roadmap.md)). Each one has an issue:
-
-- The command palette builds the Go to file list (`project_files`, a
-  synchronous listing) on the event loop each time it opens, the command
-  palette included: [#54](https://github.com/divengine/turboframe/issues/54).
-- Go to file: an Enter typed while the palette is still filling its list
-  (between its frame showing and its first `refilter`) is dropped:
-  [#58](https://github.com/divengine/turboframe/issues/58).
+None known. The defects found while divide and turbodoo adopted v0.2.0
+(issues #50 to #56 and #58 to #60) are fixed in 0.2.1; each fix is described
+with its component above and listed in the decision log of
+[architecture.md](architecture.md#8-decision-log). A new one becomes a `bug`
+issue with a test that reproduces it, and is listed here until it is fixed.

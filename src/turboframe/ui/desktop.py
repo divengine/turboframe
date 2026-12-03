@@ -1,18 +1,24 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Adapted from divengine/divide, src/divide/app.py (DropMenuBar, SPINNER, HintStatusLine), 1d59adf359eea5a8aab8542fba4eed00bb93542b;
 # and divengine/turbodoo, src/turbodoo/tui/shell.py, a7c65ca882a3fd627f12d880a5ef6a85d03e054e;
-# changes: adds FRAMEWORK_COMMANDS, the command range TurboFrame keeps for itself.
-"""The desktop's bars: F10 opens the first menu; the status line shows a hint, or a spinner while
-something runs in the background (Find in files over a large tree)."""
+# changes: adds FRAMEWORK_COMMANDS, the command range TurboFrame keeps for itself. v0.2.1: DeskTop, whose tile()
+# leaves the docked windows alone (#59; divide tiled right of its project window itself).
+"""The desktop and its bars: F10 opens the first menu; the status line shows a hint, or a spinner while
+something runs in the background (Find in files over a large tree); Window > Tile arranges the windows beside
+the ones docked at a side (the explorer)."""
 
 from __future__ import annotations
 
 from textual import events
+from textual.geometry import Region
+from textual_vision.constants import Command, OptionFlag
+from textual_vision.desktop import DeskTop as TVDeskTop
+from textual_vision.group import TVViewMixin
 from textual_vision.menus import MenuBar
-from textual_vision.constants import Command
 from textual_vision.status_line import StatusLine
+from textual_vision.window import Window
 
-__all__ = ["FRAMEWORK_COMMANDS", "SPINNER", "DropMenuBar", "HintStatusLine", "check_commands"]
+__all__ = ["FRAMEWORK_COMMANDS", "SPINNER", "DeskTop", "DropMenuBar", "HintStatusLine", "check_commands"]
 
 # TurboFrame's own commands are numbered here, far above what applications number by hand from
 # Command.USER: an application never needs to renumber its commands.
@@ -28,6 +34,36 @@ def check_commands(values) -> None:
         if int(value) in seen:
             raise ValueError(f"command {int(value)} is numbered twice")
         seen.add(int(value))
+
+
+class DeskTop(TVDeskTop):
+    """textual-vision's desktop, whose ``tile()`` without a region leaves the docked windows uncovered.
+
+    A window is docked when it is shown, not tileable (the application keeps it out of tiling: the explorer,
+    ``ExplorerWindow``), not zoomed, and against the desktop's left or right edge. ``DesktopApp`` uses this
+    desktop (``init_desktop``)."""
+
+    def tile_region(self) -> Region:
+        """The part of the desktop that Window > Tile arranges: all of it, less the docked windows' columns."""
+        width, height = self.size
+        left, right = 0, width
+        for window in self.query(Window):
+            if not window.display or window.zoomed:
+                continue
+            if isinstance(window, TVViewMixin) and OptionFlag.TILEABLE in window.tv_options:
+                continue
+            x = window.region.x - self.region.x
+            if x <= 0:
+                left = max(left, x + window.region.width)
+            elif x + window.region.width >= width:
+                right = min(right, x)
+        if right - left <= 0:
+            return Region(0, 0, width, height)
+        return Region(left, 0, right - left, height)
+
+    def tile(self, region: Region | None = None) -> None:
+        """Arrange the tileable windows in a grid over ``region``, by default ``tile_region()``."""
+        super().tile(self.tile_region() if region is None else region)
 
 
 class DropMenuBar(MenuBar):

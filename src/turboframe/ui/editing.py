@@ -154,7 +154,8 @@ class EditorMixin:
 
     def _show_editor(self, window: EditorWindow) -> None:
         self.raise_window(window)  # type: ignore[attr-defined]
-        self.call_after_refresh(window.editor.focus)  # type: ignore[attr-defined]
+        # focused unless a window opened over it meanwhile (#60)
+        self._focus_when_active(window, window.editor)  # type: ignore[attr-defined]
 
     def _update_status(self) -> None:
         update = getattr(self, "update_status", None)
