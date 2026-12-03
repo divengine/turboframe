@@ -180,6 +180,7 @@ async def test_sessions_are_independent_and_limited(tmp_path):
         await until(lambda: not psutil.pid_exists(one) or psutil.Process(one).status() == psutil.STATUS_ZOMBIE,
                     what="the first application ended")
         assert psutil.pid_exists(other) and psutil.Process(other).status() != psutil.STATUS_ZOMBIE  # not the other
+        await until(lambda: len(s.server.sessions) == 1, what="the first session's place freed")
         third = await s.connect(width=80, height=24)  # a place again
         await until(lambda: len(s.pids()) == 3, what="a new application")
         await second.close()

@@ -233,7 +233,9 @@ def test_rt_web_3_the_workbench_menus_editor_dialogs_and_mouse(browser, tmp_path
         page.goto(served.url)
         until(lambda: "notes.md" in "\n".join(screen(page)), "the workbench's explorer")
         page.click("#terminal")
-        # the mouse: a click on "Search" in the menu bar opens it
+        # the mouse: a click on "Search" in the menu bar opens it (measured once the font is fitted: the cells'
+        # size changes while it is)
+        until(lambda: fits(page), "the 120x40 cells fitted to the window")
         box = page.locator(".xterm-screen").bounding_box()
         cell_w, cell_h = box["width"] / 120, box["height"] / 40
         search_at = row(page, 0).index("Search")
