@@ -75,10 +75,20 @@ class Served:
                 self.proc.wait()
 
 
+PAGES: list = []  # the pages open, for the evidence of a failed wait
+
+
 def until(predicate, what: str, timeout: float = WAIT) -> None:
     end = time.monotonic() + timeout
     while not predicate():
-        assert time.monotonic() < end, f"timed out waiting for {what}"
+        if time.monotonic() >= end:
+            for n, page in enumerate(p for p in PAGES if not p.is_closed()):
+                try:
+                    print(f"\n--- page {n} when the wait for {what} ran out ---\n" + "\n".join(screen(page)))
+                    shot(page, "failed-" + re.sub(r"\W+", "-", what)[:40] + f"-{n}")
+                except Exception as exc:  # noqa: BLE001 - evidence only
+                    print("no evidence:", exc)
+            raise AssertionError(f"timed out waiting for {what}")
         time.sleep(0.1)
 
 
@@ -134,6 +144,7 @@ def test_rt_web_1_fixed_size_sessions_and_their_end(browser, tmp_path):
     served = Served([sys.executable, str(APP), str(record)], "120x60", ROOT)
     try:
         page = browser.new_page(viewport={"width": 1280, "height": 900})
+        PAGES.append(page)
         page.goto(served.url)
         assert "token=" not in page.url  # the token left the address: a cookie holds the session
         until(lambda: any("Hello web" in r for r in screen(page)), "the application's window")
@@ -159,7 +170,11 @@ def test_rt_web_1_fixed_size_sessions_and_their_end(browser, tmp_path):
         until(lambda: sum(gone(pid) for pid in pids) == 1, "the closed tab's application to end")
         # the first one still answers: Alt+X exits it, and the page says the session ended
         page.keyboard.press("Alt+x")
-        until(lambda: page.locator("#ended").is_visible(), "the page to say the session ended")
+        try:
+            until(lambda: page.locator("#ended").is_visible(), "the page to say the session ended")
+        finally:
+            keys = record / "keys"
+            print("\nkeys the application got:", keys.read_text(encoding="utf-8").split() if keys.exists() else [])
         shot(page, "fixed-ended")
         until(lambda: all(gone(pid) for pid in pids), "every application to end")
         page.close()
@@ -206,6 +221,7 @@ def test_rt_web_3_the_workbench_menus_editor_dialogs_and_mouse(browser, tmp_path
     served = Served([sys.executable, str(WORKBENCH), str(project)], "120x40", tmp_path)
     try:
         page = browser.new_page(viewport={"width": 1200, "height": 900})
+        PAGES.append(page)
         page.goto(served.url)
         until(lambda: "notes.md" in "\n".join(screen(page)), "the workbench's explorer")
         page.click("#terminal")

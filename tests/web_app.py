@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A small TurboFrame application for the web tests: ``python web_app.py [--web ...] [RECORD]``.
 
-With RECORD (a folder), it writes its process id to ``RECORD/pid-<pid>`` and the size it has to ``RECORD/size``
-each time it changes, so a test sees what the application itself was given."""
+With RECORD (a folder), it writes its process id to ``RECORD/pid-<pid>``, the size it has to ``RECORD/size`` each
+time it changes, and each key and mouse press it gets to ``RECORD/keys``, so a test sees what the application itself
+was given."""
 
 import os
 import sys
@@ -32,6 +33,16 @@ class WebDesk(DesktopApp):
         if self.record is not None:
             (self.record / f"pid-{os.getpid()}").write_text(str(os.getpid()), encoding="utf-8")
         self.insert_window(TVWindow("Hello web", number=1))
+
+    def on_key(self, event) -> None:
+        if self.record is not None:  # what reached the application, for a test to read
+            with (self.record / "keys").open("a", encoding="utf-8") as keys:
+                keys.write(event.key + "\n")
+
+    def on_mouse_down(self, event) -> None:
+        if self.record is not None:
+            with (self.record / "keys").open("a", encoding="utf-8") as keys:
+                keys.write(f"mouse {event.x},{event.y}\n")
 
     def on_resize(self, event) -> None:
         if self.record is not None:
