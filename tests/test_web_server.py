@@ -18,7 +18,7 @@ APP = Path(__file__).with_name("web_app.py")
 # ------------------------------------------------------------------ the server, with an application behind it
 aiohttp = pytest.importorskip("aiohttp")
 psutil = pytest.importorskip("psutil")
-from turboframe.web.server import COOKIE, CSP, WebServer  # noqa: E402
+from turboframe.web.server import COOKIE, CSP, NUDGE, Session, WebServer  # noqa: E402
 
 WAIT = 60.0 if sys.platform == "win32" else 30.0
 
@@ -214,3 +214,41 @@ async def test_an_application_that_quits_ends_its_session(tmp_path):
                 break
         assert time.monotonic() < end, "the page was not told the session ended"
         await until(lambda: not s.server.sessions, what="the session forgotten")
+
+
+async def test_a_lone_escape_is_followed_by_ticks_for_the_applications_parser():
+    """On Windows Textual's web driver reads its input with no timeout, so a lone Escape (closing a menu) waited for
+    the next key. After one, the server sends meta packets the driver ignores but that make its parser tick."""
+    from types import SimpleNamespace
+
+    class Stdin:
+        def __init__(self) -> None:
+            self.data = b""
+
+        def write(self, data: bytes) -> None:
+            self.data += data
+
+        async def drain(self) -> None:
+            pass
+
+        def is_closing(self) -> bool:
+            return False
+
+    def packets(data: bytes) -> list[tuple[bytes, bytes]]:
+        found = []
+        while data:
+            size = int.from_bytes(data[1:5], "big")
+            found.append((data[:1], data[5:5 + size]))
+            data = data[5 + size:]
+        return found
+
+    session = Session(SimpleNamespace(options=WebOptions()), socket=None, size=(80, 24))
+    session.process = SimpleNamespace(stdin=Stdin(), returncode=None)
+    await session.handle(json.dumps(["stdin", "a"]))
+    await asyncio.sleep(0.6)
+    assert packets(session.process.stdin.data) == [(b"D", b"a")]  # a key: nothing more
+    session.process.stdin.data = b""
+    await session.handle(json.dumps(["stdin", "\x1b"]))
+    await asyncio.sleep(0.6)
+    tick = json.dumps(NUDGE).encode()
+    assert packets(session.process.stdin.data) == [(b"D", b"\x1b"), (b"M", tick), (b"M", tick)]

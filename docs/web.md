@@ -29,6 +29,15 @@ its web protocol on the process's standard streams instead of driving a terminal
 - In (standard input): `D` packets are the bytes a terminal would send (keys, mouse reports, pastes), `M` packets
   are `resize` (width, height), `focus`, `blur` and `quit`.
 
+A lone Escape, on Windows. Textual waits `ESCDELAY` (100 ms) after an Escape for what may follow it (Alt+key,
+a sequence) and resolves it on its parser's next tick. Its web driver ticks after each read of its input; on Linux
+that read has a timeout, so the tick comes on time, but on Windows (`_input_reader_windows`) it blocks until more
+input arrives: an Escape alone, closing a menu, waited for the next key, and an Alt+X after it was read as Escape,
+Escape, x. The server works around it: after a browser message that ends with an Escape it sends, 150 and 400 ms
+later (more with a larger `ESCDELAY`), a meta packet of a type the driver ignores (`turboframe-tick`), which only
+wakes the read so the parser ticks. An empty `D` packet would not do: Textual's parser takes empty input as the end
+of its input. The CI browser tests on Windows found this; `tests/test_web_server.py` pins the packets.
+
 Between the page and the server, a WebSocket carries the data as binary messages and JSON text messages from the
 page: `["stdin", text]`, `["resize", {"width", "height"}]`, `["focus"]`, `["blur"]`, `["ping", value]`.
 Anything else is ignored. `COLUMNS` and `ROWS` give the first size.

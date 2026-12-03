@@ -52,6 +52,12 @@ STATIC_FILES = {"xterm.js": "text/javascript", "addon-fit.js": "text/javascript"
 COOKIE = "turboframe_session"
 MAX_MESSAGE = 1 << 20  # bytes a browser message may have (a paste included)
 QUIT_GRACE = 5.0  # seconds a session's application has to quit before it is killed
+# A lone Escape: Textual waits ESCDELAY (100 ms) for what may follow it (Alt+key, a sequence), and resolves it on its
+# parser's next tick. On Windows its web driver reads its input with no timeout, so that tick comes only with the next
+# input: an Escape alone (closing a menu) waited for the next key. A meta packet the driver ignores wakes the read;
+# these are the delays, after the Escape, at which one is sent.
+ESCAPE_NUDGES = (0.15, 0.4)
+NUDGE = {"type": "turboframe-tick"}  # not a type Textual's web driver handles: it only makes its parser tick
 STDERR_KEPT = 64 * 1024  # bytes of a session's error output kept, to show when it fails
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
        "font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
@@ -88,6 +94,7 @@ class Session:
         self.process: asyncio.subprocess.Process | None = None
         self.stderr: deque[bytes] = deque()
         self._stderr_bytes = 0
+        self._nudges: list[asyncio.TimerHandle] = []
 
     async def start(self) -> None:
         cols, rows = self.size
@@ -157,6 +164,8 @@ class Session:
             return
         if kind == "stdin" and rest and isinstance(rest[0], str):
             await self._write(packet(b"D", rest[0].encode("utf-8")))
+            if rest[0].endswith("\x1b"):
+                self._nudge_after_escape()
         elif kind == "resize" and rest and isinstance(rest[0], dict) and self.server.options.res is None:
             width, height = rest[0].get("width"), rest[0].get("height")
             if (isinstance(width, int) and isinstance(height, int)
@@ -168,8 +177,23 @@ class Session:
         elif kind == "ping" and rest and isinstance(rest[0], str) and len(rest[0]) < 64:
             await self.socket.send_str(json.dumps(["pong", rest[0]]))
 
+    def _nudge_after_escape(self) -> None:
+        """Make the application's parser tick once a lone Escape's delay is over (see ``ESCAPE_NUDGES``)."""
+        try:
+            delay = int(os.environ.get("ESCDELAY", "100")) / 1000
+        except ValueError:
+            delay = 0.1
+        loop = asyncio.get_running_loop()
+        for handle in self._nudges:
+            handle.cancel()
+        self._nudges = [loop.call_later(max(after, delay * 1.5 + after - ESCAPE_NUDGES[0]),
+                                        lambda: asyncio.ensure_future(self.meta(NUDGE)))
+                        for after in ESCAPE_NUDGES]
+
     async def stop(self) -> None:
         """Ask the application to quit; kill it, and what it started, if it has not after ``QUIT_GRACE``."""
+        for handle in self._nudges:
+            handle.cancel()
         proc = self.process
         if proc is None or proc.returncode is not None:
             return
