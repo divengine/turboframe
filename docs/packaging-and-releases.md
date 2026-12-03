@@ -74,16 +74,17 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: maintenance toward 0.2.1
+### 4.1 The current state: frozen at 0.2.1
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
-adopted it, and the step that bumps `VERSION` to the next `.dev0` (section
-5, step 5) was deferred: no functional change landed on `main`. Both
-consumers have adopted v0.2.0. TurboFrame reopened only for the patch
-release 0.2.1, which fixes the defects found during adoption: the first fix
-merged bumped `VERSION` to `0.2.1.dev0`, so `main` never carries a release
-number for code that differs from its tag. Changes to documentation only do
-not need a bump. No new feature and no stage 2 work lands before 0.2.1.
+adopted it. It reopened only for the patch release 0.2.1, which fixed the
+defects they found: the first fix merged bumped `VERSION` to `0.2.1.dev0`,
+and the release commit set it to `0.2.1`. Since v0.2.1 (`75dbdee`) it is
+frozen again: `main` is the tag's code, `VERSION` is `0.2.1`, and the step
+that bumps it to the next `.dev0` (section 5, step 5) is deferred, because no
+functional change lands on `main`. A defect found by a consumer reopens it as
+the next patch release, and the first fix bumps `VERSION` to its `.dev0` in
+the same pull request. Changes to documentation only do not need a bump.
 
 ## 5. Release procedure
 
@@ -127,6 +128,6 @@ be added only if a demonstration application were worth installing that way.
 - v0.2.0 (`5a9e869`): stage 1 complete; added the `watch`, `lsp` and `i18n`
   extras, and the release workflow started installing every extra in its
   verification.
-- v0.2.1: the maintenance release after the consumers' adoption: the
+- v0.2.1 (`75dbdee`): the maintenance release after the consumers' adoption: the
   defects #50 to #56 and #58 to #60, and the opt-in `\n` text with the
   file's newlines kept; `rich` and `lsprotocol` declared.
