@@ -12,6 +12,11 @@ Opening and saving (an editor's files):
   non-UTF-8 files are refused with a reason, never decoded with
   replacements: saving them would rewrite bytes the user never changed. The
   text keeps its ``\\r\\n`` if the file has it.
+- Or, asked for (``read_source(path, lf=True)``), the text comes with ``\\n``
+  newlines and ``SourceFile.newline`` says which the file had; saving with
+  ``write_source(..., newline=source.newline)`` writes them back. An
+  application then counts offsets in ``\\n`` text and the file keeps its
+  newlines (``newline_of``, ``lf_text``).
 - A save (``write_source``) writes a temporary file next to the target, then
   replaces the target. An interrupted save leaves the old file whole. The
   permissions are kept.
@@ -44,7 +49,7 @@ from turboframe.i18n import _
 
 __all__ = ["MAX_BYTES", "MAX_FILES", "MAX_TEXT_BYTES", "HIDDEN_NAMES", "HIDDEN_SUFFIXES", "FileProblem",
            "ChangedOnDisk", "Stamp", "SourceFile", "read_source", "changed_on_disk", "write_source",
-           "project_files", "read_text"]
+           "project_files", "read_text", "newline_of", "lf_text"]
 
 MAX_BYTES = 5_000_000  # larger files are not opened in an editor
 MAX_FILES = 20000  # what project_files lists at most
@@ -74,11 +79,29 @@ class Stamp:
 
 @dataclass(frozen=True)
 class SourceFile:
-    """A file's text and its stamp; ``stamp`` is None for a new file, not on disk yet."""
+    """A file's text and its stamp; ``stamp`` is None for a new file, not on disk yet.
+
+    ``newline`` is None when ``text`` is the file's exactly (its newlines included); else ``text`` has ``\\n``
+    newlines and ``newline`` is the one the file has (``"\\r\\n"``, ``"\\n"`` or ``"\\r"``): ``read_source(lf=True)``."""
 
     path: Path
     text: str
     stamp: Stamp | None
+    newline: str | None = None
+
+
+def newline_of(text: str) -> str:
+    """The newline ``text`` uses: the most frequent of ``\\r\\n``, ``\\n`` and ``\\r`` (``\\n`` when it has none; the first
+    one in the order above on a tie)."""
+    crlf = text.count("\r\n")
+    counts = {"\r\n": crlf, "\n": text.count("\n") - crlf, "\r": text.count("\r") - crlf}
+    best = max(counts, key=lambda k: counts[k])
+    return best if counts[best] else "\n"
+
+
+def lf_text(text: str) -> str:
+    """``text`` with ``\\n`` newlines (``\\r\\n`` and a lone ``\\r`` become ``\\n``)."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _stamp(path: Path) -> Stamp | None:
@@ -89,8 +112,9 @@ def _stamp(path: Path) -> Stamp | None:
     return Stamp(st.st_mtime_ns, st.st_size)
 
 
-def read_source(path: Path) -> SourceFile:
-    """The text of ``path``, exactly as on disk (newlines included)."""
+def read_source(path: Path, *, lf: bool = False) -> SourceFile:
+    """The text of ``path``, exactly as on disk (newlines included). With ``lf``, the text with ``\\n`` newlines
+    and, in ``newline``, the one the file uses (a file of mixed newlines is saved with its most frequent)."""
     try:
         st = path.stat()
         if not stat.S_ISREG(st.st_mode):
@@ -111,7 +135,9 @@ def read_source(path: Path) -> SourceFile:
     except UnicodeDecodeError as exc:
         raise FileProblem(_("{name} is not UTF-8 (byte {at}): not opened, so that saving cannot rewrite it").format(
             name=path.name, at=exc.start)) from exc
-    # Python's universal newlines are not used: the text keeps \r\n if the file has it
+    # Python's universal newlines are not used: the text keeps \r\n if the file has it, unless lf is asked
+    if lf:
+        return SourceFile(path, lf_text(text), Stamp(st.st_mtime_ns, st.st_size), newline_of(text))
     return SourceFile(path, text, Stamp(st.st_mtime_ns, st.st_size))
 
 
@@ -120,17 +146,23 @@ def changed_on_disk(path: Path, stamp: Stamp | None) -> bool:
     return _stamp(path) != stamp
 
 
-def write_source(path: Path, text: str, *, expected: Stamp | None, overwrite: bool = False) -> SourceFile:
+def write_source(path: Path, text: str, *, expected: Stamp | None, overwrite: bool = False,
+                 newline: str | None = None) -> SourceFile:
     """Save ``text`` to ``path``, atomically.
 
     ``expected`` is what the file was when it was read (None for a new one).
     If the disk no longer matches, ``ChangedOnDisk`` is raised unless
     ``overwrite`` says the user chose to replace it.
+
+    ``newline`` None writes ``text`` as it is. Given (a ``SourceFile.newline``), ``text`` is taken as ``\\n`` text
+    and every newline is written as ``newline``; the ``SourceFile`` returned has the text given and ``newline``.
     """
+    if newline not in (None, "\n", "\r\n", "\r"):
+        raise ValueError(f"not a newline: {newline!r}")
     if not overwrite and changed_on_disk(path, expected):
         raise ChangedOnDisk(_("{name} was changed on disk by another program since it was opened").format(
             name=path.name))
-    data = text.encode("utf-8")
+    data = (text if newline is None else lf_text(text).replace("\n", newline)).encode("utf-8")
     folder = path.parent
     try:
         mode = stat.S_IMODE(path.stat().st_mode)
@@ -159,7 +191,7 @@ def write_source(path: Path, text: str, *, expected: Stamp | None, overwrite: bo
             pass
         raise FileProblem(_("{name} cannot be saved: {reason}").format(
             name=path.name, reason=exc.strerror or exc)) from exc
-    return SourceFile(path, text, _stamp(path))
+    return SourceFile(path, text, _stamp(path), newline)
 
 
 def project_files(root: Path, limit: int = MAX_FILES, *, hidden: Collection[str] = HIDDEN_NAMES,

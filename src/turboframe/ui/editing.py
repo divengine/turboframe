@@ -46,7 +46,7 @@ from textual.widgets.text_area import Selection
 from textual_vision.constants import Command
 from textual_vision.window import Window
 
-from turboframe.files import ChangedOnDisk, FileProblem, read_source, write_source
+from turboframe.files import ChangedOnDisk, FileProblem, write_source
 from turboframe.i18n import _
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS
 from turboframe.ui.dialogs import FileDialog, GotoLineDialog, MessageBox, information
@@ -181,7 +181,7 @@ class EditorMixin:
         window = self.editor_for(path)
         if window is None:
             try:
-                source = read_source(path)
+                source = self.EDITOR_WINDOW.read(path)  # as it is, or with \n newlines (EditorWindow.LF)
             except FileProblem as exc:
                 await self.run_dialog(information(_('Open File'), str(exc)))  # type: ignore[attr-defined]
                 return None
@@ -213,14 +213,15 @@ class EditorMixin:
             return await self.save_as(window)
         new_place = target != window.path
         text = window.editor.text
+        newline = getattr(window, "newline", None)  # the file's own, for an LF window
         try:
             try:
                 source = write_source(target, text, expected=None if new_place else window.stamp,
-                                      overwrite=new_place)
+                                      overwrite=new_place, newline=newline)
             except ChangedOnDisk:
                 if await self.run_dialog(overwrite_changed(target.name)) != Command.YES:  # type: ignore[attr-defined]
                     return False
-                source = write_source(target, text, expected=window.stamp, overwrite=True)
+                source = write_source(target, text, expected=window.stamp, overwrite=True, newline=newline)
         except FileProblem as exc:
             await self.run_dialog(information(_('Save'), str(exc)))  # type: ignore[attr-defined]
             return False

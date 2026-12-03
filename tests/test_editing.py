@@ -217,6 +217,51 @@ async def test_a_window_raised_over_a_new_editor_keeps_the_focus(tmp_path):
         await wait_for(pilot, lambda: app.focused is other.editor, what="the new editor focused")
 
 
+class LfWindow(EditorWindow):
+    LF = True
+
+
+class LfDesk(Desk):
+    EDITOR_WINDOW = LfWindow
+
+
+async def test_an_lf_editor_counts_newlines_as_one_and_the_file_keeps_its_own(tmp_path):
+    """EditorWindow.LF: the editor holds \\n text whatever the file uses, and Save writes the file's newlines."""
+    path = tmp_path / "dos.txt"
+    path.write_bytes(b"uno\r\ndos\r\n")
+    app = LfDesk(tmp_path, (path,))
+    async with app.run_test(size=SIZE) as pilot:
+        await started(pilot, app)
+        window = app.active_editor()
+        assert window.editor.text == "uno\ndos\n" and window.newline == "\r\n" and not window.dirty
+        window.editor.move_cursor((2, 0))
+        await pilot.press(*"tres", "enter")
+        await pilot.press("f2")
+        await wait_for(pilot, lambda: not window.dirty, what="the save")
+        assert path.read_bytes() == b"uno\r\ndos\r\ntres\r\n" and window.newline == "\r\n"
+        # Save as keeps them too; a new file (no newline known) is written as typed, \\n
+        await app.save(window, tmp_path / "copy.txt")
+        assert (tmp_path / "copy.txt").read_bytes() == b"uno\r\ndos\r\ntres\r\n"
+        untitled = app.new_file("a\nb\n")
+        await app.save(untitled, tmp_path / "new.txt")
+        assert (tmp_path / "new.txt").read_bytes() == b"a\nb\n"
+
+
+async def test_by_default_an_editor_keeps_the_files_text_as_it_is(tmp_path):
+    """Without LF (the default, v0.2.0's contract), the editor's text has the file's \\r\\n, and saves it."""
+    path = tmp_path / "dos.txt"
+    path.write_bytes(b"uno\r\ndos\r\n")
+    app = Desk(tmp_path, (path,))
+    async with app.run_test(size=SIZE) as pilot:
+        await started(pilot, app)
+        window = app.active_editor()
+        assert window.editor.text == "uno\r\ndos\r\n" and window.newline is None
+        window.editor.move_cursor((0, 0))
+        await pilot.press("X", "f2")
+        await wait_for(pilot, lambda: not window.dirty, what="the save")
+        assert path.read_bytes() == b"Xuno\r\ndos\r\n"
+
+
 async def test_a_file_that_cannot_be_opened_is_said(tmp_path):
     binary = tmp_path / "a.bin"
     binary.write_bytes(b"\0\1\2")
