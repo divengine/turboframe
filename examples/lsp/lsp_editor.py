@@ -2,7 +2,7 @@
 """A language server in TurboFrame's editor: completion as you type, a call's signature, hovers, go to
 definition, references, go back, and the diagnostics drawn in the text and listed in a Problems window.
 
-    pip install "turboframe[lsp] @ git+https://github.com/divengine/turboframe@v0.2.0"
+    pip install "turboframe[lsp] @ git+https://github.com/divengine/turboframe@v0.2.1"
     python examples/lsp/lsp_editor.py [FILE.py]
 
 The server is toy_server.py, beside this file, so that the example runs anywhere pygls does. A real server

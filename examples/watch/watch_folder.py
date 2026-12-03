@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Folders watched for changes made outside the application, through the system's own notifications.
 
-    pip install "turboframe[watch] @ git+https://github.com/divengine/turboframe@v0.2.0"
+    pip install "turboframe[watch] @ git+https://github.com/divengine/turboframe@v0.2.1"
     python examples/watch/watch_folder.py [FOLDER]
 
 Two views of the same thing:

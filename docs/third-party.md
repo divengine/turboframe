@@ -7,7 +7,7 @@ replace them. The policy is in [licensing.md](licensing.md).
 
 Neither repository names a copyright holder, so none is stated here.
 
-Coverage, as of v0.2.0: every module in `src/turboframe/` except the two
+Coverage, as of v0.2.1: every module in `src/turboframe/` except the two
 package markers (`__init__.py`, `ui/__init__.py`) is adapted and has its row;
 so do the adapted tests and `tools/wiki_media.py`. The other files are
 TurboFrame's own (among them `tools/wiki_api.py`, `examples/`,
