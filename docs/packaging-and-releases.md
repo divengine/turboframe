@@ -74,7 +74,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: frozen at 0.2.1
+### 4.1 The current state: toward 0.3.0
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -85,6 +85,11 @@ that bumps it to the next `.dev0` (section 5, step 5) is deferred, because no
 functional change lands on `main`. A defect found by a consumer reopens it as
 the next patch release, and the first fix bumps `VERSION` to its `.dev0` in
 the same pull request. Changes to documentation only do not need a bump.
+
+Stage 2 reopened `main` after v0.2.1: the first pull request (the
+intermittent failures #65 and #68) bumped `VERSION` to `0.3.0.dev0`. 0.3.0
+is the next minor release: the web mode (#67) and the fixes that come
+before it.
 
 ## 5. Release procedure
 

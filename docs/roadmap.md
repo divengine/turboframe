@@ -1,11 +1,12 @@
 # Roadmap
 
-Status: **frozen at v0.2.1.** Stage 1 (the extraction of the shared
-infrastructure) is complete and adopted by divide and turbodoo; v0.2.1 fixed
-what they met. TurboFrame takes no new features: only a defect a consumer
-finds reopens it, as a patch release
-([packaging-and-releases.md, 4.1](packaging-and-releases.md#41-the-current-state-frozen-at-021)).
-Stage 2 has not started.
+Status: **stage 2 started, toward v0.3.0.** Stage 1 (the extraction of the
+shared infrastructure) is complete and adopted by divide and turbodoo; v0.2.1
+fixed what they met. Stage 2 begins with the web mode
+([#67](https://github.com/divengine/turboframe/issues/67)): the same
+application served to a browser. Before it, the intermittent failures #65
+and #68 and the completion defect #69
+([packaging-and-releases.md, 4.1](packaging-and-releases.md#41-the-current-state-toward-030)).
 
 ## 1. Implemented
 
@@ -45,7 +46,16 @@ to #60), each with a regression test, and one opt-in addition for them:
 (`\n` text, the file's newlines kept). No new component. Notes:
 [releases/0.2.1.md](../releases/0.2.1.md).
 
-## 2. Now: frozen at v0.2.1
+## 2. Now: stage 2, toward v0.3.0
+
+- The order: the intermittent failures #65 and #68; the completion defect
+  #69 that turbodoo found with a slow server; then the web mode #67, which
+  serves the same TUI to a browser (`app --web 127.0.0.1:9090 --res
+  120x60`), divide as its pilot. Each in its own pull request.
+- 0.3.0 is prepared with its tests, docs, wiki, examples and adoption guide,
+  and published only when the maintainer authorizes it.
+
+### 2.1 Before: frozen at v0.2.1
 
 - Both consumers adopted v0.2.0 (divide `0bb7bca`, turbodoo `503048a`), each
   in its own pull requests ([coordination.md](coordination.md)), and move to
@@ -59,9 +69,9 @@ to #60), each with a regression test, and one opt-in addition for them:
 
 ## 3. Next: stage 2
 
-Stage 2 is tracked in issue #9 (the epic). It has not started, and it starts
-only after the applications have adopted stage 1. Its scope is decided there,
-not in this document.
+Stage 2 is tracked in issue #9 (the epic). It started after the applications
+adopted stage 1, with the web mode (#67). Its scope is decided there, not in
+this document.
 
 ## 4. History: the original plan
 

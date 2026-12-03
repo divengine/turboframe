@@ -351,6 +351,10 @@ async def test_a_restart_and_save_as_tell_the_server(tmp_path):
 async def test_a_stop_while_a_server_starts_and_the_exit_start_nothing(tmp_path):
     path = project(tmp_path)
     app = Desk(path.parent)
+    # Opening the file arms its sync (SYNC_AFTER). That sync may legitimately start the server again for the editor
+    # once the stop is over; on a slow runner it fired between the discard and the assertion and left a new pending
+    # session (#65). This test drives lsp_ensure itself, so the open's sync is kept out of its way.
+    app.SYNC_AFTER = 3600
     async with app.run_test(size=SIZE) as pilot:
         window = await app.open_file(path)
         editor = window.editor
@@ -362,6 +366,42 @@ async def test_a_stop_while_a_server_starts_and_the_exit_start_nothing(tmp_path)
         await app.lsp_shutdown()
         assert await app.lsp_ensure(editor) is None  # exiting: a late change starts nothing
         assert app.lsp_session() is None
+
+
+async def test_an_editors_sync_while_a_stopped_start_is_discarded_starts_its_server_again(tmp_path):
+    """#65's order, forced: the opened file's sync arrives while lsp_ensure discards a start that a stop cut short.
+    The editor still wants a server, so one starts again: a new pending session, which the test above met on a slow
+    runner when its assertion came in that moment. That is the intended behaviour; the test above now keeps the
+    open's sync out of its way."""
+    path = project(tmp_path)
+    app = Desk(path.parent)
+    app.SYNC_AFTER = 3600  # the sync is triggered by hand, below, at the moment that matters
+    synced: list = []
+
+    class Slow(Session):
+        stops = 0
+
+        async def stop(self) -> None:
+            self.stops += 1
+            if self.stops == 2 and not synced:  # lsp_ensure discarding the start the stop cut short (its 2nd stop)
+                synced.append(app._ls.starting.get(self.server.name))  # None: no start to join any more
+                app.lsp_sync(window)  # the editor's sync comes now
+                await asyncio.sleep(0.2)
+            await super().stop()
+
+    app.lsp_session_class = Slow
+    async with app.run_test(size=SIZE) as pilot:
+        window = await app.open_file(path)
+        task = asyncio.ensure_future(app.lsp_ensure(window.editor))
+        await wait_for(pilot, lambda: app._ls.pending, timeout=WAIT, what="the server starting")
+        first = next(iter(app._ls.pending.values()))
+        await app.lsp_stop()
+        assert await asyncio.wait_for(task, WAIT) is None  # the first start, discarded
+        assert app._ls.pending or app._ls.sessions  # what #65's assertion met: a start already under way again
+        await wait_for(pilot, lambda: app.lsp_session(window.editor) is not None, timeout=WAIT,
+                       what="the server started again for the editor")
+        assert synced == [None] and app.lsp_session(window.editor) is not first
+        await app.lsp_shutdown()
 
 
 async def test_without_a_server_the_status_says_so(tmp_path, monkeypatch):

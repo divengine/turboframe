@@ -240,6 +240,34 @@ async def test_gutter_marks(tmp_path):
         assert gutter[0].rstrip().endswith("+") and gutter[1].rstrip().endswith("■") and gutter[2].rstrip().endswith("►")
 
 
+async def test_a_reveal_before_a_zoom_ends_with_the_line_in_the_middle(tmp_path):
+    """#68: on a slow machine the reveal of go_to ran before the zoom's layout, centred the line on the old height,
+    and nothing revealed it again. The order is forced here: the reveal first, then the zoom."""
+    lines = [f"line {n}" for n in range(200)]
+    app = Desk()
+    async with app.run_test(size=(60, 30)) as pilot:
+        window = app.open(EditorWindow(source(tmp_path, "a.txt", "\n".join(lines)), number=1))
+        await pilot.pause()
+        editor = window.editor
+        editor.selection = (150, 0), (150, 4)
+        editor.reveal_cursor()  # now, at the window's first size
+        before = editor.scrollable_content_region.height
+        window.zoom()
+
+        def centred() -> bool:
+            height = editor.scrollable_content_region.height
+            return height > before and abs((150 - editor.scroll_y) - height // 2) <= 1
+
+        await wait_for(pilot, centred, what=f"the line in the middle of the zoomed editor ({editor.scroll_y})")
+        # moved since, a resize leaves the view where the user put it
+        editor.move_cursor((10, 0))
+        editor.scroll_to(y=0, animate=False, immediate=True)
+        window.unzoom()
+        for _ in range(3):
+            await pilot.pause()
+        assert editor.scroll_y == 0
+
+
 async def test_go_to_selects_and_reveals_with_the_line_in_the_middle(tmp_path):
     lines = [f"line {n}" for n in range(200)]
     lines[150] = " " * 20 + "target here"

@@ -1,7 +1,8 @@
 # Coordination between the three workstreams
 
 Status: in use. Current state: v0.2.0 adopted by both consumers; v0.2.1
-released with the fixes they needed, and TurboFrame frozen again
+released with the fixes they needed; stage 2 started toward v0.3.0 (the web
+mode, #67)
 ([roadmap.md](roadmap.md)).
 
 There are three independent workstreams: **divide**, **turbodoo** and
@@ -25,8 +26,8 @@ pull requests, CI and releases.
 
 | | TurboFrame | divide | turbodoo |
 |---|---|---|---|
-| Version | v0.2.1 (`75dbdee`), frozen | pins TurboFrame at `v0.2.0` (adopted in `0bb7bca`) | pins TurboFrame at `5a9e869`, v0.2.0 (adopted in `503048a`) |
-| Work | only defects a consumer finds | may move to v0.2.1 and drop its workarounds for #56, #59 and #60 | may move to v0.2.1 and use TurboFrame's `split_arguments` (#56) |
+| Version | v0.2.1 (`75dbdee`); `main` is `0.3.0.dev0` | pins TurboFrame at `v0.2.0` (adopted in `0bb7bca`) | pins TurboFrame at `5a9e869`, v0.2.0 (adopted in `503048a`) |
+| Work | stage 2: #65, #68, #69, then the web mode (#67) | may move to v0.2.1 and drop its workarounds for #56, #59 and #60 | may move to v0.2.1 and use TurboFrame's `split_arguments` (#56) |
 
 Before adopting v0.2.0 both consumers pinned `2d2de2b`, the commit on
 TurboFrame's `main` just before the v0.1.0 release commit. What each
