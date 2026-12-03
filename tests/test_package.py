@@ -64,7 +64,7 @@ def test_non_ui_modules_import_no_ui_library():
     ui = {"textual", "textual_vision", "rich"}
     found = []
     core = ("process", "i18n", "i18n_tools", "search", "git", "lsp/__init__", "lsp/session", "files", "watch",
-            "config", "recent")
+            "config", "recent", "web/__init__", "web/server")
     for path in [ROOT / "src" / "turboframe" / f"{name}.py" for name in core]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []
@@ -76,7 +76,7 @@ def test_non_ui_modules_import_no_ui_library():
     assert found == []
 
 
-OPTIONAL = {"pygls", "lsprotocol"}  # the lsp extra (turboframe.lsp.session); watchdog is imported only when used
+OPTIONAL = {"pygls", "lsprotocol", "aiohttp"}  # the lsp extra (lsp.session), the web extra (web.server); watchdog only when used
 MODULES = sorted(".".join(p.relative_to(ROOT / "src").with_suffix("").parts) for p in (ROOT / "src").rglob("*.py")
                  if p.name != "__init__.py")
 
@@ -117,7 +117,7 @@ def test_a_release_version_has_its_notes():
 # The distribution that brings each package imported from src/ (the others are the standard library's).
 DISTRIBUTIONS = {"textual": "textual", "textual_vision": "textual-vision", "rich": "rich", "pygls": "pygls",
                  "lsprotocol": "lsprotocol", "watchdog": "watchdog", "babel": "babel", "tui_test": "tui-test",
-                 "psutil": "psutil", "pytest": "pytest"}
+                 "psutil": "psutil", "pytest": "pytest", "aiohttp": "aiohttp"}
 
 
 def test_every_package_imported_is_declared():

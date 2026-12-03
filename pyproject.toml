@@ -34,6 +34,7 @@ terminal = ["tui-test==0.1.1", "psutil>=7"]  # turboframe.testing.terminal: real
 watch = ["watchdog>=6,<8"]  # turboframe.watch: folders watched through the system's notifications
 lsp = ["pygls>=2.1,<3", "lsprotocol>=2025.0.0"]  # turboframe.lsp.session: a language server's session (pygls pins lsprotocol)
 i18n = ["babel>=2.12"]  # turboframe.i18n_tools: extract, update and compile catalogues (a development tool)
+web = ["aiohttp>=3.9.5,<4"]  # turboframe.web.server: the application in a web browser (--web)
 
 [project.urls]
 Repository = "https://github.com/divengine/turboframe"
@@ -46,7 +47,7 @@ version = {file = "VERSION"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-turboframe = ["py.typed", "locale/*/LC_MESSAGES/*.mo"]
+turboframe = ["py.typed", "locale/*/LC_MESSAGES/*.mo", "web/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

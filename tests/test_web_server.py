@@ -1,0 +1,216 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The web mode's server (#67), with a real application behind it: access, the session's size, its life."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from turboframe.web import WebOptions
+
+APP = Path(__file__).with_name("web_app.py")
+
+# ------------------------------------------------------------------ the server, with an application behind it
+aiohttp = pytest.importorskip("aiohttp")
+psutil = pytest.importorskip("psutil")
+from turboframe.web.server import COOKIE, CSP, WebServer  # noqa: E402
+
+WAIT = 60.0 if sys.platform == "win32" else 30.0
+
+
+async def until(predicate, timeout: float = WAIT, what: str = "") -> None:
+    end = time.monotonic() + timeout
+    while not predicate():
+        assert time.monotonic() < end, f"timed out waiting for {what or predicate}"
+        await asyncio.sleep(0.05)
+
+
+class Served:
+    """A server for one test, on a free port, with web_app.py recording in ``record``."""
+
+    def __init__(self, tmp_path: Path, res=None, max_sessions: int = 4) -> None:
+        self.record = tmp_path / "record"
+        self.record.mkdir()
+        self.server = WebServer([sys.executable, str(APP), str(self.record)], WebOptions("127.0.0.1", 0, res),
+                                title="Web test", max_sessions=max_sessions)
+
+    async def __aenter__(self):
+        await self.server.start()
+        self.base = f"http://127.0.0.1:{self.server.port}"
+        self.host = f"127.0.0.1:{self.server.port}"
+        self.http = aiohttp.ClientSession(cookie_jar=aiohttp.DummyCookieJar())
+        return self
+
+    async def __aexit__(self, *exc):
+        await self.http.close()
+        await self.server.stop()
+
+    def headers(self, **extra) -> dict:
+        return {"Cookie": f"{COOKIE}={self.server.cookie}", **extra}
+
+    async def connect(self, **params):
+        query = "&".join(f"{k}={v}" for k, v in params.items())
+        return await self.http.ws_connect(f"{self.base}/ws?{query}",
+                                          headers=self.headers(Origin=f"http://{self.host}"))
+
+    def pids(self) -> list[int]:
+        return [int(p.name.split("-")[1]) for p in self.record.glob("pid-*")]
+
+    def size(self) -> str:
+        path = self.record / "size"
+        return path.read_text(encoding="utf-8") if path.exists() else ""
+
+
+async def drawn(ws, timeout: float = WAIT) -> bytes:
+    """Data the application drew, as it arrives."""
+    data = b""
+    end = time.monotonic() + timeout
+    while len(data) < 2000 and time.monotonic() < end:
+        message = await ws.receive(timeout=max(0.1, end - time.monotonic()))
+        if message.type == aiohttp.WSMsgType.BINARY:
+            data += message.data
+        elif message.type in (aiohttp.WSMsgType.CLOSE, aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.CLOSING):
+            break
+    return data
+
+
+async def test_the_page_needs_the_token_once_then_its_cookie(tmp_path):
+    async with Served(tmp_path) as s:
+        async with s.http.get(s.base + "/", allow_redirects=False) as r:
+            assert r.status == 403
+        async with s.http.get(s.base + "/?token=wrong", allow_redirects=False) as r:
+            assert r.status == 403
+        async with s.http.get(f"{s.base}/?token={s.server.token}", allow_redirects=False) as r:
+            assert r.status == 303 and r.headers["Location"] == "/"  # the token leaves the address
+            cookie = r.headers["Set-Cookie"]
+            assert f"{COOKIE}={s.server.cookie}" in cookie and "HttpOnly" in cookie and "SameSite=Strict" in cookie
+            assert s.server.token not in cookie
+        async with s.http.get(s.base + "/", headers=s.headers()) as r:
+            text = await r.text()
+            assert r.status == 200 and r.headers["Content-Security-Policy"] == CSP
+            assert 'id="terminal"' in text and "googleapis" not in text and "http" not in text.split("<body")[1]
+
+
+async def test_another_host_name_is_refused_everywhere(tmp_path):
+    """DNS rebinding: a name the attacker controls, resolved to 127.0.0.1, reaches the port but not the server."""
+    async with Served(tmp_path) as s:
+        for path in ("/", f"/?token={s.server.token}", "/ws", "/static/client.js"):
+            async with s.http.get(s.base + path, headers=s.headers(Host=f"rebind.example:{s.server.port}"),
+                                  allow_redirects=False) as r:
+                assert r.status == 421, path
+        async with s.http.get(s.base + "/", headers=s.headers(Host=f"localhost:{s.server.port}")) as r:
+            assert r.status == 200  # localhost names this machine too
+
+
+async def test_static_files_are_the_packages_only(tmp_path):
+    async with Served(tmp_path) as s:
+        for name, kind in (("xterm.js", "text/javascript"), ("client.js", "text/javascript"),
+                           ("xterm.css", "text/css"), ("addon-fit.js", "text/javascript")):
+            async with s.http.get(f"{s.base}/static/{name}") as r:
+                assert r.status == 200 and r.content_type == kind and len(await r.read()) > 100
+        for name in ("LICENSE-xterm.txt", "..%2Fserver.py", "missing.js", "%2e%2e%2f__init__.py"):
+            async with s.http.get(f"{s.base}/static/{name}") as r:
+                assert r.status == 404, name
+
+
+async def test_the_websocket_needs_the_cookie_and_the_pages_origin(tmp_path):
+    async with Served(tmp_path) as s:
+        url = f"{s.base}/ws"
+        for headers in ({"Origin": f"http://{s.host}"},  # no cookie
+                        s.headers(Origin="http://evil.example"),  # another site's page
+                        s.headers(Origin=f"https://{s.host}"),
+                        s.headers()):  # no Origin at all
+            with pytest.raises(aiohttp.WSServerHandshakeError) as refused:
+                await s.http.ws_connect(url, headers=headers)
+            assert refused.value.status == 403
+        assert s.pids() == []  # nothing was started for them
+
+
+async def test_a_session_runs_the_application_at_the_fixed_size_and_ends_it_with_the_tab(tmp_path):
+    async with Served(tmp_path, res=(120, 60)) as s:
+        ws = await s.connect(width=90, height=30)  # what the browser proposes does not count
+        assert (await drawn(ws))  # the application draws
+        await until(lambda: s.size() == "120x60", what="the fixed size")
+        await ws.send_str(json.dumps(["resize", {"width": 100, "height": 30}]))
+        await ws.send_str("not json")  # ignored, as is an unknown message
+        await ws.send_str(json.dumps(["run", "rm -rf /"]))
+        await ws.send_str(json.dumps(["ping", "1"]))
+        pong = await ws.receive(timeout=WAIT)
+        while pong.type == aiohttp.WSMsgType.BINARY:
+            pong = await ws.receive(timeout=WAIT)
+        assert json.loads(pong.data) == ["pong", "1"]  # still answering after the bad messages
+        assert s.size() == "120x60"  # a fixed size ignores the browser's
+        [pid] = s.pids()
+        await ws.close()
+        await until(lambda: not psutil.pid_exists(pid) or psutil.Process(pid).status() == psutil.STATUS_ZOMBIE,
+                    what="the application to end with its tab")
+        await until(lambda: not s.server.sessions, what="the session forgotten")
+
+
+async def test_an_automatic_size_follows_the_browser(tmp_path):
+    async with Served(tmp_path) as s:
+        ws = await s.connect(width=90, height=30)
+        await until(lambda: s.size() == "90x30", what="the browser's size")
+        await ws.send_str(json.dumps(["resize", {"width": 100, "height": 40}]))
+        await until(lambda: s.size() == "100x40", what="the new size")
+        await ws.send_str(json.dumps(["resize", {"width": 100000, "height": 40}]))  # out of bounds: ignored
+        await ws.send_str(json.dumps(["resize", {"width": "100", "height": 40}]))
+        await asyncio.sleep(0.5)
+        assert s.size() == "100x40"
+        await ws.close()
+
+
+async def test_sessions_are_independent_and_limited(tmp_path):
+    async with Served(tmp_path, max_sessions=2) as s:
+        first = await s.connect(width=80, height=24)
+        await until(lambda: len(s.pids()) == 1, what="the first application")
+        [one] = s.pids()
+        second = await s.connect(width=80, height=24)
+        await until(lambda: len(s.pids()) == 2, what="two applications")
+        [other] = [pid for pid in s.pids() if pid != one]
+        with pytest.raises(aiohttp.WSServerHandshakeError) as refused:
+            await s.connect(width=80, height=24)
+        assert refused.value.status == 429
+        await first.close()
+        await until(lambda: not psutil.pid_exists(one) or psutil.Process(one).status() == psutil.STATUS_ZOMBIE,
+                    what="the first application ended")
+        assert psutil.pid_exists(other) and psutil.Process(other).status() != psutil.STATUS_ZOMBIE  # not the other
+        third = await s.connect(width=80, height=24)  # a place again
+        await until(lambda: len(s.pids()) == 3, what="a new application")
+        await second.close()
+        await third.close()
+
+
+async def test_stopping_the_server_ends_every_session(tmp_path):
+    served = Served(tmp_path)
+    async with served as s:
+        ws = await s.connect(width=80, height=24)
+        await until(lambda: len(s.pids()) == 1, what="the application")
+        [pid] = s.pids()
+    await until(lambda: not psutil.pid_exists(pid) or psutil.Process(pid).status() == psutil.STATUS_ZOMBIE,
+                what="the application to end with the server")
+    kinds = []
+    while not ws.closed and len(kinds) < 1000:  # what the application drew is still buffered, then the close
+        kinds.append((await ws.receive(timeout=5)).type)
+        if kinds[-1] in (aiohttp.WSMsgType.CLOSE, aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.CLOSING):
+            break
+    assert ws.closed or kinds[-1] in (aiohttp.WSMsgType.CLOSE, aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.CLOSING)
+
+
+async def test_an_application_that_quits_ends_its_session(tmp_path):
+    async with Served(tmp_path) as s:
+        ws = await s.connect(width=80, height=24)
+        assert await drawn(ws)
+        await ws.send_str(json.dumps(["stdin", "\x1bx"]))  # Alt+X: Exit
+        end = time.monotonic() + WAIT
+        while time.monotonic() < end:
+            message = await ws.receive(timeout=WAIT)
+            if message.type in (aiohttp.WSMsgType.CLOSE, aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.CLOSING):
+                break
+        assert time.monotonic() < end, "the page was not told the session ended"
+        await until(lambda: not s.server.sessions, what="the session forgotten")

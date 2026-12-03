@@ -35,6 +35,51 @@ msgstr ""
 msgid "(nothing found)"
 msgstr ""
 
+msgid "--res given twice"
+msgstr ""
+
+msgid "--res goes with --web"
+msgstr ""
+
+msgid "--res needs a size: COLSxROWS or auto"
+msgstr ""
+
+#, python-brace-format
+msgid "--res {value}: COLSxROWS (120x60) or auto"
+msgstr ""
+
+#, python-brace-format
+msgid "--res {value}: from {low} to {high} cells"
+msgstr ""
+
+msgid "--web given twice"
+msgstr ""
+
+msgid "--web is not served from a web session"
+msgstr ""
+
+#, python-brace-format
+msgid "--web needs the web extra: pip install \"turboframe[web]\" ({why})"
+msgstr ""
+
+#, python-brace-format
+msgid "--web {value}: not an IPv6 address"
+msgstr ""
+
+#, python-brace-format
+msgid "--web {value}: not an address (HOST:PORT, :PORT, or [IPv6]:PORT)"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"--web {value}: only this machine's addresses are served (127.0.0.1, "
+"localhost, [::1]); serving to a network is not supported"
+msgstr ""
+
+#, python-brace-format
+msgid "--web {value}: the port must be from 1 to 65535"
+msgstr ""
+
 #, python-brace-format
 msgid "... {count} more lines not shown"
 msgstr ""
@@ -358,6 +403,9 @@ msgstr ""
 msgid "Finding in files"
 msgstr ""
 
+msgid "Forbidden: open the address the terminal printed."
+msgstr ""
+
 msgid "Forwar~d~"
 msgstr ""
 
@@ -609,6 +657,9 @@ msgstr ""
 msgid "Refs    {refs}"
 msgstr ""
 
+msgid "Reload the page to start the application again."
+msgstr ""
+
 msgid "Remote branches are deleted on the remote (git push --delete)"
 msgstr ""
 
@@ -651,6 +702,10 @@ msgid "Search string not found: {text}"
 msgstr ""
 
 msgid "Search wrapped around"
+msgstr ""
+
+#, python-brace-format
+msgid "Serving {title} at {url}"
 msgstr ""
 
 msgid "Some files are in conflict: solve them first."
@@ -702,6 +757,10 @@ msgstr ""
 msgid "S~t~ash the changes..."
 msgstr ""
 
+#, python-brace-format
+msgid "Terminal size: {size}. Press Ctrl+C to stop."
+msgstr ""
+
 msgid "The changes go aside, the files go back to the last commit"
 msgstr ""
 
@@ -745,6 +804,9 @@ msgstr ""
 msgid "The same green phosphor on a black screen."
 msgstr ""
 
+msgid "The session has ended."
+msgstr ""
+
 msgid "This is the current branch: merge another one into it"
 msgstr ""
 
@@ -763,6 +825,9 @@ msgid "Throw away the changes to {file}? They cannot be brought back."
 msgstr ""
 
 msgid "Time"
+msgstr ""
+
+msgid "Too many sessions: close another tab first."
 msgstr ""
 
 msgid "Tracking"
@@ -830,6 +895,10 @@ msgid "[stopped]"
 msgstr ""
 
 #, python-brace-format
+msgid "cannot serve on {where}: {why}"
+msgstr ""
+
+#, python-brace-format
 msgid "cannot start {command}: {exc}"
 msgstr ""
 
@@ -876,6 +945,17 @@ msgid "not committed"
 msgstr ""
 
 msgid "remote"
+msgstr ""
+
+#, python-brace-format
+msgid "the application did not start: {why}"
+msgstr ""
+
+#, python-brace-format
+msgid "the application ended with {code}:"
+msgstr ""
+
+msgid "the browser's window"
 msgstr ""
 
 msgid "the project folder"

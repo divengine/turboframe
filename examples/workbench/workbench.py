@@ -31,7 +31,7 @@ from textual_vision.events import CommandMessage
 from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
 from textual_vision.status_line import StatusDef, StatusItem
 
-from turboframe import i18n, process
+from turboframe import i18n, process, web
 from turboframe.config import JsonStore
 from turboframe.recent import Recent
 from turboframe.ui import history
@@ -279,10 +279,16 @@ class Workbench(LanguageMixin, PaletteMixin, FindInFilesMixin, SearchMixin, Edit
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="workbench", description="A workbench made of TurboFrame's components.")
+    args_in = sys.argv[1:] if argv is None else list(argv)
+    # --web [HOST:PORT] [--res COLSxROWS|auto]: the same workbench in a browser (the web extra)
+    if web.launch(["workbench", *args_in], title="Workbench"):
+        return
+    parser = argparse.ArgumentParser(prog="workbench", description="A workbench made of TurboFrame's components.",
+                                     epilog="--web [HOST:PORT] [--res COLSxROWS|auto] serves it to a web browser "
+                                            "(pip install \"turboframe[web]\").")
     parser.add_argument("folder", nargs="?", type=Path, help="the folder to open (default: the last one)")
     parser.add_argument("--language", help="en, es or auto (kept with Options > Language otherwise)")
-    args = parser.parse_args(argv)
+    args = parser.parse_args(args_in)
     store = JsonStore(APP)
     # The language first: the menus' texts are made when the application starts.
     DOMAIN.use(i18n.choose_language(env="WORKBENCH_LANGUAGE", setting=store.get("language"))

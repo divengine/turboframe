@@ -36,6 +36,53 @@ msgstr "(no se ejecuta)"
 msgid "(nothing found)"
 msgstr "(no se encontró nada)"
 
+msgid "--res given twice"
+msgstr "--res repetido"
+
+msgid "--res goes with --web"
+msgstr "--res va con --web"
+
+msgid "--res needs a size: COLSxROWS or auto"
+msgstr "--res necesita un tamaño: COLSxFILAS o auto"
+
+#, python-brace-format
+msgid "--res {value}: COLSxROWS (120x60) or auto"
+msgstr "--res {value}: COLSxFILAS (120x60) o auto"
+
+#, python-brace-format
+msgid "--res {value}: from {low} to {high} cells"
+msgstr "--res {value}: de {low} a {high} celdas"
+
+msgid "--web given twice"
+msgstr "--web repetido"
+
+msgid "--web is not served from a web session"
+msgstr "--web no se sirve desde una sesión web"
+
+#, python-brace-format
+msgid "--web needs the web extra: pip install \"turboframe[web]\" ({why})"
+msgstr "--web necesita el extra web: pip install \"turboframe[web]\" ({why})"
+
+#, python-brace-format
+msgid "--web {value}: not an IPv6 address"
+msgstr "--web {value}: no es una dirección IPv6"
+
+#, python-brace-format
+msgid "--web {value}: not an address (HOST:PORT, :PORT, or [IPv6]:PORT)"
+msgstr "--web {value}: no es una dirección (HOST:PUERTO, :PUERTO o [IPv6]:PUERTO)"
+
+#, python-brace-format
+msgid ""
+"--web {value}: only this machine's addresses are served (127.0.0.1, "
+"localhost, [::1]); serving to a network is not supported"
+msgstr ""
+"--web {value}: solo se sirven direcciones de esta máquina (127.0.0.1, "
+"localhost, [::1]); servir a una red no está soportado"
+
+#, python-brace-format
+msgid "--web {value}: the port must be from 1 to 65535"
+msgstr "--web {value}: el puerto va de 1 a 65535"
+
 #, python-brace-format
 msgid "... {count} more lines not shown"
 msgstr "... {count} líneas más sin mostrar"
@@ -371,6 +418,9 @@ msgstr ""
 msgid "Finding in files"
 msgstr "Buscando en archivos"
 
+msgid "Forbidden: open the address the terminal printed."
+msgstr "Prohibido: abre la dirección que mostró la terminal."
+
 msgid "Forwar~d~"
 msgstr "Hacia a~d~elante"
 
@@ -630,6 +680,9 @@ msgstr "Ac~t~ualizar"
 msgid "Refs    {refs}"
 msgstr "Refs    {refs}"
 
+msgid "Reload the page to start the application again."
+msgstr "Recarga la página para iniciar la aplicación de nuevo."
+
 msgid "Remote branches are deleted on the remote (git push --delete)"
 msgstr "Las ramas remotas se borran en el remoto (git push --delete)"
 
@@ -675,6 +728,10 @@ msgstr "No se encontró el texto buscado: {text}"
 
 msgid "Search wrapped around"
 msgstr "La búsqueda volvió al principio"
+
+#, python-brace-format
+msgid "Serving {title} at {url}"
+msgstr "Sirviendo {title} en {url}"
 
 msgid "Some files are in conflict: solve them first."
 msgstr "Hay archivos en conflicto: resuélvelos antes."
@@ -729,6 +786,10 @@ msgstr "Correcto"
 msgid "S~t~ash the changes..."
 msgstr "~G~uardar los cambios aparte (stash)..."
 
+#, python-brace-format
+msgid "Terminal size: {size}. Press Ctrl+C to stop."
+msgstr "Tamaño de la terminal: {size}. Pulsa Ctrl+C para detener."
+
 msgid "The changes go aside, the files go back to the last commit"
 msgstr "Los cambios se guardan aparte y los archivos vuelven al último commit"
 
@@ -776,6 +837,9 @@ msgstr "El mismo fósforo ámbar sobre una pantalla negra."
 msgid "The same green phosphor on a black screen."
 msgstr "El mismo fósforo verde sobre una pantalla negra."
 
+msgid "The session has ended."
+msgstr "La sesión ha terminado."
+
 msgid "This is the current branch: merge another one into it"
 msgstr "Es la rama actual: fusiona otra en ella"
 
@@ -795,6 +859,9 @@ msgstr "¿Descartar los cambios de {file}? No se podrán recuperar."
 
 msgid "Time"
 msgstr "Tiempo"
+
+msgid "Too many sessions: close another tab first."
+msgstr "Demasiadas sesiones: cierra otra pestaña primero."
 
 msgid "Tracking"
 msgstr "Seguimiento"
@@ -873,6 +940,10 @@ msgid "[stopped]"
 msgstr "[detenido]"
 
 #, python-brace-format
+msgid "cannot serve on {where}: {why}"
+msgstr "no se puede servir en {where}: {why}"
+
+#, python-brace-format
 msgid "cannot start {command}: {exc}"
 msgstr "no se puede iniciar {command}: {exc}"
 
@@ -922,6 +993,17 @@ msgstr "sin commit"
 
 msgid "remote"
 msgstr "remota"
+
+#, python-brace-format
+msgid "the application did not start: {why}"
+msgstr "la aplicación no se inició: {why}"
+
+#, python-brace-format
+msgid "the application ended with {code}:"
+msgstr "la aplicación terminó con {code}:"
+
+msgid "the browser's window"
+msgstr "la ventana del navegador"
 
 msgid "the project folder"
 msgstr "la carpeta del proyecto"

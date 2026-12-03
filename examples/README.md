@@ -13,7 +13,7 @@ pip install "textual[syntax]"   # optional: syntax colours in the editors
 |---|---|---|---|
 | [desktop.py](desktop.py) | `python examples/desktop.py` | a desktop with windows, menus, dialogs and themes | |
 | [tutorial/](tutorial) | `python examples/tutorial/step1_hello.py` (to `step5_tasks.py`) | the tutorial, one step per file | |
-| [workbench/](workbench) | `python examples/workbench/workbench.py [FOLDER] [--language es]` | a small code editor: explorer, editors, Find and Replace, Find in files, Go to file, the command palette, Run, the Output and log windows, Options > Colors and Language, settings and recent files kept in a `JsonStore`, its own Spanish catalogue | `watch` to follow changes on disk (optional) |
+| [workbench/](workbench) | `python examples/workbench/workbench.py [FOLDER] [--language es]`, or in a browser: `... --web 127.0.0.1:9090 --res 120x60` | a small code editor: explorer, editors, Find and Replace, Find in files, Go to file, the command palette, Run, the Output and log windows, Options > Colors and Language, settings and recent files kept in a `JsonStore`, its own Spanish catalogue | `watch` to follow changes on disk (optional) |
 | [lsp/](lsp) | `python examples/lsp/lsp_editor.py [FILE.py]` | a language server in the editor: completion, signatures, hovers, definitions, references, diagnostics and the Problems window; `toy_server.py` is the server | `lsp` |
 | [git/](git) | `python examples/git/git_desk.py --demo` (or a repository) | the Git windows: Changes, History, Branches, Blame, commit, pull and push; the explorer's marks | the git program |
 | [watch/](watch) | `python examples/watch/watch_folder.py [FOLDER]` | folders watched for changes made outside the application, in the explorer and in a log | `watch` |
@@ -28,3 +28,12 @@ python -m turboframe.i18n_tools --domain workbench --src examples/workbench upda
 python -m turboframe.i18n_tools --domain workbench --src examples/workbench compile
 python -m turboframe.i18n_tools --domain workbench --src examples/workbench check
 ```
+
+The workbench also runs in a web browser (the `web` extra, `pip install "turboframe[web]"`):
+
+```bash
+python examples/workbench/workbench.py --web 127.0.0.1:9090 --res 120x60   # open the address it prints
+```
+
+`--res auto` (the default) follows the browser's window. Each tab is its own workbench; Ctrl+C stops the server.
+

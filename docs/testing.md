@@ -11,6 +11,7 @@ Status: in use since v0.1.0; describes v0.2.0.
 | Package rules | Version, licence, SPDX headers, the layer rules, `__all__`, the provenance table, release notes | `tests/test_package.py` | pytest, `ast` |
 | Catalogue | TurboFrame's Spanish catalogue is complete and compiled | `tests/test_catalogue.py` | `turboframe.testing.i18n` |
 | Examples | The example desktop, the five tutorial steps and the example applications (workbench, language server, Git, watching, debugger) run and do what the wiki says; the workbench's catalogue passes the checks | `tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py` | Pilot |
+| Web (browser) | The web mode in Chromium through Playwright: fixed and automatic sizes, keys, the mouse, sessions and their end, the workbench (RT-WEB-1 to 3) | `acceptance/web/` (CI job `web`, Linux and Windows) | Playwright, psutil |
 | Real terminal | Escape sequences Pilot cannot send, the screen a terminal shows, the processes left at exit: the example desktop and a child process (RT-TF-1, 2), the workbench and the language server example with its server (RT-TF-3, 4) | `acceptance/terminal/` | `turboframe.testing.terminal` (tui-test, psutil) |
 
 Most behaviour is tested at the unit level, because a UI test starts a whole
@@ -84,14 +85,17 @@ waiting helper and the settings isolation.
 `tests.yml` (every push to `main` and every pull request):
 
 - `test`: Ubuntu with Python 3.11 and 3.12, and Windows with Python 3.12,
-  `fail-fast: false`. It installs `-e ".[dev,terminal,watch,lsp,i18n]"` and
+  `fail-fast: false`. It installs `-e ".[dev,terminal,watch,lsp,i18n,web]"` and
   runs `pytest -q` (the `tests/` folder).
 - `terminal`: `acceptance/terminal` in a real terminal on Ubuntu and
   Windows (Python 3.12), with `TURBOFRAME_ACCEPTANCE_STRICT=1`. On a failure
   it uploads the evidence (screen, trace, processes left) as an artifact.
-- `package`: builds the sdist and the wheel, installs the wheel in a clean
-  virtual environment, imports `turboframe` and checks its version against
-  `VERSION`.
+- `web`: `acceptance/web` in Chromium (Playwright) on Ubuntu and Windows
+  (Python 3.12): the application served with `--web` from the launcher's own
+  printed URL. Its screenshots are uploaded as evidence on every run.
+- `package`: builds the sdist and the wheel, checks that both carry the web
+  mode's static files, installs the wheel in a clean virtual environment,
+  imports `turboframe` and checks its version against `VERSION`.
 
 `release.yml` runs the same suites against the built wheel before a release
 ([packaging-and-releases.md](packaging-and-releases.md)).

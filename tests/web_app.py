@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""A small TurboFrame application for the web tests: ``python web_app.py [--web ...] [RECORD]``.
+
+With RECORD (a folder), it writes its process id to ``RECORD/pid-<pid>`` and the size it has to ``RECORD/size``
+each time it changes, so a test sees what the application itself was given."""
+
+import os
+import sys
+from pathlib import Path
+
+from textual_vision.constants import Command
+from textual_vision.menus import Menu, MenuItem, SubMenu
+from textual_vision.status_line import StatusDef, StatusItem
+
+from turboframe import web
+from turboframe.ui.app import DesktopApp
+from turboframe.ui.windows import TVWindow
+
+
+class WebDesk(DesktopApp):
+    def __init__(self, record: Path | None) -> None:
+        super().__init__()
+        self.record = record
+
+    def init_menu_bar(self):
+        return Menu([SubMenu("~F~ile", MenuItem("E~x~it", Command.QUIT, "Alt+X"))])
+
+    def init_status_line(self):
+        return [StatusDef(0, 0xFFFF, [StatusItem("~Alt+X~ Exit", "alt+x", Command.QUIT)])]
+
+    def on_mount(self) -> None:
+        if self.record is not None:
+            (self.record / f"pid-{os.getpid()}").write_text(str(os.getpid()), encoding="utf-8")
+        self.insert_window(TVWindow("Hello web", number=1))
+
+    def on_resize(self, event) -> None:
+        if self.record is not None:
+            (self.record / "size").write_text(f"{event.size.width}x{event.size.height}", encoding="utf-8")
+
+    def on_command_message(self, message) -> None:
+        if message.command == Command.QUIT:
+            self.exit()
+
+
+def main() -> None:
+    if web.launch(title="Web test"):
+        return
+    args = [a for a in sys.argv[1:] if not a.startswith("-")]
+    WebDesk(Path(args[0]) if args else None).run()
+
+
+if __name__ == "__main__":
+    main()
