@@ -58,7 +58,9 @@ from textual import work
 
 from turboframe.i18n import _, ngettext
 from turboframe.lsp import clean_hover, from_snippet, plain_markup, to_offset
-from turboframe.lsp.session import Location, LspSession, ServerSpec, diagnostics_in, find_command
+from turboframe.lsp.session import (
+    Location, LspRequestFailed, LspSession, LspTimeout, ServerSpec, diagnostics_in, find_command,
+)
 from turboframe.ui.completion import CARET, Completion, CompletionResult, InfoPopup, signature_lines
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS
 from turboframe.ui.dialogs import information, shown_path
@@ -257,6 +259,7 @@ class _State:
     told: dict[int, tuple[str, Path]] = field(default_factory=dict)  # id(window) -> (server, path) it was told
     timers: dict[int, object] = field(default_factory=dict)
     completion_gen: dict[int, int] = field(default_factory=dict)
+    completing: dict[int, object] = field(default_factory=dict)  # id(editor) -> its completion's worker
     signature_gen: dict[int, int] = field(default_factory=dict)
     doc_gen: dict[int, int] = field(default_factory=dict)
     docs: dict[int, list[str]] = field(default_factory=dict)  # id(server item) -> its documentation, laid out
@@ -282,6 +285,8 @@ class LspMixin:
     LSP_BAR = 10  # cells of the progress bar in the status line
     BACK_DEPTH = 50  # places Go back remembers
     SYNC_AFTER = 0.25  # seconds of quiet before the server hears of a change
+    COMPLETION_TIMEOUT = 10.0  # seconds a completion waits for the server
+    COMPLETION_RETRY = 10.0  # seconds of the one retry of an explicit completion that ran out of time
 
     @property
     def _ls(self) -> _State:
@@ -552,6 +557,9 @@ class LspMixin:
         timer = st.timers.pop(id(window), None)
         if timer is not None:
             timer.stop()  # type: ignore[attr-defined]
+        completing = st.completing.pop(id(window.editor), None)
+        if completing is not None and completing.is_running:  # type: ignore[attr-defined]
+            completing.cancel()  # type: ignore[attr-defined]
         told = st.told.pop(id(window), None)
         if told is not None:
             session = st.sessions.get(told[0])
@@ -658,11 +666,17 @@ class LspMixin:
             return
         st = self._ls
         gen = st.completion_gen[id(view)] = st.completion_gen.get(id(view), 0) + 1
-        self._lsp_completion(view, text, offset, prefix, trigger, explicit, gen)
+        older = st.completing.pop(id(view), None)
+        if older is not None and older.is_running:  # type: ignore[attr-defined]
+            older.cancel()  # type: ignore[attr-defined]  # superseded: cancelled in the server too
+        st.completing[id(view)] = self._lsp_completion(view, text, offset, prefix, trigger, explicit, gen)
 
     @work(group="lsp-completion")
     async def _lsp_completion(self, view, text: str, offset: int, prefix: str, trigger: str | None, explicit: bool,
                               gen: int) -> None:
+        """One completion of ``view``: the only one in flight for it (a newer one cancels it, in the server too).
+        No answer is not an empty answer: an explicit request out of time is asked once more while nothing changed
+        (the same document version, text and offset), then the user is told; an automatic one shows nothing."""
         session = await self.lsp_ensure(view)
         path = view.path
         if session is None or path is None:
@@ -670,8 +684,29 @@ class LspMixin:
                 self.notify(self.lsp_status(view), timeout=3)  # type: ignore[attr-defined]
             return
         session.open(path, text)  # the text the cursor is in
-        items, _incomplete = await session.completion(path, offset, trigger)
-        if self._ls.completion_gen.get(id(view)) != gen or view.text != text or view._caret_index() != offset:
+        version = session.versions.get(path)
+
+        def unchanged() -> bool:
+            return (self._ls.completion_gen.get(id(view)) == gen and view.text == text
+                    and view._caret_index() == offset and session.versions.get(path) == version)
+
+        try:
+            try:
+                items, _incomplete = await session.complete(path, offset, trigger, timeout=self.COMPLETION_TIMEOUT)
+            except LspTimeout:
+                if not (explicit and unchanged()):
+                    raise
+                items, _incomplete = await session.complete(path, offset, trigger, timeout=self.COMPLETION_RETRY)
+        except LspTimeout:
+            if explicit and unchanged():
+                self._lsp_message(_('{name} did not answer in time: no completion').format(
+                    name=session.server.name))
+            return
+        except LspRequestFailed as exc:
+            if explicit and unchanged():
+                self._lsp_message(_('{name} could not complete: {why}').format(name=session.server.name, why=exc))
+            return
+        if not unchanged():
             return  # typed meanwhile: a newer question is on its way
         view.show_completion(completion_result(items, text, offset, prefix=prefix, normalize=self.lsp_normalize),
                              explicit)

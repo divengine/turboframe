@@ -356,6 +356,24 @@ source, keep=)` turns protocol diagnostics into the editor's offsets.
   `lsp_stop` itself keeps the opened file's sync out of its way
   (`SYNC_AFTER`); `tests/test_lsp_ui.py` forces that order to pin the
   behaviour ([#65](https://github.com/divengine/turboframe/issues/65)).
+- Completion (v0.3.0, [#69](https://github.com/divengine/turboframe/issues/69)).
+  `LspSession.request(method, params, timeout)` sends each request with an
+  id of its own and, when the time runs out or the awaiting task is
+  cancelled, tells the server to drop it (`$/cancelRequest`): pygls 2.1
+  does not, so a slow server computed every request nobody waited for.
+  `complete()` raises `LspTimeout` or `LspRequestFailed` (both
+  `LspNoAnswer`) instead of answering `([], False)`, which is the server's
+  empty answer only; `completion()` keeps the v0.2 contract on top of it.
+  `LspMixin` keeps one completion in flight per editor (`completing`): a
+  new one, automatic or explicit (Ctrl+Space), cancels the one before, in
+  the server too, so the explicit one waits at most for the one already
+  being computed. An explicit request out of time (`COMPLETION_TIMEOUT`,
+  10 s) is asked once more (`COMPLETION_RETRY`, 10 s) only while nothing
+  changed (the same document version, text and offset); then the user is
+  told the server did not answer in time. An automatic one shows and says
+  nothing. Closing the editor cancels its completion. Tested against
+  `tests/slow_lsp_server.py`, a server that computes one completion at a
+  time.
 - Diagnostics go to the editor (`set_diagnostics`) and to the Problems
   window; progress to a bar in the status line; Go to definition and Find
   references open `goto_location`; Go back returns to the last
