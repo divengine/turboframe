@@ -42,7 +42,10 @@ class Served:
     def __init__(self, argv: list[str], res: str | None, cwd: Path) -> None:
         self.port = free_port()
         command = [*argv, "--web", f"127.0.0.1:{self.port}"] + (["--res", res] if res else [])
+        self.trace = cwd / f"web-trace-{self.port}.txt" if os.access(cwd, os.W_OK) else None
         env = dict(os.environ, PYTHONUNBUFFERED="1", TURBOFRAME_LANGUAGE="en", WORKBENCH_LANGUAGE="en")
+        if self.trace is not None:
+            env["TURBOFRAME_WEB_TRACE"] = str(self.trace)
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
         self.proc = subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      text=True, creationflags=flags)
@@ -141,7 +144,7 @@ def test_rt_web_1_fixed_size_sessions_and_their_end(browser, tmp_path):
     closing a tab or the server ends what it started."""
     record = tmp_path / "record"
     record.mkdir()
-    served = Served([sys.executable, str(APP), str(record)], "120x60", ROOT)
+    served = Served([sys.executable, str(APP), str(record)], "120x60", tmp_path)
     try:
         page = browser.new_page(viewport={"width": 1280, "height": 900})
         PAGES.append(page)
@@ -178,6 +181,8 @@ def test_rt_web_1_fixed_size_sessions_and_their_end(browser, tmp_path):
         finally:
             keys = record / "keys"
             print("\nkeys the application got:", keys.read_text(encoding="utf-8").split() if keys.exists() else [])
+            if served.trace is not None and served.trace.exists():
+                print("what the pages sent:\n" + served.trace.read_text(encoding="utf-8")[-3000:])
         shot(page, "fixed-ended")
         until(lambda: all(gone(pid) for pid in pids), "every application to end")
         page.close()

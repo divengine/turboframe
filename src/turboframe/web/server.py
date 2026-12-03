@@ -158,6 +158,10 @@ class Session:
     async def handle(self, message: str) -> None:
         """A message from the page: ``["stdin", text]``, ``["resize", {"width", "height"}]``, ``["focus"]``,
         ``["blur"]`` or ``["ping", value]``. Anything else is ignored."""
+        trace = os.environ.get("TURBOFRAME_WEB_TRACE")  # tests only: what each page sent, keys included
+        if trace:
+            with open(trace, "a", encoding="utf-8") as out:
+                out.write(f"{id(self)} {message!r}\n")
         try:
             kind, *rest = json.loads(message)
         except (ValueError, TypeError):
