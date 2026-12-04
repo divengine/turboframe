@@ -186,7 +186,15 @@ runs in a thread when the UI calls it, and is not tracked.
 - `CodeEditor(TextArea, TVViewMixin)`: the palette's editor theme
   (`editor_theme`, `output_theme`), Borland's selection drawn over the syntax
   colours (its own `_render_line`), Enter that keeps indentation (more after
-  `INDENT_AFTER`), the cursor revealed with its line centred. It draws
+  `INDENT_AFTER`), the cursor revealed with its line centred
+  (`reveal_cursor`; `go_to` calls it after the next refresh). A reveal
+  remembers the selection and `scroll_y` it left; if the editor is resized
+  before either changes (a zoom whose layout came after the reveal on a slow
+  machine), `on_resize` reveals again with the new height, through
+  `call_later` because an idle editor may get no further refresh. Sideways
+  scrolling is not compared: TextArea scrolls to its cursor by itself. Until
+  v0.3.0 such a reveal stayed centred on the old height
+  ([#68](https://github.com/divengine/turboframe/issues/68)). It draws
   `set_diagnostics` spans (`diag.error`, `diag.warning`) and `set_marks`
   spans (registered token kinds) over the syntax, git's changed lines
   (`MARGIN_MARKS`) and breakpoints in the gutter, and hosts the completion
@@ -340,6 +348,14 @@ source, keep=)` turns protocol diagnostics into the editor's offsets.
   (`lsp_shutdown` sets it; an application's own `exiting` attribute counts
   too); a session stopped while it was starting is stopped again when its
   start returns.
+- A stop does not cancel the editors' pending syncs: an editor that still
+  wants a server gets one again when its sync runs, even one that comes while
+  `lsp_ensure` is discarding a start the stop cut short (after `starting`
+  is released). To disable a server for good, the store's choice is `"off"`,
+  or the application is exiting. A test that drives `lsp_ensure` and
+  `lsp_stop` itself keeps the opened file's sync out of its way
+  (`SYNC_AFTER`); `tests/test_lsp_ui.py` forces that order to pin the
+  behaviour ([#65](https://github.com/divengine/turboframe/issues/65)).
 - Diagnostics go to the editor (`set_diagnostics`) and to the Problems
   window; progress to a bar in the status line; Go to definition and Find
   references open `goto_location`; Go back returns to the last

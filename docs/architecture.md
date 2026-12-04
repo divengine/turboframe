@@ -529,3 +529,4 @@ screenshots and screencasts from them. An example that needs an extra
 | v0.2.1 | Go to file's list | read on the event loop before the dialog showed | read in a thread while the dialog shows; an early Enter waits for the list (#54, #58) |
 | v0.2.1 | An opened editor's focus | given after the next refresh whatever happened meanwhile | only while its window is still the active one (#60) |
 | v0.2.1 | Newlines | the editor's text was the file's, `\r\n` included; each consumer normalized on its own | the same by default; `EditorWindow.LF = True` (with `read_source(lf=)`, `write_source(newline=)`) gives `\n` text and keeps the file's newlines on save (3.7) |
+| v0.3.0 | A reveal before a resize | centred on the size it had then | revealed again when the editor is resized before the user moves (#68) |

@@ -196,6 +196,7 @@ class CodeEditor(TextArea, TVViewMixin):
         self._typed = False  # the last change came from a key typed here
         self._completion_pending = False
         self._reveal_tries = 0
+        self._revealed: tuple | None = None  # (selection, scroll_y) the last reveal left
 
     @property
     def path(self) -> Path | None:
@@ -639,6 +640,16 @@ class CodeEditor(TextArea, TVViewMixin):
                                   animate=False, force=True)
         self.scroll_to(y=max(0, y - self.scrollable_content_region.height // 2), animate=False, force=True,
                        immediate=True)
+        self._revealed = (self.selection, self.scroll_y)
+
+    def on_resize(self) -> None:
+        """A new size (the window zoomed, the desktop resized) right after a reveal, untouched since: reveal again,
+        so that the line is in the middle of the size it ended with. Before, a reveal that ran before a zoom's
+        layout centred on the old height (#68)."""
+        # untouched: the same selection and the same line on top (TextArea scrolls sideways to its cursor itself)
+        if self._revealed is not None and self._revealed == (self.selection, self.scroll_y):
+            # the new size is already there; after a refresh would wait for one an idle editor may never have
+            self.call_later(self.reveal_cursor)
 
     def go_to(self, row: int, column: int = 0, length: int = 0) -> None:
         """Put the cursor at (row, column), selecting ``length`` characters on that line, and show it."""
