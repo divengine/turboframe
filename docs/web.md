@@ -81,7 +81,17 @@ does about it:
   used it gets in by its cookie.
 - The cookie lets that browser in, tabs and reloads included, for `COOKIE_TTL`; the server checks the time itself,
   not only the browser's `Max-Age`. Another browser cannot join with the same address: one browser per server run.
-- Revocation: restarting the server. Both secrets are new; every cookie and address stops working.
+- The cookie is named `turboframe_session_<port>`. A browser sends a host's cookies to every port of it, so two
+  servers on one machine (two applications, or one at two sizes) would otherwise overwrite each other's cookie.
+- Revocation: restarting the server. Both secrets are new; every cookie and address stops working, and the
+  sessions end with the old server.
+- No renewal: the cookie is not extended while in use. After `COOKIE_TTL`, or in another browser, another profile or
+  a private window (none has the cookie), getting in needs a restart and its new address.
+- A session already open is not cut when the cookie expires: the cookie admits new sessions (tabs, reloads), and an
+  open one lasts until its tab closes, as a terminal does.
+- Two requests with the token at the same moment let one browser in: the token is checked and spent with no
+  `await` between, so the other one is refused ("opened already").
+- An address not opened yet is as secret as a password until it expires: whoever opens it first gets in.
 - Where the token is: the terminal that started the server (and a file, if its output is redirected: keep it
   private), the browser's history once spent. Never in a log of the server's, never in the `Referer` (no-referrer,
   and the page has no outside link).
@@ -116,6 +126,10 @@ checks that a read request sends nothing back.
 - A session's process has `TURBOFRAME_WEB_CHILD` set and its command has no web arguments: it cannot serve again
   (no recursion), and a nested `--web` is refused.
 - An application that ends with an error has the end of its error output printed by the server.
+- A server started again on the same port right after a stop binds at once: the stop closed the browser's
+  connections from its side, which leaves them in TIME_WAIT there for a minute, and the socket is bound with
+  `SO_REUSEADDR` as asyncio sets it on POSIX (it is not set on Windows). A port another server listens on is still
+  refused, with exit status 2.
 
 ## 7. Launching an application
 

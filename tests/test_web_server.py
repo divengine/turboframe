@@ -19,7 +19,7 @@ APP = Path(__file__).with_name("web_app.py")
 aiohttp = pytest.importorskip("aiohttp")
 psutil = pytest.importorskip("psutil")
 from turboframe.web import server as web_server  # noqa: E402
-from turboframe.web.server import COOKIE, CSP, NUDGE, Session, WebServer  # noqa: E402
+from turboframe.web.server import CSP, NUDGE, Session, WebServer  # noqa: E402
 
 WAIT = 60.0 if sys.platform == "win32" else 30.0
 
@@ -56,7 +56,7 @@ class Served:
         await self.server.stop()
 
     def headers(self, **extra) -> dict:
-        return {"Cookie": f"{COOKIE}={self.server.cookie}", **extra}
+        return {"Cookie": f"{self.server.cookie_name}={self.server.cookie}", **extra}
 
     async def connect(self, **params):
         query = "&".join(f"{k}={v}" for k, v in params.items())
@@ -95,12 +95,51 @@ async def test_the_page_needs_the_token_once_then_its_cookie(tmp_path):
         async with s.http.get(f"{s.base}/?token={s.server.token}", allow_redirects=False) as r:
             assert r.status == 303 and r.headers["Location"] == "/"  # the token leaves the address
             cookie = r.headers["Set-Cookie"]
-            assert f"{COOKIE}={s.server.cookie}" in cookie and "HttpOnly" in cookie and "SameSite=Strict" in cookie
+            assert f"{s.server.cookie_name}={s.server.cookie}" in cookie
+            assert "HttpOnly" in cookie and "SameSite=Strict" in cookie
             assert f"Max-Age={int(web_server.COOKIE_TTL)}" in cookie and s.server.token not in cookie
         async with s.http.get(s.base + "/", headers=s.headers()) as r:
             text = await r.text()
             assert r.status == 200 and r.headers["Content-Security-Policy"] == CSP
             assert 'id="terminal"' in text and "googleapis" not in text and "http" not in text.split("<body")[1]
+
+
+async def test_a_server_restarts_on_its_port_right_after_it_closed_its_connections(tmp_path):
+    """A stop closes the browser's connections from the server's side, which leaves them in TIME_WAIT on its port
+    for a minute; a restart on that port (the address changes, the port does not) must not fail meanwhile."""
+    first = WebServer([sys.executable, str(APP)], WebOptions("127.0.0.1", 0))
+    await first.start()
+    port = first.port
+    reader, writer = await asyncio.open_connection("127.0.0.1", port)
+    writer.write(f"GET / HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())  # kept alive, as a browser does
+    await writer.drain()
+    await reader.readuntil(b"\r\n\r\n")
+    await first.stop()  # the server closes the connection first: TIME_WAIT is on its side
+    await reader.read()
+    writer.close()
+    again = WebServer([sys.executable, str(APP)], WebOptions("127.0.0.1", port))
+    await again.start()
+    try:
+        assert again.port == port
+    finally:
+        await again.stop()
+
+
+async def test_two_servers_on_one_machine_keep_their_own_cookies(tmp_path):
+    """A browser sends a host's cookies to all its ports: each server's cookie is named by its port, so opening one
+    does not overwrite the other's, and one's cookie does not open the other."""
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    async with Served(tmp_path / "a") as a, Served(tmp_path / "b") as b:
+        assert a.server.cookie_name != b.server.cookie_name
+        assert str(a.server.port) in a.server.cookie_name
+        both = {"Cookie": f"{a.server.cookie_name}={a.server.cookie}; {b.server.cookie_name}={b.server.cookie}"}
+        for s in (a, b):
+            async with s.http.get(s.base + "/", headers=both) as r:
+                assert r.status == 200
+        crossed = {"Cookie": f"{b.server.cookie_name}={a.server.cookie}"}
+        async with b.http.get(b.base + "/", headers=crossed) as r:
+            assert r.status == 403
 
 
 async def test_the_address_opens_once(tmp_path):
@@ -111,6 +150,31 @@ async def test_the_address_opens_once(tmp_path):
             assert r.status == 403 and "works once" in await r.text()
         async with s.http.get(f"{s.base}/?token={s.server.token}", headers=s.headers(), allow_redirects=False) as r:
             assert r.status == 303 and "Set-Cookie" not in r.headers  # in already: no new cookie
+
+
+async def test_the_address_opened_twice_at_once_lets_one_browser_in(tmp_path):
+    """Two requests with the token at the same moment: one gets the cookie, the other is refused (the check and the
+    spending of the token happen with no await between them)."""
+    async with Served(tmp_path, exchange=False) as s:
+        async def open_it():
+            async with s.http.get(f"{s.base}/?token={s.server.token}", allow_redirects=False) as r:
+                return r.status, "Set-Cookie" in r.headers
+        results = await asyncio.gather(*(open_it() for _ in range(8)))
+        assert sorted(results) == [(303, True)] + [(403, False)] * 7
+
+
+async def test_an_open_session_outlives_the_cookie_but_a_new_one_needs_it(tmp_path):
+    """The cookie lets a browser open sessions; one already open goes on until its tab closes, as a terminal does."""
+    async with Served(tmp_path) as s:
+        ws = await s.connect(width=80, height=24)
+        assert await drawn(ws)
+        s.server.cookie_expires = time.monotonic() - 1
+        await ws.send_str('["stdin","x"]')
+        await until(lambda: (s.record / "keys").exists() and "x" in (s.record / "keys").read_text(encoding="utf-8"),
+                    what="a key after the cookie expired")
+        with pytest.raises(aiohttp.WSServerHandshakeError):
+            await s.connect(width=80, height=24)
+        await ws.close()
 
 
 async def test_an_address_nobody_opened_expires(tmp_path, monkeypatch):
