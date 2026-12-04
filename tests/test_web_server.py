@@ -18,6 +18,7 @@ APP = Path(__file__).with_name("web_app.py")
 # ------------------------------------------------------------------ the server, with an application behind it
 aiohttp = pytest.importorskip("aiohttp")
 psutil = pytest.importorskip("psutil")
+from turboframe.web import server as web_server  # noqa: E402
 from turboframe.web.server import COOKIE, CSP, NUDGE, Session, WebServer  # noqa: E402
 
 WAIT = 60.0 if sys.platform == "win32" else 30.0
@@ -33,7 +34,8 @@ async def until(predicate, timeout: float = WAIT, what: str = "") -> None:
 class Served:
     """A server for one test, on a free port, with web_app.py recording in ``record``."""
 
-    def __init__(self, tmp_path: Path, res=None, max_sessions: int = 4) -> None:
+    def __init__(self, tmp_path: Path, res=None, max_sessions: int = 4, exchange: bool = True) -> None:
+        self.exchange = exchange
         self.record = tmp_path / "record"
         self.record.mkdir()
         self.server = WebServer([sys.executable, str(APP), str(self.record)], WebOptions("127.0.0.1", 0, res),
@@ -44,6 +46,9 @@ class Served:
         self.base = f"http://127.0.0.1:{self.server.port}"
         self.host = f"127.0.0.1:{self.server.port}"
         self.http = aiohttp.ClientSession(cookie_jar=aiohttp.DummyCookieJar())
+        if self.exchange:  # as a browser does: the printed address, once, for the cookie
+            async with self.http.get(f"{self.base}/?token={self.server.token}", allow_redirects=False) as r:
+                assert r.status == 303
         return self
 
     async def __aexit__(self, *exc):
@@ -80,20 +85,51 @@ async def drawn(ws, timeout: float = WAIT) -> bytes:
 
 
 async def test_the_page_needs_the_token_once_then_its_cookie(tmp_path):
-    async with Served(tmp_path) as s:
+    async with Served(tmp_path, exchange=False) as s:
         async with s.http.get(s.base + "/", allow_redirects=False) as r:
             assert r.status == 403
+        async with s.http.get(s.base + "/", headers=s.headers()) as r:
+            assert r.status == 403  # the cookie's value alone is not enough before the address was opened
         async with s.http.get(s.base + "/?token=wrong", allow_redirects=False) as r:
             assert r.status == 403
         async with s.http.get(f"{s.base}/?token={s.server.token}", allow_redirects=False) as r:
             assert r.status == 303 and r.headers["Location"] == "/"  # the token leaves the address
             cookie = r.headers["Set-Cookie"]
             assert f"{COOKIE}={s.server.cookie}" in cookie and "HttpOnly" in cookie and "SameSite=Strict" in cookie
-            assert s.server.token not in cookie
+            assert f"Max-Age={int(web_server.COOKIE_TTL)}" in cookie and s.server.token not in cookie
         async with s.http.get(s.base + "/", headers=s.headers()) as r:
             text = await r.text()
             assert r.status == 200 and r.headers["Content-Security-Policy"] == CSP
             assert 'id="terminal"' in text and "googleapis" not in text and "http" not in text.split("<body")[1]
+
+
+async def test_the_address_opens_once(tmp_path):
+    """A token left in a browser's history, a log or a terminal's scrollback opens nothing once it was used; the
+    browser that used it still gets in with the address (from its history), by its cookie."""
+    async with Served(tmp_path) as s:  # opened once already, by the helper
+        async with s.http.get(f"{s.base}/?token={s.server.token}", allow_redirects=False) as r:
+            assert r.status == 403 and "works once" in await r.text()
+        async with s.http.get(f"{s.base}/?token={s.server.token}", headers=s.headers(), allow_redirects=False) as r:
+            assert r.status == 303 and "Set-Cookie" not in r.headers  # in already: no new cookie
+
+
+async def test_an_address_nobody_opened_expires(tmp_path, monkeypatch):
+    async with Served(tmp_path, exchange=False) as s:
+        monkeypatch.setattr(web_server, "TOKEN_TTL", 0.2)
+        await asyncio.sleep(0.3)
+        async with s.http.get(f"{s.base}/?token={s.server.token}", allow_redirects=False) as r:
+            assert r.status == 403 and "expired" in await r.text()
+
+
+async def test_the_cookie_expires_and_a_new_server_revokes_everything(tmp_path, monkeypatch):
+    async with Served(tmp_path) as s:
+        s.server.cookie_expires = time.monotonic() - 1  # COOKIE_TTL over, whatever the browser kept
+        async with s.http.get(s.base + "/", headers=s.headers()) as r:
+            assert r.status == 403
+        with pytest.raises(aiohttp.WSServerHandshakeError):
+            await s.connect(width=80, height=24)
+    other = WebServer([sys.executable, str(APP)], WebOptions("127.0.0.1", 0))
+    assert other.token != s.server.token and other.cookie != s.server.cookie  # a restart: new secrets
 
 
 async def test_another_host_name_is_refused_everywhere(tmp_path):

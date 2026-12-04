@@ -790,6 +790,16 @@ msgstr "~G~uardar los cambios aparte (stash)..."
 msgid "Terminal size: {size}. Press Ctrl+C to stop."
 msgstr "Tamaño de la terminal: {size}. Pulsa Ctrl+C para detener."
 
+#, python-brace-format
+msgid ""
+"The address opens once, within {minutes} minutes; then that browser stays"
+" in for {hours} hours. Restarting the server gives a new address and "
+"shuts every browser out."
+msgstr ""
+"La dirección se abre una vez, en {minutes} minutos; después ese navegador"
+" sigue dentro {hours} horas. Reiniciar el servidor da una dirección nueva"
+" y deja fuera a todos los navegadores."
+
 msgid "The changes go aside, the files go back to the last commit"
 msgstr "Los cambios se guardan aparte y los archivos vuelven al último commit"
 
@@ -839,6 +849,16 @@ msgstr "El mismo fósforo verde sobre una pantalla negra."
 
 msgid "The session has ended."
 msgstr "La sesión ha terminado."
+
+msgid "This address has expired. Restart the server for a new one."
+msgstr "Esta dirección ha caducado. Reinicia el servidor para obtener una nueva."
+
+msgid ""
+"This address was opened already, and works once. Restart the server for a"
+" new one."
+msgstr ""
+"Esta dirección ya se abrió y solo funciona una vez. Reinicia el servidor "
+"para obtener una nueva."
 
 msgid "This is the current branch: merge another one into it"
 msgstr "Es la rama actual: fusiona otra en ella"

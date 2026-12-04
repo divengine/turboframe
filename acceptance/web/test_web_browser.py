@@ -151,10 +151,13 @@ def test_rt_web_1_fixed_size_sessions_and_their_end(browser, tmp_path):
     record.mkdir()
     served = Served([sys.executable, str(APP), str(record)], "120x60", tmp_path)
     try:
-        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()  # a browser: its tabs share it
         PAGES.append(page)
         page.goto(served.url)
         assert "token=" not in page.url  # the token left the address: a cookie holds the session
+        stranger = browser.new_page()  # another browser with the same address: it opened once already
+        assert stranger.goto(served.url).status == 403
+        stranger.close()
         until(lambda: any("Hello web" in r for r in screen(page)), "the application's window")
         assert size(page) == (120, 60) and (record / "size").read_text(encoding="utf-8") == "120x60"
         assert "Alt+X Exit" in row(page, 59)  # the status line on the last of the 60 rows
@@ -169,9 +172,10 @@ def test_rt_web_1_fixed_size_sessions_and_their_end(browser, tmp_path):
         page.keyboard.press("F10")
         until(lambda: any("Exit" in r and "Alt+X" in r for r in screen(page)[1:6]), "the File menu")
         page.keyboard.press("Escape")
-        # a second tab is a second application
-        other = browser.new_page(viewport={"width": 900, "height": 700})
-        other.goto(served.url)
+        # a second tab of the same browser is a second application (the address opens once: its cookie lets it in)
+        other = page.context.new_page()
+        other.set_viewport_size({"width": 900, "height": 700})
+        assert other.goto(served.url.split("?")[0]).status == 200
         until(lambda: len(list(record.glob("pid-*"))) == 2, "two applications")
         pids = {int(p.name.split("-")[1]) for p in record.glob("pid-*")}
         other.close()  # its application ends with it
@@ -199,7 +203,7 @@ def test_rt_web_1_fixed_size_sessions_and_their_end(browser, tmp_path):
 def test_rt_web_2_auto_size_follows_the_window(browser, tmp_path):
     record = tmp_path / "record"
     record.mkdir()
-    served = Served([sys.executable, str(APP), str(record)], None, ROOT)
+    served = Served([sys.executable, str(APP), str(record)], None, tmp_path)
     try:
         page = browser.new_page(viewport={"width": 1000, "height": 700})
         page.goto(served.url)
@@ -335,3 +339,39 @@ def test_rt_web_5_clicks_on_the_menu_bar_reach_it(browser, tmp_path, first):
         if served.trace is not None and served.trace.exists():
             print("what the page sent:\n" + served.trace.read_text(encoding="utf-8")[-4000:])
     assert all(opened), opened
+
+
+def test_rt_web_6_the_applications_copy_reaches_the_clipboard_and_reads_are_not_answered(browser, tmp_path):
+    """Ctrl+C in the workbench's editor copies to the system clipboard (OSC 52 through the browser's clipboard API);
+    a request to read the clipboard (OSC 52 "?") is never answered."""
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "notes.md").write_text("# Notes\n", encoding="utf-8")
+    served = Served([sys.executable, str(WORKBENCH), str(project)], "120x40", tmp_path)
+    try:
+        context = browser.new_context(viewport={"width": 1200, "height": 900},
+                                      permissions=["clipboard-read", "clipboard-write"])
+        page = context.new_page()
+        PAGES.append(page)
+        page.goto(served.url)
+        until(lambda: "notes.md" in "\n".join(screen(page)), "the workbench's explorer")
+        page.click("#terminal")
+        page.keyboard.press("Control+p")
+        until(lambda: any("Go to File" in r for r in screen(page)), "Go to file")
+        page.keyboard.type("notes")
+        page.keyboard.press("Enter")
+        until(lambda: any("# Notes" in r for r in screen(page)), "notes.md in an editor")
+        page.evaluate("navigator.clipboard.writeText('before')")
+        page.keyboard.press("Control+Home")
+        page.keyboard.press("Shift+End")
+        page.keyboard.press("Control+c")
+        until(lambda: page.evaluate("navigator.clipboard.readText()") == "# Notes", "the copy on the clipboard")
+        # a read request from the application side: never answered (nothing is sent back to the application)
+        sent_before = served.trace.read_text(encoding="utf-8") if served.trace.exists() else ""
+        page.evaluate("window.__turboframe.term.write('\\x1b]52;c;?\\x07')")
+        time.sleep(1.0)
+        sent_after = served.trace.read_text(encoding="utf-8") if served.trace.exists() else ""
+        assert "52;" not in sent_after[len(sent_before):] and "Notes" not in sent_after[len(sent_before):]
+        context.close()
+    finally:
+        served.stop()

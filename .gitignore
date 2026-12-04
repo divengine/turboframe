@@ -225,3 +225,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# the web tests' traces (TURBOFRAME_WEB_TRACE): written to a test's temporary folder, never committed
+web-trace-*.txt
