@@ -438,3 +438,109 @@ async def test_without_a_server_the_status_says_so(tmp_path, monkeypatch):
         i18n.use("es")
         assert app.lsp_status(window.editor) == "No hay servidor de lenguaje para python: instala fake"
         await pilot.pause()
+
+
+# ------------------------------------------------------------------ a slow server (#69)
+SLOW = Path(__file__).with_name("slow_lsp_server.py")
+
+
+def slow_events(log: Path, kind: str) -> list[str]:
+    lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+    return [line.split()[2] for line in lines if line.split()[1] == kind]
+
+
+def slow_desk(tmp_path: Path, text: str = "Fields.Ch"):
+    """A desk whose server computes one completion at a time, each only once ``gate`` exists: the test decides
+    when it answers, so no wait here depends on the machine's speed."""
+    log, gate, path = tmp_path / "server.log", tmp_path / "gate", tmp_path / "use.py"
+    path.write_text(text, encoding="utf-8")
+    app = Desk(tmp_path, (path,), command=[sys.executable, str(SLOW), "0", str(log), str(gate)])
+    return app, log, gate
+
+
+async def ready_at_the_end(pilot, app):
+    """The editor focused at the end of its text, its server running; the calls to complete() counted."""
+    await wait_for(pilot, lambda: app.started, what="the file")
+    ed = app.active_editor().editor
+    await wait_for(pilot, lambda: app.lsp_session(ed) is not None, timeout=WAIT, what="the server")
+    session = app.lsp_session(ed)
+    calls: list[int] = []
+    complete = session.complete
+
+    async def counted(*args, **kwargs):
+        calls.append(1)
+        return await complete(*args, **kwargs)
+
+    session.complete = counted
+    ed.move_cursor((0, len(ed.text)))
+    ed.focus()
+    await pilot.pause()
+    return ed, calls
+
+
+async def test_completions_superseded_while_typing_are_cancelled_and_ctrl_space_goes_first(tmp_path):
+    """#69: each key typed asked the server for completions, every request stayed queued in a slow server, and
+    Ctrl+Space waited behind them until it ran out of time, with nothing shown and nothing said. Now each new
+    request of an editor cancels the one before, in the server too: the explicit one waits at most for the one
+    already being computed."""
+    app, log, gate = slow_desk(tmp_path, text="Fields")
+    async with app.run_test(size=SIZE) as pilot:
+        ed, calls = await ready_at_the_end(pilot, app)
+        await pilot.press(".", "C", "h")  # the letters ask the server as they are typed
+        await wait_for(pilot, lambda: slow_events(log, "compute"), timeout=WAIT, what="the first one being computed")
+        await pilot.press("ctrl+space")  # the last request sent
+
+        def settled() -> bool:  # every request arrived, and all but the explicit one (the last) were cancelled
+            requests = slow_events(log, "request")
+            return len(requests) == len(calls) >= 2 and set(requests[:-1]) <= set(slow_events(log, "cancel"))
+
+        await wait_for(pilot, settled, timeout=WAIT, what="the superseded requests cancelled")
+        gate.touch()
+        await wait_for(pilot, lambda: ed.completing, timeout=WAIT, what="the list")
+        assert [item.label for item in ed._popup.result.items] == ["Char", "Chars"]
+        requests = slow_events(log, "request")
+        assert slow_events(log, "computed") == [requests[0], requests[-1]]  # under way, then Ctrl+Space's
+        assert set(slow_events(log, "skip")) == set(requests[1:-1])  # the rest dropped, never computed
+        await app.lsp_shutdown()
+
+
+async def test_an_explicit_completion_out_of_time_is_asked_once_more_then_the_user_is_told(tmp_path):
+    """#69: a timeout looked like an empty answer. An explicit request out of time is asked once more while
+    nothing changed, then the user is told the server did not answer; nothing pretends to be an empty list."""
+    app, log, gate = slow_desk(tmp_path)
+    app.COMPLETION_TIMEOUT = app.COMPLETION_RETRY = 0.3  # the gate stays closed: no answer at all
+    async with app.run_test(size=SIZE) as pilot:
+        ed, calls = await ready_at_the_end(pilot, app)
+        await pilot.press("ctrl+space")
+        await wait_for(pilot, lambda: any("did not answer in time" in str(n.message) for n in app._notifications),
+                       timeout=WAIT, what="the message")
+        await wait_for(pilot, lambda: len(slow_events(log, "cancel")) == 2, timeout=WAIT, what="both cancelled")
+        assert not ed.completing and len(calls) == 2 == len(slow_events(log, "request"))  # asked twice, no more
+        await app.lsp_shutdown()
+
+
+async def test_an_explicit_completion_answered_on_its_retry_is_shown(tmp_path):
+    app, log, gate = slow_desk(tmp_path)
+    app.COMPLETION_TIMEOUT, app.COMPLETION_RETRY = 0.3, WAIT
+    async with app.run_test(size=SIZE) as pilot:
+        ed, calls = await ready_at_the_end(pilot, app)
+        await pilot.press("ctrl+space")
+        await wait_for(pilot, lambda: len(slow_events(log, "request")) == 2, timeout=WAIT, what="the retry")
+        gate.touch()  # the server answers now: the first request is still computed, then the retry
+        await wait_for(pilot, lambda: ed.completing, timeout=WAIT, what="the list, from the retry")
+        assert [item.label for item in ed._popup.result.items] == ["Char", "Chars"]
+        assert not any("did not answer" in str(n.message) for n in app._notifications)
+        await app.lsp_shutdown()
+
+
+async def test_an_automatic_completion_out_of_time_says_nothing(tmp_path):
+    app, log, gate = slow_desk(tmp_path, text="Fields.")
+    app.COMPLETION_TIMEOUT = 0.3
+    async with app.run_test(size=SIZE) as pilot:
+        ed, calls = await ready_at_the_end(pilot, app)
+        await pilot.press("C")  # a name's letter: an automatic request
+        await wait_for(pilot, lambda: slow_events(log, "cancel"), timeout=WAIT, what="the request cancelled")
+        await pilot.pause(0.5)
+        assert not ed.completing and not any("did not answer" in str(n.message) for n in app._notifications)
+        assert len(calls) == 1 == len(slow_events(log, "request"))  # never asked again
+        await app.lsp_shutdown()

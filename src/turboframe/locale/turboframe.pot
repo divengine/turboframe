@@ -947,6 +947,10 @@ msgid "{name} copied: Ctrl+V in a folder copies it there"
 msgstr ""
 
 #, python-brace-format
+msgid "{name} could not complete: {why}"
+msgstr ""
+
+#, python-brace-format
 msgid "{name} cut: Ctrl+V in another folder moves it there (Esc: never mind)"
 msgstr ""
 
@@ -956,6 +960,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{name} did not answer in time"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} did not answer in time: no completion"
 msgstr ""
 
 #, python-brace-format

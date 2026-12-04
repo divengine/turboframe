@@ -40,7 +40,7 @@ dependencies.
 | `git` | git through its machine formats: status, log, details, blame, diffs, branches, remotes, stage, commit, discard, switch, fetch, pull, push, merge, stashes | |
 | `search` | `SearchOptions`, `find`, `find_wrapping`, `replace_all` over plain text | |
 | `lsp` | LSP positions in UTF-16, snippets, hovers (pure functions) | |
-| `lsp.session` | `LspSession`, `ServerSpec`, `find_command`, `diagnostics_in`, the servers' temporary directories | `lsp` |
+| `lsp.session` | `LspSession` (`request`, `complete`, `completion`), `LspNoAnswer`, `LspTimeout`, `LspRequestFailed`, `ServerSpec`, `find_command`, `diagnostics_in`, the servers' temporary directories | `lsp` |
 | `text` | the glyph policy: `CP437`, `screen_text`, `check_glyphs` | (uses Rich's cell widths) |
 | `i18n` | the `turboframe` gettext domain, `Domain`, `choose_language`, `N_` | |
 | `i18n_tools` | `python -m turboframe.i18n_tools`: extract, update, init, compile, check catalogues | `i18n` (Babel, run as a subprocess) |
@@ -530,3 +530,4 @@ screenshots and screencasts from them. An example that needs an extra
 | v0.2.1 | An opened editor's focus | given after the next refresh whatever happened meanwhile | only while its window is still the active one (#60) |
 | v0.2.1 | Newlines | the editor's text was the file's, `\r\n` included; each consumer normalized on its own | the same by default; `EditorWindow.LF = True` (with `read_source(lf=)`, `write_source(newline=)`) gives `\n` text and keeps the file's newlines on save (3.7) |
 | v0.3.0 | A reveal before a resize | centred on the size it had then | revealed again when the editor is resized before the user moves (#68) |
+| v0.3.0 | A completion with no answer | `([], False)`, as an empty one; superseded requests left in the server | `complete()` raises `LspTimeout`/`LspRequestFailed`; a superseded or timed-out request is cancelled in the server; one completion in flight per editor; an explicit one retried once, then the user told (#69) |

@@ -20,8 +20,8 @@ from lsprotocol import types  # noqa: E402
 
 from turboframe import i18n, process  # noqa: E402
 from turboframe.lsp.session import (  # noqa: E402
-    Location, LspSession, ServerSpec, diagnostics_in, find_command, locations, section_of, server_temp_dir,
-    temp_root, uri_of,
+    Location, LspRequestFailed, LspSession, LspTimeout, ServerSpec, diagnostics_in, find_command, locations,
+    section_of, server_temp_dir, temp_root, uri_of,
 )
 
 FAKE = Path(__file__).with_name("fake_lsp_server.py")
@@ -228,3 +228,75 @@ async def test_a_cancelled_start_ends_the_server(tmp_path, running):
     with pytest.raises(asyncio.CancelledError):
         await starting
     await until(lambda: session.client._server.returncode is not None)
+
+
+# ------------------------------------------------------------------ a slow server (#69)
+SLOW = Path(__file__).with_name("slow_lsp_server.py")
+
+
+async def slow_session(tmp_path, delay: float = 0.0):
+    """A session with a server that computes one completion at a time, each only once ``gate`` exists (then
+    ``delay`` seconds): the test decides when the server answers. Its log and the gate."""
+    log, gate = tmp_path / "server.log", tmp_path / "gate"
+    spec = ServerSpec("slow", ("slow-server",), language="python")
+    session = Session(spec, [sys.executable, str(SLOW), str(delay), str(log), str(gate)], tmp_path)
+    assert await session.start(), session.failed
+    doc = tmp_path / "use.py"
+    doc.write_text("Fields.Ch", encoding="utf-8")
+    session.open(doc, "Fields.Ch")
+    return session, doc, log, gate
+
+
+def events(log: Path, kind: str) -> list[str]:
+    lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+    return [line.split()[2] for line in lines if line.split()[1] == kind]
+
+
+async def test_no_answer_in_time_is_told_from_an_empty_one_and_cancelled_in_the_server(tmp_path, running):
+    """#69: a timed-out completion came back as ([], False), what a server says when it has nothing, and the server
+    still computed it. complete() says LspTimeout and the server is told to drop the request."""
+    session, doc, log, gate = await slow_session(tmp_path)
+    try:
+        with pytest.raises(LspTimeout):
+            await session.complete(doc, 9, timeout=0.2)  # the gate is closed: no answer
+        await until(lambda: len(events(log, "cancel")) == 1)
+        assert events(log, "cancel") == events(log, "request")[:1]  # the very request that ran out of time
+        assert await session.completion(doc, 9, timeout=0.2) == ([], False)  # v0.2's contract kept
+        await until(lambda: len(events(log, "cancel")) == 2)
+        gate.touch()
+        items, _ = await session.complete(doc, 9, timeout=30)  # an answer in time: its items
+        assert [i.label for i in items] == ["Char", "Chars"]
+        first, second, explicit = events(log, "request")
+        assert events(log, "cancel") == [first, second]  # both told to drop, in order
+        # each of the two either skipped (cancelled before its turn) or, at most one, already under way
+        assert set(events(log, "skip")) | set(events(log, "computed")) == {first, second, explicit}
+        assert events(log, "computed")[-1] == explicit and len(events(log, "computed")) <= 2
+        with pytest.raises(LspRequestFailed):
+            await session.complete(tmp_path / "never-opened.py", 0)
+    finally:
+        await session.stop()
+    with pytest.raises(LspRequestFailed):
+        await session.complete(doc, 9)  # stopped
+
+
+async def test_a_cancelled_request_is_cancelled_in_the_server(tmp_path, running):
+    """#69: requests superseded while typing stayed queued in the server; cancelled tasks now cancel them there,
+    so the server skips them and the next request is not computed behind them."""
+    session, doc, log, gate = await slow_session(tmp_path)
+    try:
+        typing = [asyncio.ensure_future(session.complete(doc, n)) for n in (7, 8, 9)]
+        await until(lambda: len(events(log, "request")) == 3 and len(events(log, "compute")) == 1)
+        for task in typing:
+            task.cancel()
+        for task in typing:
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        await until(lambda: len(events(log, "cancel")) == 3)
+        gate.touch()
+        items, _ = await session.complete(doc, 9, timeout=30)  # the explicit one
+        assert [i.label for i in items] == ["Char", "Chars"]
+        first, second, third, explicit = events(log, "request")
+        assert events(log, "skip") == [second, third]  # dropped, never computed
+        assert events(log, "computed") == [first, explicit]  # the one already under way, then this one
+    finally:
+        await session.stop()

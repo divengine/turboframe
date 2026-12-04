@@ -44,6 +44,7 @@ import os
 import shutil
 import sys
 import tempfile
+import uuid
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -58,7 +59,20 @@ from turboframe.i18n import _
 from turboframe.lsp import line_starts, to_offset, to_position
 
 __all__ = ["ServerSpec", "find_command", "section_of", "ServerDiagnostic", "Location", "uri_of", "locations",
-           "LspSession", "diagnostics_in", "temp_root", "server_temp_dir"]
+           "LspSession", "LspNoAnswer", "LspTimeout", "LspRequestFailed", "diagnostics_in", "temp_root",
+           "server_temp_dir"]
+
+
+class LspNoAnswer(Exception):
+    """A request got no answer to use: ``LspTimeout`` or ``LspRequestFailed``. Not an empty answer."""
+
+
+class LspTimeout(LspNoAnswer):
+    """The server did not answer in time; the request was cancelled in the server (``$/cancelRequest``)."""
+
+
+class LspRequestFailed(LspNoAnswer):
+    """The server answered with an error, or the request could not be sent."""
 
 logging.getLogger("pygls").setLevel(logging.CRITICAL)  # the servers' quirks are not the application's errors
 
@@ -439,25 +453,68 @@ class LspSession:
             text_document=types.TextDocumentIdentifier(uri=uri_of(path)),
             position=types.Position(line=line, character=character))
 
-    async def completion(self, path: Path, offset: int, trigger: str | None = None,
-                         timeout: float = 10.0) -> tuple[list[types.CompletionItem], bool]:
-        """``(items, incomplete)`` at ``offset`` of the document as last sent."""
-        if not self.running or path not in self.versions:
-            return [], False
+    async def request(self, method: str, params, timeout: float):
+        """Send the request ``method`` and await its answer at most ``timeout`` seconds. When the time runs out, or
+        the awaiting task is cancelled (a newer request superseded it), the server is told to drop it
+        (``$/cancelRequest``): pygls does not, so a slow server would still compute every request nobody waits for.
+        Raises ``LspTimeout`` and ``LspRequestFailed``; a cancel goes on."""
+        if not self.running:
+            raise LspRequestFailed(f"{self.server.name} is not running")
+        msg_id = str(uuid.uuid4())
+        try:
+            answer = self.client.protocol.send_request_async(method, params, msg_id=msg_id)
+        except Exception as exc:  # noqa: BLE001 - the pipe closed under it
+            raise LspRequestFailed(str(exc)) from exc
+        try:
+            return await asyncio.wait_for(answer, timeout)
+        except asyncio.TimeoutError:
+            self._cancel_request(msg_id)
+            raise LspTimeout(f"{self.server.name} did not answer {method} in {timeout:g} s") from None
+        except asyncio.CancelledError:
+            self._cancel_request(msg_id)
+            raise
+        except Exception as exc:  # noqa: BLE001 - an error answer
+            raise LspRequestFailed(str(exc)) from exc
+
+    def _cancel_request(self, msg_id: str) -> None:
+        if not self.running:
+            return
+        try:
+            self.client.protocol.notify(types.CANCEL_REQUEST, types.CancelParams(id=msg_id))
+        except Exception:  # noqa: BLE001 - the server is going away: nothing to cancel there
+            pass
+
+    def _completion_params(self, path: Path, offset: int, trigger: str | None) -> types.CompletionParams:
         where = self._where(path, offset)
         context = (types.CompletionContext(trigger_kind=types.CompletionTriggerKind.TriggerCharacter,
                                            trigger_character=trigger)
                    if trigger else types.CompletionContext(trigger_kind=types.CompletionTriggerKind.Invoked))
-        params = types.CompletionParams(text_document=where.text_document, position=where.position, context=context)
-        try:
-            result = await asyncio.wait_for(self.client.text_document_completion_async(params), timeout)
-        except Exception:  # noqa: BLE001 - no answer is no completion
-            return [], False
+        return types.CompletionParams(text_document=where.text_document, position=where.position, context=context)
+
+    async def complete(self, path: Path, offset: int, trigger: str | None = None,
+                       timeout: float = 10.0) -> tuple[list[types.CompletionItem], bool]:
+        """``(items, incomplete)`` at ``offset`` of the document as last sent; ``([], False)`` is the server's empty
+        answer, never a missing one: ``LspTimeout`` (the request cancelled in the server) or ``LspRequestFailed``.
+        A cancel of the awaiting task cancels the request in the server too."""
+        if not self.running or path not in self.versions:
+            raise LspRequestFailed(f"{path.name} is not open in {self.server.name}")
+        result = await self.request(types.TEXT_DOCUMENT_COMPLETION, self._completion_params(path, offset, trigger),
+                                    timeout)
         if result is None:
             return [], False
         if isinstance(result, types.CompletionList):
             return list(result.items), bool(result.is_incomplete)
         return list(result), False
+
+    async def completion(self, path: Path, offset: int, trigger: str | None = None,
+                         timeout: float = 10.0) -> tuple[list[types.CompletionItem], bool]:
+        """``(items, incomplete)`` at ``offset`` of the document as last sent; no answer (out of time, an error) is
+        ``([], False)`` too, as in v0.2. ``complete`` tells them apart. Either way a request that runs out of time,
+        or whose task is cancelled, is cancelled in the server."""
+        try:
+            return await self.complete(path, offset, trigger, timeout)
+        except LspNoAnswer:
+            return [], False
 
     async def hover(self, path: Path, offset: int, timeout: float = 10.0) -> types.Hover | None:
         if not self.running or path not in self.versions:
