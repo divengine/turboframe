@@ -96,8 +96,19 @@ the application's arguments less `--web` and `--res`. After a bare `--web`, the 
 address only when it looks like one (`:port`, `host:port`, `[v6]`, `localhost`, a dotted IPv4), so `app --web
 folder` keeps `folder` for the application. `--web=ADDRESS` is never ambiguous.
 
-The frozen path: the executable must carry `turboframe/web/static` as data. PyInstaller collects package data with
-`--collect-data turboframe` (TurboFrame also needs its `locale/` this way).
+The frozen path: the executable must carry `turboframe/web/static` as data, and Textual's web driver, which
+Textual imports by the name in `TEXTUAL_DRIVER`, so PyInstaller's analysis does not find it. Verified with
+PyInstaller 6.22.3 on Linux, freezing `examples/workbench/workbench.py`:
+
+```bash
+pyinstaller --onedir --name workbench --collect-data turboframe --collect-data textual \
+    --collect-submodules textual.drivers examples/workbench/workbench.py
+dist/workbench/workbench FOLDER --web 127.0.0.1:9393 --res 100x30
+```
+
+The executable served the page from its own data, each session started the executable itself (`sys.frozen`), the
+workbench was drawn in Chromium at 100x30, Alt+X ended the session, and Ctrl+C ended the server with status 0 and no
+process left. (`--collect-data turboframe` also brings TurboFrame's `locale/`.)
 
 ## 7. Decisions
 
