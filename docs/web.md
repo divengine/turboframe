@@ -81,6 +81,8 @@ does about it:
   used it gets in by its cookie.
 - The cookie lets that browser in, tabs and reloads included, for `COOKIE_TTL`; the server checks the time itself,
   not only the browser's `Max-Age`. Another browser cannot join with the same address: one browser per server run.
+- The cookie is named `turboframe_session_<port>`. A browser sends a host's cookies to every port of it, so two
+  servers on one machine (two applications, or one at two sizes) would otherwise overwrite each other's cookie.
 - Revocation: restarting the server. Both secrets are new; every cookie and address stops working.
 - Where the token is: the terminal that started the server (and a file, if its output is redirected: keep it
   private), the browser's history once spent. Never in a log of the server's, never in the `Referer` (no-referrer,

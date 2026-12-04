@@ -19,7 +19,7 @@ APP = Path(__file__).with_name("web_app.py")
 aiohttp = pytest.importorskip("aiohttp")
 psutil = pytest.importorskip("psutil")
 from turboframe.web import server as web_server  # noqa: E402
-from turboframe.web.server import COOKIE, CSP, NUDGE, Session, WebServer  # noqa: E402
+from turboframe.web.server import CSP, NUDGE, Session, WebServer  # noqa: E402
 
 WAIT = 60.0 if sys.platform == "win32" else 30.0
 
@@ -56,7 +56,7 @@ class Served:
         await self.server.stop()
 
     def headers(self, **extra) -> dict:
-        return {"Cookie": f"{COOKIE}={self.server.cookie}", **extra}
+        return {"Cookie": f"{self.server.cookie_name}={self.server.cookie}", **extra}
 
     async def connect(self, **params):
         query = "&".join(f"{k}={v}" for k, v in params.items())
@@ -95,12 +95,30 @@ async def test_the_page_needs_the_token_once_then_its_cookie(tmp_path):
         async with s.http.get(f"{s.base}/?token={s.server.token}", allow_redirects=False) as r:
             assert r.status == 303 and r.headers["Location"] == "/"  # the token leaves the address
             cookie = r.headers["Set-Cookie"]
-            assert f"{COOKIE}={s.server.cookie}" in cookie and "HttpOnly" in cookie and "SameSite=Strict" in cookie
+            assert f"{s.server.cookie_name}={s.server.cookie}" in cookie
+            assert "HttpOnly" in cookie and "SameSite=Strict" in cookie
             assert f"Max-Age={int(web_server.COOKIE_TTL)}" in cookie and s.server.token not in cookie
         async with s.http.get(s.base + "/", headers=s.headers()) as r:
             text = await r.text()
             assert r.status == 200 and r.headers["Content-Security-Policy"] == CSP
             assert 'id="terminal"' in text and "googleapis" not in text and "http" not in text.split("<body")[1]
+
+
+async def test_two_servers_on_one_machine_keep_their_own_cookies(tmp_path):
+    """A browser sends a host's cookies to all its ports: each server's cookie is named by its port, so opening one
+    does not overwrite the other's, and one's cookie does not open the other."""
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    async with Served(tmp_path / "a") as a, Served(tmp_path / "b") as b:
+        assert a.server.cookie_name != b.server.cookie_name
+        assert str(a.server.port) in a.server.cookie_name
+        both = {"Cookie": f"{a.server.cookie_name}={a.server.cookie}; {b.server.cookie_name}={b.server.cookie}"}
+        for s in (a, b):
+            async with s.http.get(s.base + "/", headers=both) as r:
+                assert r.status == 200
+        crossed = {"Cookie": f"{b.server.cookie_name}={a.server.cookie}"}
+        async with b.http.get(b.base + "/", headers=crossed) as r:
+            assert r.status == 403
 
 
 async def test_the_address_opens_once(tmp_path):

@@ -51,7 +51,7 @@ __all__ = ["COOKIE", "COOKIE_TTL", "MAX_MESSAGE", "QUIT_GRACE", "STATIC", "Sessi
 STATIC = Path(__file__).with_name("static")
 STATIC_FILES = {"xterm.js": "text/javascript", "addon-fit.js": "text/javascript", "client.js": "text/javascript",
                 "xterm.css": "text/css", "turboframe-web.css": "text/css"}
-COOKIE = "turboframe_session"
+COOKIE = "turboframe_session"  # the cookie's name is this and the port: cookies do not tell ports apart
 TOKEN_TTL = 600.0  # seconds the printed address works if nobody opens it; it works once
 COOKIE_TTL = 12 * 3600.0  # seconds the browser's cookie lets it in, from when the address was opened
 MAX_MESSAGE = 1 << 20  # bytes a browser message may have (a paste included)
@@ -237,6 +237,12 @@ class WebServer:
         self._runner: web.AppRunner | None = None
         self._stopped: asyncio.Event | None = None
 
+    @property
+    def cookie_name(self) -> str:
+        """``COOKIE`` and the port: a browser sends a host's cookies to every port of it, so two servers on one
+        machine (two applications, or one at two sizes) would otherwise overwrite each other's cookie."""
+        return f"{COOKIE}_{self.port}"
+
     # ------------------------------------------------------------ addresses
     @property
     def port(self) -> int:
@@ -260,7 +266,7 @@ class WebServer:
 
     def _cookie_ok(self, request: web.Request) -> bool:
         return (time.monotonic() < self.cookie_expires
-                and hmac.compare_digest(request.cookies.get(COOKIE, ""), self.cookie))
+                and hmac.compare_digest(request.cookies.get(self.cookie_name, ""), self.cookie))
 
     # ------------------------------------------------------------ the application
     def make_app(self) -> web.Application:
@@ -298,7 +304,7 @@ class WebServer:
             self.token_used = True  # in history, a log or a scrollback, it opens nothing any more
             self.cookie_expires = time.monotonic() + COOKIE_TTL
             moved = web.HTTPSeeOther("/")  # the token leaves the address bar
-            moved.set_cookie(COOKIE, self.cookie, httponly=True, samesite="Strict", path="/",
+            moved.set_cookie(self.cookie_name, self.cookie, httponly=True, samesite="Strict", path="/",
                              max_age=int(COOKIE_TTL))
             raise moved
         if not self._cookie_ok(request):
