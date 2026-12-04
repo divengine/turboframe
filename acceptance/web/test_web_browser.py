@@ -295,3 +295,41 @@ def test_rt_web_4_a_click_on_the_menu_bar_opens_it(browser, tmp_path):
         page.close()
     finally:
         served.stop()
+
+
+def test_rt_web_5_clicks_on_the_menu_bar_reach_it(browser, tmp_path):
+    """#73's diagnosis: clicks on "File" in the test application's menu bar, each followed by Escape; the application
+    logs every mouse event as it arrives (tests/web_app.py), and the test says which clicks opened the menu."""
+    record = tmp_path / "record"
+    record.mkdir()
+    served = Served([sys.executable, str(APP), str(record)], "100x30", tmp_path)
+    opened = []
+    try:
+        page = browser.new_page(viewport={"width": 1000, "height": 700})
+        PAGES.append(page)
+        page.goto(served.url)
+        until(lambda: any("Hello web" in r for r in screen(page)), "the application's window")
+        until(lambda: fits(page), "the cells fitted to the window")
+        box = page.locator(".xterm-screen").bounding_box()
+        cell_w, cell_h = box["width"] / 100, box["height"] / 30
+        file_at = row(page, 0).index("File")
+        for attempt in range(6):
+            page.mouse.click(box["x"] + (file_at + 1.5) * cell_w, box["y"] + cell_h / 2)
+            end = time.monotonic() + 3
+            while time.monotonic() < end and not any("Alt+X" in r for r in screen(page)[1:6]):
+                time.sleep(0.05)
+            opened.append(any("Alt+X" in r for r in screen(page)[1:6]))
+            page.keyboard.press("Escape")
+            end = time.monotonic() + 3
+            while time.monotonic() < end and any("Alt+X" in r for r in screen(page)[1:6]):
+                time.sleep(0.05)
+            time.sleep(0.3)
+        page.close()
+    finally:
+        served.stop()
+        mouse = record / "mouse"
+        print("\nclicks that opened the menu:", opened)
+        print("mouse events the application got:\n" + (mouse.read_text(encoding="utf-8") if mouse.exists() else "(none)"))
+        if served.trace is not None and served.trace.exists():
+            print("what the page sent:\n" + served.trace.read_text(encoding="utf-8")[-4000:])
+    assert all(opened), opened
