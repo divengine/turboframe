@@ -46,6 +46,7 @@ class Served:
         env = dict(os.environ, PYTHONUNBUFFERED="1", TURBOFRAME_LANGUAGE="en", WORKBENCH_LANGUAGE="en")
         if self.trace is not None:
             env["TURBOFRAME_WEB_TRACE"] = str(self.trace)
+            TRACES.append(self.trace)
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
         self.proc = subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      text=True, creationflags=flags)
@@ -79,6 +80,7 @@ class Served:
 
 
 PAGES: list = []  # the pages open, for the evidence of a failed wait
+TRACES: list = []  # the servers' traces of what the pages sent, for the same
 
 
 def until(predicate, what: str, timeout: float = WAIT) -> None:
@@ -91,6 +93,9 @@ def until(predicate, what: str, timeout: float = WAIT) -> None:
                     shot(page, "failed-" + re.sub(r"\W+", "-", what)[:40] + f"-{n}")
                 except Exception as exc:  # noqa: BLE001 - evidence only
                     print("no evidence:", exc)
+            for trace in TRACES:
+                if trace.exists():
+                    print(f"--- what the pages sent ({trace.name}) ---\n" + trace.read_text(encoding="utf-8")[-2500:])
             raise AssertionError(f"timed out waiting for {what}")
         time.sleep(0.1)
 
