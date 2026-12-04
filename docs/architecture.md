@@ -454,6 +454,7 @@ docstring or comment.
 | `ui.shadow` | Textual | `textual._compositor.Compositor`, `_render_chops`, `Screen._compositor` | drop shadows post-process the composited lines |
 | `ui.app` | textual-vision | the desktop's `_z_order`, `_rebuild_layers()` | window list, cycling (F6, Shift+F6) |
 | `ui.desktop` | textual-vision | `MenuBar._menu_box`, `_open_menu_box()`; `StatusLine._hint_text`; `DeskTop.tile(region)` | F10 opens the first menu; the hint and spinner; Tile beside the docked windows |
+| `ui.desktop`, `ui.app` | Textual | `textual._time.get_time` (the events' clock) | when the menu bar was activated, to tell a click from before it (#73) |
 | `ui.app` | textual-vision | `StatusLine._defs` | `HintStatusLine` takes the definitions textual-vision's `compose` read (one `init_status_line()` call) |
 | `ui.windows`, `ui.dialogs` | textual-vision | `Window._title`, `_window_flags`; `InputLine._cursor_pos`, `_sel_start`, `_sel_end` | frames with the number and indicator; selecting a line's text |
 | `ui.localmenu` | textual-vision | `MenuBox._box_width`, `_item_count` | place the box on the screen |
@@ -535,3 +536,4 @@ screenshots and screencasts from them. An example that needs an extra
 | v0.3.0 | A reveal before a resize | centred on the size it had then | revealed again when the editor is resized before the user moves (#68) |
 | v0.3.0 | A completion with no answer | `([], False)`, as an empty one; superseded requests left in the server | `complete()` raises `LspTimeout`/`LspRequestFailed`; a superseded or timed-out request is cancelled in the server; one completion in flight per editor; an explicit one retried once, then the user told (#69) |
 | v0.3.0 | The web mode | (none) | `turboframe.web`: Textual's web protocol, TurboFrame's own server (textual-serve's has no security checks and uses a shell) and its own client on xterm.js (textual-serve's cannot fix the size), assets in the package, loopback only ([web.md](web.md), #67) |
+| v0.3.0 | A menu opened right after a click on the desktop | closed at once: textual-vision's `Application.on_mouse_down` gets a click as it bubbles back up, and the desktop's click came back after the next one had opened the menu | `DesktopApp.on_mouse_down` stops it for a click older than the menu's activation (`DropMenuBar.activated_at`); found by the web mode's browser tests, reproduced without a browser (`tests/test_menu_clicks.py`). To report upstream (#73) |

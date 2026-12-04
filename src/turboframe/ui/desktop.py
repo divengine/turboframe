@@ -10,6 +10,7 @@ the ones docked at a side (the explorer)."""
 from __future__ import annotations
 
 from textual import events
+from textual._time import get_time
 from textual.geometry import Region
 from textual_vision.constants import Command, OptionFlag
 from textual_vision.desktop import DeskTop as TVDeskTop
@@ -73,6 +74,12 @@ class DropMenuBar(MenuBar):
     which then eats Enter and the arrows. With the drop-down open, focus is in
     the menu and Left/Right still walk the bar.
     """
+
+    activated_at = 0.0  # when the bar was last activated, on Textual's event clock (DesktopApp.on_mouse_down: #73)
+
+    def activate(self) -> None:
+        super().activate()
+        self.activated_at = get_time()
 
     # Only F10 (or the status line) opens the first menu: Alt+letter activates the
     # bar and opens its own menu right after, and a box opened by activate() would

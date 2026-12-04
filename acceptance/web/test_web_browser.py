@@ -273,8 +273,6 @@ def test_rt_web_3_the_workbench_menus_editor_and_dialogs(browser, tmp_path):
     assert served.descendants() == []
 
 
-@pytest.mark.xfail(sys.platform == "win32", strict=False,
-                   reason="a click on the menu bar does not always open it on Windows: divengine/turboframe#73")
 def test_rt_web_4_a_click_on_the_menu_bar_opens_it(browser, tmp_path):
     """The mouse: a click on "Search" in the workbench's menu bar opens the menu."""
     project = tmp_path / "project"
@@ -299,8 +297,9 @@ def test_rt_web_4_a_click_on_the_menu_bar_opens_it(browser, tmp_path):
 
 @pytest.mark.parametrize("first", ["none", "desktop"])
 def test_rt_web_5_clicks_on_the_menu_bar_reach_it(browser, tmp_path, first):
-    """#73's diagnosis: clicks on "File" in the test application's menu bar, each followed by Escape; the application
-    logs every mouse event as it arrives (tests/web_app.py), and the test says which clicks opened the menu."""
+    """#73: clicks on "File" in the test application's menu bar, each followed by Escape, alone or each right after
+    a click on the desktop (whose bubbled MouseDown closed the menu the second click had opened). The application
+    logs every mouse event as it arrives (tests/web_app.py); a failure prints it."""
     record = tmp_path / "record"
     record.mkdir()
     served = Served([sys.executable, str(APP), str(record)], "100x30", tmp_path)
