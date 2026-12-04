@@ -85,6 +85,42 @@ jobs:
           path: ${{ runner.temp }}/web-evidence
           if-no-files-found: ignore
 
+  frozen:
+    # The web mode in a one-file PyInstaller executable, built with the collect_all recipe divide's spec uses, and
+    # served to Chromium (acceptance/web, test 7): the page from the executable's data, sessions that are the
+    # executable itself, nothing left when the server stops.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[dev,terminal,web]" playwright pyinstaller
+      - name: Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+      - name: Build tests/web_app.py as one file
+        working-directory: ${{ runner.temp }}
+        run: >-
+          python -m PyInstaller --onefile --noconfirm --log-level WARN --name web_app
+          --collect-all turboframe --collect-all textual --collect-all textual_vision
+          ${{ github.workspace }}/tests/web_app.py
+      - name: The executable in a browser
+        env:
+          TURBOFRAME_ACCEPTANCE_STRICT: "1"
+          TURBOFRAME_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/frozen-evidence
+          TURBOFRAME_WEB_FROZEN: ${{ runner.temp }}/dist/web_app${{ runner.os == 'Windows' && '.exe' || '' }}
+        run: python -m pytest -v -p no:cacheprovider -rs acceptance/web -k rt_web_7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frozen-evidence-${{ matrix.os }}
+          path: ${{ runner.temp }}/frozen-evidence
+          if-no-files-found: ignore
+
   package:
     runs-on: ubuntu-latest
     steps:

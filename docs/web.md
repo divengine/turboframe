@@ -87,8 +87,12 @@ does about it:
   sessions end with the old server.
 - No renewal: the cookie is not extended while in use. After `COOKIE_TTL`, or in another browser, another profile or
   a private window (none has the cookie), getting in needs a restart and its new address.
-- A session already open is not cut when the cookie expires: the cookie admits new sessions (tabs, reloads), and an
-  open one lasts until its tab closes, as a terminal does.
+- **The cookie's expiry stops new sessions; it does not end the connections already open.** The cookie is checked
+  when a page or a WebSocket opens, not while it is open: a session open at `COOKIE_TTL` lasts until its tab closes,
+  as a terminal does, and a reload or a new tab after that is refused. To end open sessions: close their tabs, or
+  stop or restart the server (which ends them all).
+- A cookie of another port, or the unnamed `turboframe_session` of a TurboFrame before v0.3.0, is ignored: each
+  server reads only its own name.
 - Two requests with the token at the same moment let one browser in: the token is checked and spent with no
   `await` between, so the other one is refused ("opened already").
 - An address not opened yet is as secret as a password until it expires: whoever opens it first gets in.

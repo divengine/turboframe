@@ -391,3 +391,39 @@ def test_rt_web_6_the_applications_copy_reaches_the_clipboard_and_reads_are_not_
         context.close()
     finally:
         served.stop()
+
+
+FROZEN = os.environ.get("TURBOFRAME_WEB_FROZEN")
+
+
+@pytest.mark.skipif(not FROZEN, reason="TURBOFRAME_WEB_FROZEN names no executable (the frozen CI job sets it)")
+def test_rt_web_7_a_frozen_executable_serves_itself(browser, tmp_path):
+    """tests/web_app.py frozen by PyInstaller (one file, the collect_all recipe divide's spec uses): the executable
+    serves the page from its own data, each session is the executable itself, Alt+X ends a session, a reload after
+    it is a new one, and stopping the server leaves no process."""
+    record = tmp_path / "record"
+    record.mkdir()
+    served = Served([FROZEN, str(record)], "100x30", tmp_path)
+    try:
+        page = browser.new_page(viewport={"width": 1000, "height": 700})
+        PAGES.append(page)
+        page.goto(served.url)
+        until(lambda: any("Hello web" in r for r in screen(page)), "the frozen application's window")
+        assert size(page) == (100, 30) and (record / "size").read_text(encoding="utf-8") == "100x30"
+        shot(page, "frozen")
+        until(lambda: page.evaluate("document.activeElement === window.__turboframe.term.textarea"),
+              "the terminal focused")
+        page.keyboard.press("F10")
+        until(lambda: any("Exit" in r and "Alt+X" in r for r in screen(page)[1:6]), "the File menu")
+        page.keyboard.press("Escape")
+        page.keyboard.press("Alt+x")
+        until(lambda: page.locator("#ended").is_visible(), "the page to say the session ended")
+        first = {int(p.name.split("-")[1]) for p in record.glob("pid-*")}
+        until(lambda: all(gone(pid) for pid in first), "the session's application to end")
+        page.reload()
+        until(lambda: any("Hello web" in r for r in screen(page)), "a new session after a reload")
+        assert len(list(record.glob("pid-*"))) == 2
+        page.close()
+    finally:
+        served.stop()
+    assert served.proc.returncode is not None and served.descendants() == []
