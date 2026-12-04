@@ -297,7 +297,8 @@ def test_rt_web_4_a_click_on_the_menu_bar_opens_it(browser, tmp_path):
         served.stop()
 
 
-def test_rt_web_5_clicks_on_the_menu_bar_reach_it(browser, tmp_path):
+@pytest.mark.parametrize("first", ["none", "desktop"])
+def test_rt_web_5_clicks_on_the_menu_bar_reach_it(browser, tmp_path, first):
     """#73's diagnosis: clicks on "File" in the test application's menu bar, each followed by Escape; the application
     logs every mouse event as it arrives (tests/web_app.py), and the test says which clicks opened the menu."""
     record = tmp_path / "record"
@@ -314,6 +315,8 @@ def test_rt_web_5_clicks_on_the_menu_bar_reach_it(browser, tmp_path):
         cell_w, cell_h = box["width"] / 100, box["height"] / 30
         file_at = row(page, 0).index("File")
         for attempt in range(6):
+            if first == "desktop":  # a click on the desktop just before, as the failing runs of test 3 did
+                page.mouse.click(box["x"] + 60 * cell_w, box["y"] + 20 * cell_h)
             page.mouse.click(box["x"] + (file_at + 1.5) * cell_w, box["y"] + cell_h / 2)
             end = time.monotonic() + 3
             while time.monotonic() < end and not any("Alt+X" in r for r in screen(page)[1:6]):
