@@ -225,7 +225,7 @@ def test_rt_web_2_auto_size_follows_the_window(browser, tmp_path):
         served.stop()
 
 
-def test_rt_web_3_the_workbench_menus_editor_dialogs_and_mouse(browser, tmp_path):
+def test_rt_web_3_the_workbench_menus_editor_and_dialogs(browser, tmp_path):
     """The same workbench as in a terminal: a menu by Alt+S, Ctrl+P, the editor (Unicode typed in it), F5 (Find in
     files: the browser does not reload), and the question about unsaved changes on Alt+X."""
     project = tmp_path / "project"
