@@ -87,8 +87,12 @@ does about it:
   sessions end with the old server.
 - No renewal: the cookie is not extended while in use. After `COOKIE_TTL`, or in another browser, another profile or
   a private window (none has the cookie), getting in needs a restart and its new address.
-- A session already open is not cut when the cookie expires: the cookie admits new sessions (tabs, reloads), and an
-  open one lasts until its tab closes, as a terminal does.
+- **The cookie's expiry stops new sessions; it does not end the connections already open.** The cookie is checked
+  when a page or a WebSocket opens, not while it is open: a session open at `COOKIE_TTL` lasts until its tab closes,
+  as a terminal does, and a reload or a new tab after that is refused. To end open sessions: close their tabs, or
+  stop or restart the server (which ends them all).
+- A cookie of another port, or the unnamed `turboframe_session` of a TurboFrame before v0.3.0, is ignored: each
+  server reads only its own name.
 - Two requests with the token at the same moment let one browser in: the token is checked and spent with no
   `await` between, so the other one is refused ("opened already").
 - An address not opened yet is as secret as a password until it expires: whoever opens it first gets in.
@@ -152,6 +156,13 @@ dist/workbench/workbench FOLDER --web 127.0.0.1:9393 --res 100x30
 The executable served the page from its own data, each session started the executable itself (`sys.frozen`), the
 workbench was drawn in Chromium at 100x30, Alt+X ended the session, and Ctrl+C ended the server with status 0 and no
 process left. (`--collect-data turboframe` also brings TurboFrame's `locale/`.)
+
+`collect_all` (`--collect-all turboframe --collect-all textual --collect-all textual_vision`), the recipe divide's
+spec uses, carries both as well. CI checks it on every pull request on Linux and Windows (job `frozen`): it builds
+`tests/web_app.py` as one file that way and serves it to Chromium (`acceptance/web`, RT-WEB-7, run when
+`TURBOFRAME_WEB_FROZEN` names the executable). The page comes from the executable's data, the session is the
+executable itself, F10 and Alt+X reach it, a reload starts a new one, and stopping the server (Ctrl+C, or Ctrl+Break
+on Windows) leaves no process. Either way the build environment needs the `web` extra (aiohttp) installed.
 
 ## 8. Decisions
 

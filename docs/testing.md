@@ -1,6 +1,6 @@
 # Testing strategy
 
-Status: in use since v0.1.0; describes v0.2.0.
+Status: in use since v0.1.0; describes v0.3.0.
 
 ## 1. Levels
 
@@ -11,7 +11,7 @@ Status: in use since v0.1.0; describes v0.2.0.
 | Package rules | Version, licence, SPDX headers, the layer rules, `__all__`, the provenance table, release notes | `tests/test_package.py` | pytest, `ast` |
 | Catalogue | TurboFrame's Spanish catalogue is complete and compiled | `tests/test_catalogue.py` | `turboframe.testing.i18n` |
 | Examples | The example desktop, the five tutorial steps and the example applications (workbench, language server, Git, watching, debugger) run and do what the wiki says; the workbench's catalogue passes the checks | `tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py` | Pilot |
-| Web (browser) | The web mode in Chromium through Playwright: fixed and automatic sizes, keys, the mouse, sessions and their end, the workbench (RT-WEB-1 to 3) | `acceptance/web/` (CI job `web`, Linux and Windows) | Playwright, psutil |
+| Web (browser) | The web mode in Chromium through Playwright: fixed and automatic sizes, keys, the mouse and the menu bar, sessions and their end, the workbench, the clipboard (RT-WEB-1 to 6); a one-file PyInstaller executable (RT-WEB-7) | `acceptance/web/` (CI jobs `web` and `frozen`, Linux and Windows) | Playwright, psutil |
 | Real terminal | Escape sequences Pilot cannot send, the screen a terminal shows, the processes left at exit: the example desktop and a child process (RT-TF-1, 2), the workbench and the language server example with its server (RT-TF-3, 4) | `acceptance/terminal/` | `turboframe.testing.terminal` (tui-test, psutil) |
 
 Most behaviour is tested at the unit level, because a UI test starts a whole
@@ -91,13 +91,20 @@ waiting helper and the settings isolation.
   Windows (Python 3.12), with `TURBOFRAME_ACCEPTANCE_STRICT=1`. On a failure
   it uploads the evidence (screen, trace, processes left) as an artifact.
 - `web`: `acceptance/web` in Chromium (Playwright) on Ubuntu and Windows
-  (Python 3.12): the application served with `--web` from the launcher's own
-  printed URL. Its screenshots are uploaded as evidence on every run.
+  (Python 3.12), with `TURBOFRAME_ACCEPTANCE_STRICT=1` (no Playwright or no
+  Chromium fails it instead of skipping): the application served with
+  `--web` from the launcher's own printed URL. Its screenshots are uploaded
+  as evidence on every run.
+- `frozen`: on Ubuntu and Windows, builds `tests/web_app.py` as one
+  PyInstaller file with `--collect-all turboframe --collect-all textual
+  --collect-all textual_vision` (divide's recipe) and runs RT-WEB-7 against
+  it (`TURBOFRAME_WEB_FROZEN` names the executable; without it the test is
+  skipped).
 - `package`: builds the sdist and the wheel, checks that both carry the web
   mode's static files, installs the wheel in a clean virtual environment,
   imports `turboframe` and checks its version against `VERSION`.
 
-`release.yml` runs the same suites against the built wheel before a release
+`release.yml` runs the unit, real-terminal and browser suites against the built wheel before a release
 ([packaging-and-releases.md](packaging-and-releases.md)).
 
 `macos.yml` runs only by hand (`workflow_dispatch`): macOS 3.11 and 3.12,

@@ -26,7 +26,7 @@ MODULES = [
     "turboframe.ui.completion", "turboframe.ui.editor", "turboframe.ui.localmenu", "turboframe.ui.explorer",
     "turboframe.ui.git", "turboframe.ui.debugwindows", "turboframe.ui.editing", "turboframe.ui.searching",
     "turboframe.ui.lsp", "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.i18n",
-    "turboframe.testing.terminal",
+    "turboframe.testing.terminal", "turboframe.web", "turboframe.web.server",
 ]
 from turboframe import __version__  # noqa: E402
 
@@ -59,13 +59,32 @@ def text(doc: str | None) -> str:
         line[4:] for line in m.group(1).rstrip("\n").split("\n")) + "\n```", joined)
 
 
+def _stable_repr(value) -> str:
+    """``repr`` with a set's items sorted: a set prints in a different order each run, a page should not."""
+    if isinstance(value, (set, frozenset)):
+        items = ", ".join(sorted(_stable_repr(v) for v in value))
+        return f"{type(value).__name__}({{{items}}})" if value else f"{type(value).__name__}()"
+    return repr(value)
+
+
+class _Default:
+    """A parameter's default as the page shows it (sets sorted)."""
+
+    def __init__(self, value) -> None:
+        self.value = value
+
+    def __repr__(self) -> str:
+        return _stable_repr(self.value)
+
+
 def signature(obj) -> str:
     try:
         sig = inspect.signature(obj)
     except (TypeError, ValueError):
         return "(...)"
     # annotations are strings here (from __future__ import annotations): shown as written, without quotes
-    params = [p.replace(annotation=p.annotation if not isinstance(p.annotation, str) else _Raw(p.annotation))
+    params = [p.replace(annotation=p.annotation if not isinstance(p.annotation, str) else _Raw(p.annotation),
+                        default=_Default(p.default) if isinstance(p.default, (set, frozenset)) else p.default)
               for p in sig.parameters.values()]
     ret = sig.return_annotation
     sig = sig.replace(parameters=params,
@@ -141,7 +160,7 @@ def describe(module, name: str) -> list[str]:
             else str(obj)
         lines += [f"### `{name}`", "", f"`{shown}` (a `Path`)", ""]
     else:
-        shown = repr(obj)
+        shown = _stable_repr(obj)
         if len(shown) > 100:
             shown = f"{type(obj).__name__} ({len(obj)} entries)" if hasattr(obj, "__len__") else type(obj).__name__
         lines += [f"### `{name}`", "", f"`{shown}`", ""]
@@ -209,6 +228,8 @@ SUMMARY = {
     "turboframe.testing": "test helpers and fixtures",
     "turboframe.testing.i18n": "checks of an application's catalogues, for its tests",
     "turboframe.testing.terminal": "the real-terminal test plugin",
+    "turboframe.web": "the same application in a web browser: --web and --res, the launcher",
+    "turboframe.web.server": "the web mode's server: the page, the WebSocket, the sessions, what protects them",
 }
 
 

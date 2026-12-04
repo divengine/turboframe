@@ -140,6 +140,10 @@ async def test_two_servers_on_one_machine_keep_their_own_cookies(tmp_path):
         crossed = {"Cookie": f"{b.server.cookie_name}={a.server.cookie}"}
         async with b.http.get(b.base + "/", headers=crossed) as r:
             assert r.status == 403
+        # the unnamed cookie of a TurboFrame before v0.3.0, left in a browser, opens nothing, even with the secret
+        unnamed = {"Cookie": f"turboframe_session={a.server.cookie}"}
+        async with a.http.get(a.base + "/", headers=unnamed) as r:
+            assert r.status == 403
 
 
 async def test_the_address_opens_once(tmp_path):

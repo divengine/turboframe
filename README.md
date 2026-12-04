@@ -14,7 +14,8 @@ TurboFrame is a Python framework for desktop-style terminal applications: overla
 drop-down menus, dialogs with shadows, a status line that always shows the next key, themes from Turbo
 Pascal's blue to green phosphor, and a progress box for long jobs. It is built on
 [Textual](https://github.com/Textualize/textual) and [textual-vision](https://github.com/karellen/textual-vision),
-and it runs anywhere there is a terminal: locally, over SSH, inside tmux.
+and it runs anywhere there is a terminal: locally, over SSH, inside tmux, and in a web browser on the same
+machine (`--web`).
 
 ![A TurboFrame desktop: windows, menus and a status line](https://raw.githubusercontent.com/wiki/divengine/turboframe/images/desktop.png)
 
@@ -42,8 +43,8 @@ and it runs anywhere there is a terminal: locally, over SSH, inside tmux.
 TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, Linux or Windows.
 
 ```bash
-pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.2.1"
-pip install "turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.1"   # with extras
+pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.3.0"
+pip install "turboframe[watch,lsp,web] @ git+https://github.com/divengine/turboframe@v0.3.0"   # with extras
 ```
 
 | Extra | Installs | For |
@@ -52,6 +53,7 @@ pip install "turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe
 | `lsp` | pygls | language servers (`turboframe.lsp.session`, `turboframe.ui.lsp`) |
 | `i18n` | Babel | the catalogue tool, `python -m turboframe.i18n_tools` (development) |
 | `terminal` | tui-test, psutil | the real-terminal test plugin (`turboframe.testing.terminal`) |
+| `web` | aiohttp | the web mode's server: `app --web 127.0.0.1:9090 --res 120x60` (`turboframe.web`) |
 
 The wheel, the sdist and their `SHA256SUMS` are on the
 [Releases](https://github.com/divengine/turboframe/releases) page. More in
