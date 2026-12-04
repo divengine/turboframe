@@ -46,14 +46,24 @@ to #60), each with a regression test, and one opt-in addition for them:
 (`\n` text, the file's newlines kept). No new component. Notes:
 [releases/0.2.1.md](../releases/0.2.1.md).
 
-## 2. Now: stage 2, toward v0.3.0
+### 1.4 v0.3.0: the web mode
 
-- The order: the intermittent failures #65 and #68; the completion defect
-  #69 that turbodoo found with a slow server; then the web mode #67, which
-  serves the same TUI to a browser (`app --web 127.0.0.1:9090 --res
-  120x60`), divide as its pilot. Each in its own pull request.
-- 0.3.0 is prepared with its tests, docs, wiki, examples and adoption guide,
-  and published only when the maintainer authorizes it.
+The first release of stage 2, in the order the plan set: the intermittent
+failures #65 and #68; the completion defect #69 that turbodoo found with a
+slow server; the web mode #67 (`app --web 127.0.0.1:9090 --res 120x60`,
+[web.md](web.md)), with divide as its pilot; the menu that closed right after
+it opened, #73, found by the web mode's browser tests and reported to
+textual-vision; and the cookie two web servers shared, #77. Each in its own
+pull request. Notes: [releases/0.3.0.md](../releases/0.3.0.md).
+
+## 2. Now: after v0.3.0
+
+- The consumers move to v0.3.0 at their own pace: divide pilots the web mode,
+  turbodoo takes the completion fix (the integration sections of
+  [releases/0.3.0.md](../releases/0.3.0.md)).
+- #75 (native mode slow to react after a long idle period) waits for a
+  manual reproduction; it does not block anything.
+- The next stage 2 item is chosen in the epic (#9).
 
 ### 2.1 Before: frozen at v0.2.1
 

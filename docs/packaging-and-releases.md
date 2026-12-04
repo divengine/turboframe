@@ -78,7 +78,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: toward 0.3.0
+### 4.1 The current state: 0.3.0
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -92,8 +92,9 @@ the same pull request. Changes to documentation only do not need a bump.
 
 Stage 2 reopened `main` after v0.2.1: the first pull request (the
 intermittent failures #65 and #68) bumped `VERSION` to `0.3.0.dev0`. 0.3.0
-is the next minor release: the web mode (#67) and the fixes that come
-before it.
+is the minor release with the web mode (#67) and the fixes that came before
+and with it; its release pull request sets `VERSION` to `0.3.0`. After the
+tag, the next functional change bumps it to the next `.dev0`.
 
 ## 5. Release procedure
 
@@ -109,9 +110,11 @@ before it.
      `VERSION` and `releases/<VERSION>.md` exists; builds the sdist and the
      wheel (from the sdist) once; writes `SHA256SUMS`;
    - `verify` (Ubuntu and Windows, Python 3.12): checks the sums, installs
-     the wheel with `[dev,terminal,watch,lsp,i18n]` (not editable), checks
-     that the imported package is the installed one with the right version,
-     and runs the unit and real-terminal suites against it;
+     the wheel with `[dev,terminal,watch,lsp,i18n,web]` and Playwright (not
+     editable), checks that the imported package is the installed one with
+     the right version, and runs the unit, real-terminal and browser suites
+     against it (`TURBOFRAME_ACCEPTANCE_STRICT=1`: a missing tool fails
+     them), so the web mode's page is served from the installed package;
    - `publish`: creates the GitHub Release with `gh release create
      --verify-tag`, the title `TurboFrame X.Y.Z`, the sdist, the wheel and
      `SHA256SUMS` attached, and `releases/X.Y.Z.md` as the notes.
@@ -140,3 +143,6 @@ be added only if a demonstration application were worth installing that way.
 - v0.2.1 (`75dbdee`): the maintenance release after the consumers' adoption: the
   defects #50 to #56 and #58 to #60, and the opt-in `\n` text with the
   file's newlines kept; `rich` and `lsprotocol` declared.
+- v0.3.0: the web mode and its `web` extra (aiohttp); the page's assets
+  (xterm.js) as package data, checked in the sdist and the wheel; the
+  release workflow started running the browser suite against the wheel.

@@ -3,8 +3,9 @@
 Chromium through Playwright, with the URL the launcher printed.
 
 Not collected by the unit suite: ``pytest acceptance/web``. Needs ``pip install -e ".[dev,web,terminal]"``,
-``pip install playwright`` and ``python -m playwright install chromium``; skipped otherwise. Evidence (screenshots)
-goes to ``TURBOFRAME_ACCEPTANCE_ARTIFACTS`` when it is set."""
+``pip install playwright`` and ``python -m playwright install chromium``; skipped otherwise, and failed instead with
+``TURBOFRAME_ACCEPTANCE_STRICT=1`` (CI). Evidence (screenshots) goes to ``TURBOFRAME_ACCEPTANCE_ARTIFACTS`` when it
+is set."""
 
 from __future__ import annotations
 
@@ -18,9 +19,22 @@ from pathlib import Path
 
 import pytest
 
-playwright = pytest.importorskip("playwright.sync_api")
-psutil = pytest.importorskip("psutil")
-pytest.importorskip("aiohttp")
+STRICT = os.environ.get("TURBOFRAME_ACCEPTANCE_STRICT") == "1"
+
+
+def need(module: str):
+    """The module, or a skip (a failure in strict mode: a CI run without its tools must not pass)."""
+    try:
+        return __import__(module, fromlist=["_"])
+    except ImportError as exc:
+        if STRICT:
+            raise
+        pytest.skip(f"{module} is not installed: {exc}", allow_module_level=True)
+
+
+playwright = need("playwright.sync_api")
+psutil = need("psutil")
+need("aiohttp")
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "tests" / "web_app.py"
@@ -139,6 +153,8 @@ def browser():
         try:
             chromium = p.chromium.launch()
         except Exception as exc:  # noqa: BLE001 - no browser installed here
+            if STRICT:
+                raise
             pytest.skip(f"Chromium is not installed for Playwright: {exc}")
         yield chromium
         chromium.close()

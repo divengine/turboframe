@@ -1,8 +1,7 @@
 # Coordination between the three workstreams
 
-Status: in use. Current state: v0.2.0 adopted by both consumers; v0.2.1
-released with the fixes they needed; stage 2 started toward v0.3.0 (the web
-mode, #67)
+Status: in use. Current state: v0.2.1 adopted by both consumers; v0.3.0,
+the first release of stage 2 (the web mode, #67), prepared
 ([roadmap.md](roadmap.md)).
 
 There are three independent workstreams: **divide**, **turbodoo** and
@@ -26,8 +25,8 @@ pull requests, CI and releases.
 
 | | TurboFrame | divide | turbodoo |
 |---|---|---|---|
-| Version | v0.2.1 (`75dbdee`); `main` is `0.3.0.dev0` | pins TurboFrame at `v0.2.0` (adopted in `0bb7bca`) | pins TurboFrame at `5a9e869`, v0.2.0 (adopted in `503048a`) |
-| Work | stage 2: #65, #68, #69, then the web mode (#67) | may move to v0.2.1 and drop its workarounds for #56, #59 and #60 | may move to v0.2.1 and use TurboFrame's `split_arguments` (#56) |
+| Version | v0.3.0 (release pull request); v0.2.1 (`75dbdee`) before it | pins TurboFrame at `v0.2.1` (adopted in `00a8d90`) | pins TurboFrame at `75dbdee`, v0.2.1 (adopted in `8eb5805`) |
+| Work | stage 2: #65, #68, #69, the web mode (#67), #73, #77 done; #75 waits for a reproduction | may move to v0.3.0 and pilot the web mode ([releases/0.3.0.md](../releases/0.3.0.md)) | may move to v0.3.0 for the completion fix (#69) |
 
 Before adopting v0.2.0 both consumers pinned `2d2de2b`, the commit on
 TurboFrame's `main` just before the v0.1.0 release commit. What each

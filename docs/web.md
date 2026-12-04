@@ -153,6 +153,10 @@ The executable served the page from its own data, each session started the execu
 workbench was drawn in Chromium at 100x30, Alt+X ended the session, and Ctrl+C ended the server with status 0 and no
 process left. (`--collect-data turboframe` also brings TurboFrame's `locale/`.)
 
+`collect_all` (`--collect-all turboframe --collect-all textual --collect-all textual_vision`), the recipe divide's
+spec uses, carries both as well: a one-file build of `tests/web_app.py` made that way drew its window in Chromium
+and ended with status 0 on Ctrl+C. Either way the build environment needs the `web` extra (aiohttp) installed.
+
 ## 8. Decisions
 
 - **Reuse what holds, write what must hold.** textual-serve (MIT) was evaluated first, as #67 asks. Its protocol

@@ -75,6 +75,7 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: TurboFrame in a browser
         env:
+          TURBOFRAME_ACCEPTANCE_STRICT: "1"
           TURBOFRAME_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/web-evidence
         run: python -m pytest -v -p no:cacheprovider -rs acceptance/web
       - uses: actions/upload-artifact@v4
