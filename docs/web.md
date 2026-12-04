@@ -158,8 +158,11 @@ workbench was drawn in Chromium at 100x30, Alt+X ended the session, and Ctrl+C e
 process left. (`--collect-data turboframe` also brings TurboFrame's `locale/`.)
 
 `collect_all` (`--collect-all turboframe --collect-all textual --collect-all textual_vision`), the recipe divide's
-spec uses, carries both as well: a one-file build of `tests/web_app.py` made that way drew its window in Chromium
-and ended with status 0 on Ctrl+C. Either way the build environment needs the `web` extra (aiohttp) installed.
+spec uses, carries both as well. CI checks it on every pull request on Linux and Windows (job `frozen`): it builds
+`tests/web_app.py` as one file that way and serves it to Chromium (`acceptance/web`, RT-WEB-7, run when
+`TURBOFRAME_WEB_FROZEN` names the executable). The page comes from the executable's data, the session is the
+executable itself, F10 and Alt+X reach it, a reload starts a new one, and stopping the server (Ctrl+C, or Ctrl+Break
+on Windows) leaves no process. Either way the build environment needs the `web` extra (aiohttp) installed.
 
 ## 8. Decisions
 
