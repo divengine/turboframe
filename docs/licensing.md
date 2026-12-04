@@ -20,6 +20,8 @@ and for this repository at v0.2.1:
 | watchdog | Apache-2.0 | | external; optional dependency (`watch`) |
 | Babel | BSD-3-Clause | | external; optional development dependency (`i18n`) |
 | tui-test, psutil | MIT, BSD-3-Clause | | external; optional test dependencies (`terminal`) |
+| aiohttp | Apache-2.0 | | external; optional dependency (`web`) |
+| xterm.js, @xterm/addon-fit | MIT | The xterm.js authors, SourceLair, Christopher Jeffrey (`LICENSE-xterm.txt`) | shipped unmodified in `src/turboframe/web/static/` with their licence; MIT is compatible with GPL-3.0-or-later |
 | pytest, pytest-asyncio | MIT, Apache-2.0 | | external; test dependencies (`dev`) |
 | turboframe (this repository) | GPL-3.0-or-later (`pyproject.toml`, PEP 639), GPL-3.0 text in `LICENSE` | SPDX header on every source file, provenance header on every adapted file, [third-party.md](third-party.md) | |
 

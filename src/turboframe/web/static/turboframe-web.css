@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* TurboFrame's web page: the terminal alone, black around it. */
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body.auto #terminal { width: 100vw; height: 100vh; }
+body.fixed #terminal { position: absolute; left: 0; top: 0; width: max-content; }
+#ended { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+         justify-content: center; background: rgba(0, 0, 0, 0.75); color: #fff;
+         font: 16px 'DejaVu Sans Mono', Consolas, Menlo, monospace; }
+#ended[hidden] { display: none; }
+#ended p { margin: 0.3em; }

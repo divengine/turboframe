@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e ".[dev,terminal,watch,lsp,i18n]"
+      - run: python -m pip install -e ".[dev,terminal,watch,lsp,i18n,web]"
       - run: python -m pytest -q
 
   terminal:
@@ -57,6 +57,33 @@ jobs:
           path: ${{ runner.temp }}/terminal-evidence
           if-no-files-found: ignore
 
+  web:
+    # The web mode in a real browser (acceptance/web, Playwright + Chromium): the application served with --web,
+    # its sizes, keys, mouse, sessions, and the processes left when a tab or the server ends.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev,terminal,web]" playwright
+      - name: Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+      - name: TurboFrame in a browser
+        env:
+          TURBOFRAME_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/web-evidence
+        run: python -m pytest -v -p no:cacheprovider -rs acceptance/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-evidence-${{ matrix.os }}
+          path: ${{ runner.temp }}/web-evidence
+          if-no-files-found: ignore
+
   package:
     runs-on: ubuntu-latest
     steps:
@@ -69,6 +96,12 @@ jobs:
           python -m pip install build
           python -m build
           ls -l dist
+      - name: The web mode's page and terminal are in both (served offline)
+        run: |
+          for f in xterm.js xterm.css addon-fit.js client.js turboframe-web.css LICENSE-xterm.txt; do
+            unzip -l dist/*.whl | grep -q "turboframe/web/static/$f" || { echo "wheel lacks $f"; exit 1; }
+            tar tzf dist/*.tar.gz | grep -q "src/turboframe/web/static/$f" || { echo "sdist lacks $f"; exit 1; }
+          done
       - name: Install the wheel in a clean environment and import it
         run: |
           python -m venv /tmp/clean

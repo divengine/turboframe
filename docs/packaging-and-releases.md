@@ -20,7 +20,7 @@ https://github.com/divengine/turboframe/releases
   installed distribution's metadata (`0+unknown` from a source tree that is
   not installed).
 - `requires-python = ">=3.11"`.
-- Required dependencies: `textual>=8.2,<9`, `textual-vision==0.0.1`.
+- Required dependencies: `textual>=8.2,<9`, `textual-vision==0.0.1`, `rich>=14.2`.
 - Extras:
 
   | Extra | Dependencies | For |
@@ -30,10 +30,14 @@ https://github.com/divengine/turboframe/releases
   | `watch` | `watchdog>=6,<8` | `turboframe.watch` (and the explorer's folder watching) |
   | `lsp` | `pygls>=2.1,<3` | `turboframe.lsp.session`, `turboframe.ui.lsp` |
   | `i18n` | `babel>=2.12` | `turboframe.i18n_tools`, a development tool |
+  | `web` | `aiohttp>=3.9.5,<4` | `turboframe.web.server`: the application in a browser (`--web`, [web.md](web.md)) |
 
   An extra is added only when a module needs it.
-- Package data: `py.typed` and the compiled catalogues
-  (`locale/*/LC_MESSAGES/*.mo`).
+- Package data: `py.typed`, the compiled catalogues
+  (`locale/*/LC_MESSAGES/*.mo`) and the web mode's page and terminal
+  (`web/static/*`: xterm.js and its licence, the client, its CSS), so `--web`
+  serves offline. The `package` CI job checks that the wheel and the sdist
+  carry them.
 - The sdist is the complete source (`MANIFEST.in`): `VERSION`, the `.po`
   and `.pot` next to the `.mo`, `tests/`, `acceptance/`, `examples/`,
   `tools/`, `docs/` and `releases/`, without caches.

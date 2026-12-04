@@ -37,6 +37,8 @@ dependencies.
 | `recent` | `Recent`: recently opened folders and files over any store | |
 | `files` | `read_source`, `write_source` (atomic, refuses a file changed on disk; `lf=` and `newline=` since v0.2.1), `Stamp`, `SourceFile`, `newline_of`, `lf_text`, `project_files`, `read_text` | |
 | `watch` | `FolderWatcher`: folders watched through the system's notifications, coalesced into `Batch`es | `watch` (imported only once a folder is watched) |
+| `web` | the web mode's launcher: `launch`, `split_web_args`, `parse_address`, `parse_res`, `child_argv`, `WebOptions` ([web.md](web.md)) | |
+| `web.server` | `WebServer`, `Session`: the page, the WebSocket, one application process per tab, the security checks | `web` |
 | `git` | git through its machine formats: status, log, details, blame, diffs, branches, remotes, stage, commit, discard, switch, fetch, pull, push, merge, stashes | |
 | `search` | `SearchOptions`, `find`, `find_wrapping`, `replace_all` over plain text | |
 | `lsp` | LSP positions in UTF-16, snippets, hovers (pure functions) | |
@@ -127,6 +129,7 @@ Rules kept by review, not by a test:
 | `rich>=14.2` | required | `text`, `testing.i18n`, `ui.*`; the floor Textual 8.2 requires (declared since v0.2.1) |
 | `textual-vision==0.0.1` | required, exact | `ui.*`; pre-1.0 with one release, and TurboFrame uses parts of it that may change |
 | `watchdog>=6,<8` | extra `watch` | `watch` |
+| `aiohttp>=3.9.5,<4` | extra `web` | `web.server` |
 | `pygls>=2.1,<3`, `lsprotocol>=2025.0.0` | extra `lsp` | `lsp.session`, `ui.lsp` (pygls pins the exact `lsprotocol`) |
 | `babel>=2.12` | extra `i18n` | `i18n_tools` (a development tool) |
 | `tui-test==0.1.1`, `psutil>=7` | extra `terminal` | `testing.terminal` |
@@ -531,3 +534,4 @@ screenshots and screencasts from them. An example that needs an extra
 | v0.2.1 | Newlines | the editor's text was the file's, `\r\n` included; each consumer normalized on its own | the same by default; `EditorWindow.LF = True` (with `read_source(lf=)`, `write_source(newline=)`) gives `\n` text and keeps the file's newlines on save (3.7) |
 | v0.3.0 | A reveal before a resize | centred on the size it had then | revealed again when the editor is resized before the user moves (#68) |
 | v0.3.0 | A completion with no answer | `([], False)`, as an empty one; superseded requests left in the server | `complete()` raises `LspTimeout`/`LspRequestFailed`; a superseded or timed-out request is cancelled in the server; one completion in flight per editor; an explicit one retried once, then the user told (#69) |
+| v0.3.0 | The web mode | (none) | `turboframe.web`: Textual's web protocol, TurboFrame's own server (textual-serve's has no security checks and uses a shell) and its own client on xterm.js (textual-serve's cannot fix the size), assets in the package, loopback only ([web.md](web.md), #67) |

@@ -106,6 +106,8 @@ No code is copied from a dependency; each is used through its package.
 | [Babel](https://github.com/python-babel/babel) `>=2.12` | BSD-3-Clause | extra `i18n` (`turboframe.i18n_tools`, run as a subprocess) |
 | [tui-test](https://github.com/microsoft/tui-test) `==0.1.1` | MIT | extra `terminal` (`turboframe.testing.terminal`) |
 | [psutil](https://github.com/giampaolo/psutil) `>=7` | BSD-3-Clause | extra `terminal` |
+| [aiohttp](https://github.com/aio-libs/aiohttp) `>=3.9.5,<4` | Apache-2.0 | extra `web` (`turboframe.web.server`) |
+| [xterm.js](https://github.com/xtermjs/xterm.js) 6.0.0 and @xterm/addon-fit 0.11.0 | MIT | shipped, unmodified, in `src/turboframe/web/static/` (`xterm.js`, `xterm.css`, `addon-fit.js`) with their licence (`LICENSE-xterm.txt`): the web mode's terminal. From the npm packages `@xterm/xterm` 6.0.0 (sha256 of the tarball `908e66e04af6c8dc6b00dd3b54de088e2e81e5ed866284fd6c2fb3c2d1c7a3f6`) and `@xterm/addon-fit` 0.11.0 (`26003b4517a132b64e4ff228fd88a5fda3fff5e606c76093f6dcff772e9ecec0`) |
 | [pytest](https://github.com/pytest-dev/pytest) `>=8` | MIT | extra `dev`; imported by `turboframe.testing` |
 | [pytest-asyncio](https://github.com/pytest-dev/pytest-asyncio) `>=0.23` | Apache-2.0 | extra `dev` |
 
