@@ -34,6 +34,20 @@ class WebDesk(DesktopApp):
             (self.record / f"pid-{os.getpid()}").write_text(str(os.getpid()), encoding="utf-8")
         self.insert_window(TVWindow("Hello web", number=1))
 
+    def on_event(self, event):
+        """Every mouse event as it reaches the application, before any widget (the web tests read it: #73)."""
+        if self.record is not None and type(event).__name__ in ("MouseDown", "MouseUp", "Click"):
+            import time
+
+            try:
+                under = type(self.screen.get_widget_at(event.screen_x, event.screen_y)[0]).__name__
+            except Exception:  # noqa: BLE001 - outside every widget
+                under = "-"
+            with (self.record / "mouse").open("a", encoding="utf-8") as log:
+                log.write(f"{time.monotonic():.3f} {type(event).__name__} {event.screen_x},{event.screen_y} "
+                          f"button={getattr(event, 'button', '')} under={under}\n")
+        return super().on_event(event)
+
     def on_key(self, event) -> None:
         if self.record is not None:  # what reached the application, for a test to read
             with (self.record / "keys").open("a", encoding="utf-8") as keys:

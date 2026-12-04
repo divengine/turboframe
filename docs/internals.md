@@ -39,6 +39,11 @@ While running:
 - `windows()`, `active_window()`, `free_number()` (1 to 9, 0 when all are
   taken), `raise_window(window)`, `action_window(n)` (Alt+1..9) and
   `cycle_windows(forward=)` (F6, Shift+F6) work on the desktop's z-order.
+- Menus and clicks: textual-vision closes an open menu on a click outside it, seeing the click as it bubbles
+  back to the application, a moment after it happened. A click on the desktop followed at once by one on the
+  menu bar came back after the second had opened the menu and closed it (#73). `DropMenuBar` records when it
+  was activated (`activated_at`, on Textual's event clock) and `DesktopApp.on_mouse_down` stops textual-vision's
+  handler for a click older than that; a click outside an open menu still closes it.
 - The desktop is `ui.desktop.DeskTop` (`init_desktop()`), textual-vision's
   with one change: `tile()` without a region arranges the tileable windows in
   `tile_region()`, the desktop less the columns of the docked windows (shown,

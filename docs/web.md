@@ -132,9 +132,6 @@ process left. (`--collect-data turboframe` also brings TurboFrame's `locale/`.)
 - The clipboard is what xterm.js and the browser allow: what the browser pastes into the terminal reaches the
   application as typed text (not covered by the browser tests yet). Copying from the application to the system
   clipboard (OSC 52) is not handled yet.
-- On Windows a click on the menu bar does not always open the menu, although the page sends the click
-  ([#73](https://github.com/divengine/turboframe/issues/73)); the keyboard works there, menus included. Its browser
-  test is `xfail` on Windows until that is diagnosed.
 - Downloads, uploads, reconnection to a session after a reload, several users and a reverse proxy are not part of
   it.
 
@@ -148,6 +145,6 @@ process left. (`--collect-data turboframe` also brings TurboFrame's `locale/`.)
 - `acceptance/web/test_web_browser.py` (CI job `web`, Linux and Windows): Chromium through Playwright, the URL the
   launcher printed: 120x60 kept through window sizes (and fitted to them), auto, a second tab and its end, a
   reload, the workbench example (Alt+S and Escape on a menu, Ctrl+P, Unicode typed in the editor, F5, the
-  question about unsaved changes), and a click on the menu bar (`xfail` on Windows: #73). Screenshots are kept as
+  question about unsaved changes), a click on the menu bar, and clicks on it right after a click on the desktop (#73). Screenshots are kept as
   evidence, and a failed wait prints each page's screen and what the pages sent (`TURBOFRAME_WEB_TRACE`, a trace
   the server writes for the tests).

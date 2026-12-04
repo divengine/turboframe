@@ -36,6 +36,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 
 from textual import constants as textual_constants
+from textual import events
 from textual.binding import Binding
 from textual_vision.app import Application
 from textual_vision.constants import Command
@@ -99,6 +100,15 @@ class DesktopApp(ColorsMixin, Application):
 
     def get_default_screen(self) -> ShadowScreen:
         return ShadowScreen(id="_default")
+
+    def on_mouse_down(self, event: events.MouseDown) -> None:
+        """textual-vision's ``Application.on_mouse_down`` closes an open menu on a click outside it. It gets the
+        click as it bubbles back up from the widget it went to, a moment later; a click on the desktop just before
+        another on the menu bar came back after the second had opened the menu, and closed it at once (#73). A
+        click older than the menu's opening is not a click on the open menu: it does not close it."""
+        bar = self.menu_bar
+        if isinstance(bar, DropMenuBar) and bar.active and event.time < bar.activated_at:
+            event.prevent_default()  # not textual-vision's handler, for this stale click only
 
     def init_desktop(self) -> DeskTop:
         """TurboFrame's desktop: Window > Tile (``desktop.tile()``) leaves the explorer uncovered."""
