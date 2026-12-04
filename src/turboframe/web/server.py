@@ -380,7 +380,10 @@ class WebServer:
         process.opening()
         self._runner = web.AppRunner(self.make_app(), access_log=None, handle_signals=False)
         await self._runner.setup()
-        site = web.TCPSite(self._runner, self.options.host, self.options.port, reuse_address=False)
+        # reuse_address as asyncio sets it: on POSIX the port is bound again at once after a stop that closed its
+        # sessions (their connections wait in TIME_WAIT on this side), and a port another server listens on is
+        # still refused; on Windows it is not set, which there would let another socket take the port
+        site = web.TCPSite(self._runner, self.options.host, self.options.port)
         try:
             await site.start()
         except OSError:

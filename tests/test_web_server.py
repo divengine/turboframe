@@ -104,6 +104,27 @@ async def test_the_page_needs_the_token_once_then_its_cookie(tmp_path):
             assert 'id="terminal"' in text and "googleapis" not in text and "http" not in text.split("<body")[1]
 
 
+async def test_a_server_restarts_on_its_port_right_after_it_closed_its_connections(tmp_path):
+    """A stop closes the browser's connections from the server's side, which leaves them in TIME_WAIT on its port
+    for a minute; a restart on that port (the address changes, the port does not) must not fail meanwhile."""
+    first = WebServer([sys.executable, str(APP)], WebOptions("127.0.0.1", 0))
+    await first.start()
+    port = first.port
+    reader, writer = await asyncio.open_connection("127.0.0.1", port)
+    writer.write(f"GET / HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())  # kept alive, as a browser does
+    await writer.drain()
+    await reader.readuntil(b"\r\n\r\n")
+    await first.stop()  # the server closes the connection first: TIME_WAIT is on its side
+    await reader.read()
+    writer.close()
+    again = WebServer([sys.executable, str(APP)], WebOptions("127.0.0.1", port))
+    await again.start()
+    try:
+        assert again.port == port
+    finally:
+        await again.stop()
+
+
 async def test_two_servers_on_one_machine_keep_their_own_cookies(tmp_path):
     """A browser sends a host's cookies to all its ports: each server's cookie is named by its port, so opening one
     does not overwrite the other's, and one's cookie does not open the other."""

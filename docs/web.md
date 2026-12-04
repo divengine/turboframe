@@ -126,6 +126,10 @@ checks that a read request sends nothing back.
 - A session's process has `TURBOFRAME_WEB_CHILD` set and its command has no web arguments: it cannot serve again
   (no recursion), and a nested `--web` is refused.
 - An application that ends with an error has the end of its error output printed by the server.
+- A server started again on the same port right after a stop binds at once: the stop closed the browser's
+  connections from its side, which leaves them in TIME_WAIT there for a minute, and the socket is bound with
+  `SO_REUSEADDR` as asyncio sets it on POSIX (it is not set on Windows). A port another server listens on is still
+  refused, with exit status 2.
 
 ## 7. Launching an application
 
