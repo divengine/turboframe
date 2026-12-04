@@ -34,6 +34,7 @@ import os
 import secrets
 import signal
 import sys
+import time
 import webbrowser
 from collections import deque
 from pathlib import Path
@@ -44,12 +45,15 @@ from turboframe import process
 from turboframe.i18n import _
 from turboframe.web import MAX_COLS, MAX_ROWS, MIN_COLS, MIN_ROWS, WEB_CHILD_ENV, WebOptions
 
-__all__ = ["COOKIE", "MAX_MESSAGE", "QUIT_GRACE", "STATIC", "Session", "WebServer", "page_html"]
+__all__ = ["COOKIE", "COOKIE_TTL", "MAX_MESSAGE", "QUIT_GRACE", "STATIC", "Session", "TOKEN_TTL", "WebServer",
+           "page_html"]
 
 STATIC = Path(__file__).with_name("static")
 STATIC_FILES = {"xterm.js": "text/javascript", "addon-fit.js": "text/javascript", "client.js": "text/javascript",
                 "xterm.css": "text/css", "turboframe-web.css": "text/css"}
 COOKIE = "turboframe_session"
+TOKEN_TTL = 600.0  # seconds the printed address works if nobody opens it; it works once
+COOKIE_TTL = 12 * 3600.0  # seconds the browser's cookie lets it in, from when the address was opened
 MAX_MESSAGE = 1 << 20  # bytes a browser message may have (a paste included)
 QUIT_GRACE = 5.0  # seconds a session's application has to quit before it is killed
 # An Escape: Textual waits ESCDELAY (100 ms) for what may follow it, and resolves a lone Escape, and an Escape and a
@@ -224,8 +228,11 @@ class WebServer:
         self.title = title or Path(argv[-1] if len(argv) > 1 else argv[0]).stem or "TurboFrame"
         self.max_sessions = max_sessions
         self.cwd = cwd
-        self.token = secrets.token_urlsafe(32)  # in the URL to open, once
-        self.cookie = secrets.token_urlsafe(32)  # what the browser keeps instead
+        self.token = secrets.token_urlsafe(32)  # in the URL to open: once, within TOKEN_TTL
+        self.cookie = secrets.token_urlsafe(32)  # what the browser keeps instead, for COOKIE_TTL
+        self.token_issued = time.monotonic()
+        self.token_used = False
+        self.cookie_expires = 0.0  # no cookie is good until the token is used
         self.sessions: set[Session] = set()
         self._runner: web.AppRunner | None = None
         self._stopped: asyncio.Event | None = None
@@ -252,7 +259,8 @@ class WebServer:
         return request.headers.get("Host", "").lower() in self.allowed_hosts()
 
     def _cookie_ok(self, request: web.Request) -> bool:
-        return hmac.compare_digest(request.cookies.get(COOKIE, ""), self.cookie)
+        return (time.monotonic() < self.cookie_expires
+                and hmac.compare_digest(request.cookies.get(COOKIE, ""), self.cookie))
 
     # ------------------------------------------------------------ the application
     def make_app(self) -> web.Application:
@@ -277,10 +285,21 @@ class WebServer:
     async def index(self, request: web.Request) -> web.StreamResponse:
         token = request.query.get("token")
         if token is not None:
+            if self._cookie_ok(request):  # this browser is in already (the address again, from its history)
+                raise web.HTTPSeeOther("/")
             if not hmac.compare_digest(token, self.token):
                 return web.Response(status=403, text=_("Forbidden: open the address the terminal printed.") + "\n")
-            moved = web.HTTPSeeOther("/")  # the token leaves the address bar and the history
-            moved.set_cookie(COOKIE, self.cookie, httponly=True, samesite="Strict", path="/")
+            if self.token_used:
+                return web.Response(status=403, text=_(
+                    "This address was opened already, and works once. Restart the server for a new one.") + "\n")
+            if time.monotonic() - self.token_issued > TOKEN_TTL:
+                return web.Response(status=403, text=_(
+                    "This address has expired. Restart the server for a new one.") + "\n")
+            self.token_used = True  # in history, a log or a scrollback, it opens nothing any more
+            self.cookie_expires = time.monotonic() + COOKIE_TTL
+            moved = web.HTTPSeeOther("/")  # the token leaves the address bar
+            moved.set_cookie(COOKIE, self.cookie, httponly=True, samesite="Strict", path="/",
+                             max_age=int(COOKIE_TTL))
             raise moved
         if not self._cookie_ok(request):
             return web.Response(status=403, text=_("Forbidden: open the address the terminal printed.") + "\n")
@@ -351,6 +370,7 @@ class WebServer:
     # ------------------------------------------------------------ running
     async def start(self) -> None:
         """Bind and serve (``OSError`` when the address cannot be bound); for ``serve`` and the tests."""
+        self.token_issued = time.monotonic()  # TOKEN_TTL counts from when the address can be opened
         process.opening()
         self._runner = web.AppRunner(self.make_app(), access_log=None, handle_signals=False)
         await self._runner.setup()
@@ -380,6 +400,9 @@ class WebServer:
         await self.start()
         size = f"{self.options.res[0]}x{self.options.res[1]}" if self.options.res else _("the browser's window")
         print(_("Serving {title} at {url}").format(title=self.title, url=self.url), flush=True)
+        print(_("The address opens once, within {minutes} minutes; then that browser stays in for {hours} hours. "
+                "Restarting the server gives a new address and shuts every browser out.").format(
+                    minutes=int(TOKEN_TTL // 60), hours=int(COOKIE_TTL // 3600)), flush=True)
         print(_("Terminal size: {size}. Press Ctrl+C to stop.").format(size=size), flush=True)
         if open_browser:
             webbrowser.open(self.url)

@@ -77,6 +77,26 @@
   // a reload or a closed tab ends the session: the browser asks first
   function keep(event) { event.preventDefault(); event.returnValue = ""; }
   window.addEventListener("beforeunload", keep);
+  // The application's copy (Textual's copy_to_clipboard: OSC 52 "c;<base64>") goes to the system clipboard through
+  // the browser's API, which needs a secure context (localhost is one) and, in some browsers, a recent key or click.
+  // Only writes: a read ("?") is never answered, so the application cannot see what the clipboard holds.
+  const MAX_COPY = 1 << 20;  // characters of base64
+  term.parser.registerOscHandler(52, (data) => {
+    const at = data.indexOf(";");
+    const payload = at < 0 ? "" : data.slice(at + 1);
+    if (!payload || payload === "?" || payload.length > MAX_COPY) return true;
+    let text;
+    try {
+      text = new TextDecoder().decode(Uint8Array.from(atob(payload), (c) => c.charCodeAt(0)));
+    } catch (e) {
+      return true;  // not base64: ignored
+    }
+    if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});  // refused by the browser: nothing else to do
+    }
+    return true;
+  });
+
   // back to this tab or window: the keys go to the terminal again, not to the page
   window.addEventListener("focus", () => term.focus());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) term.focus(); });

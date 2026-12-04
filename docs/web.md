@@ -63,18 +63,47 @@ does about it:
 | Threat | Answer |
 |---|---|
 | Another machine on the network | only loopback addresses are served (`is_loopback`: 127.0.0.0/8, `::1`, `localhost`); `--web 0.0.0.0` is refused with a message. There is no supported way to serve to a network. |
-| Another local user, or a page that guesses the port | a secret token (`secrets.token_urlsafe(32)`) is printed once in the URL to open. The first visit exchanges it for a cookie (another secret), HttpOnly and SameSite=Strict, and is redirected to `/`, so the token leaves the address bar and the history. The page and the WebSocket need the cookie; the comparisons are constant-time. |
+| Another local user, or a page that guesses the port | a secret token (`secrets.token_urlsafe(32)`) in the URL to open, printed once. It opens **once**, within `TOKEN_TTL` (10 minutes), for a cookie (another secret), HttpOnly, SameSite=Strict, `Max-Age` `COOKIE_TTL` (12 hours, also enforced by the server). The page and the WebSocket need the cookie; the comparisons are constant-time. See 4.1. |
 | DNS rebinding (an attacker's name resolved to 127.0.0.1) | every request's `Host` must name the address served (and `localhost`); another one gets 421. |
 | A page of another site opening the WebSocket (CSWSH) | the WebSocket's `Origin` must be `http://` plus the request's own `Host`; a missing or other origin gets 403. The SameSite cookie is not sent from another site either. |
 | Code injected into the page | `Content-Security-Policy`: scripts, styles, fonts and connections from this server only, no frames, no forms; plus `nosniff`, `no-referrer`, `Cache-Control: no-store`. |
 | A command run by the browser | none: the command is the application's, fixed when the server started (`child_argv`, never a shell); the page's messages are only keys, sizes and focus. |
 | Resource exhaustion | `max_sessions` (4 by default; 429 beyond) and `MAX_MESSAGE` (1 MiB per WebSocket message); the static route serves a fixed list of files. |
-| Secrets in logs | no access log; the token appears only on the terminal that started the server. |
+| Secrets in logs | no access log; the token appears only on the terminal that started the server, and is spent once used. `TURBOFRAME_WEB_TRACE`, which records what the pages send (keys included), is for the tests only. |
+| A request to read the clipboard (OSC 52 `?`) | never answered: the page only writes to the clipboard (5). |
+
+### 4.1 The token's life
+
+- Issued when the server starts listening; it opens the page once, within `TOKEN_TTL`. Unused, it expires: a URL
+  forgotten in a scrollback opens nothing ten minutes later.
+- Opening it sets the cookie and redirects to `/`: the token leaves the address bar. The browser keeps the first URL
+  in its history; once used, that URL opens nothing for another browser ("opened already"), and the browser that
+  used it gets in by its cookie.
+- The cookie lets that browser in, tabs and reloads included, for `COOKIE_TTL`; the server checks the time itself,
+  not only the browser's `Max-Age`. Another browser cannot join with the same address: one browser per server run.
+- Revocation: restarting the server. Both secrets are new; every cookie and address stops working.
+- Where the token is: the terminal that started the server (and a file, if its output is redirected: keep it
+  private), the browser's history once spent. Never in a log of the server's, never in the `Referer` (no-referrer,
+  and the page has no outside link).
 
 TLS is not used: the traffic stays on loopback. Serving to a network would need TLS and real authentication, and
 is a follow-up, not a configuration.
 
-## 5. Sessions and processes
+## 5. Copying to the clipboard
+
+An application copies with Textual's `copy_to_clipboard(text)` (the editor's Ctrl+C, for one), which writes OSC 52
+(`ESC ] 52 ; c ; <base64> BEL`). xterm.js ignores it by itself; the page handles it (`registerOscHandler(52)`):
+
+- a write goes to the system clipboard through `navigator.clipboard.writeText`, which the browser allows on a
+  secure context (`localhost` and `127.0.0.1` are) and, in some browsers, only soon after a key or a click (the
+  copy follows the key that asked for it, so it is in time);
+- a read (`?`) is never answered: the application cannot see what the clipboard holds;
+- at most 1 MiB of base64; anything that is not base64 is ignored; a refusal of the browser is silent.
+
+The browser test copies a line with Ctrl+C in the workbench's editor and reads it back from the clipboard, and
+checks that a read request sends nothing back.
+
+## 6. Sessions and processes
 
 - One tab, one session: the WebSocket opens, `process.start(*argv, group=True)` starts the application (a
   process group of its own on POSIX, tracked by `turboframe.process`), and two tasks pump its output and its errors.
@@ -88,7 +117,7 @@ is a follow-up, not a configuration.
   (no recursion), and a nested `--web` is refused.
 - An application that ends with an error has the end of its error output printed by the server.
 
-## 6. Launching an application
+## 7. Launching an application
 
 `child_argv(rest)` rebuilds the command that started the application: the same interpreter with its options and
 the script or `-m module` (from `sys.orig_argv`), or the frozen executable itself (`sys.frozen`, PyInstaller), with
@@ -110,7 +139,7 @@ The executable served the page from its own data, each session started the execu
 workbench was drawn in Chromium at 100x30, Alt+X ended the session, and Ctrl+C ended the server with status 0 and no
 process left. (`--collect-data turboframe` also brings TurboFrame's `locale/`.)
 
-## 7. Decisions
+## 8. Decisions
 
 - **Reuse what holds, write what must hold.** textual-serve (MIT) was evaluated first, as #67 asks. Its protocol
   is Textual's and is reused. Its server launches the command with `create_subprocess_shell`, has no
@@ -124,18 +153,16 @@ process left. (`--collect-data turboframe` also brings TurboFrame's `locale/`.)
   of `static/` and of `LICENSE-xterm.txt`.
 - **Loopback only.** The MVP serves this machine; a network mode needs TLS and accounts, and is out of scope.
 
-## 8. Limits
+## 9. Limits
 
 - A browser keeps some keys for itself. Chromium does not give a page Ctrl+W, Ctrl+T, Ctrl+N or Ctrl+Tab, among
   others, and the operating system keeps its own. Ctrl+P, F-keys (F5 included: xterm.js handles it, so the page is
   not reloaded), Alt+letters and the mouse reach the application.
-- The clipboard is what xterm.js and the browser allow: what the browser pastes into the terminal reaches the
-  application as typed text (not covered by the browser tests yet). Copying from the application to the system
-  clipboard (OSC 52) is not handled yet.
+- Pasting is the browser's: what it pastes into the terminal reaches the application as typed text.
 - Downloads, uploads, reconnection to a session after a reload, several users and a reverse proxy are not part of
   it.
 
-## 9. Tests
+## 10. Tests
 
 - `tests/test_web.py`: the launcher (addresses, IPv6, ports, loopback, sizes, the split of the arguments, the
   child's command, the recursion guard, a port in use), without the extra.
@@ -145,6 +172,7 @@ process left. (`--collect-data turboframe` also brings TurboFrame's `locale/`.)
 - `acceptance/web/test_web_browser.py` (CI job `web`, Linux and Windows): Chromium through Playwright, the URL the
   launcher printed: 120x60 kept through window sizes (and fitted to them), auto, a second tab and its end, a
   reload, the workbench example (Alt+S and Escape on a menu, Ctrl+P, Unicode typed in the editor, F5, the
-  question about unsaved changes), a click on the menu bar, and clicks on it right after a click on the desktop (#73). Screenshots are kept as
+  question about unsaved changes), a click on the menu bar, clicks on it right after a click on the desktop (#73),
+  and the editor's copy reaching the clipboard while a read request goes unanswered. Screenshots are kept as
   evidence, and a failed wait prints each page's screen and what the pages sent (`TURBOFRAME_WEB_TRACE`, a trace
   the server writes for the tests).

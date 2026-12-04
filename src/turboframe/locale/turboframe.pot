@@ -761,6 +761,13 @@ msgstr ""
 msgid "Terminal size: {size}. Press Ctrl+C to stop."
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"The address opens once, within {minutes} minutes; then that browser stays"
+" in for {hours} hours. Restarting the server gives a new address and "
+"shuts every browser out."
+msgstr ""
+
 msgid "The changes go aside, the files go back to the last commit"
 msgstr ""
 
@@ -805,6 +812,14 @@ msgid "The same green phosphor on a black screen."
 msgstr ""
 
 msgid "The session has ended."
+msgstr ""
+
+msgid "This address has expired. Restart the server for a new one."
+msgstr ""
+
+msgid ""
+"This address was opened already, and works once. Restart the server for a"
+" new one."
 msgstr ""
 
 msgid "This is the current branch: merge another one into it"
