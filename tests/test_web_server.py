@@ -131,6 +131,31 @@ async def test_the_address_opens_once(tmp_path):
             assert r.status == 303 and "Set-Cookie" not in r.headers  # in already: no new cookie
 
 
+async def test_the_address_opened_twice_at_once_lets_one_browser_in(tmp_path):
+    """Two requests with the token at the same moment: one gets the cookie, the other is refused (the check and the
+    spending of the token happen with no await between them)."""
+    async with Served(tmp_path, exchange=False) as s:
+        async def open_it():
+            async with s.http.get(f"{s.base}/?token={s.server.token}", allow_redirects=False) as r:
+                return r.status, "Set-Cookie" in r.headers
+        results = await asyncio.gather(*(open_it() for _ in range(8)))
+        assert sorted(results) == [(303, True)] + [(403, False)] * 7
+
+
+async def test_an_open_session_outlives_the_cookie_but_a_new_one_needs_it(tmp_path):
+    """The cookie lets a browser open sessions; one already open goes on until its tab closes, as a terminal does."""
+    async with Served(tmp_path) as s:
+        ws = await s.connect(width=80, height=24)
+        assert await drawn(ws)
+        s.server.cookie_expires = time.monotonic() - 1
+        await ws.send_str('["stdin","x"]')
+        await until(lambda: (s.record / "keys").exists() and "x" in (s.record / "keys").read_text(encoding="utf-8"),
+                    what="a key after the cookie expired")
+        with pytest.raises(aiohttp.WSServerHandshakeError):
+            await s.connect(width=80, height=24)
+        await ws.close()
+
+
 async def test_an_address_nobody_opened_expires(tmp_path, monkeypatch):
     async with Served(tmp_path, exchange=False) as s:
         monkeypatch.setattr(web_server, "TOKEN_TTL", 0.2)
