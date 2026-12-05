@@ -112,3 +112,6 @@ No code is copied from a dependency; each is used through its package.
 | [pytest-asyncio](https://github.com/pytest-dev/pytest-asyncio) `>=0.23` | Apache-2.0 | extra `dev` |
 
 All are compatible with GPL-3.0-or-later ([licensing.md](licensing.md)).
+| `src/turboframe/console/channel.py` | turbops `prototypes/embedded/channels.py` (`FakeChannel`) | `0e6e883aa0051a7fa9e671f55d2a99c0b7fca896` | The `Channel` protocol written down; `exit_status`, `give()`, `end()` and its status; writes kept as a list; no SSH (`SshChannel` stays in Turbops). |
+| `src/turboframe/console/vt.py` | turbops `prototypes/embedded/vt.py` | `0e6e883aa0051a7fa9e671f55d2a99c0b7fca896` | `feed()` also returns the rows the emulator changed; the answers about the terminal from `Answers`; `modes` a frozenset; the `Emulator` protocol. |
+| `tests/test_console_vt.py` | turbops `prototypes/embedded/test_parts.py` (the adapter's tests) | `0e6e883aa0051a7fa9e671f55d2a99c0b7fca896` | A small emulator written for the tests instead of pyavt; more answers, keys and mouse cases; the parts' import rules in `tests/test_package.py`. |

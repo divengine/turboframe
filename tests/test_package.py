@@ -64,7 +64,8 @@ def test_non_ui_modules_import_no_ui_library():
     ui = {"textual", "textual_vision", "rich"}
     found = []
     core = ("process", "i18n", "i18n_tools", "search", "git", "lsp/__init__", "lsp/session", "files", "watch",
-            "config", "recent", "web/__init__", "web/server")
+            "config", "recent", "web/__init__", "web/server", "console/__init__", "console/channel",
+            "console/emulator", "console/vt")
     for path in [ROOT / "src" / "turboframe" / f"{name}.py" for name in core]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []
@@ -73,6 +74,37 @@ def test_non_ui_modules_import_no_ui_library():
             elif isinstance(node, ast.ImportFrom) and node.module:
                 names = [node.module]
             found += [f"{path.name}: {n}" for n in names if n.split(".")[0] in ui or n.startswith("turboframe.ui")]
+    assert found == []
+
+
+SSH = {"asyncssh", "paramiko", "ssh2", "fabric", "pexpect"}  # pexpect's pxssh included: SSH is Turbops's
+
+
+def imports_of(path: Path) -> set[str]:
+    found = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            found |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            found.add(node.module)
+    return found
+
+
+def test_the_console_keeps_its_parts_apart():
+    """docs/console.md, 3.1: the channel, the emulation and the view do not know each other's insides; only
+    console.avt knows the engine, only console.local the pseudo-terminal library; no SSH anywhere."""
+    console = ROOT / "src" / "turboframe" / "console"
+    engines = {"avt", "winpty"}
+    rules = {"channel": engines | {"turboframe.console.vt", "turboframe.console.emulator"},
+             "emulator": engines | {"turboframe.console.vt", "turboframe.console.channel"},
+             "vt": engines | {"turboframe.console.channel"}}
+    found = []
+    for name, forbidden in rules.items():
+        for module in imports_of(console / f"{name}.py"):
+            if module in forbidden or module.split(".")[0] in forbidden:
+                found.append(f"{name}: {module}")
+    for path in (ROOT / "src").rglob("*.py"):
+        found += [f"{path.name}: {m}" for m in imports_of(path) if m.split(".")[0] in SSH]
     assert found == []
 
 
