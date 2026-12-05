@@ -100,24 +100,49 @@ The core modules join rule 1 of [architecture.md](architecture.md) (core imports
 
 ## 4. Public interfaces
 
-Signatures are the target; names may still change in review of this page, not after v0.4.0.
+Signatures are the target for v0.4.0. TurboFrame is alpha (`Development Status :: 3 - Alpha`, versions 0.x):
+these interfaces may still change in a later minor release while it is, as any other part of TurboFrame may. A
+change is made in its own pull request, named in the release notes with what an application has to do, and tried
+against the consumers before the release ([coordination.md](coordination.md)). Nothing is promised stable before
+1.0.
 
 ### 4.1 Channel
 
 ```python
 class Channel(Protocol):
-    async def read(self) -> bytes: ...        # the next bytes; b"" means the channel ended
-    def write(self, data: bytes) -> None: ... # never blocks; the channel queues
+    async def read(self) -> bytes: ...        # up to MAX_READ bytes; b"" means the end
+    def write(self, data: bytes) -> None: ... # never waits; ChannelFull past the input limit
     def resize(self, cols: int, rows: int) -> None: ...
-    async def close(self) -> None: ...        # idempotent; ends the program behind it
+    async def close(self) -> None: ...        # ends the program; idempotent; bounded in time
     @property
     def exit_status(self) -> int | None: ...  # once ended, if the channel knows one
 ```
 
-This is the handover's contract, plus `exit_status` so a window can say how the program ended. Turbops's
-`SshChannel` fits it without changes.
+This is the handover's contract, written down with the rules below, plus `exit_status` so a window can say how the
+program ended.
 
-- `FakeChannel` (in `console.channel`): bytes given by the test, writes recorded, sizes recorded, `end(status)`.
+**The rules every channel follows** (the tests of section 10.1 check them on `FakeChannel` and on `LocalChannel`):
+
+| Topic | Rule |
+|---|---|
+| Output, size | `read()` returns at most `MAX_READ` (64 KiB). The console feeds it in pieces of 16 KiB (section 4.4). |
+| Output, backpressure | A channel reads ahead at most `MAX_AHEAD` (1 MiB). When the console does not read (it is drawing), the channel stops reading, its transport's buffer fills and the program waits on its own writes: a program that floods the screen is slowed down, never buffered without limit. Linux: the PTY's kernel buffer does it (the master is read only when `read()` is awaited). Windows: a reader thread fills a bounded queue and blocks when it is full. |
+| Input, limit | `write()` never waits; it queues. Past `MAX_PENDING` (1 MiB) not yet taken by the program it raises `ChannelFull` and queues nothing of that call. A key never reaches it; a paste can, and the view says the paste is too large instead of sending part of it. |
+| End (EOF) | `b""` means the program's output ended: the program closed it or ended, or the transport was lost. Every `read()` after it returns `b""` at once. The end of the output is not yet the program's status: `exit_status` is set once `close()` returned. |
+| Errors | `read()` does not raise for a transport failure: it returns `b""`, and the failure is kept in `failure` (a short text, or None) for the view to show. `write()` and `resize()` on an ended or closed channel do nothing. Only misuse raises (`TypeError`, `ValueError`), and `ChannelFull`. |
+| Cancellation | Cancelling a pending `read()` loses no output: the bytes stay for the next `read()`. `close()` makes a pending `read()` return `b""`. |
+| Close | `close()` ends the program (section 4.1.1), waits for it at most `CLOSE_GRACE` (2 s) before forcing it, sets `exit_status`, and never raises. Calling it again, or while it runs, waits for the same close. After it, nothing is written. |
+
+`ConsoleSession` reads `exit_status` and `failure` with `getattr(channel, name, None)`, so a channel without them
+still works: it ends with an unknown status.
+
+- `FakeChannel` (in `console.channel`): bytes given by the test, writes recorded, sizes recorded, `end(status)`,
+  `fail(text)`, and the same limits, small enough for tests to reach.
+- **Turbops's `SshChannel` today** has `read`, `write`, `resize` and `close`, not `exit_status`, `failure` or the
+  input limit. It works as it is (the console treats the status as unknown). The adaptation is Turbops's, when it
+  moves to the component: `exit_status` from AsyncSSH's `SSHClientProcess.exit_status` (and the signal from
+  `exit_signal`), `failure` from the connection's error, and the input limit on the process's stdin. TurboFrame
+  does not change for it, and no SSH code comes into TurboFrame.
 - `LocalChannel` (in `console.local`):
 
 ```python
@@ -126,16 +151,67 @@ async def open_local(argv: Sequence[str] | None = None, *, cwd: str | Path | Non
 def default_shell() -> list[str]   # $SHELL or /bin/sh on Linux; %COMSPEC% or cmd.exe on Windows
 ```
 
-  - Linux: `os.openpty()`, the child started with `start_new_session=True` and the PTY as its controlling
-    terminal, the size set with `TIOCSWINSZ` (which sends `SIGWINCH`), reads through the event loop's reader on
-    the master. `TERM=xterm-256color` unless `env` says otherwise.
-  - Windows: ConPTY through pywinpty's `PtyProcess`; its blocking read runs in a thread, its resize is
-    `setwinsize`.
-  - `close()`: on Linux `SIGHUP` to the session's process group, then `SIGKILL` after a grace period; on Windows
-    the ConPTY is closed and the process tree is ended. Either way nothing is left behind. The child is also
-    registered with `turboframe.process`, so it ends with the application even if a window was never closed.
-  - The argv is never given to a shell to parse. The application decides what runs; nothing typed by the user
-    becomes the command line of `open_local`.
+  The argv is never given to a shell to parse. The application decides what runs; nothing typed by the user
+  becomes the command line of `open_local`. `TERM=xterm-256color` unless `env` says otherwise.
+
+#### 4.1.1 Local programs: the terminal, job control and cleanup
+
+Measured on 2026-12-05 with a throwaway spike, on Linux locally (Python 3.14) and in CI on Ubuntu and Windows
+(Python 3.12, run 47520291631, the spike's pull request #82, closed without merging).
+
+**Linux.**
+
+- A controlling terminal: `start_new_session=True` alone gives the child **none** (`/dev/tty` fails with ENXIO,
+  `tty_nr` 0), so a shell has no job control. `setsid()` followed by `TIOCSCTTY`, or by opening the PTY's slave by
+  its path, gives it one. `console.local` uses `os.posix_spawn(..., setsid=True)` with file actions that open the
+  slave by its path as fd 0 and duplicate it to 1 and 2: no Python code runs in the child between fork and exec,
+  which `preexec_fn` would do and which is unsafe in a process with threads (a Textual application has them). Seen
+  working, with a thread running in the parent: the child is its session's leader, with the PTY as its controlling
+  terminal and its own group in the foreground.
+- Job control: an interactive bash on it reports `monitor on`, and puts a background job in its own process group.
+- Size: `TIOCSWINSZ` on the master; the child sees the new size (`stty size`: `24 80`, then `30 100`).
+- Cleanup, by `close()`, in this order: `SIGHUP` to the session's foreground group and the master closed (what a
+  terminal does when its window closes); after `CLOSE_GRACE`, `SIGKILL` to every process still in the console's
+  session (found by its session id in `/proc`). What the spike saw, with a shell that started five children:
+
+| Child | After SIGHUP and the master closed | After the session's sweep |
+|---|---|---|
+| `sleep &` (a job) | ended | |
+| `sleep \| cat &` (a pipeline) | ended | |
+| a child that ignores SIGHUP | alive | ended |
+| `nohup sleep &` | alive | ended |
+| `setsid -f sleep` (left the session) | alive | **alive** |
+
+**Windows.**
+
+- ConPTY through pywinpty; there are no POSIX sessions, process groups or job control in a console, so a "job
+  control" check does not apply. Size: `setwinsize`.
+- Cleanup: the ConPTY's process is put in a **job object** with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, without
+  `BREAKAWAY_OK`, right after it starts. `close()` ends the process, closes the pseudo-console, then closes the job,
+  which ends every process still in it. The job's handle is held by the application only, so it closes too when
+  the application ends in any way, even killed. What the spike saw, with `cmd.exe` and four children:
+
+| Child | Only the ConPTY's process ended | Job object closed |
+|---|---|---|
+| `start /b ping` | ended | |
+| `start /b cmd /c ping` | ended | |
+| `start "" ping` (its own console) | **alive** | ended |
+| PowerShell `Start-Process ping` | **alive** | ended |
+
+Each local console is also registered with `turboframe.process`, so `kill_all()` and the application's exit
+reach it when a window was never closed.
+
+**What is promised, and what is not.** Closing a console, quitting the application or ending a web session ends
+the program and what it started that stayed in its session (Linux) or job (Windows). A process that deliberately
+leaves them is not reached, by design and on purpose: on Linux one that calls `setsid` or daemonizes (`setsid -f`,
+`daemon`, `systemd-run`); on Windows one started outside the tree (a service, the Task Scheduler, WMI) or created
+before the job was assigned (the instant between the start and the assignment; pywinpty cannot start a process
+suspended). The tests check the cases in the tables, and the docs state these limits instead of a guarantee.
+
+On Linux, an application killed with `SIGKILL` (the web server's last resort after `QUIT_GRACE`) runs no cleanup:
+the kernel still hangs up the PTY when the application's master closes, which ends jobs and pipelines, but a
+process that ignores `SIGHUP` survives. On Windows the job closes with the application, so this case is covered
+there. The web server asks the application to quit first, so the cleanup normally runs.
 
 ### 4.2 Emulator
 
@@ -184,6 +260,26 @@ class VtAdapter:
     refused_clipboard: int
 ```
 
+**The parser.** The adapter reads the program's output with a state machine of the usual terminal states
+(ground, escape, CSI, a string: OSC, DCS, APC, PM or SOS), byte by byte, and its state survives between two reads,
+so a sequence split anywhere stays whole and the parser never loses its place:
+
+- Bytes in the ground state, and the sequences it does not watch, go to the emulator in order. The sequences it
+  watches (answers, private modes, strings) are acted on and do not.
+- Strings (OSC, DCS, APC, PM, SOS) never reach the emulator. They are kept only up to `MAX_STRING` (4 KiB), enough
+  for the colour queries the adapter answers; past it the string is discarded as it arrives, without buffering,
+  until its terminator (BEL or ST). An OSC 52 of any length is refused.
+- A CSI with more than 16 parameters, or a parameter of more than 9 digits, is discarded whole.
+- CAN (0x18) and SUB (0x1A) abort the sequence in progress, as in VT terminals; ESC inside a sequence starts a new
+  one; a C0 control inside a CSI is executed and the CSI goes on.
+- The C1 controls written as UTF-8 (U+0080 to U+009F) are not acted on and do not reach the emulator, so neither
+  part treats them as sequences.
+- Reset: RIS (`ESC c`) clears the adapter's modes (mouse, bracketed paste) and its parser state, and goes to the
+  emulator, which resets the screen. Leaving the alternate screen does not clear them (programs set them for
+  themselves); a new program in the same console starts with a new adapter.
+
+The adapter holds at most `MAX_STRING` plus one CSI of pending bytes, whatever the program writes.
+
 `Answers` holds what the adapter says about the terminal: the device attributes, and the default foreground and
 background colours (from the theme, section 6). The adapter keeps the prototype's behaviour and tests.
 
@@ -204,6 +300,8 @@ class ConsoleSession:
   rows changed since the last call (handover rule 4).
 - Between two pieces it yields to the event loop, so keys are read while a program floods the screen.
 - `close()` cancels `run()` and closes the channel; a closed session never writes again.
+- It reads the channel only when it has fed what it read before, so the channel's backpressure reaches the
+  program (section 4.1). A paste refused with `ChannelFull` is reported to the view, not cut.
 
 ### 4.5 The view and the window
 
@@ -219,6 +317,7 @@ class ConsoleWindow(TVWindow):
     def __init__(self, title: str, session_factory: ..., *, close_when_ended: bool = False, **kwargs) -> None
 
 class ConsoleMixin:                         # for a DesktopApp: a New console command and its menu entry
+    CONSOLE_IN_WEB = False                            # offer it in web mode too (section 6.1)
     def console_argv(self) -> list[str] | None: ...   # hook: what a new console runs (default_shell())
     def console_cwd(self) -> Path | None: ...         # hook: where (the project folder)
     async def open_console(self, title: str | None = None) -> ConsoleWindow: ...
@@ -245,7 +344,8 @@ class ConsoleMixin:                         # for a DesktopApp: a New console co
 
 ### 5.2 Output
 
-- Titles, OSC strings and device control strings never reach the screen (handover rule 2).
+- Titles, OSC strings and device control strings never reach the screen (handover rule 2), however long or
+  malformed (section 4.3).
 - The program cannot set or read the clipboard: OSC 52 is refused and counted (handover rule 1). The user copies
   with the selection, through the application's own copy (which reaches the system clipboard in native mode
   through OSC 52 to the user's terminal, and in web mode through the browser, since v0.3.0).
@@ -262,26 +362,46 @@ class ConsoleMixin:                         # for a DesktopApp: a New console co
 
 ### 5.4 Lifecycle
 
-- When the program ends, the view says so with its status and stays open to read; `close_when_ended=True` closes
-  the window instead.
-- Closing the window, quitting the application, or the end of a web session ends the program and everything it
-  started (on Linux its process group; on Windows its process tree). Tests check that no process is left.
+- When the program ends, the view says so with its status (or "unknown", or the channel's `failure`) and stays
+  open to read; `close_when_ended=True` closes the window instead.
+- Closing the window, quitting the application, or the end of a web session closes the channel, which ends the
+  program and what it started, within the limits of section 4.1.1. Tests check that no process is left in the
+  cases listed there.
 
 ## 6. Security
 
 - **The program is the application's choice.** `open_local` takes an argv; there is no shell parsing of input.
-- **The program cannot reach the clipboard** (OSC 52 refused) **or the title** (OSC strings dropped).
+- **The program cannot reach the clipboard** (OSC 52 refused) **or the title** (strings dropped), and the parser
+  holds a bounded amount of its output whatever it writes (section 4.3).
 - **Answers never echo the program's own input.** The adapter answers a fixed set of queries with values it holds
   (cursor position, attributes, modes, colours); it never sends back text the program wrote, which is how
   terminal escape injection usually works.
-- **Web mode.** A console in web mode gives a shell to whoever is in the browser session. That is the user who
-  opened the token's address on this machine (loopback only, single-use token, per-port cookie:
-  [web.md](web.md)), the same user who could open a terminal. It adds no new reach, but an application that
-  serves itself on the web should open consoles only when its user asks, and `ConsoleMixin` does not open one
-  by itself. This is written in the docs and in the wiki.
-- **Paste with line breaks asks first** unless the program asked for bracketed paste.
-- **Resources:** output is read in bounded pieces and drawn at a bounded rate; the history is bounded
-  (`scrollback`, 1000 rows by default).
+- **Paste with line breaks asks first** unless the program asked for bracketed paste; a pasted end-of-bracket
+  sequence cannot end the bracket early.
+- **Resources:** output is read with backpressure and drawn at a bounded rate; input and history are bounded
+  (section 4.1, `scrollback`).
+
+### 6.1 The web mode gives a shell
+
+A local console runs a shell, or another program, with the rights of the user who started the application. In
+web mode the application is used from a browser, so **whoever has that browser's session has a shell on this
+machine, as this user.** Concretely:
+
+- The address the server prints (with its token) is, until it is opened or expires, a credential for a shell. So
+  is the session cookie the browser then holds, for 12 hours; its expiry stops new sessions but does not end a
+  console already open ([web.md](web.md), 4.1).
+- The web mode serves loopback addresses only, checks `Host` and `Origin`, and asks for that token, so another
+  machine, another site or another local user who does not have the address cannot get in. It does not protect
+  against what can already act as this user in the browser or on this machine (malware, a shared desktop, a
+  browser profile someone else uses), nor against a port forwarded to another machine with SSH: whoever uses the
+  forwarded port with the address has the shell.
+- It adds no reach the user did not have at a terminal, but it turns a link into a shell.
+
+So: `ConsoleMixin` offers the New console command in web mode only when the application sets
+`CONSOLE_IN_WEB = True` (default False), and never opens a console by itself; a console a program opens through
+`ConsoleWindow` directly is the application's decision. The guide, the wiki's Web Mode page and the console's page
+say this in these words. A console reached through a channel that is not local (Turbops's SSH) gives what that
+channel gives; the same rule applies.
 
 ## 7. Dependencies
 
@@ -387,6 +507,13 @@ instant a dialog opens is lost).
 
 ### 10.1 Unit (no screen, no process)
 
+- The channel's rules (section 4.1) on `FakeChannel` here, and on `LocalChannel` in 10.2: read size, end and
+  every read after it, cancelled reads keep their bytes, `close()` idempotent and concurrent, nothing written
+  after it, `ChannelFull`, `failure`.
+- The parser (section 4.3): a long string discarded without growing what is held, with its terminator in a later
+  read; a string split at every byte; CAN and SUB; ESC inside a sequence; too many parameters; C1 controls as
+  UTF-8; RIS clearing the modes; random bytes in random pieces, checking the held bytes stay bounded and the parser
+  finds plain text after.
 - `console.vt`: every answer, every key encoding (with modifiers, application cursor mode), paste (bracketed or
   not, control characters removed), mouse in X10 and SGR, mode tracking, sequences split between two reads, the
   tail limit, OSC 52 refused, titles dropped.
@@ -423,14 +550,24 @@ instant a dialog opens is lost).
 - **Frozen:** the console example built as one PyInstaller file (the `frozen` job), served to Chromium, a command
   runs; this proves pyavt's compiled module and pywinpty travel in a binary.
 
-### 10.5 Performance (the handover's limits, measured in CI and reported, not a benchmark)
+### 10.5 Performance: targets, and what CI tolerates
 
-- Eight consoles, each with a program printing without pause: the slowest key from press to the program's echo
-  on screen under 200 ms.
-- 20 MB of output: the longest pause of the event loop under 200 ms.
-- The measurements are written to the job's evidence. They fail the job only above twice the limit, because CI
-  machines vary (Turbops saw 18 to 78 ms for the same test); the limit itself is checked by hand on the slow
-  machine Turbops issue 11 describes, before the release.
+**Targets** (what the console must do, checked by hand before the release on a reference machine of each system,
+named in the results with its CPU, cores, memory and load):
+
+| Measure | Target |
+|---|---|
+| Key to echo on screen, eight consoles each printing without pause | 95% within 100 ms, none over 200 ms |
+| Longest stall of the event loop while one console receives 20 MB | under 200 ms |
+| A console with nothing to draw | no redraw, no measurable CPU |
+| Memory of one console, history full (1000 rows of 200 columns) | under 20 MB |
+
+**CI tolerances** (CI machines vary: Turbops saw 18, 66 and 78 ms for the same test in three runs): the same
+measures run on Linux and Windows on every pull request and are written to the job's evidence with the machine's
+description. A job fails only above **twice** a target's limit (400 ms for a key, 400 ms for a stall), or when the
+idle console redraws at all. Between that and the target the run passes and the numbers are visible; a trend of
+numbers over the target is investigated before the release, not hidden by retries. The load of Turbops issue 11
+(326 ms on a loaded computer) is the case the reference machine reproduces by hand.
 
 ### 10.6 Human acceptance, before the release
 
@@ -448,8 +585,9 @@ the released component.
 4. Turbops can plug its `SshChannel` in without changes to TurboFrame: shown by a test with a channel that is
    neither local nor fake (a TCP echo server).
 5. The suites of section 10 pass in CI on Linux and Windows; the performance numbers are recorded.
-6. No process is left after closing a console, quitting, ending a web session, or stopping the web server.
-7. Docs: this page turned into the console's guide, the wiki page, the API reference, the boundary
+6. No process is left after closing a console, quitting, ending a web session, or stopping the web server, in
+   the cases of section 4.1.1; its limits are documented.
+7. Docs: this page turned into the console's guide, the web mode's shell access (section 6.1), the wiki page, the API reference, the boundary
    native/composed/extended that issue #21 asks for, the third-party texts a frozen binary must carry.
 8. A person accepted it on Linux and Windows (section 10.6).
 
