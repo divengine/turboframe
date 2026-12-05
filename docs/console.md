@@ -270,8 +270,9 @@ so a sequence split anywhere stays whole and the parser never loses its place:
   for the colour queries the adapter answers; past it the string is discarded as it arrives, without buffering,
   until its terminator (BEL or ST). An OSC 52 of any length is refused.
 - A CSI with more than 16 parameters, or a parameter of more than 9 digits, is discarded whole.
-- CAN (0x18) and SUB (0x1A) abort the sequence in progress, as in VT terminals; ESC inside a sequence starts a new
-  one; a C0 control inside a CSI is executed and the CSI goes on.
+- CAN (0x18) and SUB (0x1A) abort the sequence in progress, as in VT terminals. ESC inside a CSI, or inside a
+  string when the next byte is not `\` (which makes ST, the string's end), abandons it and starts a new sequence.
+  A C0 control inside a CSI is executed and the CSI goes on.
 - The C1 controls written as UTF-8 (U+0080 to U+009F) are not acted on and do not reach the emulator, so neither
   part treats them as sequences.
 - Reset: RIS (`ESC c`) clears the adapter's modes (mouse, bracketed paste) and its parser state, and goes to the
@@ -281,7 +282,7 @@ so a sequence split anywhere stays whole and the parser never loses its place:
 The adapter holds at most `MAX_STRING` plus one CSI of pending bytes, whatever the program writes.
 
 `Answers` holds what the adapter says about the terminal: the device attributes, and the default foreground and
-background colours (from the theme, section 6). The adapter keeps the prototype's behaviour and tests.
+background colours (from the theme, section 9.4). The adapter keeps the prototype's behaviour and tests.
 
 ### 4.4 Session
 
