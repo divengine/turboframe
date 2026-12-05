@@ -1,0 +1,25 @@
+# Throwaway: runs spike/console_processes.py for the console design (#21). Removed with its pull request.
+name: spike-console
+on:
+  pull_request:
+    paths: ["spike/**", ".github/workflows/spike-console.yml"]
+permissions:
+  contents: read
+jobs:
+  spike:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install psutil pywinpty==3.1.2
+        if: runner.os == 'Windows'
+      - run: python -m pip install psutil
+        if: runner.os != 'Windows'
+      - run: python spike/console_processes.py
+        timeout-minutes: 5
