@@ -461,8 +461,8 @@ without the maintainer's authorization.
 | PR | Content | Depends on |
 |---|---|---|
 | 1 | This design (docs only) | |
-| 2 | `console.channel` (protocol, `FakeChannel`), `console.vt` (adapter) with their tests; import rules in `test_package.py` | 1 |
-| 3 | `console.emulator` (protocol), `console.avt`, the conformance suite; the `console` extra; CI installs it on Linux and Windows | 2 |
+| 2 | `console.channel` (protocol, `FakeChannel`), `console.emulator` (the protocol and its types, no engine), `console.vt` (adapter) with their tests, which use a small emulator written for them; import rules in `test_package.py` | 1 |
+| 3 | `console.avt`, the conformance suite; the `console` extra; CI installs it on Linux and Windows | 2 |
 | 4 | `console.session` (the pump) with its tests | 3 |
 | 5 | `console.local`: PTY on Linux, ConPTY on Windows, with real-process tests | 4 |
 | 6 | `ui.console`: `ConsoleView`, `ConsoleWindow`, theme roles, component tests | 5 |
