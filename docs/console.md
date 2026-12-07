@@ -269,7 +269,10 @@ so a sequence split anywhere stays whole and the parser never loses its place:
 - Strings (OSC, DCS, APC, PM, SOS) never reach the emulator. They are kept only up to `MAX_STRING` (4 KiB), enough
   for the colour queries the adapter answers; past it the string is discarded as it arrives, without buffering,
   until its terminator (BEL or ST). An OSC 52 of any length is refused.
-- A CSI with more than 16 parameters, or a parameter of more than 9 digits, is discarded whole.
+- A CSI with more than 32 numbers (separated by `;` or `:`, as colours' sub-parameters are; xterm keeps 30), or
+  a number of more than 9 digits, is discarded whole.
+- Speed: text and the CSIs the adapter does not watch (colours, movement, erasing) go to the emulator in whole
+  pieces, found by one search; only the watched sequences and the unusual ones are read byte by byte.
 - CAN (0x18) and SUB (0x1A) abort the sequence in progress, as in VT terminals. ESC inside a CSI, or inside a
   string when the next byte is not `\` (which makes ST, the string's end), abandons it and starts a new sequence.
   A C0 control inside a CSI is executed and the CSI goes on.
