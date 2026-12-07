@@ -1,14 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Adapted from divengine/turbops, prototypes/embedded/vt.py, 0e6e883aa0051a7fa9e671f55d2a99c0b7fca896;
-# changes: feed() also returns the rows the emulator changed; the answers about the terminal (attributes,
-# colours) come from Answers; modes is a frozenset; the Emulator protocol instead of the prototype's class.
+# changes: a state machine that survives between reads instead of regular expressions and a held tail, with
+# bounded strings and CSI parameters, CAN/SUB, ESC inside a sequence, the C1 controls as UTF-8, RIS clearing the
+# modes; feed() also returns the rows the emulator changed; the answers about the terminal from Answers; the
+# Emulator protocol. The answers, the key, paste and mouse encodings are the prototype's.
 """The VT adapter: what programs ask, and how keys, mouse and paste reach them (docs/console.md, 4.3).
 
 Emulators draw; they do not answer. Programs ask where the cursor is, what the terminal is, which modes are set and
 which colours it uses, and some wait for the answer (vim on Windows stays blank without it). The adapter answers
 those questions with values it holds, never with text the program wrote. It also follows the modes the emulator
-does not report (the mouse, bracketed paste), keeps titles, OSC strings and device strings off the screen, refuses
-the clipboard (OSC 52), and turns Textual's keys, the mouse and pastes into the bytes an xterm would send.
+does not report (the mouse, bracketed paste), keeps titles and every string sequence (OSC, DCS, APC, PM, SOS) off
+the screen, refuses the clipboard (OSC 52), and turns Textual's keys, the mouse and pastes into the bytes an xterm
+would send.
+
+The program's output is read by a state machine whose state survives between reads, so a sequence split anywhere
+stays whole. What it holds is bounded whatever the program writes: a string past ``MAX_STRING`` bytes is discarded
+as it arrives, a CSI past ``MAX_PARAMS`` parameters or ``MAX_DIGITS`` digits in one is discarded whole.
 
 It knows no engine, no channel and no Textual.
 """
@@ -20,17 +27,16 @@ from dataclasses import dataclass
 
 from turboframe.console.emulator import Emulator
 
-__all__ = ["MAX_TAIL", "MOUSE_MODES", "Answers", "VtAdapter"]
+__all__ = ["MAX_DIGITS", "MAX_PARAMS", "MAX_STRING", "MOUSE_MODES", "Answers", "VtAdapter"]
 
-_WATCH = re.compile(
-    rb"\x1b\[(?P<pre>[?>=]?)(?P<num>[0-9;]*)(?P<mid>\$?)(?P<end>[hlncp])"
-    rb"|\x1b\](?P<osc>[^\x07\x1b]*)(?:\x07|\x1b\\)"
-    rb"|\x1bk[^\x07\x1b]*(?:\x1b\\|\x07)"
-    rb"|\x1bP[^\x1b]*\x1b\\")
-_TAIL = re.compile(rb"\x1b(?:\[[0-?]*[ -/]*|[\]Pk][^\x07\x1b]*\x1b?)?\Z")
-MAX_TAIL = 65536
-"""An unfinished sequence at the end of a read is kept for the next one, up to this many bytes; a longer one is
-not a sequence a terminal would wait for, and goes to the emulator."""
+MAX_STRING = 4096
+"""The most bytes of a string sequence (OSC, DCS, ...) kept; the rest of a longer one is discarded as it comes."""
+MAX_PARAMS = 32
+"""A CSI with more numbers than this (separated by ``;`` or ``:``) is discarded; xterm keeps 30."""
+MAX_DIGITS = 9
+"""A CSI with a parameter longer than this many digits is discarded."""
+MOUSE_MODES = frozenset({1000, 1002, 1003})
+"""The modes in which a program asks for the mouse: clicks, drags, every movement."""
 
 _ARROWS = {"up": b"A", "down": b"B", "right": b"C", "left": b"D", "home": b"H", "end": b"F"}
 _TILDE = {"insert": 2, "delete": 3, "pageup": 5, "pagedown": 6, "f5": 15, "f6": 17, "f7": 18, "f8": 19,
@@ -40,8 +46,24 @@ _PLAIN = {"enter": b"\r", "tab": b"\t", "escape": b"\x1b", "backspace": b"\x7f",
           "shift+tab": b"\x1b[Z", "ctrl+space": b"\0", "ctrl+@": b"\0"}
 _CTRL = {"left_square_bracket": 27, "backslash": 28, "right_square_bracket": 29, "circumflex_accent": 30,
          "underscore": 31}
-MOUSE_MODES = frozenset({1000, 1002, 1003})
-"""The modes in which a program asks for the mouse: clicks, drags, every movement."""
+
+ESC, CAN, SUB, BEL = 0x1B, 0x18, 0x1A, 0x07
+_STRING_INTRO = {ord("]"): "osc", ord("P"): "dcs", ord("_"): "apc", ord("^"): "pm", ord("X"): "sos", ord("k"): "title"}
+_GROUND, _ESCAPE, _CSI, _STRING, _STRING_ESC, _C2 = range(6)
+_STRING_STOP = re.compile(rb"[\x07\x1b\x18\x1a]")  # BEL, ESC, CAN, SUB: what can end or abort a string
+# What the state machine must read byte by byte; the rest (text, and the CSIs the adapter does not watch, whole and
+# within the limits) goes to the emulator in one piece: a watched CSI (modes, queries), a CSI long enough to pass a
+# limit, an ESC that does not start a whole, plain CSI here (strings, RIS, a sequence cut by the read, a control
+# inside), CAN, SUB, and a C1 control written as UTF-8 (or its first byte at the end of the read).
+_EVENT = re.compile(
+    rb"\x1b\[[0-?]{%d}"
+    rb"|\x1b\[[0-?]*?[0-9]{%d}"
+    rb"|(?P<watched>\x1b\[[0-?]*[ -/]*[hlncp])"
+    rb"|\x1b(?!\[[0-?]*[ -/]*[@-~])"
+    rb"|[\x18\x1a]"
+    rb"|\xc2(?:[\x80-\x9f]|\Z)" % (2 * MAX_PARAMS, MAX_DIGITS + 1))
+_NUMBERS = re.compile(rb"[;:]")
+_DIGITS = re.compile(rb"[0-9]")
 
 
 def _osc_color(rgb: tuple[int, int, int]) -> bytes:
@@ -67,40 +89,172 @@ class VtAdapter:
         self.emulator = emulator
         self.answers = answers
         self._modes: set[int] = set()
-        self._tail = b""
         self.refused_clipboard = 0
         """Times the program tried to set or read the clipboard."""
+        self._reset_parser()
+
+    def _reset_parser(self) -> None:
+        self._state = _GROUND
+        self._seq = bytearray()  # the CSI in progress, from its ESC
+        self._seq_bad = False  # too many parameters or digits: discarded at its final byte
+        self._string = bytearray()
+        self._string_kind = ""
+        self._string_over = False
 
     @property
     def modes(self) -> frozenset[int]:
         """The private modes (``CSI ? n h``) the program has set."""
         return frozenset(self._modes)
 
+    @property
+    def held(self) -> int:
+        """Bytes of the program's output held for a sequence not finished yet (bounded)."""
+        return len(self._seq) + len(self._string) + (1 if self._state in (_ESCAPE, _STRING_ESC, _C2) else 0)
+
+    # ---------------------------------------------------------------- the program's output
     def feed(self, data: bytes) -> tuple[set[int], bytes]:
         """Give the program's output to the emulator: the rows it changed, and the answers to send back."""
-        data, self._tail = self._tail + data, b""
-        tail = _TAIL.search(data)
-        if tail and len(data) - tail.start() <= MAX_TAIL:
-            data, self._tail = data[:tail.start()], data[tail.start():]
-        changed: set[int] = set()
-        out, at = bytearray(), 0
-        for m in _WATCH.finditer(data):
-            if m["end"] is None:  # titles, clipboard and device strings never reach the screen
-                changed |= self.emulator.feed(data[at:m.start()])
-                at = m.end()
-                if m["osc"] is not None:
-                    out += self._osc(m["osc"])
-            elif m["end"] in b"hl":
-                if m["pre"] == b"?" and not m["mid"]:
-                    for n in filter(None, m["num"].split(b";")):
-                        (self._modes.add if m["end"] == b"h" else self._modes.discard)(int(n[:9]))
-                # the emulator gets it too, with the bytes around it
-            else:
-                changed |= self.emulator.feed(data[at:m.start()])
-                at = m.end()
-                out += self._answer(m["pre"], m["num"], m["mid"], m["end"])
-        changed |= self.emulator.feed(data[at:])
-        return changed, bytes(out)
+        self._changed: set[int] = set()
+        self._pending = bytearray()  # for the emulator, sent in one piece unless an answer needs the cursor first
+        out = bytearray()
+        i, n = 0, len(data)
+        while i < n:
+            state = self._state
+            if state == _GROUND:
+                found = _EVENT.search(data, i)
+                j = found.start() if found else n
+                if j > i:
+                    self._pending += data[i:j]
+                if j == n:
+                    break
+                if found["watched"]:  # whole and short (the limits' alternatives come first): handled at once
+                    i = found.end()
+                    self._finish_csi(found["watched"], out)
+                    continue
+                b = data[j]
+                i = j + 1
+                if b == ESC:
+                    self._state = _ESCAPE
+                elif b == 0xC2:
+                    self._state = _C2
+                else:  # CAN and SUB, outside a sequence, are the emulator's
+                    self._pending.append(b)
+                continue
+            if state == _STRING:  # the string's bytes up to the next one that matters, in one step
+                found = _STRING_STOP.search(data, i)
+                j = found.start() if found else n
+                if j > i and not self._string_over:
+                    room = MAX_STRING - len(self._string)
+                    self._string += data[i:min(j, i + room)]
+                    self._string_over = j - i > room
+                i = j
+                if j == n:
+                    break
+            b = data[i]
+            i += 1
+            if state == _C2:  # U+0080 to U+009F, the C1 controls written as UTF-8, are dropped
+                self._state = _GROUND
+                if not 0x80 <= b <= 0x9F:
+                    i -= 1
+                    self._pending.append(0xC2)
+            elif state == _ESCAPE:
+                if b >= 0x80:  # not an escape sequence: the ESC is dropped and the byte read again as text
+                    self._state = _GROUND
+                    i -= 1
+                else:
+                    self._escape(b, out)
+            elif state == _CSI:
+                self._csi(b, out)
+            elif state == _STRING:
+                if b == BEL:
+                    self._end_string(out)
+                elif b == ESC:
+                    self._state = _STRING_ESC
+                else:  # CAN or SUB: the string is aborted
+                    self._drop_string()
+            elif state == _STRING_ESC:
+                if b == ord("\\"):
+                    self._end_string(out)
+                else:  # ESC and another byte: the string is abandoned, a new sequence starts
+                    self._drop_string()
+                    self._state = _ESCAPE
+                    i -= 1
+        self._flush()
+        return self._changed, bytes(out)
+
+    def _flush(self) -> None:
+        if self._pending:
+            self._changed |= self.emulator.feed(bytes(self._pending))
+            self._pending.clear()
+
+    def _escape(self, b: int, out: bytearray) -> None:
+        if b == ord("["):
+            self._state, self._seq, self._seq_bad = _CSI, bytearray(b"\x1b["), False
+        elif b in _STRING_INTRO:
+            self._state, self._string, self._string_kind, self._string_over = _STRING, bytearray(), _STRING_INTRO[b], False
+        elif b in (CAN, SUB):
+            self._state = _GROUND
+        elif b == ESC:
+            self._state = _ESCAPE  # ESC ESC: the first one is abandoned
+        elif b < 0x20:  # a C0 control inside an escape sequence is executed
+            self._pending.append(b)
+        elif b == ord("c"):  # RIS: the terminal resets, and so do the modes the adapter follows
+            self._modes.clear()
+            self._pending += b"\x1bc"
+            self._state = _GROUND
+        else:
+            self._pending += bytes((ESC, b))
+            # an intermediate (0x20-0x2F) waits for its final byte in the emulator's own parser
+            self._state = _GROUND
+
+    def _csi(self, b: int, out: bytearray) -> None:
+        if 0x40 <= b <= 0x7E:  # the final byte
+            self._seq.append(b)
+            self._state = _GROUND
+            if not self._seq_bad:
+                self._finish_csi(bytes(self._seq), out)
+            self._seq = bytearray()
+        elif b == ESC:  # abandoned: a new sequence starts
+            self._seq, self._state = bytearray(), _ESCAPE
+        elif b in (CAN, SUB):
+            self._seq, self._state = bytearray(), _GROUND
+        elif b < 0x20:  # a C0 control inside a CSI is executed, and the CSI goes on
+            self._pending.append(b)
+        elif 0x20 <= b <= 0x3F:  # parameters and intermediates
+            if not self._seq_bad:
+                self._seq.append(b)
+                numbers = _NUMBERS.split(self._seq[2:])
+                digits = (len(p) - len(_DIGITS.sub(b"", p)) for p in numbers)
+                if len(numbers) > MAX_PARAMS or max(digits) > MAX_DIGITS:
+                    self._seq_bad, self._seq = True, bytearray(b"\x1b[")
+        else:  # DEL and bytes past 0x7E are ignored inside a CSI
+            pass
+
+    def _finish_csi(self, seq: bytes, out: bytearray) -> None:
+        end = seq[-1:]
+        if end not in b"hlncp":  # most of them (colours, movement, erasing): the emulator's, as they are
+            self._pending += seq
+            return
+        body = seq[2:-1]
+        pre = body[:1] if body[:1] in (b"?", b">", b"=") else b""
+        rest = body[len(pre):]
+        mid = b"$" if rest.endswith(b"$") else b""
+        num = rest[:-1] if mid else rest
+        if any(c not in b"0123456789;" for c in num):  # another kind of CSI: the emulator's
+            self._pending += seq
+            return
+        if end in (b"h", b"l"):
+            if pre == b"?" and not mid:
+                for n in filter(None, num.split(b";")):
+                    (self._modes.add if end == b"h" else self._modes.discard)(int(n))
+            self._pending += seq  # the emulator follows the modes too
+            return
+        if end in (b"n", b"c") or (end == b"p" and mid):
+            if end == b"n" and num == b"6":
+                self._flush()  # the cursor where the program asked, after what came before
+            out += self._answer(pre, num, mid, end)
+            return
+        self._pending += seq
 
     def _answer(self, pre: bytes, num: bytes, mid: bytes, end: bytes) -> bytes:
         if end == b"n" and num == b"6":
@@ -111,14 +265,25 @@ class VtAdapter:
         if end == b"c" and num in (b"", b"0"):
             return {b"": self.answers.primary, b">": self.answers.secondary}.get(pre, b"")
         if end == b"p" and mid and pre == b"?" and num.split(b";")[0]:
-            n = int(num.split(b";")[0][:9])
+            n = int(num.split(b";")[0])
             known = n in MOUSE_MODES or n in (1006, 2004)
             return b"\x1b[?%d;%d$y" % (n, 1 if n in self._modes else 2 if known else 0)
         return b""
 
+    def _end_string(self, out: bytearray) -> None:
+        text, kind = bytes(self._string), self._string_kind
+        if kind == "osc":
+            if text.startswith(b"52;"):  # any length: refused
+                self.refused_clipboard += 1
+            elif not self._string_over:
+                out += self._osc(text)
+        self._drop_string()
+
+    def _drop_string(self) -> None:
+        self._string, self._string_kind, self._string_over = bytearray(), "", False
+        self._state = _GROUND
+
     def _osc(self, text: bytes) -> bytes:
-        if text.startswith(b"52;"):
-            self.refused_clipboard += 1
         if text == b"10;?":
             return b"\x1b]10;" + _osc_color(self.answers.foreground) + b"\x1b\\"
         if text == b"11;?":
