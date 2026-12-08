@@ -44,9 +44,14 @@ async def test_rt_tf_5_the_console_example(box, evidence, checkpoint, no_process
     await terminal.get_by_text("typed: abc").expect()
     before = size_shown(await terminal.text())
     await terminal.resize(term.COLS + 20, term.ROWS + 6)
-    await terminal.type("d")
-    await terminal.get_by_text("typed: abcd").expect()
-    after = size_shown(await terminal.text())
+    typed, after = "abc", before
+    for _ in range(10):  # the new size reaches the program a moment after the terminal's: a key redraws it
+        typed += "d"
+        await terminal.type("d")
+        await terminal.get_by_text(f"typed: {typed}").expect()
+        after = size_shown(await terminal.text())
+        if after != before:
+            break
     assert before and after and after != before, (before, after)
     await checkpoint.terminal(terminal, "fullscreen", "A full-screen program took keys and followed the resize")
     await terminal.type("q")
