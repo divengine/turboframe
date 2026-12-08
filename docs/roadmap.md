@@ -63,7 +63,7 @@ channel and the VT adapter (#81), the emulator on pyavt (#83), the session
 (#84), local programs on a PTY or ConPTY (#85), the view, window and mixin
 (#86), the example and its real-terminal acceptance (#87), the browser and
 frozen acceptance and the performance measures (#88), the guide and the
-release (this one). SSH stays in Turbops, which can give a console its own
+release (#89). SSH stays in Turbops, which can give a console its own
 channel. Notes: [releases/0.4.0.md](../releases/0.4.0.md).
 
 ## 2. Now: after v0.4.0
