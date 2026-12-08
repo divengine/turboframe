@@ -36,6 +36,7 @@ dependencies.
 | `config` | `JsonStore`: an application's settings in a JSON file; `config_home` | |
 | `recent` | `Recent`: recently opened folders and files over any store | |
 | `files` | `read_source`, `write_source` (atomic, refuses a file changed on disk; `lf=` and `newline=` since v0.2.1), `Stamp`, `SourceFile`, `newline_of`, `lf_text`, `project_files`, `read_text` | |
+| `vfs` | `RootedFS`: a workspace's files under one root, by virtual paths; links never followed, hard links refused by default, every operation from a held descriptor or handle ([multiuser-web.md](multiuser-web.md), 10) | |
 | `watch` | `FolderWatcher`: folders watched through the system's notifications, coalesced into `Batch`es | `watch` (imported only once a folder is watched) |
 | `web` | the web mode's launcher: `launch`, `split_web_args`, `parse_address`, `parse_res`, `child_argv`, `WebOptions` ([web.md](web.md)) | |
 | `web.server` | `WebServer`, `Session`: the page, the WebSocket, one application process per tab, the security checks | `web` |

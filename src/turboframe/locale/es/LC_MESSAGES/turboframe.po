@@ -1534,3 +1534,72 @@ msgstr "~P~alabras completas"
 msgid "~Y~es"
 msgstr "~S~í"
 
+
+msgid "'\\' and ':' are not allowed in a name"
+msgstr "'\\' y ':' no se admiten en un nombre"
+
+msgid "a file with several hard links: refused, since one may be outside the workspace"
+msgstr "un fichero con varios enlaces duros: rechazado, porque uno puede estar fuera del espacio de trabajo"
+
+msgid "a folder cannot be moved into itself"
+msgstr "una carpeta no se puede mover dentro de sí misma"
+
+msgid "a folder, not a file"
+msgstr "una carpeta, no un fichero"
+
+msgid "a link: links are not followed"
+msgstr "un enlace: los enlaces no se siguen"
+
+msgid "a name cannot end with a dot or a space"
+msgstr "un nombre no puede terminar en punto ni en espacio"
+
+msgid "a name longer than {n} bytes"
+msgstr "un nombre de más de {n} bytes"
+
+msgid "a name with control characters"
+msgstr "un nombre con caracteres de control"
+
+msgid "a path longer than {n}"
+msgstr "una ruta de más de {n}"
+
+msgid "already exists"
+msgstr "ya existe"
+
+msgid "changed on disk since it was opened"
+msgstr "cambió en el disco desde que se abrió"
+
+msgid "larger than {n:,} bytes"
+msgstr "mayor de {n:,} bytes"
+
+msgid "not a folder"
+msgstr "no es una carpeta"
+
+msgid "not a regular file"
+msgstr "no es un fichero normal"
+
+msgid "not a workspace path: it starts with a single '/'"
+msgstr "no es una ruta del espacio de trabajo: empieza por una sola '/'"
+
+msgid "not found"
+msgstr "no existe"
+
+msgid "not in the workspace"
+msgstr "no está en el espacio de trabajo"
+
+msgid "on another file system: not entered"
+msgstr "en otro sistema de ficheros: no se entra"
+
+msgid "outside the workspace"
+msgstr "fuera del espacio de trabajo"
+
+msgid "the workspace's root cannot be deleted"
+msgstr "la raíz del espacio de trabajo no se puede borrar"
+
+msgid "the workspace's root cannot be moved or replaced"
+msgstr "la raíz del espacio de trabajo no se puede mover ni reemplazar"
+
+msgid "the workspace's root is a folder"
+msgstr "la raíz del espacio de trabajo es una carpeta"
+
+msgid "{name} is a device name on Windows"
+msgstr "{name} es un nombre de dispositivo en Windows"

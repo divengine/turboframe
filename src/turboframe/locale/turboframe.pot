@@ -20,6 +20,9 @@ msgstr ""
 msgid "\"{query}\" in {mask}: {count} in {files}"
 msgstr ""
 
+msgid "'\\' and ':' are not allowed in a name"
+msgstr ""
+
 msgid "(no differences in the text)"
 msgstr ""
 
@@ -943,12 +946,46 @@ msgstr ""
 msgid "[stopped]"
 msgstr ""
 
+msgid ""
+"a file with several hard links: refused, since one may be outside the "
+"workspace"
+msgstr ""
+
+msgid "a folder cannot be moved into itself"
+msgstr ""
+
+msgid "a folder, not a file"
+msgstr ""
+
+msgid "a link: links are not followed"
+msgstr ""
+
+msgid "a name cannot end with a dot or a space"
+msgstr ""
+
+#, python-brace-format
+msgid "a name longer than {n} bytes"
+msgstr ""
+
+msgid "a name with control characters"
+msgstr ""
+
+#, python-brace-format
+msgid "a path longer than {n}"
+msgstr ""
+
+msgid "already exists"
+msgstr ""
+
 #, python-brace-format
 msgid "cannot serve on {where}: {why}"
 msgstr ""
 
 #, python-brace-format
 msgid "cannot start {command}: {exc}"
+msgstr ""
+
+msgid "changed on disk since it was opened"
 msgstr ""
 
 #, python-brace-format
@@ -980,6 +1017,10 @@ msgstr ""
 msgid "it did not start"
 msgstr ""
 
+#, python-brace-format
+msgid "larger than {n:,} bytes"
+msgstr ""
+
 msgid "local"
 msgstr ""
 
@@ -990,7 +1031,28 @@ msgstr ""
 msgid "no colours"
 msgstr ""
 
+msgid "not a folder"
+msgstr ""
+
+msgid "not a regular file"
+msgstr ""
+
+msgid "not a workspace path: it starts with a single '/'"
+msgstr ""
+
 msgid "not committed"
+msgstr ""
+
+msgid "not found"
+msgstr ""
+
+msgid "not in the workspace"
+msgstr ""
+
+msgid "on another file system: not entered"
+msgstr ""
+
+msgid "outside the workspace"
 msgstr ""
 
 msgid "remote"
@@ -1008,6 +1070,15 @@ msgid "the browser's window"
 msgstr ""
 
 msgid "the project folder"
+msgstr ""
+
+msgid "the workspace's root cannot be deleted"
+msgstr ""
+
+msgid "the workspace's root cannot be moved or replaced"
+msgstr ""
+
+msgid "the workspace's root is a folder"
 msgstr ""
 
 msgid "this"
@@ -1109,6 +1180,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{name} has been modified. Save it?"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} is a device name on Windows"
 msgstr ""
 
 #, python-brace-format
