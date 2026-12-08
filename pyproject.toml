@@ -35,6 +35,7 @@ watch = ["watchdog>=6,<8"]  # turboframe.watch: folders watched through the syst
 lsp = ["pygls>=2.1,<3", "lsprotocol>=2025.0.0"]  # turboframe.lsp.session: a language server's session (pygls pins lsprotocol)
 i18n = ["babel>=2.12"]  # turboframe.i18n_tools: extract, update and compile catalogues (a development tool)
 web = ["aiohttp>=3.9.5,<4"]  # turboframe.web.server: the application in a web browser (--web)
+hosted = ["turboframe[web]", "argon2-cffi>=23.1,<26", "ruamel.yaml>=0.18.6,<0.20"]  # the hosted web mode (docs/multiuser-web.md): accounts (Argon2id) and its YAML file
 console = ["pyavt==0.1.2", "pywinpty>=3.1,<4; sys_platform == 'win32'"]  # turboframe.console: the embedded terminal (pyavt: the emulator; pywinpty: ConPTY)
 
 [project.urls]

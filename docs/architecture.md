@@ -39,6 +39,7 @@ dependencies.
 | `vfs` | `RootedFS`: a workspace's files under one root, by virtual paths; links never followed, hard links refused by default, every operation from a held descriptor or handle ([multiuser-web.md](multiuser-web.md), 10) | |
 | `watch` | `FolderWatcher`: folders watched through the system's notifications, coalesced into `Batch`es | `watch` (imported only once a folder is watched) |
 | `web` | the web mode's launcher: `launch`, `split_web_args`, `parse_address`, `parse_res`, `child_argv`, `WebOptions` ([web.md](web.md)) | |
+| `web.config` | `load`, `HostedConfig`: the hosted web mode's YAML file, read and checked whole ([multiuser-web.md](multiuser-web.md), 4) | `hosted` |
 | `web.server` | `WebServer`, `Session`: the page, the WebSocket, one application process per tab, the security checks | `web` |
 | `console.channel` | the console's `Channel` protocol and `FakeChannel` for tests ([console.md](console.md), #21, toward v0.4.0) | |
 | `console.emulator` | the `Emulator` protocol and its `Cell`, `Style`, `Cursor`; no engine | |
@@ -138,6 +139,7 @@ Rules kept by review, not by a test:
 | `textual-vision==0.0.1` | required, exact | `ui.*`; pre-1.0 with one release, and TurboFrame uses parts of it that may change |
 | `watchdog>=6,<8` | extra `watch` | `watch` |
 | `aiohttp>=3.9.5,<4` | extra `web` | `web.server` |
+| `ruamel.yaml>=0.18.6,<0.20`, `argon2-cffi>=23.1,<26` | extra `hosted` | `web.config` (ruamel.yaml); the accounts' hashes from v0.5.0 (argon2-cffi) |
 | `pyavt==0.1.2`; `pywinpty>=3.1,<4` on Windows | extra `console` | `console.avt` (pyavt); `console.local` (pywinpty, on Windows) |
 | `pygls>=2.1,<3`, `lsprotocol>=2025.0.0` | extra `lsp` | `lsp.session`, `ui.lsp` (pygls pins the exact `lsprotocol`) |
 | `babel>=2.12` | extra `i18n` | `i18n_tools` (a development tool) |

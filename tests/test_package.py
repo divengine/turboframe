@@ -121,7 +121,7 @@ def test_only_their_modules_import_the_engine_and_conpty():
     assert found == []
 
 
-OPTIONAL = {"pygls", "lsprotocol", "aiohttp", "avt"}  # the lsp extra (lsp.session), the web extra (web.server), the console extra (console.avt); watchdog only when used
+OPTIONAL = {"pygls", "lsprotocol", "aiohttp", "avt", "ruamel", "argon2"}  # the lsp extra (lsp.session), the web extra (web.server), the console extra (console.avt), the hosted extra (web.config, web.auth); watchdog only when used
 MODULES = sorted(".".join(p.relative_to(ROOT / "src").with_suffix("").parts) for p in (ROOT / "src").rglob("*.py")
                  if p.name != "__init__.py")
 
@@ -163,7 +163,8 @@ def test_a_release_version_has_its_notes():
 DISTRIBUTIONS = {"textual": "textual", "textual_vision": "textual-vision", "rich": "rich", "pygls": "pygls",
                  "lsprotocol": "lsprotocol", "watchdog": "watchdog", "babel": "babel", "tui_test": "tui-test",
                  "psutil": "psutil", "pytest": "pytest", "aiohttp": "aiohttp",
-                 "avt": "pyavt", "winpty": "pywinpty"}
+                 "avt": "pyavt", "winpty": "pywinpty", "ruamel": "ruamel.yaml",
+                 "argon2": "argon2-cffi"}
 
 
 def test_every_package_imported_is_declared():
