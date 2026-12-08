@@ -31,8 +31,9 @@ an identity provider.
    a guided `configure`, and commands to add users, change passwords, disable accounts, assign workspaces and
    check the file. Passwords are typed hidden, twice, and only their hash is written.
 5. Before signing in, a browser gets only a throwaway login context: a TurboFrame desktop with no menu bar and no
-   status line and the standard login dialog, in a process of its own with no workspace, no account data and no
-   application state. The application's process starts only after the server has verified the password.
+   status line and the standard login dialog, in a process of its own that runs none of the application's code
+   (7.1) and has no workspace, no account data and no application state. The application's process starts only
+   after the server has verified the password.
 6. In the hosted mode the application's desktop gets a **User** menu (Profile, Logout) from TurboFrame.
 7. Sessions are the server's: limits per user and in total, idle and absolute expiry, reconnection within a
    grace period after a dropped connection, and deliberate logout that ends them.
@@ -40,16 +41,18 @@ an identity provider.
    virtual file system (VFS) in which `/` is that root and nothing outside it can be named.
 9. **The VFS is not a sandbox.** An application, a console, a language server or `git` can call the operating
    system directly. So in the hosted mode, consoles and running programs are refused unless the server runs the
-   sessions in an effective operating system sandbox; v0.5.0 has none, so they are refused. An application must
-   declare that it supports the hosted mode (`launch(hosted=True)`); one that has not is refused with a message.
+   sessions in an effective operating system sandbox. The core of v0.5.0 is built with them refused. A minimal
+   Linux backend on bubblewrap, which would let real applications (divide, turbodoo, Turbops) be hosted, is
+   proposed in section 11 and is built only after the owner approves that proposal. An application must declare
+   that it supports the hosted mode (`launch(hosted=True)`); one that has not is refused with a message.
 
 **Consequences.**
 
-- Applications that only edit and view files in their workspace (the workbench example) can be hosted in v0.5.0.
-  divide, turbodoo and Turbops run language servers, debuggers, `git`, Odoo or SSH; they stay native or local web
-  until an isolation backend exists (section 11), and the matrix in section 12 says what each would need.
-- Linux and Windows both serve the hosted mode. Neither runs programs in it in v0.5.0. Sections 4.2, 10 and 11 say what
-  differs between them.
+- Without the isolation backend, only applications that edit and view files in their workspace (the workbench
+  example) can be hosted. divide, turbodoo and Turbops run language servers, debuggers, `git`, Odoo or SSH: they
+  need the backend of section 11, and the matrix in section 12 says what else each would need.
+- Linux and Windows both serve the hosted mode. Only Linux would run programs in it, with the backend; Windows
+  has no backend. Sections 4.2, 10 and 11 say what differs between them.
 - Two new dependencies, in a new extra `hosted`: `argon2-cffi` and `ruamel.yaml` (section 13).
 
 **Rejected.**
@@ -62,6 +65,10 @@ an identity provider.
 - *Plugins or entry points for authenticators, isolation backends or menus*: objects passed explicitly, as every
   other TurboFrame extension point (architecture.md, 3.3 and 4.2).
 - *Trusting the VFS to separate users*: it constrains TurboFrame's components, not the process.
+- *A container system or an infrastructure manager* (Docker, Podman, Kubernetes, systemd units per session) as the
+  isolation: section 11 uses bubblewrap, one existing program, and no daemon.
+- *Starting the login desktop from the application's own entry point*: the application's code before
+  `launch()` would run for anybody who opens the page (7.1).
 
 ## 2. Audit of the web mode in v0.4.0
 
@@ -73,7 +80,7 @@ here is a defect of the local mode, which is built for one user on one machine.
 | A1 | `parse_address` refuses every address that is not loopback. | The hosted mode binds the address in its file; a non-loopback address needs TLS (or a TLS proxy on the same machine, 6.2). The local mode keeps the refusal. |
 | A2 | No TLS: plain HTTP on loopback. | `aiohttp` serves TLS from a certificate and key in the file; TLS 1.2 or later; HSTS when served over TLS. |
 | A3 | One token, printed once, exchanged for one cookie: one browser per server run; no identity. | Accounts and an authentication cookie per signed-in browser, renewed at sign-in, expiring and revocable on the server. |
-| A4 | The cookie has no `Secure` flag and its name depends on the port. | `__Host-turboframe_auth` with `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/` under TLS; the local mode keeps its cookie. |
+| A4 | The cookie has no `Secure` flag and its name depends on the port. | `__Host-turboframe_<ID>` with `Secure`, `HttpOnly`, `SameSite=Strict`, `Path=/` (6.5); the local mode keeps its cookie. |
 | A5 | `Host` must name the bound address; the WebSocket's `Origin` must be `http://` plus the `Host`. | `Host` and `Origin` checked against the configured public URL (`https://` under TLS or a proxy). |
 | A6 | A session lives exactly as long as its WebSocket: a dropped connection ends the application. | A session outlives its connection for `reconnect_grace`; the same signed-in browser takes it back; then it ends. |
 | A7 | `max_sessions` counts every tab of the one browser; no idle limit. | Limits in total and per user, a limit on login contexts, idle and absolute expiry. |
@@ -139,7 +146,7 @@ login:
   lockout: 15m
 
 execution:
-  isolation: none                     # none in v0.5.0; a later version adds a backend (11)
+  isolation: none                     # none, or bubblewrap on Linux if section 11 is approved
   programs: deny                      # deny, or allow when isolation is not none
 
 workspaces:
@@ -252,7 +259,7 @@ class Authenticator(Protocol):
 | `GET /static/*` | the fixed files | the same |
 | `GET /ws/login` | a login context (7.1), within `max_login` | refused |
 | `POST /auth` | exchanges a one-use sign-in ticket for the authentication cookie | refused |
-| `GET /ws` | refused | the application session (new or taken back) |
+| `GET /ws[?session=ID]` | refused | the application session: this tab's own, taken back, or a new one (6.3) |
 | `POST /logout` | refused | ends the sign-in, clears the cookie |
 
 Every request: `Host` must be the public URL's; every WebSocket and `POST` must have the public URL's `Origin`;
@@ -278,11 +285,58 @@ stay, plus `Strict-Transport-Security` under TLS.
 - **Lifetime**: `sessions.lifetime` after sign-in, the same, whatever the activity. The page goes back to the
   login desktop, and says why.
 - **Dropped connection**: the session is detached, its process keeps running, its output is read and dropped, for
-  `reconnect_grace`. A WebSocket from the same sign-in in that time takes it back (the newest detached session
-  first) and the application is asked to draw everything again; after it, the session ends. A reload is a dropped
-  connection followed by a reconnection, so it no longer starts the application again.
+  `reconnect_grace`; then it ends. Only the tab it belonged to takes it back (6.4); the application is then asked
+  to draw everything again. A reload is a dropped connection followed by a reconnection of the same tab, so it no
+  longer starts the application again.
 - **Logout** (the User menu, 8.2): ends the sign-in and all its sessions, in every tab of that browser, and clears
-  the cookie. Files saved in the workspace stay. A network drop is not a logout.
+  the cookie. Files saved in the workspace stay. A network drop is not a logout. Unsaved changes in other tabs:
+  8.2.
+- **Before the lifetime ends**: five minutes before, each session gets a notice (TurboFrame's notification, "The
+  session ends at HH:MM; save your work"). Idle expiry gives none: nobody is there to read it. Changes not saved
+  when a session ends for idle or lifetime are lost; v0.5.0 has no recovery files, and the guide says so.
+
+### 6.4 One tab, one session
+
+Reconnection takes back the session of that tab, never another one:
+
+- When a session starts, the server sends its id to the page: `["turboframe-session", ID]`, 16 random bytes. The
+  page keeps it in `sessionStorage`, which belongs to the tab: it survives a reload of the tab and is not seen by
+  other tabs.
+- A reconnection opens `/ws?session=ID`. The server takes the session back only when all hold: the id exists,
+  the session belongs to the sign-in of the request's cookie, and it is detached. Otherwise it starts a new session
+  (within the limits), and the page replaces the id it kept. The id is not a credential: without the sign-in's
+  cookie it opens nothing, and it is compared in constant time.
+- A session attached to a connection is never taken over. A duplicated tab (the browser copies `sessionStorage`
+  into it) presents an attached id and gets a new session of its own.
+- A tab that was closed leaves its session detached until `reconnect_grace` ends it. While it waits it counts
+  against the limits; a new session refused by `max_per_user` because of detached ones is told so ("a closed tab's
+  session is still ending; try again in N seconds"), and no detached session is ended to make room.
+
+### 6.5 Several applications on one machine
+
+Each TurboFrame application is its own server: its own process, port, configuration, accounts, state folder and
+sign-ins. Nothing is shared between them, and a sign-in to one opens nothing in another.
+
+- **One origin per application.** Each is published at its own host name, for example `editor.example.org` and
+  `notes.example.org`, through its own `public_url`, by its own TLS listener or the same TLS proxy. A path prefix
+  (`example.org/editor/`) is not supported in v0.5.0: the cookie must have `Path=/` (below).
+- **Cookies.** The authentication cookie is `__Host-turboframe_<ID>`, where `<ID>` is the first 12 hex digits of
+  the SHA-256 of `public_url`. The `__Host-` prefix makes the browser accept it only with `Secure`, `Path=/` and no
+  `Domain`, so it is sent to that host name alone, and another host (a sibling subdomain included) cannot set or
+  overwrite it. The `<ID>` keeps two applications on one host name but different ports apart, since cookies do not
+  tell ports apart; the configuration's check warns that one host name per application is still the advice.
+- **Sibling subdomains are the same site.** `SameSite=Strict` does not separate `editor.example.org` from
+  `notes.example.org`, so a page of one could send requests to the other with its cookies. What stops it is the
+  exact `Origin` check on every WebSocket and `POST` (6.1), and that a `GET` changes nothing. Subdomains of the same
+  domain that serve content TurboFrame does not control (user pages, uploads) are still a risk to avoid: the guide
+  says to keep the applications on a domain of their own.
+- **HSTS** is sent without `includeSubDomains`: it is the domain owner's decision, not an application's.
+- **The proxy.** With `behind_proxy`, each application listens on its own loopback port and the proxy routes each
+  host name to it, passing `Host` unchanged and the WebSocket upgrade. The guide gives one example for Caddy and one
+  for nginx; TurboFrame does not configure the proxy.
+- **State.** Each application has its own `server.state`; the check refuses a state folder that is a workspace
+  root or inside one, and warns when two configurations on the machine (given to `config check` together) share
+  one.
 - **Revocation by the administrator**: disabling an account, or removing it, takes effect at the restart, which
   ends every sign-in (13.3).
 
@@ -290,13 +344,26 @@ stay, plus `Strict-Transport-Security` under TLS.
 
 ### 7.1 The login context
 
-- A process of its own per browser tab before sign-in: the application's command (as `child_argv`, so frozen
-  executables work), with `TURBOFRAME_WEB_ROLE=login` in its environment. `web.launch()` sees it, runs
-  `turboframe.ui.login.LoginApp` and returns: the application's own `App` is never built.
+- A process of its own per browser tab before sign-in, which runs **none of the application's code**: not its
+  module, not its `main`, not its imports.
+  - From an installed or source application, it is `python -I -m turboframe.ui.login` with the server's own
+    interpreter (`sys.executable`). `-I` keeps the current folder, `PYTHON*` variables and the user's
+    site-packages out of `sys.path`; the module imports TurboFrame, Textual and textual-vision only. The theme
+    and title the desktop shows come from the server as data (8.4), not from the application's classes.
+  - From a frozen executable, the executable is the application, and running it would run the application's
+    entry point. So TurboFrame ships a PyInstaller runtime hook (`turboframe/web/pyinstaller/login_hook.py`, its
+    path given by `python -m turboframe.web.pyinstaller`), added to the build with `--runtime-hook`. Runtime
+    hooks run before the application's script: with `TURBOFRAME_WEB_ROLE=login` set, the hook runs the login
+    desktop and exits, and the script never starts. The hook also marks the executable as having it; a frozen
+    executable without the mark refuses `--web-config` ("built without TurboFrame's login hook"), so a build that
+    forgot it fails closed instead of starting the application for the login.
+  - A test pins it: an application module that records being imported is served, a login context is started,
+    and the record stays empty (unit level: the command and environment the server builds, and the hook run in a
+    subprocess without Textual's screen).
 - It runs in an empty temporary folder, with a minimal environment (8.3) and no workspace, no account data and no
   state; it is deleted with the folder when the context ends. A context ends after sign-in, after 2 minutes
   without input, or when its tab closes. `max_login` bounds how many exist; beyond it the page says "busy, try
-  again" (429).
+  again" (429). With the isolation backend (11) it runs in the sandbox too, with nothing writable but its folder.
 - It speaks Textual's web protocol through TurboFrame's own driver (8.4), the same as the application's sessions.
 
 ### 7.2 What it shows
@@ -317,7 +384,8 @@ on success, sends the page `["turboframe-signed-in", ticket]` and ends the conte
 `/auth`, gets the cookie and opens `/ws`. The password is never in a URL, a cookie, a log or a file.
 
 Page messages added to those of [web.md](web.md), 2: from the server, `["turboframe-signed-in", ticket]`,
-`["turboframe-signed-out", reason]` (logout, idle, lifetime, revoked); from the page, nothing new.
+`["turboframe-session", ID]` (6.4) and `["turboframe-signed-out", reason]` (logout, logout in another tab, idle,
+lifetime, revoked); from the page, nothing new (the session id goes in the WebSocket's URL).
 
 ## 8. The application in the hosted mode
 
@@ -344,8 +412,22 @@ mode nothing changes.
 
 - **Profile...**: a standard dialog with the account's name and id, the workspace (title and id), when the sign-in
   started and when it ends. No actions in v0.5.0 (a password change is the administrator's, 13.4).
-- **Logout**: closes the editors as quitting does (`close_all`: Yes saves, No discards, Cancel stays signed in),
-  then asks the server, through the driver, to end the sign-in (6.3).
+- **Logout**: ends the sign-in and every session of it (6.3), in this order:
+  1. This tab's own editors close as quitting does (`close_all`: Yes saves, No discards, Cancel stays signed in
+     and stops here).
+  2. The session asks the server, through the driver, which other sessions of the sign-in hold unsaved changes.
+     The server asks each of them (`turboframe-unsaved?`, attached or detached); each answers with how many
+     documents are unsaved and their titles (`turboframe-unsaved`, from `EditingMixin`, or an application's
+     `unsaved_documents()`), within 2 seconds. Nothing is saved or closed in another tab by this question.
+  3. If none has any, logout goes on. Otherwise a standard dialog lists them ("2 other tabs have unsaved changes:
+     notes.md, plan.md. Logging out ends them and those changes are lost.") with **Cancel** (the default) and
+     **Log out anyway**. A session that did not answer in time is listed as "a tab that did not answer". Cancel
+     keeps everything as it was, so the user can go to those tabs and save.
+  4. Log out anyway: the server ends the sign-in, then each session is asked to quit (not to save) and ends; every
+     tab of the sign-in goes back to the login desktop with "You logged out" (or, in the other tabs, "Logged out
+     in another tab").
+  A change made in another tab between the question and the confirmation is lost as well; the dialog says
+  "changes", not a number, when the answers are older than 10 seconds.
 
 ### 8.3 The session's environment and folders
 
@@ -364,8 +446,10 @@ context and the sessions with it (`TEXTUAL_DRIVER`). It adds:
 
 - `send(meta)`: a public way for TurboFrame (login, logout) to write a meta packet, instead of reaching the App's
   private `_driver`;
-- meta in: `turboframe-login-result` and `turboframe-redraw` (the whole screen again, after a reconnection) become
-  messages to the App.
+- meta in: `turboframe-login-result`, `turboframe-redraw` (the whole screen again, after a reconnection),
+  `turboframe-unsaved?` (8.2) and `turboframe-notice` (6.3) become messages to the App; `turboframe-login-setup`
+  gives the login desktop its title and theme as data (`server.title` and `server.theme` in the file, or the
+  `title` given to `launch()`).
 
 The local mode keeps Textual's driver.
 
@@ -398,56 +482,197 @@ class RootedFS:
     def walk(self, path: str = "/", *, limit: int) -> Iterator[str]
 ```
 
-- **Virtual paths.** Always `/`-separated and absolute from the workspace root; `.` and `..` are resolved
-  lexically and `..` above `/` stays at `/`. NUL, a drive (`C:`), a UNC or device prefix (`\\?\`, `//server`), a
-  backslash, and on Windows reserved names (`CON`, `NUL`...) and trailing dots or spaces are refused. The real
-  root never appears in an error or in the UI.
-- **Links.** Symbolic links, and junctions and other reparse points on Windows, are not followed, inside the root
-  or not: a link is listed as a link and refused on use. Hard links to files outside the root cannot be told
-  apart, so `config check` warns when a root is on the same file system as the state folder or the configuration
-  and documents the advice to give each workspace its own.
-- **Races (TOCTOU).** On POSIX every operation walks from the root's descriptor one component at a time with
-  `openat(..., O_NOFOLLOW | O_DIRECTORY)` (`os.open` with `dir_fd`), so a link swapped in after a check is not
-  followed; writes create a temporary file in the target's folder by its descriptor and rename it there
-  (`os.replace` with `src_dir_fd`/`dst_dir_fd`). On Windows Python has no `dir_fd`: each component is opened and
-  checked for reparse points before use and the final path is checked again after opening; a race remains
-  possible against a local user who can write in the root, and the document says so.
+**Threat model.** Who can put something unexpected in a workspace root: the hosted user, only through the VFS,
+which has no operation that makes links; the administrator; another local operating system user with write access
+to the root; the application's own code; and, with the isolation backend (11), programs the user runs in the
+sandbox, which can make any link the sandbox allows. The VFS assumes all of them except the administrator may be
+hostile, and that the attacker can change the tree *while* an operation runs.
+
+- **Virtual paths.** Always `/`-separated and absolute from the workspace root; empty segments and `.` are dropped,
+  `..` is resolved lexically and `..` above `/` stays at `/`. Refused, with a `VfsError` that names the virtual
+  path only: NUL and other control characters; a backslash; a drive (`C:`), a UNC or device prefix (`\\?\`,
+  `\\.\`, `//server`); a colon anywhere (Windows alternate data streams, `file.txt:secret`); on Windows, and
+  everywhere for portability, reserved device names with or without an extension (`CON`, `PRN`, `AUX`, `NUL`,
+  `COM1` to `COM9`, `LPT1` to `LPT9`, and their superscript-digit forms) and names ending in a dot or a space; a
+  segment longer than 255 bytes, a path longer than 4096. The real root never appears in an error or in the UI.
+- **Names are compared as the file system does.** On Windows names are case-insensitive and 8.3 short names
+  (`PROGRA~1`) are aliases: the VFS never decides access by comparing a name with a list (no deny-lists of
+  names), only by where the opened object is. Unicode is passed as it is (no normalisation), so two names that
+  look alike are two files on Linux and may be one on Windows; listings show what the file system returns.
+- **Only folders and regular files.** A FIFO, a socket or a device node is listed as "other" and refused on use.
+  Files are opened with `O_NONBLOCK` and checked with `fstat` on the opened descriptor before any read, so a FIFO
+  swapped in after the listing cannot block the session.
+- **Symbolic links, junctions, reparse points** are not followed, inside the root or not: a link is listed as a
+  link and refused on use. Following links inside the root was rejected: a link that is inside when checked can
+  point elsewhere when used, and links made in the sandbox resolve differently outside it.
+- **Hard links.** A hard link is the file itself: nothing distinguishes the name inside the root from one outside
+  it. Rules:
+  - Reading or writing a regular file whose link count (`st_nlink`, from `fstat` on the opened descriptor, so it
+    cannot be swapped) is more than 1 is refused by default (`workspaces[].hard_links: refuse`), because the other
+    name may be outside the root: reading it would read an outside file, and an in-place write would change it.
+    `allow` is for roots where the administrator knows they are safe (a `git` checkout with hard-linked objects).
+  - Saves never write in place: they write a new file and rename it over the old name, which breaks a hard link
+    instead of writing through it. So even with `allow`, a save cannot change the outside name.
+  - On Linux, `fs.protected_hardlinks=1` (the default of current distributions) already stops a user from
+    hard-linking files they do not own; `config check` warns when it is 0. A hosted user cannot make hard links
+    through the VFS; in the sandbox, only to files the sandbox can see, which are inside it.
+  - `config check` warns when a root is on the same file system as the configuration, the state folder or the
+    server's home, and the guide advises one file system (or at least one folder tree no one else writes) per
+    workspace.
+- **Mount points.** An operation that would cross into another file system (`st_dev` differs from the root's) is
+  refused by default (`workspaces[].cross_mounts: refuse`), so a mount inside a root (a network share, `/proc` in
+  a bind) is not reached by accident.
+- **Races on POSIX (TOCTOU).** The VFS holds a descriptor of the root, opened when the session starts (so renaming
+  the root's parent changes nothing), and each operation walks from it one component at a time with
+  `os.open(name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC, dir_fd=parent)`: a link swapped in after any
+  check is not followed, because no path string is ever resolved by the kernel past a held descriptor. The final
+  component is opened the same way (`O_NOFOLLOW`), then checked with `fstat`. Listing uses `os.scandir(fd)`;
+  creation `O_CREAT | O_EXCL | O_NOFOLLOW` by descriptor; deletion `os.unlink(name, dir_fd=parent)` and
+  `os.rmdir(name, dir_fd=parent)`; saves write a temporary file by descriptor and `os.replace(tmp, name,
+  src_dir_fd=parent, dst_dir_fd=parent)`.
+  - What remains: moving onto a name that appears between the check and the rename replaces it (Python has no
+    `renameat2(RENAME_NOREPLACE)`; on Linux the VFS calls it through `ctypes` when available and falls back to
+    check-then-rename, documented). A directory being renamed by another actor while it is walked makes the
+    operation see the new tree under the held descriptor, which is still inside the root.
+- **Windows.** Python's `dir_fd` does not exist there, so the VFS uses the Win32 API through `ctypes` (no new
+  dependency):
+  - Each folder of the path, from the root down, is opened with `CreateFileW(FILE_FLAG_BACKUP_SEMANTICS |
+    FILE_FLAG_OPEN_REPARSE_POINT)` and a share mode without `FILE_SHARE_DELETE`, and kept open for the operation:
+    while held, it cannot be renamed, deleted or replaced by a junction. Each handle is checked for
+    `FILE_ATTRIBUTE_REPARSE_POINT` (`GetFileInformationByHandleEx`), and its final path
+    (`GetFinalPathNameByHandleW`) must lie under the root's.
+  - The last component is opened the same way, its handle checked, then given to Python (`msvcrt.open_osfhandle`).
+  - Saves write a temporary file in the held folder and replace with `SetFileInformationByHandle(FileRenameInfo)`
+    on its handle, or `MoveFileExW(MOVEFILE_REPLACE_EXISTING)` with the folder held.
+  - Limits that remain and are documented: holding folders without delete sharing makes another program that
+    renames them in the same moment fail (which is the point, but users may see it); hard links have the same
+    rules as POSIX (`nNumberOfLinks`); 8.3 names and case-insensitivity as above; paths longer than 260
+    characters go through the `\\?\` form internally; the backend has no sandbox (11), so on Windows the threat
+    from programs does not arise because programs are refused.
 - **Saves.** `write_bytes` keeps what `turboframe.files.write_source` guarantees (atomic replace, a change on disk
   since the stamp is refused), through the descriptors above.
 - **Use.** In the hosted mode TurboFrame's `FileDialog`, explorer, find files, recent files and editor open and
   save through the session's `RootedFS` and show virtual paths. Natively nothing changes: they take a plain path
   as now. Applications adopt the VFS where they handle files themselves; nothing forces it on them.
+- **Tests** are negative first: every refused form above has its test, and a link or a FIFO swapped in between a
+  listing and the operation (made by the test, not by timing) is refused. Windows-only cases run on the Windows CI.
 
 The VFS keeps a user of TurboFrame's components inside their workspace. It does not keep the application's own
 code there: that is trusted code, and its declaration (9) is the contract.
 
-## 11. Isolation, now and later
+## 11. Isolation: a minimal Linux backend on bubblewrap (proposal)
 
-v0.5.0 runs every session as the server's operating system user, in its own process (group on POSIX, job object on
-Windows), with its own folders and environment and its workspace as its folder, and runs no program in it. That is
-separation of TurboFrame's state, not a sandbox: a defect in an application could still reach another account's
-files. Running programs (consoles, language servers, `git`, interpreters) needs an operating system boundary:
+Status: a proposal for the owner to approve before any of it is built. The core of v0.5.0 (configuration,
+authentication, sessions, VFS) does not wait for it and runs with programs refused.
 
-- **Linux, proposed next**: a backend that starts each session in `bubblewrap` (unprivileged user and PID
-  namespaces, only the workspace and the account's state mounted writable, the system read-only, a private
-  `/tmp`, optionally no network) or as a dedicated operating system account per TurboFrame account. Either
-  enables `programs: allow` for that server. Not in v0.5.0 unless the owner moves it in.
-- **Windows**: no backend is planned. Hosted on Windows, programs stay denied.
+### 11.1 The problem
 
-`execution.isolation` exists in the file from the first version so that adding a backend is a value, not a new
-format.
+Without a backend, every session runs as the server's operating system user, in its own process (group on POSIX,
+job object on Windows), with its own folders and environment and its workspace as its folder, and runs no
+program. That separates TurboFrame's state; it is not a sandbox. divide, turbodoo and Turbops cannot be hosted
+that way: they run language servers, debuggers, `git`, Odoo, shells and SSH, any of which can read and write
+whatever the server's user can.
+
+### 11.2 The proposal
+
+`execution.isolation: bubblewrap` starts **each session's whole process** (the application, and so everything it
+starts) inside a [bubblewrap](https://github.com/containers/bubblewrap) sandbox (`bwrap`, LGPL-2.0-or-later, run as
+a program, not linked). Sandboxing the session rather than each program means the application needs no change:
+its consoles, language servers and `git` run inside with it and see only what it sees. The login context runs in
+one too.
+
+What the sandbox gives a session:
+
+| Resource | Inside the sandbox |
+|---|---|
+| Files | the system read-only (`/usr`, the dynamic linker's files, `/etc` entries from a fixed list: certificates, time zone, `passwd`/`group` for names, `resolv.conf` and `hosts` only with network); the application's installation read-only (`sys.prefix`, `sys.base_prefix`, or the frozen executable's folder); **the workspace** read-write at `/workspace`; **the account's state** read-write at its home (`/home/<id>`); a private `/tmp`; nothing else of the host: not the server's home, not other accounts' state or workspaces, not the configuration. |
+| Processes | a PID namespace of its own (`--unshare-pid`, a fresh `/proc`): it cannot see or signal other sessions or the server. `--die-with-parent`: it ends when the server does. `--new-session`: no terminal injection into the server's terminal. |
+| Identity | a user namespace (`--unshare-user`); all capabilities dropped (`--cap-drop ALL`); `no_new_privs` (bubblewrap sets it), so a setuid program inside gains nothing. |
+| Network | none by default (`--unshare-net`: no interfaces, no abstract Unix sockets of the host). `execution.network: host` shares the host's network, for applications that need it (Turbops' SSH, turbodoo's Odoo and its database): then it can reach any service the server's user can, including those on loopback, and the guide says so. |
+| IPC, host name | `--unshare-ipc`, `--unshare-uts`, `--unshare-cgroup-try`. |
+| Environment | `--clearenv`, then the allow-list of 8.3, with `HOME` and the temporary folder pointing inside. |
+| Resources | `RLIMIT_NOFILE`, `RLIMIT_FSIZE`, `RLIMIT_AS` (memory) and `RLIMIT_CORE=0`, set on the session before `bwrap` runs, from `execution.limits` in the file. |
+
+Extra read-only or read-write paths an application needs (a shared toolchain, Odoo's sources) are listed by the
+administrator in `execution.ro_paths` / `execution.rw_paths`: explicit, checked by `config check` (must exist,
+must not be the configuration, the state folder or another account's workspace).
+
+### 11.3 What it does not do, said plainly
+
+- **One operating system user for all accounts.** Every sandbox runs as the server's user, mapped. The sandbox
+  stops them from seeing each other's files and processes; it does not give them separate host accounts. A kernel
+  vulnerability in user namespaces would cross that line. A dedicated host account per TurboFrame account would
+  be stronger and needs a privileged helper; it is left out (no setuid, no root in TurboFrame).
+- **CPU and process counts.** `RLIMIT_NPROC` counts processes per host user, so it would be shared by all accounts
+  and cannot be per session; cgroup limits (CPU, memory, tasks) need systemd or a delegated cgroup. v0.5.0 does not
+  manage them: a fork bomb in one session can slow the whole server. The guide shows how to run the server itself
+  under a systemd unit with `TasksMax`, `MemoryMax` and `CPUQuota`, which bounds all sessions together. Per-session
+  cgroups through `systemd-run --user --scope` are a possible later step.
+- **System calls** are not filtered (no seccomp profile): bubblewrap's `--seccomp` needs a compiled filter, and
+  maintaining one is the container managers' work that this proposal avoids.
+- **Network policy** is all or nothing. Per-destination rules (allow SSH to these hosts) would need a firewall or a
+  proxy and are out of scope.
+- **Windows and macOS** have no backend. Hosted there, programs stay refused.
+
+### 11.4 Availability (checked)
+
+- On this project's development machine (Ubuntu 26.04, kernel 7.0, bubblewrap 0.11.1 from the distribution, with
+  `kernel.apparmor_restrict_unprivileged_userns=1`), as an unprivileged user: a sandbox with the read-only system,
+  the application's virtual environment, a workspace and a home bound as above, `--unshare-all`, `--clearenv`,
+  `--cap-drop ALL`, `--new-session` and `--die-with-parent` started Python, imported Textual, read the workspace's
+  file, saw only the mounted paths at `/`, ran as PID 2 of its own namespace, and had no network (connect failed
+  with ENETUNREACH). Ubuntu's restriction of unprivileged user namespaces does not stop it: the distribution
+  ships an AppArmor profile for `bwrap` (`bwrap-userns-restrict`).
+- To be checked in the pull request that builds it: GitHub's `ubuntu-latest` runner (which has the same AppArmor
+  restriction on recent images; installing the `bubblewrap` package brings the profile), Debian and Fedora
+  defaults, and a server running under systemd with `ProtectHome` and similar options.
+- `config check` and the server's start run a trial sandbox (`bwrap ... true` with the server's mounts): if it
+  fails, the server refuses to start with the error, rather than run sessions unconfined. `isolation:
+  bubblewrap` on Windows, or without `bwrap` in `PATH`, is a configuration error.
+
+### 11.5 Configuration
+
+```yaml
+execution:
+  isolation: bubblewrap     # none (default) | bubblewrap (Linux only)
+  programs: allow           # allow is valid only with an isolation backend
+  network: none             # none (default) | host
+  limits: {memory: 2g, open_files: 1024, file_size: 1g}
+  ro_paths: [/opt/odoo/17.0]
+  rw_paths: []
+```
+
+### 11.6 What it means for each component
+
+- `turboframe.hosting.current().programs_allowed` is True; `process`, the console and `ConsoleMixin` work as in
+  native mode, inside the sandbox. `CONSOLE_IN_WEB` still applies: the application decides whether to offer
+  consoles; the sandbox decides what a console can reach.
+- The VFS keeps its rules (10): it is the application's view of the workspace, and the sandbox is the boundary.
+  Paths the application shows are inside the sandbox (`/workspace/...`), which is also what its programs see.
+- Turbops: each account's SSH keys, known hosts and inventory live in its own home in the sandbox; the host's
+  keys are never mounted. With `network: host` its sessions reach the hosts it manages.
+
+### 11.7 Size and plan
+
+One module, `turboframe.web.isolation` (about 300 lines: building the `bwrap` command from the configuration,
+the trial, the limits), used by the server where it starts a session or a login context. No daemon, no image, no
+container format, no new Python dependency (`bwrap` is a system package, documented in the guide's requirements).
+Tests: unit tests of the command built for each configuration (no sandbox needed), and one small Linux test that
+runs a trial sandbox when `bwrap` is present and is skipped otherwise. It becomes pull request 12, after 6 and 8,
+once the owner approves this section.
 
 ## 12. Consumers
 
-| Application | Hostable in v0.5.0 | What it would need |
+| Application | Without isolation | With the bubblewrap backend (11) |
 |---|---|---|
-| Examples (workbench) | yes | `launch(hosted=True)` |
-| divide | no | language servers, `git`, consoles: an isolation backend; its own file handling on the VFS |
-| turbodoo | no | Odoo, DAP, `git`: an isolation backend; per-user Odoo configuration |
-| Turbops | no | per-user inventory, SSH keys and sessions, never the host's keys; an isolation backend for its channels |
+| Examples (workbench) | yes, with `launch(hosted=True)` | yes |
+| divide | no: language servers, `git`, consoles | yes, `network: none`; its toolchains in `ro_paths` if outside the system |
+| turbodoo | no: Odoo, DAP, `git` | yes, with `network: host` for Odoo's database and HTTP; Odoo's sources in `ro_paths`; per-account Odoo configuration in the account's home |
+| Turbops | no: SSH | yes, with `network: host`; keys, known hosts and inventory per account in its home, never the host's |
 
-TurboFrame does not change them. Each decides whether and when to adopt the hosted mode; the release notes will
-say what adopting takes.
+Each still needs `launch(hosted=True)` and a look at where it keeps settings and files (8.3, 10). TurboFrame does
+not change them; each decides whether and when to adopt the hosted mode, and the release notes will say what
+adopting takes.
 
 ## 13. Decisions in detail
 
@@ -474,6 +699,8 @@ say what adopting takes.
 | `turboframe.hosting` | core | the session's hosting context, the execution policy |
 | `turboframe.vfs` | core | `RootedFS` |
 | `turboframe.ui.login` | UI | `LoginApp`, the login dialog, the workspace choice |
+| `turboframe.web.pyinstaller` | core | the runtime hook that runs the login desktop in a frozen executable (7.1) |
+| `turboframe.web.isolation` | core | the bubblewrap backend (11), if approved |
 | `turboframe.ui.app` | UI | the User menu, Profile, Logout |
 
 The layer rules (architecture.md, 2.4) hold: core modules import no UI; the UI reads `turboframe.hosting`.
@@ -487,8 +714,9 @@ A reload on a signal would have to decide what happens to the sign-ins of change
 
 An identity provider, a proxy's identity header, public sign-up, password changes or account administration from
 the browser, password recovery, two-factor sign-in, sharing a session between users, file uploads and downloads,
-the clipboard beyond [web.md](web.md), 5 (#648 stays deferred), an isolation backend, and running programs in the
-hosted mode.
+the clipboard beyond [web.md](web.md), 5 (#648 stays deferred), recovery files for unsaved changes, serving under
+a path prefix, and per-session CPU and process limits. The isolation backend (11) is in only if the owner approves
+its proposal.
 
 ## 14. Tests
 
@@ -506,6 +734,13 @@ owner's, by hand, with the checklist in the last pull request.
 - VFS: traversal, absolute and drive paths, links and junctions, a link swapped during a walk (POSIX), atomic
   writes and changes on disk, Windows reserved names.
 - Execution policy: `process.start`, `LocalChannel` and New console refused in a hosted context.
+- Login context: the command and environment built for it (`-I -m turboframe.ui.login`), the runtime hook's
+  mark, and an application module that records its import never imported.
+- Reconnection: a session taken back only by its own tab's id with its own sign-in; an attached session never
+  taken over; a duplicated tab gets a new one (in the sessions module, without HTTP).
+- Logout with unsaved changes elsewhere: the question, the answers and the dialog's text, with fake sessions.
+- Cookies: the `__Host-` name derived from `public_url`, its flags, two public URLs giving two names.
+- Isolation (if approved): the `bwrap` command for each configuration; one trial sandbox on Linux when present.
 - UI: the login dialog and the User menu with Textual's Pilot and a fake context.
 
 ## 15. Plan: small pull requests
@@ -522,7 +757,8 @@ owner's, by hand, with the checklist in the last pull request.
 | 8 | `turboframe.web.driver` and the server's hosted mode: TLS, proxy, routes, login contexts, tickets, cookie | 6, 7 |
 | 9 | `turboframe.ui.login` and the User menu (Profile, Logout); `client.js` | 8 |
 | 10 | TurboFrame's file components on the VFS in a hosted session | 5, 6 |
-| 11 | `launch(hosted=True)` and `--web-config`, the hosted example and its sample file, the guide, the wiki, the release notes and the manual acceptance checklist | all |
+| 11 | `launch(hosted=True)` and `--web-config`, the hosted example and its sample file, the guide (with the subdomain and proxy examples), the wiki, the release notes and the manual acceptance checklist | all |
+| 12 | `turboframe.web.isolation`: the bubblewrap backend, `programs: allow` (only after the owner approves section 11) | 6, 8 |
 
-Each is reviewed and merged before the next that depends on it; 5 can go alongside 2 to 4. No release until the
+Each is reviewed and merged before the next that depends on it; 5 goes alongside 2 to 4. No release until the
 owner approves it.
