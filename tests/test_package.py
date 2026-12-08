@@ -65,7 +65,7 @@ def test_non_ui_modules_import_no_ui_library():
     found = []
     core = ("process", "i18n", "i18n_tools", "search", "git", "lsp/__init__", "lsp/session", "files", "watch",
             "config", "recent", "web/__init__", "web/server", "console/__init__", "console/channel",
-            "console/emulator", "console/vt")
+            "console/emulator", "console/vt", "console/session")
     for path in [ROOT / "src" / "turboframe" / f"{name}.py" for name in core]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []
@@ -98,6 +98,7 @@ def test_the_console_keeps_its_parts_apart():
     rules = {"channel": engines | {"turboframe.console.vt", "turboframe.console.emulator"},
              "emulator": engines | {"turboframe.console.vt", "turboframe.console.channel"},
              "vt": engines | {"turboframe.console.channel"},
+             "session": engines | {"turboframe.console.avt", "turboframe.console.local"},
              "avt": {"winpty", "textual", "textual_vision", "rich", "turboframe.ui", "turboframe.console.channel",
                      "turboframe.console.vt"}}
     found = []
