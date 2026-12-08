@@ -75,6 +75,10 @@ then built in the order of its section 15, one pull request per part. The
 local `--web` mode and native mode do not change. Consoles and programs stay
 refused in the hosted mode until an isolation backend exists.
 
+Also in v0.5.0, independent of the web mode: six window palettes (#652,
+[window-palettes.md](window-palettes.md)), `TVWindow(palette="cyan")` and the
+others, drawn by every theme in its own colours.
+
 ### 2.1 After v0.4.0
 
 - Both consumers adopted v0.3.0: divide pilots the web mode, turbodoo took

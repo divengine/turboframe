@@ -45,8 +45,10 @@ class PickList(WheelList, FilteredList, ListBox):
 
     DEFAULT_CSS = """
     PickList { background: $tf-debug-bg; }
-    PickList > .list-viewer--normal { color: $tf-debug-text; background: $tf-debug-bg; }
-    PickList > .list-viewer--focused { color: $tf-debug-selected; background: $tf-debug-selected-bg; }
+    PickList > .list-viewer--normal { color: $tf-debug-text !important; background: $tf-debug-bg !important; }
+    PickList > .list-viewer--focused {
+        color: $tf-debug-selected !important; background: $tf-debug-selected-bg !important;
+    }
     """
     can_focus = True
 
@@ -66,7 +68,8 @@ class ListWindow(TVWindow):
     ``EMPTY`` is what an empty window says (through ``empty_text()``), ``HINT`` what the status line says while
     it is active."""
 
-    DEFAULT_CSS = debug_css("ListWindow")
+    DEFAULT_CSS = debug_css("ListWindow")  # the same colours as its palette's: for an application's own CSS
+    PALETTE = "cyan"  # the window palette made from the debugger's roles (themes.WINDOW_PALETTES)
     EMPTY = N_("(not running)")
     HINT = ""
 

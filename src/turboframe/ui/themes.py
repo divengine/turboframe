@@ -46,7 +46,7 @@ from textual_vision.themes import THEME_TURBO_C, THEME_TURBO_PASCAL
 from turboframe.i18n import N_
 
 __all__ = ["CGA", "CONSOLE_SLOTS", "CSS_PREFIX", "DEFAULT", "DEPTHS", "DEPTH_LABELS", "PHOSPHORS", "PHOSPHOR_ATTRS", "SLOTS",
-           "SYNTAX_ROLES", "THEMES", "TOKENS", "UI_ROLES", "Palette", "Phosphor", "add_css_alias", "ansi16", "current",
+           "SYNTAX_ROLES", "THEMES", "TOKENS", "UI_ROLES", "WINDOW_PALETTES", "WINDOW_ROLES", "Palette", "Phosphor", "add_css_alias", "ansi16", "current",
            "get", "recolour", "set_ansi16", "token", "treesitter_tokens", "use"]
 
 SLOTS = (
@@ -327,6 +327,65 @@ MODERN_SYNTAX = {
 }
 
 
+# --------------------------------------------------------------------------
+# Window palettes (TVWindow(palette=...)): the same six names in every theme, each with the same roles, so an
+# application names a palette and every theme draws it in its own colours (docs/window-palettes.md has the matrix).
+WINDOW_PALETTES = ("blue", "cyan", "gray", "red", "magenta", "green")
+WINDOW_ROLES = (
+    "bg", "text", "title", "frame", "frame-passive", "icon",  # the window and its frame
+    "list-bg", "list-text",  # a list in it
+    "selected", "selected-bg",  # the list's current item while the list has the focus
+    "selected-passive", "selected-passive-bg",  # the same item when the focus is elsewhere
+)
+
+
+def _window(bg: str, text: str, title: str, frame: str, passive: str, icon: str, selected: str, selected_bg: str,
+            selected_passive: str, selected_passive_bg: str, *, list_bg: str | None = None,
+            list_text: str | None = None) -> dict[str, str]:
+    return {"bg": bg, "text": text, "title": title, "frame": frame, "frame-passive": passive, "icon": icon,
+            "list-bg": list_bg or bg, "list-text": list_text or text, "selected": selected,
+            "selected-bg": selected_bg, "selected-passive": selected_passive,
+            "selected-passive-bg": selected_passive_bg}
+
+
+# The 16-colour palettes, in slots: Turbo Vision's blue, cyan and gray windows, and red, magenta and green
+# drawn the same way (a bright frame, a title that stands out, a list item shown in reverse).
+CLASSIC_WINDOWS = {
+    # the debugger's windows: frame icons as on every window (the chrome's light green)
+    "cyan": _window("cyan", "black", "black", "white", "black", "lightgreen", "cyan", "black", "black",
+                    "lightcyan"),
+    "gray": _window("lightgray", "black", "black", "white", "black", "green", "lightgray", "black", "black",
+                    "white"),
+    "red": _window("red", "white", "yellow", "white", "lightgray", "yellow", "red", "white", "black", "lightred"),
+    "magenta": _window("magenta", "white", "lightcyan", "white", "lightgray", "lightcyan", "magenta", "white",
+                       "black", "lightmagenta"),
+    "green": _window("green", "black", "white", "white", "black", "yellow", "green", "black", "black",
+                     "lightgreen"),
+}
+
+# Campbell's white is nearly its light gray: on the gray window the active frame is blue, as Free Pascal draws
+# a focused frame on gray, and the item away from the focus is white on blue.
+FREE_PASCAL_WINDOWS = {
+    **CLASSIC_WINDOWS,
+    "gray": _window("lightgray", "black", "black", "blue", "black", "green", "lightgray", "black", "white", "blue"),
+}
+
+# modern-dark: near-neutral surfaces, each palette told by its accent (frame, title, selection) and a faint
+# tint of it in the background. Cyan is the debugger windows' panel with their cyan frame.
+MODERN_WINDOWS = {
+    "cyan": _window(_PANEL, _TEXT, _TEXT, "#5FB8C4", "#5F6673", "#A8DC8C", "#101216", "#5FB8C4", _BRIGHT,
+                    "#24474C"),
+    "gray": _window(_SURFACE, _TEXT, _BRIGHT, "#B6BCC8", "#5F6673", _BRIGHT, "#101216", "#B6BCC8", _BRIGHT,
+                    _RAISED),
+    "red": _window("#2A1A1E", _TEXT, "#FF7A85", "#FF7A85", "#6B4A50", "#E8C77D", _BRIGHT, "#8E2B36", _BRIGHT,
+                   "#4A2A30"),
+    "magenta": _window("#251C2E", _TEXT, "#D9A2F2", "#D9A2F2", "#5E4E6B", "#7FD8E3", _BRIGHT, "#6B3F86", _BRIGHT,
+                       "#3C2D4A"),
+    "green": _window("#1B261E", _TEXT, "#A8DC8C", "#A8DC8C", "#4E6352", "#E8C77D", "#101216", "#A8DC8C", _BRIGHT,
+                     "#2F4A35"),
+}
+
+
 CSS_PREFIX = "tf"  # $tf-<role>
 _aliases: list[str] = []
 
@@ -354,6 +413,9 @@ class Palette:
     marks: bool = False
     menu_active: str | None = None  # the text of the menu item under the bar (default: the menus' text)
     hotkey_style: str = "none"  # menus' and buttons' hotkey letters: underlined where a brighter one is not enough
+    # the window palettes' roles (WINDOW_ROLES), by palette; blue is the chrome's own window and is never
+    # given here. A palette without one (an older or an application's theme) gets windows_for()'s fallback.
+    windows: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
     _styles: dict = field(default_factory=dict, compare=False, repr=False)
 
     @property
@@ -413,12 +475,23 @@ class Palette:
             }
         return self._styles[_ansi16]
 
+    def window_roles(self, palette: str) -> dict[str, str]:
+        """The ``#RRGGBB`` of each of ``WINDOW_ROLES`` in window palette ``palette`` (one of ``WINDOW_PALETTES``):
+        the theme's own, else the fallback (see ``_window_fallback``)."""
+        if palette not in WINDOW_PALETTES:
+            raise ValueError(f"not a window palette: {palette!r} (one of {', '.join(WINDOW_PALETTES)})")
+        table = _blue_window(self.chrome) if palette == "blue" else (
+            self.windows.get(palette) or _window_fallback(self, palette))
+        return {role: self.hex(table[role]) for role in WINDOW_ROLES}
+
     def textual_theme(self) -> Theme:
         """The chrome, with the roles as ``$tf-<role>`` variables (and as ``$<alias>-<role>``, for each
         ``add_css_alias``)."""
         own = {role: self.colour(role) for role in UI_ROLES}
         own["menu-active"] = self.hex(self.menu_active) if self.menu_active else self.chrome.variables["text"]
         own["hotkey-style"] = self.hotkey_style
+        for palette in WINDOW_PALETTES:
+            own.update({f"window-{palette}-{role}": value for role, value in self.window_roles(palette).items()})
         extra = {f"{prefix}-{name}": value for prefix in (CSS_PREFIX, *_aliases) for name, value in own.items()}
         theme = dataclasses.replace(self.chrome, name=self.name, variables={**self.chrome.variables, **extra})
         if not _ansi16:
@@ -439,6 +512,29 @@ def _light(value: str) -> float:
 
     r, g, b = (int(value[i:i + 2], 16) for i in (1, 3, 5))
     return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+
+
+def _blue_window(chrome: Theme) -> dict[str, str]:
+    """The blue palette: the window textual-vision's chrome draws (TVWindow's default), as roles. Nothing is
+    restyled for it: these are what the window already has (its text the screen's foreground, its lists the
+    chrome's), given for an application that asks."""
+    v = chrome.variables
+    fg = str(chrome.foreground)
+    surface, accent = str(chrome.surface), str(chrome.accent)
+    return _window(v["window-content-background"], fg, fg, fg, v["text"], v["frame-icon"], surface, accent, surface,
+                   accent, list_bg=surface, list_text=v["text"])
+
+
+def _window_fallback(palette: Palette, name: str) -> dict[str, str]:
+    """A window palette for a theme that does not give it: cyan from its debugger roles (so the debugger windows
+    look as before), the others from the classic table in the theme's own 16 slots."""
+    if name == "cyan":
+        ui = palette.ui
+        return _window(ui["debug-bg"], ui["debug-text"], ui["debug-title"], ui["debug-frame"],
+                       ui["debug-frame-passive"], palette.chrome.variables["frame-icon"], ui["debug-bg"],
+                       ui["debug-text"],
+                       ui["debug-selected"], ui["debug-selected-bg"])
+    return CLASSIC_WINDOWS[name]
 
 
 def recolour(theme: Theme, table: Mapping[str, str], name: str) -> Theme:
@@ -553,6 +649,18 @@ def _phosphor_ui(p: Phosphor) -> dict[str, str]:
     }
 
 
+def _phosphor_windows(p: Phosphor) -> dict[str, dict[str, str]]:
+    """One hue: the palettes differ by light (the background's level, the text's and the frame's), not by colour.
+    Cyan is the debugger windows' panel; red is the loudest (the brightest frame and text on a half-lit ground)."""
+    return {
+        "cyan": _window(p.panel, p.text, p.max, p.bright, p.dim, p.bright, p.bg, p.bright, p.text, p.raised),
+        "gray": _window(p.raised, p.text, p.max, p.bright, p.dim, p.max, p.bg, p.text, p.max, p.mid),
+        "red": _window(p.mid, p.max, p.max, p.max, p.text, p.max, p.bg, p.max, p.max, p.raised),
+        "magenta": _window(p.panel, p.bright, p.max, p.max, p.dim, p.bright, p.bg, p.max, p.bright, p.mid),
+        "green": _window(p.bg, p.bright, p.max, p.text, p.dim, p.bright, p.bg, p.text, p.bright, p.raised),
+    }
+
+
 def _phosphor_syntax(p: Phosphor) -> dict[str, str]:
     """Light, not hue: keywords brightest and bold, names and values bright, text normal, comments dim."""
     return {
@@ -597,21 +705,21 @@ def _phosphor_palette(name: str, label: str, description: str) -> Palette:
     p = PHOSPHORS[name]
     return Palette(name, label, description, _phosphor_ansi(p), _phosphor_chrome(name, p), _phosphor_ui(p),
                    _phosphor_syntax(p), ansi16_slots=p.slots16, token_attrs=PHOSPHOR_ATTRS, marks=True,
-                   menu_active=p.bg, hotkey_style="underline")
+                   menu_active=p.bg, hotkey_style="underline", windows=_phosphor_windows(p))
 
 
 THEMES: dict[str, Palette] = {
     p.name: p
     for p in (
         Palette("turbo-pascal", N_('Turbo ~P~ascal'), N_("Turbo Vision's colours: gray menus, blue windows, yellow text."),
-                CGA, THEME_TURBO_PASCAL, BORLAND_UI, BORLAND_SYNTAX),
+                CGA, THEME_TURBO_PASCAL, BORLAND_UI, BORLAND_SYNTAX, windows=CLASSIC_WINDOWS),
         Palette("turbo-c", N_('Turbo ~C~'), N_("Turbo C 2.01's: as Turbo Pascal, white-on-black menu hotkeys."),
-                CGA, THEME_TURBO_C, BORLAND_UI, BORLAND_SYNTAX),
+                CGA, THEME_TURBO_C, BORLAND_UI, BORLAND_SYNTAX, windows=CLASSIC_WINDOWS),
         Palette("free-pascal", N_('~F~ree Pascal'), N_("Turbo Vision's layout in Windows Terminal's Campbell colours."),
                 CAMPBELL, FREE_PASCAL_CHROME,
-                FREE_PASCAL_UI, FREE_PASCAL_SYNTAX),
+                FREE_PASCAL_UI, FREE_PASCAL_SYNTAX, windows=FREE_PASCAL_WINDOWS),
         Palette("modern-dark", N_('~M~odern dark'), N_('Deep grays, light text and a blue accent, high contrast.'),
-                MODERN, MODERN_CHROME, MODERN_UI, MODERN_SYNTAX),
+                MODERN, MODERN_CHROME, MODERN_UI, MODERN_SYNTAX, windows=MODERN_WINDOWS),
         _phosphor_palette("phosphor-white", N_('Phosphor ~W~hite'),
                           N_('A monochrome screen: white and grays on black, nothing told by hue.')),
         _phosphor_palette("phosphor-green", N_('Phosphor ~G~reen'),

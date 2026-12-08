@@ -12,6 +12,7 @@ pip install "textual[syntax]"   # optional: syntax colours in the editors
 | Example | Run | Shows | Needs |
 |---|---|---|---|
 | [desktop.py](desktop.py) | `python examples/desktop.py` | a desktop with windows, menus, dialogs and themes | |
+| [palettes.py](palettes.py) | `python examples/palettes.py [theme]`, or `... --web` | the six window palettes side by side (`TVWindow(palette=...)`): change the theme, the active window (F6) and a window's palette | |
 | [tutorial/](tutorial) | `python examples/tutorial/step1_hello.py` (to `step5_tasks.py`) | the tutorial, one step per file | |
 | [workbench/](workbench) | `python examples/workbench/workbench.py [FOLDER] [--language es]`, or in a browser: `... --web 127.0.0.1:9090 --res 120x60` | a small code editor: explorer, editors, Find and Replace, Find in files, Go to file, the command palette, Run, the Output and log windows, Options > Colors and Language, settings and recent files kept in a `JsonStore`, its own Spanish catalogue | `watch` to follow changes on disk (optional) |
 | [lsp/](lsp) | `python examples/lsp/lsp_editor.py [FILE.py]` | a language server in the editor: completion, signatures, hovers, definitions, references, diagnostics and the Problems window; `toy_server.py` is the server | `lsp` |

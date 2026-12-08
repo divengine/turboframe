@@ -51,6 +51,8 @@ from turboframe.ui.compat import fix_alt_keys, install_cell_scrollbars
 from turboframe.ui.desktop import DeskTop, DropMenuBar, HintStatusLine
 from turboframe.ui.dialogs import DialogScreen
 from turboframe.ui.shadow import ShadowScreen
+from turboframe.ui.themes import WINDOW_PALETTES
+from turboframe.ui.windows import palette_css
 
 __all__ = ["DesktopApp"]
 
@@ -69,7 +71,7 @@ class DesktopApp(ColorsMixin, Application):
     }
     /* Turbo Vision's desktop: the pattern on its colour */
     Background { background: $tf-desktop; color: $tf-desktop-pattern; }
-    """
+    """ + "".join(palette_css(name) for name in WINDOW_PALETTES if name != "blue")  # TVWindow(palette=...)
     BINDINGS = [Binding(f"alt+{n}", f"window({n})", show=False) for n in range(1, 10)]
 
     def __init__(self, *, palette: str | None = None, colors: str | None = None, **kwargs) -> None:
