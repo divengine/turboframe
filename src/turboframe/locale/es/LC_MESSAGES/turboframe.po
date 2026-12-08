@@ -230,6 +230,9 @@ msgstr "No hay completado en este archivo."
 msgid "Conflicts"
 msgstr "Conflictos"
 
+msgid "Console"
+msgstr "Consola"
+
 #, python-brace-format
 msgid "Copied: {oid}"
 msgstr "Copiado: {oid}"
@@ -534,6 +537,9 @@ msgstr "Carpeta nueva"
 msgid "New fol~d~er..."
 msgstr "Nueva ~c~arpeta..."
 
+msgid "New ~c~onsole"
+msgstr "Nueva ~c~onsola"
+
 msgid "New ~f~ile..."
 msgstr "~N~uevo archivo..."
 
@@ -634,6 +640,13 @@ msgstr "Salida"
 
 msgid "O~K~"
 msgstr "O~K~"
+
+msgid "Paste"
+msgstr "Pegar"
+
+#, python-brace-format
+msgid "Paste {n} lines into the console? They run as if typed."
+msgstr "¿Pegar {n} líneas en la consola? Se ejecutan como si se escribieran."
 
 msgid "Phosphor Amber B~l~ack"
 msgstr "Fósforo ámbar sobre ne~g~ro"
@@ -807,12 +820,19 @@ msgstr "Los cambios se guardan aparte y los archivos vuelven al último commit"
 msgid "The colours could not be kept for the next start: {why}"
 msgstr "No se pudieron guardar los colores para el próximo inicio: {why}"
 
+#, python-brace-format
+msgid "The connection ended: {failure}"
+msgstr "La conexión terminó: {failure}"
+
 msgid "The first line is the summary; a blank line, then the details."
 msgstr "La primera línea es el resumen; una línea en blanco y luego los detalles."
 
 #, python-brace-format
 msgid "The folder has more than {n} files: only the first {n} are searched"
 msgstr "La carpeta tiene más de {n} archivos: solo se buscan los primeros {n}"
+
+msgid "The keyboard is the desktop's: click the console to type in it again."
+msgstr "El teclado es del escritorio: pulse en la consola para volver a escribir en ella."
 
 msgid "The language chosen applies the next time the application starts."
 msgstr "El idioma elegido se aplica la próxima vez que se inicie la aplicación."
@@ -830,6 +850,16 @@ msgstr ""
 
 msgid "The open folder itself is not deleted from here."
 msgstr "La carpeta abierta no se elimina desde aquí."
+
+msgid "The paste is too large for the console: nothing was sent."
+msgstr "Lo pegado es demasiado grande para la consola: no se envió nada."
+
+#, python-brace-format
+msgid "The program ended with status {status}."
+msgstr "El programa terminó con el estado {status}."
+
+msgid "The program ended."
+msgstr "El programa terminó."
 
 msgid "The repository has no commits yet: Git > Commit makes the first one."
 msgstr "El repositorio aún no tiene commits: Git > Commit hace el primero."

@@ -45,7 +45,7 @@ from textual_vision.themes import THEME_TURBO_C, THEME_TURBO_PASCAL
 
 from turboframe.i18n import N_
 
-__all__ = ["CGA", "CSS_PREFIX", "DEFAULT", "DEPTHS", "DEPTH_LABELS", "PHOSPHORS", "PHOSPHOR_ATTRS", "SLOTS",
+__all__ = ["CGA", "CONSOLE_SLOTS", "CSS_PREFIX", "DEFAULT", "DEPTHS", "DEPTH_LABELS", "PHOSPHORS", "PHOSPHOR_ATTRS", "SLOTS",
            "SYNTAX_ROLES", "THEMES", "TOKENS", "UI_ROLES", "Palette", "Phosphor", "add_css_alias", "ansi16", "current",
            "get", "recolour", "set_ansi16", "token", "treesitter_tokens", "use"]
 
@@ -162,7 +162,25 @@ UI_ROLES = (
     "info-bg", "info-text",
     "history-bg", "history-text", "history-frame", "history-focused", "history-focused-bg",
     "dialog-frame", "dialog-title",
+    # the console (turboframe.ui.console): its text, its background, its selection, and its 16 colours
+    "console-bg", "console-text", "console-selection", "console-selection-bg",
+    *(f"console-{name}" for name in (
+        "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
+        "bright-black", "bright-red", "bright-green", "bright-yellow", "bright-blue", "bright-magenta", "bright-cyan",
+        "bright-white")),
 )
+
+# The console's 16 colours, in ANSI order (0 black ... 15 bright white), as the slots of a palette: a program's
+# red is the theme's red.
+CONSOLE_SLOTS = ("black", "red", "green", "brown", "blue", "magenta", "cyan", "lightgray",
+                 "darkgray", "lightred", "lightgreen", "yellow", "lightblue", "lightmagenta", "lightcyan", "white")
+
+
+def _console_roles(bg: str, text: str, selection: str, selection_bg: str) -> dict[str, str]:
+    names = UI_ROLES[-16:]
+    return {"console-bg": bg, "console-text": text, "console-selection": selection,
+            "console-selection-bg": selection_bg, **dict(zip(names, CONSOLE_SLOTS))}
+
 
 # --------------------------------------------------------------------------
 # Turbo Pascal's roles, in slots: the colours Borland's IDEs had.
@@ -194,6 +212,7 @@ BORLAND_UI = {
     "history-bg": "blue", "history-text": "white", "history-frame": "white",  # an input line's earlier entries
     "history-focused": "black", "history-focused-bg": "cyan",
     "dialog-frame": "white", "dialog-title": "white",  # a dialog's double frame and its title, on the gray
+    **_console_roles("black", "lightgray", "black", "lightgray"),  # a DOS box: gray on black
 }
 
 # Keywords in the reserved-word white, names in light cyan, markup
@@ -290,6 +309,7 @@ MODERN_UI = {
     "history-bg": "#1E3350", "history-text": _TEXT, "history-frame": "#7DB4F5",
     "history-focused": _BRIGHT, "history-focused-bg": "#2F5F9E",
     "dialog-frame": _BRIGHT, "dialog-title": _BRIGHT,
+    **_console_roles("#101216", _TEXT, _BRIGHT, "#2F4B70"),
 }
 
 MODERN_SYNTAX = {
@@ -529,6 +549,7 @@ def _phosphor_ui(p: Phosphor) -> dict[str, str]:
         "history-bg": p.raised, "history-text": p.text, "history-frame": p.bright,
         "history-focused": p.bg, "history-focused-bg": p.bright,
         "dialog-frame": p.bright, "dialog-title": p.max,
+        **_console_roles(p.bg, p.text, p.bg, p.text),  # the program's colours become the phosphor's shades
     }
 
 
