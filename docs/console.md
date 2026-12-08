@@ -716,6 +716,7 @@ The parts were built as planned, in pull requests #81 and #83 to #88 (the design
 - **The cursor's row**: pyavt reports the rows whose text changed, and the cursor can move without that (Enter in
   Python's REPL, an arrow key); the view draws again the row the cursor left and the one it is on, or the old
   cursor stayed on the screen (found taking the wiki's picture).
+- **A program that cannot start** (no such program, the extra missing) left a blank window; the view says why.
 - **Type-ahead**: keys typed before the program started were lost; they are kept (256 at most) and sent once it
   has.
 - **The example** places the first console over the whole desktop before its program starts, and follows the
