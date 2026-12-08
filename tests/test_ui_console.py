@@ -272,3 +272,35 @@ def test_the_texts_are_in_spanish():
             assert _(text) != text, text
     finally:
         i18n.use("en")
+
+
+async def test_keys_typed_before_the_program_starts_are_sent_once_it_has(monkeypatch):
+    import asyncio
+
+    app = Desk()
+    started = asyncio.Event()
+
+    async def slow(cols, rows):
+        await started.wait()
+        return await app.fake(cols, rows)
+
+    async with app.run_test(size=SIZE) as pilot:
+        window = ConsoleWindow("Slow", slow, number=1)
+        app.insert_window(window)
+        await wait_for(pilot, lambda: window.view.size.width > 0, what="the view")
+        window.view.focus()
+        await pilot.press("e", "c", "h", "o", "enter")
+        started.set()
+        await wait_for(pilot, lambda: app.channels and app.channels[-1].sent == b"echo\r", what="the early keys")
+
+
+async def test_the_windows_drivers_nul_for_shift_and_ctrl_is_not_a_key(monkeypatch):
+    app = Desk()
+    async with app.run_test(size=SIZE) as pilot:
+        window, channel = await opened(pilot, app)
+        monkeypatch.setattr(ConsoleView, "_windows_console", lambda self: True)
+        await pilot.press("ctrl+@", "A", "ctrl+@", "ctrl+c")
+        await wait_for(pilot, lambda: channel.sent == b"A\x03", what="the keys without the NULs")
+        monkeypatch.setattr(ConsoleView, "_windows_console", lambda self: False)
+        await pilot.press("ctrl+@")  # elsewhere Ctrl+@ (Ctrl+Space) is NUL, which emacs uses
+        await wait_for(pilot, lambda: channel.sent == b"A\x03\x00", what="the NUL")

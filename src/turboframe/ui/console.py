@@ -48,6 +48,7 @@ __all__ = ["CM_NEW_CONSOLE", "ConsoleMixin", "ConsoleView", "ConsoleWindow", "Se
 CM_NEW_CONSOLE = FRAMEWORK_COMMANDS[51]
 
 SessionFactory = Callable[[int, int], Awaitable[ConsoleSession]]
+MAX_EARLY = 256  # keys kept while the program starts
 
 
 def local_session(argv: Sequence[str] | None = None, *, cwd: str | Path | None = None,
@@ -104,6 +105,7 @@ class ConsoleView(Widget, can_focus=True):
         self._point: tuple[int, int] | None = None
         self._selecting = False
         self._mouse_down = False
+        self._early: list[tuple[str, str | None]] = []  # keys typed before the program started: sent once it has
 
     # ---------------------------------------------------------------- the session
     def on_resize(self, event: events.Resize) -> None:
@@ -133,6 +135,9 @@ class ConsoleView(Widget, can_focus=True):
         if (session.emulator.cols, session.emulator.rows) != (self.size.width, self.size.height) and self.size.width:
             session.resize(self.size.width, self.size.height)
         self.session = session
+        early, self._early = self._early, []
+        for key, character in early:
+            session.send_key(key, character)
         self.refresh()
         status = await session.run(self._changed)
         self.ended = True
@@ -256,12 +261,22 @@ class ConsoleView(Widget, can_focus=True):
             return
         event.stop()
         event.prevent_default()
+        if event.key == "ctrl+@" and self._windows_console():
+            return  # Textual's Windows driver reports Shift and Ctrl pressed alone as NUL: not a key
+        if self.session is None and not self.ended:
+            if len(self._early) < MAX_EARLY:
+                self._early.append((event.key, event.character))
+            return
         if self.session is None or self.ended:
             return
         if self.back:
             self.back = 0
             self.refresh()
         self.session.send_key(event.key, event.character)
+
+    def _windows_console(self) -> bool:
+        """Whether the application reads a Windows console (Textual's Windows driver), not a terminal or a page."""
+        return type(getattr(self.app, "_driver", None)).__name__ == "WindowsDriver"
 
     def scroll_history(self, rows: int) -> None:
         """Look ``rows`` further into the history (negative: towards the bottom)."""
