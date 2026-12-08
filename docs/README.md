@@ -18,6 +18,7 @@ See [roadmap.md](roadmap.md).
 | [architecture.md](architecture.md) | the stack, every module and its layer, the layer rules and their test, dependencies, the key design decisions, public API principles and contracts, extension points, command dispatch, integration with Textual and textual-vision (private internals relied upon), the decision log |
 | [internals.md](internals.md) | `DesktopApp`'s start-up and shutdown, composing mixins, process management, configuration and persistence, the editor, the explorer, file watching, language servers, git, known limits |
 | [web.md](web.md) | the web mode: the launcher, Textual's web protocol, the server and the client, sizes, the security model, sessions and processes, decisions, limits |
+| [console.md](console.md) | the embedded terminal (#21, planned for v0.4.0): its design, interfaces, dependencies, the emulator's evaluation, tests and acceptance criteria |
 | [i18n.md](i18n.md) | the framework's gettext domain, an application's `Domain`, choosing the language, the catalogue tool and checks, maintaining the framework's catalogue |
 
 ## Process
