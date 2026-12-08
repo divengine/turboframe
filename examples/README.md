@@ -17,6 +17,7 @@ pip install "textual[syntax]"   # optional: syntax colours in the editors
 | [lsp/](lsp) | `python examples/lsp/lsp_editor.py [FILE.py]` | a language server in the editor: completion, signatures, hovers, definitions, references, diagnostics and the Problems window; `toy_server.py` is the server | `lsp` |
 | [git/](git) | `python examples/git/git_desk.py --demo` (or a repository) | the Git windows: Changes, History, Branches, Blame, commit, pull and push; the explorer's marks | the git program |
 | [watch/](watch) | `python examples/watch/watch_folder.py [FOLDER]` | folders watched for changes made outside the application, in the explorer and in a log | `watch` |
+| [console/](console) | `python examples/console/console_desk.py [FOLDER] [-- PROGRAM ...]`, or in a browser: `... --web` | local consoles: the user's shell (or PROGRAM) in windows; Ctrl+] gives the keyboard back to the desktop; offered in web mode too (`CONSOLE_IN_WEB`, read docs/console.md 6.1) | `console` (and `web` for `--web`) |
 | [debugger/](debugger) | `python examples/debugger/post_mortem.py [PROGRAM.py]` | a post-mortem debugger in the debugger windows: the call stack and each call's variables | |
 
 The workbench's catalogue was made with TurboFrame's tool (the `i18n` extra):
