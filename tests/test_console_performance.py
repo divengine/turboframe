@@ -96,7 +96,7 @@ class Desk(DesktopApp):
     def init_status_line(self):
         return []
 
-    def console(self, argv, title: str, x: int, y: int, w: int, h: int) -> ConsoleWindow:
+    def program(self, argv, title: str, x: int, y: int, w: int, h: int) -> ConsoleWindow:
         window = ConsoleWindow(title, local_session(argv), number=0)
         self.insert_window(window)
         window.styles.offset, window.styles.width, window.styles.height = (x, y), w, h
@@ -124,8 +124,8 @@ class Lag:
 async def test_key_to_echo_with_eight_consoles_printing():
     app = Desk()
     async with app.run_test(size=SIZE) as pilot:
-        floods = [app.console(FLOOD, f"flood {n}", (n % 4) * 50, (n // 4) * 20, 50, 20) for n in range(8)]
-        echo = app.console(ECHO, "echo", 0, 40, 100, 18)
+        floods = [app.program(FLOOD, f"flood {n}", (n % 4) * 50, (n // 4) * 20, 50, 20) for n in range(8)]
+        echo = app.program(ECHO, "echo", 0, 40, 100, 18)
         await wait_for(pilot, lambda: echo.view.session is not None and "echo ready" in echo.view.session.emulator.text(),
                        timeout=60, what="the echo program")
         await wait_for(pilot, lambda: all(w.view.session for w in floods), timeout=60, what="the flooding programs")
@@ -156,7 +156,7 @@ async def test_the_longest_stall_while_one_console_receives_20_mb():
     app = Desk()
     async with app.run_test(size=SIZE) as pilot:
         lag = Lag()
-        window = app.console(TWENTY_MB, "20 MB", 0, 0, 200, 50)
+        window = app.program(TWENTY_MB, "20 MB", 0, 0, 200, 50)
         start = time.perf_counter()
         await wait_for(pilot, lambda: window.view.session is not None
                        and "done-20mb" in window.view.session.emulator.text(), timeout=300, what="20 MB through")
@@ -171,7 +171,7 @@ async def test_the_longest_stall_while_one_console_receives_20_mb():
 async def test_a_console_with_nothing_to_draw_does_not_redraw():
     app = Desk()
     async with app.run_test(size=SIZE) as pilot:
-        window = app.console([sys.executable, "-c", "print('quiet'); input()"], "quiet", 0, 0, 80, 20)
+        window = app.program([sys.executable, "-c", "print('quiet'); input()"], "quiet", 0, 0, 80, 20)
         await wait_for(pilot, lambda: window.view.session is not None and "quiet" in window.view.session.emulator.text(),
                        timeout=60, what="the quiet program")
         await pilot.pause(0.5)
