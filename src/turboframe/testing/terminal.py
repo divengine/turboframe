@@ -234,9 +234,14 @@ class Checkpoints:
 # ------------------------------------------------------------------ the terminal
 async def start(tt, command: str | list[str], box: Sandbox, *args: str, cols: int = COLS, rows: int = ROWS) -> None:
     """Start ``command`` (a program, or a program and its first arguments) and ``args`` in the terminal, in the
-    box's project, with its settings and mark."""
+    box's project, with its settings and mark.
+
+    ``COLUMNS`` and ``LINES`` are set empty: tui-test hands the program ``COLUMNS=80``, and Python's
+    ``shutil.get_terminal_size`` (Textual's) prefers those to the terminal's own size, so the program would
+    draw 80 columns in a wider terminal and never follow a resize. Empty, they are ignored."""
     argv = [command] if isinstance(command, str) else list(command)
-    await tt.run(argv[0], *argv[1:], *args, cols=cols, rows=rows, cwd=str(box.root), env=box.env())
+    env = {**box.env(), "COLUMNS": "", "LINES": ""}
+    await tt.run(argv[0], *argv[1:], *args, cols=cols, rows=rows, cwd=str(box.root), env=env)
 
 
 async def alt(tt, key: str) -> None:
