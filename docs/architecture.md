@@ -86,6 +86,7 @@ dependencies.
 | `ui.git` | the Git windows and `GitMixin` |
 | `ui.findfiles` | find in files: `FindInFilesMixin`, its dialog and results window |
 | `ui.palette` | Go to file and the command palette: `PaletteMixin` |
+| `ui.console` | the console: `ConsoleView`, `ConsoleWindow`, `ConsoleMixin` (New console, `CONSOLE_IN_WEB`), `local_session` (needs the `console` extra to open one) |
 | `ui.debugwindows` | a debugger's `ListWindow` and `CallStackWindow` |
 | `ui.editing` | `EditorMixin`: new, open, save, save as, save all, close, go to line |
 | `ui.searching` | `SearchMixin`: Find, Replace, Search again |

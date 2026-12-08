@@ -223,6 +223,9 @@ msgstr ""
 msgid "Conflicts"
 msgstr ""
 
+msgid "Console"
+msgstr ""
+
 #, python-brace-format
 msgid "Copied: {oid}"
 msgstr ""
@@ -515,6 +518,9 @@ msgstr ""
 msgid "New fol~d~er..."
 msgstr ""
 
+msgid "New ~c~onsole"
+msgstr ""
+
 msgid "New ~f~ile..."
 msgstr ""
 
@@ -610,6 +616,13 @@ msgid "Output"
 msgstr ""
 
 msgid "O~K~"
+msgstr ""
+
+msgid "Paste"
+msgstr ""
+
+#, python-brace-format
+msgid "Paste {n} lines into the console? They run as if typed."
 msgstr ""
 
 msgid "Phosphor Amber B~l~ack"
@@ -775,11 +788,18 @@ msgstr ""
 msgid "The colours could not be kept for the next start: {why}"
 msgstr ""
 
+#, python-brace-format
+msgid "The connection ended: {failure}"
+msgstr ""
+
 msgid "The first line is the summary; a blank line, then the details."
 msgstr ""
 
 #, python-brace-format
 msgid "The folder has more than {n} files: only the first {n} are searched"
+msgstr ""
+
+msgid "The keyboard is the desktop's: click the console to type in it again."
 msgstr ""
 
 msgid "The language chosen applies the next time the application starts."
@@ -795,6 +815,16 @@ msgid ""
 msgstr ""
 
 msgid "The open folder itself is not deleted from here."
+msgstr ""
+
+msgid "The paste is too large for the console: nothing was sent."
+msgstr ""
+
+#, python-brace-format
+msgid "The program ended with status {status}."
+msgstr ""
+
+msgid "The program ended."
 msgstr ""
 
 msgid "The repository has no commits yet: Git > Commit makes the first one."
