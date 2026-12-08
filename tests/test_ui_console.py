@@ -201,7 +201,7 @@ async def test_a_program_that_ends_is_said_and_the_window_stays_or_closes():
         closing, channel = await opened(pilot, app, close_when_ended=True)
         channel.fail("connection lost")
         await wait_for(pilot, lambda: closing not in app.windows(), what="the window to close")
-        assert app.ended[-1].failure == "connection lost"
+        assert closing.view.session.failure == "connection lost"  # the window may go before Ended reaches the app
 
 
 async def test_closing_the_window_closes_the_session():
