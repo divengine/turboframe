@@ -456,6 +456,12 @@ def drag(page, cols: int, rows: int, start: tuple[int, int], end: tuple[int, int
     page.mouse.up()
 
 
+def prompt_rows(page) -> str:
+    """The console window's rows without the desktop's: a shell's prompt shows its folder (bash, cmd.exe), and a
+    shell reading its terminal for the first time may drop what was typed before (it sets the terminal's modes)."""
+    return "\n".join(console_rows(page).split("\n")[2:-2])
+
+
 def test_rt_web_8_a_console_in_the_browser(browser, tmp_path):
     """examples/console --web (docs/console.md, 9.2 and 10.4): a command typed in the browser runs in the console
     and its output appears; a paste reaches the program; a full-screen program takes keys; a selection is copied to
@@ -474,6 +480,7 @@ def test_rt_web_8_a_console_in_the_browser(browser, tmp_path):
         until(lambda: page.evaluate("document.activeElement === window.__turboframe.term.textarea"),
               "the terminal focused")
         until(lambda: len(served.descendants()) >= 2, "the session's application and its console's shell")
+        until(lambda: "project" in prompt_rows(page), "the shell's prompt")  # keys typed before it may be lost
         shot(page, "console-started")
         page.keyboard.type(SHELL_COMMAND)
         page.keyboard.press("Enter")
@@ -523,6 +530,7 @@ def test_rt_web_9_a_frozen_console_example_serves_a_shell(browser, tmp_path):
         until(lambda: "Ctrl+] Desktop" in console_rows(page), "the frozen example's desktop")
         until(lambda: page.evaluate("document.activeElement === window.__turboframe.term.textarea"),
               "the terminal focused")
+        until(lambda: "project" in prompt_rows(page), "the shell's prompt")  # keys typed before it may be lost
         page.keyboard.type(SHELL_COMMAND)
         page.keyboard.press("Enter")
         until(lambda: SHELL_OUTPUT in console_rows(page), "the command's output")
