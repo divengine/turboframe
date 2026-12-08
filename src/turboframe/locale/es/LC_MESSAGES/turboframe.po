@@ -1534,3 +1534,132 @@ msgstr "~P~alabras completas"
 msgid "~Y~es"
 msgstr "~S~í"
 
+
+msgid "a network address needs tls (or behind_proxy on loopback)"
+msgstr "una dirección de red necesita tls (o behind_proxy en loopback)"
+
+msgid "allow needs an isolation backend; without one, programs are refused"
+msgstr "allow necesita un sistema de aislamiento; sin él, los programas se rechazan"
+
+msgid "behind a proxy, listen on this machine's loopback address only"
+msgstr "detrás de un proxy, escuche solo en la dirección loopback de esta máquina"
+
+msgid "fs.protected_hardlinks is 0: users can hard-link files they do not own into a workspace"
+msgstr "fs.protected_hardlinks es 0: los usuarios pueden crear enlaces duros a ficheros ajenos dentro de un espacio de trabajo"
+
+msgid "give accounts or accounts_file, not both"
+msgstr "indique accounts o accounts_file, no ambos"
+
+msgid "give tls or behind_proxy, not both"
+msgstr "indique tls o behind_proxy, no ambos"
+
+msgid "given twice"
+msgstr "repetido"
+
+msgid "holds the configuration file"
+msgstr "contiene el fichero de configuración"
+
+msgid "inside the root of workspace {id}"
+msgstr "dentro de la raíz del espacio de trabajo {id}"
+
+msgid "inside the root of workspace {other}"
+msgstr "dentro de la raíz del espacio de trabajo {other}"
+
+msgid "inside the state folder"
+msgstr "dentro de la carpeta de estado"
+
+msgid "lower-case letters, digits, '.', '_' and '-', up to 64, starting with a letter or digit"
+msgstr "minúsculas, dígitos, '.', '_' y '-', hasta 64, empezando por una letra o un dígito"
+
+msgid "more than max_total"
+msgstr "mayor que max_total"
+
+msgid "must be a duration: 90s, 30m, 12h or 7d"
+msgstr "debe ser una duración: 90s, 30m, 12h o 7d"
+
+msgid "must be a list"
+msgstr "debe ser una lista"
+
+msgid "must be a list of workspace ids"
+msgstr "debe ser una lista de identificadores de espacios de trabajo"
+
+msgid "must be a mapping of keys and values"
+msgstr "debe ser un mapa de claves y valores"
+
+msgid "must be a whole number from {low} to {high}"
+msgstr "debe ser un número entero de {low} a {high}"
+
+msgid "must be an absolute path"
+msgstr "debe ser una ruta absoluta"
+
+msgid "must be http(s)://HOST[:PORT] with no path: one application per host name"
+msgstr "debe ser http(s)://HOST[:PUERTO] sin ruta: una aplicación por nombre de host"
+
+msgid "must be https:// with tls or behind_proxy"
+msgstr "debe ser https:// con tls o behind_proxy"
+
+msgid "must be one of: {choices}"
+msgstr "debe ser uno de: {choices}"
+
+msgid "must be text"
+msgstr "debe ser texto"
+
+msgid "must be true or false"
+msgstr "debe ser true o false"
+
+msgid "must be {version}"
+msgstr "debe ser {version}"
+
+msgid "no accounts: add one with turboframe web user add"
+msgstr "no hay cuentas: añada una con turboframe web user add"
+
+msgid "no workspace {id}"
+msgstr "no existe el espacio de trabajo {id}"
+
+msgid "not a folder"
+msgstr "no es una carpeta"
+
+msgid "not a readable file"
+msgstr "no es un fichero legible"
+
+msgid "not a valid port"
+msgstr "no es un puerto válido"
+
+msgid "not an Argon2id hash (a password is never written here: use turboframe web user passwd)"
+msgstr "no es un hash Argon2id (aquí nunca se escribe una contraseña: use turboframe web user passwd)"
+
+msgid "not an existing folder"
+msgstr "no es una carpeta existente"
+
+msgid "required"
+msgstr "obligatorio"
+
+msgid "required: set it with turboframe web user passwd"
+msgstr "obligatorio: establézcalo con turboframe web user passwd"
+
+msgid "unknown key"
+msgstr "clave desconocida"
+
+msgid "without tls or behind_proxy, only this machine can be served"
+msgstr "sin tls ni behind_proxy, solo se puede servir a esta máquina"
+
+msgid "{file}: cannot be read ({why})"
+msgstr "{file}: no se puede leer ({why})"
+
+msgid "{file}: holds password hashes and belongs to another user"
+msgstr "{file}: contiene hashes de contraseñas y pertenece a otro usuario"
+
+msgid "{file}: holds password hashes and can be read or written by other users; chmod 600 it"
+msgstr "{file}: contiene hashes de contraseñas y otros usuarios pueden leerlo o escribirlo; aplique chmod 600"
+
+msgid "{file}: not UTF-8 text"
+msgstr "{file}: no es texto UTF-8"
+
+msgid "{file}: not valid YAML{where}: {why}"
+msgstr "{file}: no es YAML válido{where}: {why}"
+
+msgid "{id} has no workspace and cannot sign in"
+msgstr "{id} no tiene espacio de trabajo y no puede iniciar sesión"
+
+msgid "{id} is disabled"
+msgstr "{id} está deshabilitada"
