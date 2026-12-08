@@ -73,9 +73,9 @@ def test_the_default_shell():
 async def test_the_size_at_start_and_after_resize():
     channel = await open_local(python("""
         import os, sys
-        print("size", *os.get_terminal_size(0), flush=True)
+        print("size", *os.get_terminal_size(1), flush=True)  # stdout: Windows has no size for a console input
         sys.stdin.readline()
-        print("size", *os.get_terminal_size(0), flush=True)
+        print("size", *os.get_terminal_size(1), flush=True)  # stdout: Windows has no size for a console input
         """), cols=91, rows=27)
     try:
         await read_until(channel, "size 91 27")
