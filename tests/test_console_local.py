@@ -232,3 +232,20 @@ async def test_a_shell_has_job_control():
 async def test_a_program_that_does_not_exist():
     with pytest.raises(OSError):
         await open_local(["no-such-program-tf-21"])
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the folder is entered through /bin/sh on Linux only")
+async def test_the_folder_is_entered_without_python_as_in_a_frozen_application(tmp_path, monkeypatch):
+    """In a PyInstaller binary sys.executable is the application: entering the folder must not run it."""
+    folder = tmp_path / "work dir"
+    folder.mkdir()
+    monkeypatch.setattr(sys, "executable", "/bin/false")
+    channel = await open_local(["/bin/sh", "-c", "pwd"], cwd=folder, cols=80, rows=24)
+    out = b""
+    while chunk := await channel.read():
+        out += chunk
+    await channel.close()
+    assert str(folder) in out.decode(), out
+    assert channel.exit_status == 0
+    with pytest.raises(FileNotFoundError):
+        await open_local(["no-such-program-tf"], cwd=folder)
