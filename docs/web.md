@@ -191,7 +191,8 @@ on Windows) leaves no process. Either way the build environment needs the `web` 
   and Textual's ecosystem use.
 - **Assets in the package** rather than a CDN: offline, pinned, reviewed. Updating xterm.js is a reviewed change
   of `static/` and of `LICENSE-xterm.txt`.
-- **Loopback only.** The MVP serves this machine; a network mode needs TLS and accounts, and is out of scope.
+- **Loopback only.** The MVP serves this machine; a network mode needs TLS and accounts. That is the hosted web
+  mode, a separate mode designed in [multiuser-web.md](multiuser-web.md) (#90); this one does not change.
 
 ## 9. Limits
 
