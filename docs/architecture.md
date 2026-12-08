@@ -43,6 +43,7 @@ dependencies.
 | `console.emulator` | the `Emulator` protocol and its `Cell`, `Style`, `Cursor`; no engine | |
 | `console.vt` | `VtAdapter`: answers programs, follows the mouse and paste modes, encodes keys, mouse and paste; `Answers` | |
 | `console.session` | `ConsoleSession`: the pump between a channel, the adapter and an emulator (bounded pieces, a bounded drawing rate, backpressure, input, close) | |
+| `console.local` | `open_local`, `LocalChannel`, `default_shell`: a local program on a PTY (Linux: `posix_spawn` with `setsid`, a controlling terminal, the session swept on close) or ConPTY (Windows: pywinpty, a job object) | `console` on Windows (pywinpty) |
 | `console.avt` | `AvtEmulator`: the `Emulator` on pyavt (incremental UTF-8, composed form, the alternate screen, the history read only when asked for) | `console` |
 | `git` | git through its machine formats: status, log, details, blame, diffs, branches, remotes, stage, commit, discard, switch, fetch, pull, push, merge, stashes | |
 | `search` | `SearchOptions`, `find`, `find_wrapping`, `replace_all` over plain text | |

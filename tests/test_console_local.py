@@ -1,0 +1,234 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""LocalChannel with real processes (docs/console.md, 4.1, 4.1.1 and 10.2): Python children on a PTY (Linux) or
+ConPTY (Windows)."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import sys
+import textwrap
+
+import pytest
+
+from turboframe import process
+from turboframe.console.channel import MAX_READ, Channel, ChannelFull
+
+if sys.platform == "win32":
+    pytest.importorskip("winpty", reason="the console extra (pywinpty) is not installed")
+
+from turboframe.console.local import LocalChannel, default_shell, open_local  # noqa: E402
+
+psutil = pytest.importorskip("psutil", reason="the terminal extra (psutil) is not installed")
+WINDOWS = sys.platform == "win32"
+
+
+def python(code: str) -> list[str]:
+    return [sys.executable, "-u", "-c", textwrap.dedent(code)]
+
+
+async def read_until(channel: LocalChannel, text: str, timeout: float = 20) -> str:
+    """What the program wrote, until ``text`` appears (escape sequences of ConPTY kept, line breaks removed)."""
+    seen = b""
+
+    async def collect() -> None:
+        nonlocal seen
+        while text.encode() not in seen.replace(b"\r", b"").replace(b"\n", b""):
+            data = await channel.read()
+            assert data, f"the output ended before {text!r}: {seen[-500:]!r}"
+            assert len(data) <= MAX_READ
+            seen += data
+
+    await asyncio.wait_for(collect(), timeout)
+    return seen.decode("utf-8", "replace")
+
+
+async def read_to_end(channel: LocalChannel, timeout: float = 20) -> bytes:
+    seen = b""
+
+    async def collect() -> None:
+        nonlocal seen
+        while data := await channel.read():
+            seen += data
+
+    await asyncio.wait_for(collect(), timeout)
+    return seen
+
+
+async def test_it_follows_the_protocol_and_is_registered():
+    channel = await open_local(python("print('ready')"))
+    try:
+        assert isinstance(channel, Channel) and channel.pid > 0
+        assert channel in process.running() or channel.returncode is not None
+        await read_until(channel, "ready")
+    finally:
+        await channel.close()
+
+
+def test_the_default_shell():
+    shell = default_shell()
+    assert len(shell) == 1 and shell[0]
+
+
+async def test_the_size_at_start_and_after_resize():
+    channel = await open_local(python("""
+        import os, sys
+        print("size", *os.get_terminal_size(1), flush=True)  # stdout: Windows has no size for a console input
+        sys.stdin.readline()
+        print("size", *os.get_terminal_size(1), flush=True)  # stdout: Windows has no size for a console input
+        """), cols=91, rows=27)
+    try:
+        await read_until(channel, "size 91 27")
+        channel.resize(100, 30)
+        await asyncio.sleep(0.2)  # the resize reaches the pseudo-terminal before the line that asks again
+        channel.write(b"\r")
+        await read_until(channel, "size 100 30")
+    finally:
+        await channel.close()
+
+
+async def test_utf8_both_ways_and_a_line_read():
+    channel = await open_local(python("""
+        import sys
+        print("name?", flush=True)
+        line = sys.stdin.readline().strip()
+        print("hola", line[::-1], flush=True)
+        """), env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"})
+    try:
+        await read_until(channel, "name?")
+        channel.write("ñandú中\r".encode())
+        await read_until(channel, "hola " + "ñandú中"[::-1])
+    finally:
+        await channel.close()
+
+
+async def test_the_status_of_a_program_that_ends_by_itself_and_the_end_on_every_read():
+    channel = await open_local(python("print('bye'); raise SystemExit(3)"))
+    assert b"bye" in await read_to_end(channel)
+    assert await channel.read() == b"" and await channel.read() == b""
+    assert channel.exit_status is None  # known once closed
+    await channel.close()
+    assert channel.exit_status == 3
+    channel.write(b"late")  # nothing after the end
+    channel.resize(10, 10)
+
+
+async def test_the_environment_and_the_folder(tmp_path):
+    folder = tmp_path / "here é"
+    folder.mkdir()
+    channel = await open_local(python("""
+        import os
+        print("at", os.path.basename(os.getcwd()), os.environ.get("TERM"), os.environ.get("TF_PROBE"), flush=True)
+        """), cwd=folder, env={**{k: v for k, v in os.environ.items() if k != "TERM"}, "TF_PROBE": "seen", "PYTHONUTF8": "1"})
+    try:
+        out = await read_until(channel, "seen")
+        assert "here é" in out
+        if not WINDOWS:
+            assert "xterm-256color" in out
+    finally:
+        await channel.close()
+    with pytest.raises(FileNotFoundError):
+        await open_local(python("pass"), cwd=tmp_path / "missing")
+
+
+async def test_close_is_idempotent_bounded_and_ends_a_pending_read():
+    channel = await open_local(python("import time; print('up', end='', flush=True); time.sleep(60)"))
+    await read_until(channel, "up")
+    reading = asyncio.ensure_future(channel.read())
+    await asyncio.sleep(0.05)
+    loop = asyncio.get_running_loop()
+    start = loop.time()
+    await asyncio.gather(channel.close(), channel.close())
+    await channel.close()
+    assert loop.time() - start < 6
+    assert await asyncio.wait_for(reading, 5) in (b"", b"\x1b[?25h", b"\x1b[?25l")  # ConPTY may draw first
+    assert await channel.read() == b""
+    assert not psutil.pid_exists(channel.pid) or psutil.Process(channel.pid).status() == psutil.STATUS_ZOMBIE
+    channel.write(b"nothing")
+
+
+async def test_input_past_the_limit_is_refused_when_the_program_does_not_read():
+    channel = await open_local(python("import time; print('deaf', flush=True); time.sleep(60)"))
+    try:
+        await read_until(channel, "deaf")
+        with pytest.raises(ChannelFull):
+            for _ in range(64):
+                channel.write(b"x" * 65536)
+        assert channel.pending <= 1 << 20
+    finally:
+        await channel.close()
+
+
+CHILDREN = """
+    import subprocess, sys, time, signal
+    code = "import signal, time; signal.signal(getattr(signal, 'SIGHUP', signal.SIGINT), signal.SIG_IGN); time.sleep(120)"
+    kids = [subprocess.Popen([sys.executable, "-c", code]) for _ in range(2)]
+    plain = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+    print("kids", *[k.pid for k in kids], plain.pid, flush=True)
+    time.sleep(120)
+    """
+
+
+async def test_close_leaves_no_process_behind_even_one_that_ignores_hangup():
+    channel = await open_local(python(CHILDREN))
+    out = await read_until(channel, "kids")
+    pids = [int(p) for p in out.split("kids", 1)[1].split()[:3]]
+    assert all(psutil.pid_exists(pid) for pid in pids)
+    await channel.close()
+
+    def alive() -> list[int]:
+        found = []
+        for pid in pids:
+            try:
+                if psutil.Process(pid).status() != psutil.STATUS_ZOMBIE:
+                    found.append(pid)
+            except psutil.NoSuchProcess:
+                pass
+        return found
+
+    for _ in range(100):
+        if not alive():
+            break
+        await asyncio.sleep(0.05)
+    assert alive() == []
+
+
+async def test_kill_all_reaches_a_console_never_closed():
+    channel = await open_local(python(CHILDREN))
+    out = await read_until(channel, "kids")
+    pids = [int(p) for p in out.split("kids", 1)[1].split()[:3]] + [channel.pid]
+    channel.kill()
+    for _ in range(100):
+        if not [p for p in pids if psutil.pid_exists(p) and psutil.Process(p).status() != psutil.STATUS_ZOMBIE]:
+            break
+        await asyncio.sleep(0.05)
+    assert [p for p in pids if psutil.pid_exists(p) and psutil.Process(p).status() != psutil.STATUS_ZOMBIE] == []
+    await channel.close()
+
+
+@pytest.mark.skipif(WINDOWS, reason="POSIX sessions and job control: Linux only (docs/console.md, 4.1.1)")
+async def test_the_program_has_a_controlling_terminal_and_leads_its_session():
+    channel = await open_local(python("""
+        import os
+        os.close(os.open("/dev/tty", os.O_RDWR))
+        print("tty", os.getsid(0) == os.getpid(), os.tcgetpgrp(0) == os.getpgrp(), flush=True)
+        """))
+    try:
+        await read_until(channel, "tty True True")
+    finally:
+        await channel.close()
+
+
+@pytest.mark.skipif(WINDOWS, reason="POSIX sessions and job control: Linux only")
+async def test_a_shell_has_job_control():
+    channel = await open_local(["/bin/sh", "-i"], env={**os.environ, "PS1": "$ ", "ENV": ""})
+    try:
+        channel.write(b"case $- in *m*) echo MON''ITOR;; esac; exit\n")
+        await read_until(channel, "MONITOR")
+    finally:
+        await channel.close()
+
+
+async def test_a_program_that_does_not_exist():
+    with pytest.raises(OSError):
+        await open_local(["no-such-program-tf-21"])

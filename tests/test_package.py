@@ -65,7 +65,7 @@ def test_non_ui_modules_import_no_ui_library():
     found = []
     core = ("process", "i18n", "i18n_tools", "search", "git", "lsp/__init__", "lsp/session", "files", "watch",
             "config", "recent", "web/__init__", "web/server", "console/__init__", "console/channel",
-            "console/emulator", "console/vt", "console/session")
+            "console/emulator", "console/vt", "console/session", "console/local")
     for path in [ROOT / "src" / "turboframe" / f"{name}.py" for name in core]:
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []
@@ -99,6 +99,7 @@ def test_the_console_keeps_its_parts_apart():
              "emulator": engines | {"turboframe.console.vt", "turboframe.console.channel"},
              "vt": engines | {"turboframe.console.channel"},
              "session": engines | {"turboframe.console.avt", "turboframe.console.local"},
+             "local": {"avt", "turboframe.console.avt", "turboframe.console.vt", "turboframe.console.session"},
              "avt": {"winpty", "textual", "textual_vision", "rich", "turboframe.ui", "turboframe.console.channel",
                      "turboframe.console.vt"}}
     found = []
@@ -111,10 +112,12 @@ def test_the_console_keeps_its_parts_apart():
     assert found == []
 
 
-def test_nothing_but_console_avt_imports_the_engine():
+def test_only_their_modules_import_the_engine_and_conpty():
     """docs/console.md, 11.1: without the console extra, the rest of TurboFrame does not import pyavt or pywinpty."""
     found = [f"{path.relative_to(ROOT).as_posix()}: {m}" for path in (ROOT / "src").rglob("*.py")
              for m in imports_of(path) if m.split(".")[0] == "avt" and path.name != "avt.py"]
+    found += [f"{path.relative_to(ROOT).as_posix()}: {m}" for path in (ROOT / "src").rglob("*.py")
+              for m in imports_of(path) if m.split(".")[0] == "winpty" and path.name != "local.py"]
     assert found == []
 
 
