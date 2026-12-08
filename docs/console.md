@@ -706,8 +706,10 @@ The parts were built as planned, in pull requests #81 and #83 to #88 (the design
 - **Local programs** (part 5): `TERM` is the console's (`xterm-256color`) even when the application runs in
   another terminal (`screen-256color`, `tmux`), unless the application's `env` sets it. A program's end is seen
   through a pidfd on Linux, so a job it left holding the terminal does not keep the console open. The working
-  folder is entered by a tiny program that then executes the argv (the same process), since `posix_spawn` has no
-  working folder and changing the parent's would race with its threads.
+  folder is entered by `/bin/sh` (`cd`, then `exec` of the argv: the same process), since `posix_spawn` has no
+  working folder and changing the parent's would race with its threads. A first version used
+  `sys.executable -c` for it, which in a frozen application is the application itself: the frozen example ran
+  a second copy of itself in its console (found by RT-WEB-9).
 - **Windows, native mode** (found by the real-terminal test of part 7): Textual's Windows driver reports Shift
   and Ctrl pressed alone as NUL, so every shifted character reached `cmd.exe` with a `^@` after it. The view does
   not send that NUL on Textual's Windows driver; elsewhere Ctrl+Space still sends it.
