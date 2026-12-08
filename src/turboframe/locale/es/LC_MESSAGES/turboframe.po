@@ -855,6 +855,10 @@ msgid "The paste is too large for the console: nothing was sent."
 msgstr "Lo pegado es demasiado grande para la consola: no se envió nada."
 
 #, python-brace-format
+msgid "The program could not start: {failure}"
+msgstr "El programa no pudo arrancar: {failure}"
+
+#, python-brace-format
 msgid "The program ended with status {status}."
 msgstr "El programa terminó con el estado {status}."
 

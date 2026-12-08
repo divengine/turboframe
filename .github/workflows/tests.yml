@@ -70,7 +70,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -e ".[dev,terminal,web]" playwright
+      - run: python -m pip install -e ".[dev,terminal,web,console]" playwright
       - name: Chromium for Playwright
         run: python -m playwright install --with-deps chromium
       - name: TurboFrame in a browser
@@ -99,7 +99,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install ".[dev,terminal,web]" playwright pyinstaller
+      - run: python -m pip install ".[dev,terminal,web,console]" playwright pyinstaller
       - name: Chromium for Playwright
         run: python -m playwright install --with-deps chromium
       - name: Build tests/web_app.py as one file
@@ -108,17 +108,51 @@ jobs:
           python -m PyInstaller --onefile --noconfirm --log-level WARN --name web_app
           --collect-all turboframe --collect-all textual --collect-all textual_vision
           ${{ github.workspace }}/tests/web_app.py
-      - name: The executable in a browser
+      - name: Build examples/console as one file (with pyavt, and pywinpty on Windows)
+        working-directory: ${{ runner.temp }}
+        run: >-
+          python -m PyInstaller --onefile --noconfirm --log-level WARN --name console_desk
+          --collect-all turboframe --collect-all textual --collect-all textual_vision --collect-all avt
+          ${{ runner.os == 'Windows' && '--collect-all winpty' || '' }}
+          ${{ github.workspace }}/examples/console/console_desk.py
+      - name: The executables in a browser
         env:
           TURBOFRAME_ACCEPTANCE_STRICT: "1"
           TURBOFRAME_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/frozen-evidence
           TURBOFRAME_WEB_FROZEN: ${{ runner.temp }}/dist/web_app${{ runner.os == 'Windows' && '.exe' || '' }}
-        run: python -m pytest -v -p no:cacheprovider -rs acceptance/web -k rt_web_7
+          TURBOFRAME_CONSOLE_FROZEN: ${{ runner.temp }}/dist/console_desk${{ runner.os == 'Windows' && '.exe' || '' }}
+        run: python -m pytest -v -p no:cacheprovider -rs acceptance/web -k "rt_web_7 or rt_web_9"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: frozen-evidence-${{ matrix.os }}
           path: ${{ runner.temp }}/frozen-evidence
+          if-no-files-found: ignore
+
+  console-performance:
+    # docs/console.md, 10.5: the console's measures on every pull request, written to the job's evidence with the
+    # machine's description; a measure fails only above twice its target.
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev,terminal,console]"
+      - name: The console's performance
+        env:
+          TURBOFRAME_PERF: "1"
+          TURBOFRAME_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/performance-evidence
+        run: python -m pytest -v -s -p no:cacheprovider -rs tests/test_console_performance.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: console-performance-${{ matrix.os }}
+          path: ${{ runner.temp }}/performance-evidence
           if-no-files-found: ignore
 
   package:

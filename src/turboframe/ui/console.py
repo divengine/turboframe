@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import textwrap
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from pathlib import Path
 
@@ -105,6 +106,8 @@ class ConsoleView(Widget, can_focus=True):
         self._point: tuple[int, int] | None = None
         self._selecting = False
         self._mouse_down = False
+        self._cursor_drawn: int | None = None  # the row the cursor was last drawn on
+        self._not_started: str | None = None  # why the program could not start, drawn in the view
         self._early: list[tuple[str, str | None]] = []  # keys typed before the program started: sent once it has
 
     # ---------------------------------------------------------------- the session
@@ -126,7 +129,9 @@ class ConsoleView(Widget, can_focus=True):
             session = await self.session_factory(cols, rows)
         except Exception as error:  # the program could not start: said in the view, which stays
             self.ended = True
-            self.post_message(self.Ended(self, None, str(error) or type(error).__name__))
+            failure = str(error) or type(error).__name__
+            self._not_started = _("The program could not start: {failure}").format(failure=failure)
+            self.post_message(self.Ended(self, None, failure))
             self.refresh()
             return
         palette = themes.current()
@@ -165,6 +170,13 @@ class ConsoleView(Widget, can_focus=True):
             self.refresh()
             return
         width = self.size.width
+        # the cursor may move without its row changing (an arrow key, a line ended): the row it left and the one
+        # it is on are drawn again, or the old cursor stays on the screen
+        rows = set(rows)
+        if self._cursor_drawn is not None:
+            rows.add(self._cursor_drawn)
+        if self.session is not None:
+            rows.add(self.session.emulator.cursor.row)
         for row in rows:
             self.refresh(Region(0, row, width, 1))
 
@@ -209,12 +221,19 @@ class ConsoleView(Widget, can_focus=True):
     def render_line(self, y: int) -> Strip:
         width = self.size.width
         session = self.session
+        if session is None and self._not_started:
+            lines = textwrap.wrap(self._not_started, max(width - 2, 10))
+            if y < len(lines):
+                said = self._rich(Style(), False) + RichStyle(reverse=True)
+                return Strip([Segment(f" {lines[y]} ", said)]).adjust_cell_length(width, self._rich(Style(), False))
         if session is None or y >= session.emulator.rows:
             return Strip([Segment(" " * width, self._rich(Style(), False))], width)
         emulator = session.emulator
         row: Sequence[Cell] = emulator.row(y, self.back)
         cursor = emulator.cursor
         show_cursor = cursor.visible and self.back == 0 and cursor.row == y and self.has_focus and not self.ended
+        if show_cursor:
+            self._cursor_drawn = y
         line = emulator.history_size() - self.back + y
         selected = self._selected_columns(line, len(row))
         segments: list[Segment] = []

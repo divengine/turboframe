@@ -162,10 +162,12 @@ class _PosixChannel(LocalChannel):
 
     @staticmethod
     def _in_folder(argv: list[str], cwd: str, env: dict[str, str]) -> tuple[list[str], dict[str, str]]:
-        # os.posix_spawn has no working folder, and changing the parent's would race with its threads: a tiny
-        # program enters the folder, then argv replaces it (exec: the same process, the same session).
-        return [sys.executable, "-I", "-S", "-c", "import os,sys;os.chdir(sys.argv[1]);os.execvp(sys.argv[2],sys.argv[2:])",
-                cwd, *argv], env
+        # os.posix_spawn has no working folder, and changing the parent's would race with its threads: the POSIX
+        # shell enters the folder, then argv replaces it (exec: the same process, the same session). Not
+        # sys.executable: in a frozen application (PyInstaller) that is the application, not Python.
+        if os.sep not in argv[0]:
+            _which(argv[0], env)  # a missing program is told here, not by the shell
+        return ["/bin/sh", "-c", 'cd -- "$1" || exit 127; shift; exec "$@"', "sh", cwd, *argv], env
 
     def _on_exit(self) -> None:
         self._loop.remove_reader(self._pidfd)
