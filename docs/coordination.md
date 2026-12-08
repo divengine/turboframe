@@ -1,8 +1,9 @@
 # Coordination between the three workstreams
 
-Status: in use. Current state: v0.2.1 adopted by both consumers; v0.3.0,
-the first release of stage 2 (the web mode, #67), prepared
-([roadmap.md](roadmap.md)).
+Status: in use. Current state: v0.3.0 (the web mode) adopted by both
+consumers; v0.4.0 (the console, #21) released
+([roadmap.md](roadmap.md)). Turbops, a third application, pins v0.2.1 and
+has its own console prototype.
 
 There are three independent workstreams: **divide**, **turbodoo** and
 **TurboFrame**. Each owns its own repository: its code, branches, issues,
@@ -25,8 +26,8 @@ pull requests, CI and releases.
 
 | | TurboFrame | divide | turbodoo |
 |---|---|---|---|
-| Version | v0.3.0 (release pull request); v0.2.1 (`75dbdee`) before it | pins TurboFrame at `v0.2.1` (adopted in `00a8d90`) | pins TurboFrame at `75dbdee`, v0.2.1 (adopted in `8eb5805`) |
-| Work | stage 2: #65, #68, #69, the web mode (#67), #73, #77 done; #75 waits for a reproduction | may move to v0.3.0 and pilot the web mode ([releases/0.3.0.md](../releases/0.3.0.md)) | may move to v0.3.0 for the completion fix (#69) |
+| Version | v0.4.0 (release pull request); v0.3.0 (`8d0a3a4`) before it | pins TurboFrame at `v0.3.0` (adopted in `94dc55d`) | pins TurboFrame at `8d0a3a4`, v0.3.0 (adopted in `6682f97`) |
+| Work | stage 2: the web mode (#67, v0.3.0) and the console (#21, v0.4.0: #80 to #88) done; #75 waits for a reproduction | may move to v0.4.0; nothing it uses changed ([releases/0.4.0.md](../releases/0.4.0.md)) | may move to v0.4.0; nothing it uses changed |
 
 Before adopting v0.2.0 both consumers pinned `2d2de2b`, the commit on
 TurboFrame's `main` just before the v0.1.0 release commit. What each

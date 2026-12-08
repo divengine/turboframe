@@ -1,6 +1,7 @@
 # The web mode (`turboframe.web`)
 
-Status: in v0.3.0 (issue [#67](https://github.com/divengine/turboframe/issues/67)). How to use it is in the
+Status: in v0.3.0 (issue [#67](https://github.com/divengine/turboframe/issues/67)); 4.2, an application with a
+console, since v0.4.0. How to use it is in the
 wiki's "Web Mode" guide; this document is how it is built and why.
 
 `app --web [HOST:PORT] [--res COLSxROWS|auto]` serves the same application to a web browser. Nothing of the
@@ -67,7 +68,7 @@ does about it:
 | DNS rebinding (an attacker's name resolved to 127.0.0.1) | every request's `Host` must name the address served (and `localhost`); another one gets 421. |
 | A page of another site opening the WebSocket (CSWSH) | the WebSocket's `Origin` must be `http://` plus the request's own `Host`; a missing or other origin gets 403. The SameSite cookie is not sent from another site either. |
 | Code injected into the page | `Content-Security-Policy`: scripts, styles, fonts and connections from this server only, no frames, no forms; plus `nosniff`, `no-referrer`, `Cache-Control: no-store`. |
-| A command run by the browser | none: the command is the application's, fixed when the server started (`child_argv`, never a shell); the page's messages are only keys, sizes and focus. |
+| A command run by the browser | none: the command is the application's, fixed when the server started (`child_argv`, never a shell); the page's messages are only keys, sizes and focus. An application with a console is the exception: see 4.2. |
 | Resource exhaustion | `max_sessions` (4 by default; 429 beyond) and `MAX_MESSAGE` (1 MiB per WebSocket message); the static route serves a fixed list of files. |
 | Secrets in logs | no access log; the token appears only on the terminal that started the server, and is spent once used. `TURBOFRAME_WEB_TRACE`, which records what the pages send (keys included), is for the tests only. |
 | A request to read the clipboard (OSC 52 `?`) | never answered: the page only writes to the clipboard (5). |
@@ -102,6 +103,20 @@ does about it:
 
 TLS is not used: the traffic stays on loopback. Serving to a network would need TLS and real authentication, and
 is a follow-up, not a configuration.
+
+### 4.2 An application with a console gives a shell
+
+The console ([console.md](console.md)) runs a shell or another program in a window of the application. In web mode
+that window is in the browser, so **whoever has the browser's session has a shell on this machine, as the user who
+started the server**: the printed address (until it is opened or expires) and the session cookie (12 hours) are
+then credentials for a shell, and an open console outlives the cookie's expiry. The checks above keep out another
+machine, another site and another local user without the address; they do nothing against what already acts as
+this user in the browser or on the machine, nor against a port forwarded with SSH, whose user has the shell too.
+
+So `ConsoleMixin` offers its New console command in web mode only when the application sets
+`CONSOLE_IN_WEB = True` (False by default), and never opens a console by itself; a `ConsoleWindow` opened directly
+is the application's decision. The example `examples/console` sets it, because it is about consoles, and warns
+about it in its docstring. The reasoning is in [console.md](console.md), 6.1.
 
 ## 5. Copying to the clipboard
 

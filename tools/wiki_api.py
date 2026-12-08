@@ -26,7 +26,9 @@ MODULES = [
     "turboframe.ui.completion", "turboframe.ui.editor", "turboframe.ui.localmenu", "turboframe.ui.explorer",
     "turboframe.ui.git", "turboframe.ui.debugwindows", "turboframe.ui.editing", "turboframe.ui.searching",
     "turboframe.ui.lsp", "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.i18n",
-    "turboframe.testing.terminal", "turboframe.web", "turboframe.web.server",
+    "turboframe.testing.terminal", "turboframe.web", "turboframe.web.server", "turboframe.console",
+    "turboframe.console.channel", "turboframe.console.vt", "turboframe.console.emulator", "turboframe.console.avt",
+    "turboframe.console.session", "turboframe.console.local", "turboframe.ui.console",
 ]
 from turboframe import __version__  # noqa: E402
 
@@ -230,6 +232,14 @@ SUMMARY = {
     "turboframe.testing.terminal": "the real-terminal test plugin",
     "turboframe.web": "the same application in a web browser: --web and --res, the launcher",
     "turboframe.web.server": "the web mode's server: the page, the WebSocket, the sessions, what protects them",
+    "turboframe.console": "the embedded terminal (console): the package and what it exports",
+    "turboframe.console.channel": "a console's source of bytes: the Channel protocol and a fake for tests",
+    "turboframe.console.vt": "the VT adapter: what the console answers, watches and keeps from the program's output",
+    "turboframe.console.emulator": "the Emulator protocol: the screen, the history, the cells a view draws",
+    "turboframe.console.avt": "the emulator on pyavt (asciinema's avt), the console extra",
+    "turboframe.console.session": "a console's pump: channel to emulator, keys and pastes to the program, the redraws",
+    "turboframe.console.local": "a local program on a PTY (Linux) or ConPTY (Windows), and the user's shell",
+    "turboframe.ui.console": "the console's view, its window and the mixin with New console",
 }
 
 

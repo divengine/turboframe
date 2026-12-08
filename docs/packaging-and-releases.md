@@ -31,6 +31,7 @@ https://github.com/divengine/turboframe/releases
   | `lsp` | `pygls>=2.1,<3` | `turboframe.lsp.session`, `turboframe.ui.lsp` |
   | `i18n` | `babel>=2.12` | `turboframe.i18n_tools`, a development tool |
   | `web` | `aiohttp>=3.9.5,<4` | `turboframe.web.server`: the application in a browser (`--web`, [web.md](web.md)) |
+  | `console` | `pyavt==0.1.2`; `pywinpty>=3.1,<4` on Windows only | `turboframe.console.avt` (the emulator), `turboframe.console.local` on Windows (ConPTY): the console ([console.md](console.md)) |
 
   An extra is added only when a module needs it.
 - Package data: `py.typed`, the compiled catalogues
@@ -46,11 +47,11 @@ https://github.com/divengine/turboframe/releases
 
 | Need | Requirement |
 |---|---|
-| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.2.1` |
-| With extras | `turboframe[watch,lsp] @ git+https://github.com/divengine/turboframe@v0.2.1` |
+| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.4.0` |
+| With extras | `turboframe[watch,lsp,console] @ git+https://github.com/divengine/turboframe@v0.4.0` |
 | A specific commit (testing a fix before a release) | `turboframe @ git+https://github.com/divengine/turboframe@<full-sha>` |
 | The latest `main` (never in a consumer's committed dependencies) | `turboframe @ git+https://github.com/divengine/turboframe` |
-| A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.2.1/turboframe-0.2.1-py3-none-any.whl` |
+| A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.4.0/turboframe-0.4.0-py3-none-any.whl` |
 | Local development against a checkout | `pip install -e ../turboframe` |
 
 Notes:
@@ -78,7 +79,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.3.0
+### 4.1 The current state: 0.4.0
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -93,8 +94,11 @@ the same pull request. Changes to documentation only do not need a bump.
 Stage 2 reopened `main` after v0.2.1: the first pull request (the
 intermittent failures #65 and #68) bumped `VERSION` to `0.3.0.dev0`. 0.3.0
 is the minor release with the web mode (#67) and the fixes that came before
-and with it; its release pull request sets `VERSION` to `0.3.0`. After the
-tag, the next functional change bumps it to the next `.dev0`.
+and with it; its release pull request set `VERSION` to `0.3.0`. The console
+(#21) was built on top of it in pull requests #80 to #88 without the `.dev0`
+step: `VERSION` stayed `0.3.0` until the release pull request of 0.4.0 set it
+to `0.4.0`, since nothing was released in between. After the tag, the next
+functional change bumps it to the next `.dev0`.
 
 ## 5. Release procedure
 
@@ -146,3 +150,7 @@ be added only if a demonstration application were worth installing that way.
 - v0.3.0: the web mode and its `web` extra (aiohttp); the page's assets
   (xterm.js) as package data, checked in the sdist and the wheel; the
   release workflow started running the browser suite against the wheel.
+- v0.4.0: the console (#21) and its `console` extra (pyavt, and pywinpty on
+  Windows); the release workflow started installing it, so the console's
+  tests and RT-TF-5 run against the wheel; the licence texts a frozen binary
+  with the console must carry are in [third-party.md](third-party.md).

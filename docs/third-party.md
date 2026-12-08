@@ -107,6 +107,8 @@ No code is copied from a dependency; each is used through its package.
 | [tui-test](https://github.com/microsoft/tui-test) `==0.1.1` | MIT | extra `terminal` (`turboframe.testing.terminal`) |
 | [psutil](https://github.com/giampaolo/psutil) `>=7` | BSD-3-Clause | extra `terminal` |
 | [aiohttp](https://github.com/aio-libs/aiohttp) `>=3.9.5,<4` | Apache-2.0 | extra `web` (`turboframe.web.server`) |
+| [pyavt](https://github.com/asciinema/avt) `==0.1.2` | Apache-2.0 | extra `console` (`turboframe.console.avt`, the only module that imports it): the console's emulator, asciinema's avt compiled for Python; Rust parts inside, see below |
+| [pywinpty](https://github.com/andfoy/pywinpty) `>=3.1,<4`, Windows only | MIT | extra `console` on Windows (`turboframe.console.local`, the only module that imports it): ConPTY; Rust parts and Windows binaries inside, see below |
 | [xterm.js](https://github.com/xtermjs/xterm.js) 6.0.0 and @xterm/addon-fit 0.11.0 | MIT | shipped, unmodified, in `src/turboframe/web/static/` (`xterm.js`, `xterm.css`, `addon-fit.js`) with their licence (`LICENSE-xterm.txt`): the web mode's terminal. From the npm packages `@xterm/xterm` 6.0.0 (sha256 of the tarball `908e66e04af6c8dc6b00dd3b54de088e2e81e5ed866284fd6c2fb3c2d1c7a3f6`) and `@xterm/addon-fit` 0.11.0 (`26003b4517a132b64e4ff228fd88a5fda3fff5e606c76093f6dcff772e9ecec0`) |
 | [pytest](https://github.com/pytest-dev/pytest) `>=8` | MIT | extra `dev`; imported by `turboframe.testing` |
 | [pytest-asyncio](https://github.com/pytest-dev/pytest-asyncio) `>=0.23` | Apache-2.0 | extra `dev` |
@@ -115,3 +117,43 @@ All are compatible with GPL-3.0-or-later ([licensing.md](licensing.md)).
 | `src/turboframe/console/channel.py` | turbops `prototypes/embedded/channels.py` (`FakeChannel`) | `0e6e883aa0051a7fa9e671f55d2a99c0b7fca896` | The `Channel` protocol and its rules written down (read size, backpressure, input limit and `ChannelFull`, end, `failure`, cancellation, close); `exit_status`, `give()`, `take()`, `end()`, `fail()`; no SSH (`SshChannel` stays in Turbops). |
 | `src/turboframe/console/vt.py` | turbops `prototypes/embedded/vt.py` | `0e6e883aa0051a7fa9e671f55d2a99c0b7fca896` | A state machine that survives between reads instead of regular expressions (bounded strings and CSIs, CAN/SUB, ESC inside a sequence, C1 controls as UTF-8, RIS clearing the modes); `feed()` also returns the rows the emulator changed; the answers about the terminal from `Answers`; the `Emulator` protocol. The answers and the input encodings are the prototype's. |
 | `tests/test_console_vt.py` | turbops `prototypes/embedded/test_parts.py` (the adapter's tests) | `0e6e883aa0051a7fa9e671f55d2a99c0b7fca896` | A small emulator written for the tests instead of pyavt; more answers, keys and mouse cases; the parser's limits, splits, aborts, C1 and reset; the parts' import rules in `tests/test_package.py`. |
+
+## The console in a frozen binary
+
+TurboFrame does not redistribute pyavt or pywinpty: pip installs them. An application that freezes the console
+into a binary (PyInstaller, as the frozen job does with `examples/console`) does redistribute them, and with them
+the Rust parts compiled into their wheels. Each wheel carries its own license text and a CycloneDX SBOM
+(`*.dist-info/sboms/`) listing those parts; it does not carry the parts' license texts. **Such a binary must ship
+the texts of the MIT, Zlib, Unicode-3.0 and Apache-2.0 licenses below with the copyright notices of the parts
+under MIT** (the MIT, Zlib and Unicode licenses ask for their notice in every copy). This is a reading of the
+licenses, not legal advice. All of them are compatible with GPL-3.0-or-later.
+
+**pyavt 0.1.2** (read from its SBOM, Linux wheel for CPython 3.14, 2026-12-08: 24 parts; the same list as
+[Turbops's](https://github.com/divengine/turbops/blob/0e6e883aa0051a7fa9e671f55d2a99c0b7fca896/docs/third-party.md)):
+
+| License | Parts |
+|---|---|
+| Apache-2.0 | avt 0.17.0 |
+| MIT | darling, darling_core, darling_macro 0.20.11; derive-into 0.2.4; rgb 0.8.53; strsim 0.11.1 |
+| MIT or Apache-2.0 | fnv 1.0.7, heck 0.5.0, ident_case 1.0.1, libc 0.2.186, once_cell 1.21.4, proc-macro2 1.0.106, pyo3, pyo3-build-config, pyo3-ffi, pyo3-macros, pyo3-macros-backend 0.28.3, quote 1.0.45, syn 2.0.117, unicode-width 0.1.14 |
+| Zlib, Apache-2.0 or MIT | bytemuck 1.25.0 |
+| Apache-2.0 with the LLVM exception | target-lexicon 0.13.5 |
+| (MIT or Apache-2.0) and Unicode-3.0 | unicode-ident 1.0.24 |
+
+**pywinpty 3.1.2** (read from its SBOM, Windows wheel for CPython 3.12, 2026-12-08: 43 parts):
+
+| License | Parts |
+|---|---|
+| MIT | pywinpty itself (Spyder IDE's notice, in the wheel); enum-primitive-derive 0.3.0, which 8.0.3, zmij 1.0.21 |
+| MIT or Apache-2.0 | winpty-rs 1.0.8; bitflags 2.13.0; crossbeam-channel 0.5.15, crossbeam-utils 0.8.21; glob 0.3.3; heck 0.5.0; itoa 1.0.18; libc 0.2.186; num-traits 0.2.19; once_cell 1.21.4; proc-macro2 1.0.106; pyo3, pyo3-build-config, pyo3-ffi, pyo3-macros, pyo3-macros-backend 0.30.1; quote 1.0.45; serde, serde_core, serde_derive 1.0.228; serde_json 1.0.150; syn 2.0.117 and 3.0.9; windows 0.62.2, windows-bindgen 0.66.0, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-result 0.4.1, windows-strings 0.5.1, windows-threading 0.2.1 |
+| Apache-2.0 or MIT | autocfg 1.5.1, portable-atomic 1.13.1 |
+| Unlicense or MIT | memchr 2.8.1 |
+| Apache-2.0 with the LLVM exception | target-lexicon 0.13.5 |
+| (MIT or Apache-2.0) and Unicode-3.0 | unicode-ident 1.0.24 |
+
+The pywinpty wheel also carries `winpty.dll`, `winpty-agent.exe`, `conpty.dll` and `OpenConsole.exe`, which its
+SBOM does not list: winpty and Microsoft's ConPTY (Windows Terminal), both MIT according to their projects; their
+notices go with the binary too. Not read here: other wheels than the two named (another Python version or
+platform may compile other versions of the parts); a new pyavt or pywinpty version needs the list read again from
+its SBOM.
+

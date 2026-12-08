@@ -1,14 +1,14 @@
 # TurboFrame documentation
 
 These documents explain how TurboFrame itself is built, why its decisions
-were taken, and how to maintain and develop it. They describe v0.3.0. How to
+were taken, and how to maintain and develop it. They describe v0.4.0. How to
 build an application with TurboFrame (installation, the tutorial, a guide to
 each component, the API reference) is in the
 [wiki](https://github.com/divengine/turboframe/wiki), not here.
 
 State: stage 1 is complete and adopted by divide and turbodoo; v0.2.1 is the
-maintenance release that fixed what they met. v0.3.0, the first release of
-stage 2, adds the web mode.
+maintenance release that fixed what they met. Stage 2 added the web mode
+(v0.3.0) and the console, a terminal in a window (v0.4.0).
 See [roadmap.md](roadmap.md).
 
 ## Design and internals
@@ -18,7 +18,7 @@ See [roadmap.md](roadmap.md).
 | [architecture.md](architecture.md) | the stack, every module and its layer, the layer rules and their test, dependencies, the key design decisions, public API principles and contracts, extension points, command dispatch, integration with Textual and textual-vision (private internals relied upon), the decision log |
 | [internals.md](internals.md) | `DesktopApp`'s start-up and shutdown, composing mixins, process management, configuration and persistence, the editor, the explorer, file watching, language servers, git, known limits |
 | [web.md](web.md) | the web mode: the launcher, Textual's web protocol, the server and the client, sizes, the security model, sessions and processes, decisions, limits |
-| [console.md](console.md) | the embedded terminal (#21, planned for v0.4.0): its design, interfaces, dependencies, the emulator's evaluation, tests and acceptance criteria |
+| [console.md](console.md) | the embedded terminal, the console (#21, v0.4.0): how to use it, its design, interfaces, dependencies, the emulator's evaluation, security in web mode, tests, acceptance criteria and what building it changed |
 | [i18n.md](i18n.md) | the framework's gettext domain, an application's `Domain`, choosing the language, the catalogue tool and checks, maintaining the framework's catalogue |
 
 ## Process
@@ -28,7 +28,7 @@ See [roadmap.md](roadmap.md).
 | [testing.md](testing.md) | test levels, rules against timing-dependent tests, fixtures, the package rules, CI |
 | [packaging-and-releases.md](packaging-and-releases.md) | GitHub-only distribution, metadata and extras, versioning, the current state, the release procedure |
 | [coordination.md](coordination.md) | how TurboFrame works with its consumers: boundaries, current state, requests, release and migration flow |
-| [roadmap.md](roadmap.md) | what is implemented (v0.1.0, v0.2.0, v0.2.1, v0.3.0), the adoption and its maintenance release, stage 2, the original plan, decisions |
+| [roadmap.md](roadmap.md) | what is implemented (v0.1.0, v0.2.0, v0.2.1, v0.3.0, v0.4.0), the adoption and its maintenance release, stage 2, the original plan, decisions |
 
 ## Origin and provenance
 
