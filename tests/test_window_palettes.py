@@ -5,6 +5,7 @@ and roles in every theme (docs/window-palettes.md)."""
 from __future__ import annotations
 
 import dataclasses
+import time
 
 import pytest
 from textual_vision.constants import Command
@@ -148,6 +149,14 @@ def test_the_palette_is_a_class_of_the_window_and_blue_adds_none():
     assert ListWindow("Watches").palette == CallStackWindow("Call stack").palette == "cyan"
 
 
+async def wait_for(pilot, predicate, *, timeout: float = 10.0, what: str = "") -> None:
+    deadline = time.monotonic() + timeout
+    while not predicate():
+        if time.monotonic() > deadline:
+            raise AssertionError(f"timed out waiting for {what or predicate}")
+        await pilot.pause(0.02)
+
+
 class Desk(DesktopApp):
     def init_menu_bar(self):
         return Menu([SubMenu("~F~ile", MenuItem("E~x~it", Command.QUIT, "alt+x"))])
@@ -164,19 +173,19 @@ async def test_each_window_takes_its_palette_and_its_siblings_keep_theirs():
         red, blue = Listing("Red", palette="red"), Listing("Blue")
         app.insert_window(blue)
         app.insert_window(red)
-        await pilot.pause()
         colours = THEMES["turbo-pascal"]
+        await wait_for(pilot, lambda: red.query(ListBox) and red.query_one(ListBox).is_mounted, what="the list")
         assert red.styles.background.hex.upper() == colours.window_roles("red")["bg"].upper()
         assert blue.styles.background.hex.upper() == colours.hex(
             colours.chrome.variables["window-content-background"]).upper()
         normal = red.query_one(ListBox).get_component_rich_style("list-viewer--normal")
         assert normal.bgcolor.triplet.hex.upper() == colours.window_roles("red")["list-bg"].upper()
         red.palette = "cyan"
-        await pilot.pause()
-        assert red.styles.background.hex.upper() == colours.window_roles("cyan")["bg"].upper()
+        cyan = colours.window_roles("cyan")["bg"].upper()
+        await wait_for(pilot, lambda: red.styles.background.hex.upper() == cyan, what="the cyan palette")
         app.theme = "modern-dark"
-        await pilot.pause()
-        assert red.styles.background.hex.upper() == THEMES["modern-dark"].window_roles("cyan")["bg"].upper()
+        dark = THEMES["modern-dark"].window_roles("cyan")["bg"].upper()
+        await wait_for(pilot, lambda: red.styles.background.hex.upper() == dark, what="the new theme")
 
 
 async def test_the_demo_shows_the_six_palettes_and_changes_theme_and_state():
@@ -189,16 +198,18 @@ async def test_the_demo_shows_the_six_palettes_and_changes_theme_and_state():
     spec.loader.exec_module(demo)
     app = demo.Palettes("turbo-pascal")
     async with app.run_test(size=(150, 45)) as pilot:
-        await pilot.pause()
         windows = [w for w in app.windows() if isinstance(w, TVWindow)]
         assert sorted(w.palette for w in windows) == sorted(WINDOW_PALETTES)
+
+        def active() -> list:
+            return [w for w in windows if w.query_one("IndicatorFrame").active]
+
+        await wait_for(pilot, lambda: len(active()) == 1, what="one active window")
         first = app.active_window()
-        assert [w for w in windows if w.query_one("IndicatorFrame").active] == [first]
+        assert active() == [first]
         await pilot.press("f6")
-        await pilot.pause()
-        assert app.active_window() is not first
+        await wait_for(pilot, lambda: app.active_window() is not first, what="F6")
         app.active_window().palette = "green"
         app.theme = "phosphor-amber"
-        await pilot.pause()
         green = THEMES["phosphor-amber"].window_roles("green")["bg"].upper()
-        assert app.active_window().styles.background.hex.upper() == green
+        await wait_for(pilot, lambda: app.active_window().styles.background.hex.upper() == green, what="repaint")
