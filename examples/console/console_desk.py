@@ -29,8 +29,14 @@ from textual_vision.status_line import StatusDef, StatusItem
 from turboframe import web
 from turboframe.ui.app import DesktopApp
 from turboframe.ui.console import CM_NEW_CONSOLE, ConsoleMixin, ConsoleWindow
+from turboframe.ui.desktop import DeskTop
 
 CM_TILE = Command.USER + 1
+
+
+class ConsoleDeskTop(DeskTop):
+    def on_resize(self) -> None:
+        self.app.call_after_refresh(self.app.arrange)  # the consoles follow the terminal's (or the browser's) size
 
 
 class ConsoleDesk(ConsoleMixin, DesktopApp):
@@ -75,8 +81,15 @@ class ConsoleDesk(ConsoleMixin, DesktopApp):
         elif await self.console_command(command):
             self.call_after_refresh(self.arrange)
 
-    def on_resize(self) -> None:
-        self.call_after_refresh(self.arrange)  # the console follows the terminal's (or the browser's) size
+    def init_desktop(self) -> DeskTop:
+        return ConsoleDeskTop()
+
+    def place_console(self, window: ConsoleWindow) -> None:
+        """The first console takes the whole desktop from the start, so its program starts with that size."""
+        if not any(isinstance(w, ConsoleWindow) for w in self.windows()):
+            window.styles.offset = (0, 0)
+            window.styles.width, window.styles.height = self.desktop.size.width, self.desktop.size.height
+        super().place_console(window)
 
     def arrange(self) -> None:
         consoles = [w for w in self.windows() if isinstance(w, ConsoleWindow)]

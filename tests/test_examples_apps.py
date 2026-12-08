@@ -229,6 +229,11 @@ async def test_console_example(tmp_path):
         await wait_for(pilot, lambda: f"console in {tmp_path.name}" in first.view.session.emulator.text()
                        if first.view.session else False, timeout=WAIT, what="the program's output")
         assert first.region.width == app.desktop.size.width  # the first one takes the desktop
+        emulator = first.view.session.emulator
+        assert (emulator.cols, emulator.rows) == (first.view.size.width, first.view.size.height)  # from the start
+        await pilot.resize_terminal(SIZE[0] + 10, SIZE[1] + 4)
+        await wait_for(pilot, lambda: first.region.width == app.desktop.size.width == SIZE[0] + 10
+                       and emulator.cols == first.view.size.width, what="the console to follow the terminal")
         app.post_message(CommandMessage(CM_NEW_CONSOLE))
         await wait_for(pilot, lambda: len(consoles()) == 2, timeout=WAIT, what="a second console")
         await wait_for(pilot, lambda: all(w.region.width < app.desktop.size.width for w in consoles()),
