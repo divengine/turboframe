@@ -97,7 +97,9 @@ def test_the_console_keeps_its_parts_apart():
     engines = {"avt", "winpty"}
     rules = {"channel": engines | {"turboframe.console.vt", "turboframe.console.emulator"},
              "emulator": engines | {"turboframe.console.vt", "turboframe.console.channel"},
-             "vt": engines | {"turboframe.console.channel"}}
+             "vt": engines | {"turboframe.console.channel"},
+             "avt": {"winpty", "textual", "textual_vision", "rich", "turboframe.ui", "turboframe.console.channel",
+                     "turboframe.console.vt"}}
     found = []
     for name, forbidden in rules.items():
         for module in imports_of(console / f"{name}.py"):
@@ -108,7 +110,14 @@ def test_the_console_keeps_its_parts_apart():
     assert found == []
 
 
-OPTIONAL = {"pygls", "lsprotocol", "aiohttp"}  # the lsp extra (lsp.session), the web extra (web.server); watchdog only when used
+def test_nothing_but_console_avt_imports_the_engine():
+    """docs/console.md, 11.1: without the console extra, the rest of TurboFrame does not import pyavt or pywinpty."""
+    found = [f"{path.relative_to(ROOT).as_posix()}: {m}" for path in (ROOT / "src").rglob("*.py")
+             for m in imports_of(path) if m.split(".")[0] == "avt" and path.name != "avt.py"]
+    assert found == []
+
+
+OPTIONAL = {"pygls", "lsprotocol", "aiohttp", "avt"}  # the lsp extra (lsp.session), the web extra (web.server), the console extra (console.avt); watchdog only when used
 MODULES = sorted(".".join(p.relative_to(ROOT / "src").with_suffix("").parts) for p in (ROOT / "src").rglob("*.py")
                  if p.name != "__init__.py")
 
@@ -149,7 +158,8 @@ def test_a_release_version_has_its_notes():
 # The distribution that brings each package imported from src/ (the others are the standard library's).
 DISTRIBUTIONS = {"textual": "textual", "textual_vision": "textual-vision", "rich": "rich", "pygls": "pygls",
                  "lsprotocol": "lsprotocol", "watchdog": "watchdog", "babel": "babel", "tui_test": "tui-test",
-                 "psutil": "psutil", "pytest": "pytest", "aiohttp": "aiohttp"}
+                 "psutil": "psutil", "pytest": "pytest", "aiohttp": "aiohttp",
+                 "avt": "pyavt", "winpty": "pywinpty"}
 
 
 def test_every_package_imported_is_declared():
