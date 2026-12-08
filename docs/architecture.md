@@ -42,6 +42,7 @@ dependencies.
 | `console.channel` | the console's `Channel` protocol and `FakeChannel` for tests ([console.md](console.md), #21, toward v0.4.0) | |
 | `console.emulator` | the `Emulator` protocol and its `Cell`, `Style`, `Cursor`; no engine | |
 | `console.vt` | `VtAdapter`: answers programs, follows the mouse and paste modes, encodes keys, mouse and paste; `Answers` | |
+| `console.avt` | `AvtEmulator`: the `Emulator` on pyavt (incremental UTF-8, composed form, the alternate screen, the history read only when asked for) | `console` |
 | `git` | git through its machine formats: status, log, details, blame, diffs, branches, remotes, stage, commit, discard, switch, fetch, pull, push, merge, stashes | |
 | `search` | `SearchOptions`, `find`, `find_wrapping`, `replace_all` over plain text | |
 | `lsp` | LSP positions in UTF-16, snippets, hovers (pure functions) | |
@@ -117,7 +118,7 @@ Rules kept by review, not by a test:
    `watchdog` by `watch` (inside `FolderWatcher`, once a folder is watched;
    `ui.explorer` imports `watch` only when watchdog is installed), `pygls`
    and `lsprotocol` by `lsp.session` and `ui.lsp`, `tui_test` and `psutil`
-   by `testing.terminal`. Babel is never imported: `i18n_tools` runs it in a
+   by `testing.terminal`, `avt` (pyavt) by `console.avt` only (a test checks it). Babel is never imported: `i18n_tools` runs it in a
    subprocess.
 6. `turboframe.testing` is for tests. The one exception is
    `i18n_tools`'s `check` command, which imports `testing.i18n` inside the
@@ -133,6 +134,7 @@ Rules kept by review, not by a test:
 | `textual-vision==0.0.1` | required, exact | `ui.*`; pre-1.0 with one release, and TurboFrame uses parts of it that may change |
 | `watchdog>=6,<8` | extra `watch` | `watch` |
 | `aiohttp>=3.9.5,<4` | extra `web` | `web.server` |
+| `pyavt==0.1.2`; `pywinpty>=3.1,<4` on Windows | extra `console` | `console.avt` (pyavt); `console.local` (pywinpty, on Windows) |
 | `pygls>=2.1,<3`, `lsprotocol>=2025.0.0` | extra `lsp` | `lsp.session`, `ui.lsp` (pygls pins the exact `lsprotocol`) |
 | `babel>=2.12` | extra `i18n` | `i18n_tools` (a development tool) |
 | `tui-test==0.1.1`, `psutil>=7` | extra `terminal` | `testing.terminal` |
