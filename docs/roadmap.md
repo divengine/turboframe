@@ -66,7 +66,16 @@ frozen acceptance and the performance measures (#88), the guide and the
 release (#89). SSH stays in Turbops, which can give a console its own
 channel. Notes: [releases/0.4.0.md](../releases/0.4.0.md).
 
-## 2. Now: after v0.4.0
+## 2. Now: v0.5.0, the multiuser web mode
+
+The hosted web mode of #90: accounts in a YAML file, a login desktop, sessions
+with limits, expiry and reconnection, a User menu, and workspaces behind a
+rooted virtual file system. Designed first ([multiuser-web.md](multiuser-web.md)),
+then built in the order of its section 15, one pull request per part. The
+local `--web` mode and native mode do not change. Consoles and programs stay
+refused in the hosted mode until an isolation backend exists.
+
+### 2.1 After v0.4.0
 
 - Both consumers adopted v0.3.0: divide pilots the web mode, turbodoo took
   the completion fix (#69). v0.4.0 changes nothing they use; the console is
@@ -78,7 +87,7 @@ channel. Notes: [releases/0.4.0.md](../releases/0.4.0.md).
 - #75 (native mode slow to react after a long idle period) waits for a
   manual reproduction; it does not block anything.
 
-### 2.1 Before: frozen at v0.2.1
+### 2.2 Before: frozen at v0.2.1
 
 - Both consumers adopted v0.2.0 (divide `0bb7bca`, turbodoo `503048a`), each
   in its own pull requests ([coordination.md](coordination.md)), and move to
