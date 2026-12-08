@@ -42,6 +42,7 @@ dependencies.
 | `console.channel` | the console's `Channel` protocol and `FakeChannel` for tests ([console.md](console.md), #21, toward v0.4.0) | |
 | `console.emulator` | the `Emulator` protocol and its `Cell`, `Style`, `Cursor`; no engine | |
 | `console.vt` | `VtAdapter`: answers programs, follows the mouse and paste modes, encodes keys, mouse and paste; `Answers` | |
+| `console.session` | `ConsoleSession`: the pump between a channel, the adapter and an emulator (bounded pieces, a bounded drawing rate, backpressure, input, close) | |
 | `console.avt` | `AvtEmulator`: the `Emulator` on pyavt (incremental UTF-8, composed form, the alternate screen, the history read only when asked for) | `console` |
 | `git` | git through its machine formats: status, log, details, blame, diffs, branches, remotes, stage, commit, discard, switch, fetch, pull, push, merge, stashes | |
 | `search` | `SearchOptions`, `find`, `find_wrapping`, `replace_all` over plain text | |
