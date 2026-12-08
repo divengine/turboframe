@@ -22,6 +22,7 @@ import json
 import os
 import platform
 import statistics
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -197,15 +198,25 @@ async def test_a_console_with_nothing_to_draw_does_not_redraw():
     assert drawn == [], f"an idle console redrew {len(drawn)} rows"
 
 
+MEMORY = """
+import psutil, sys
+from turboframe.console.avt import AvtEmulator
+process = psutil.Process()
+AvtEmulator(10, 2, 0).feed(b"x")  # the library loaded before the first look
+before = process.memory_info().rss
+emulator = AvtEmulator(200, 50, 1000)
+for n in range(1200):
+    emulator.feed(b"\\x1b[3%dm" % (n % 8) + b"y" * 190 + b"\\x1b[0m\\r\\n")
+assert emulator.history_size() == 1000
+emulator.row(0, back=1000)  # the history read once, as scrolling back does
+print((process.memory_info().rss - before) / 2**20)
+"""
+
+
 def test_memory_of_one_console_with_its_history_full():
-    process = psutil.Process()
-    before = process.memory_info().rss
-    emulator = AvtEmulator(200, 50, 1000)
-    line = ("\x1b[3%dm" + "y" * 190 + "\x1b[0m\r\n").encode()
-    for n in range(1200):
-        emulator.feed(line % (n % 8) if b"%d" in line else line)
-    assert emulator.history_size() == 1000
-    emulator.row(0, back=1000)  # the history read once, as scrolling back does
-    used = (process.memory_info().rss - before) / 2**20
+    # In a fresh interpreter: in this one, memory the earlier tests freed is reused and the growth is not seen.
+    done = subprocess.run([sys.executable, "-c", MEMORY], capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stderr
+    used = float(done.stdout.strip().splitlines()[-1])
     record("memory_full_history", mb=round(used, 1), target="< 20 MB")
     assert used <= 40, f"over twice the target: {used:.1f} MB"
