@@ -1,12 +1,78 @@
-# The embedded terminal (console): design
+# The embedded terminal (console)
 
-Issue [#21](https://github.com/divengine/turboframe/issues/21), planned for v0.4.0. This is the design, written
-before the code. Each later pull request implements one part of it and updates this page when the code shows
-something it got wrong.
+Issue [#21](https://github.com/divengine/turboframe/issues/21), in v0.4.0. Section 0 says how to use it. The rest
+is its design, written before the code and corrected where the code showed something it got wrong (section 14
+lists what changed).
 
 In TurboFrame the embedded terminal is called **the console**: the package is `turboframe.console`, the window
 `ConsoleWindow`, the extra `console`. The word "terminal" already names the real-terminal test plugin
 (`turboframe.testing.terminal`) and its `terminal` extra, and the terminal TurboFrame itself runs in.
+
+## 0. Using the console
+
+```bash
+pip install "turboframe[console] @ git+https://github.com/divengine/turboframe@v0.4.0"
+python examples/console/console_desk.py            # your shell in a desktop window
+python examples/console/console_desk.py --web      # the same in a browser (and the web extra)
+```
+
+**In an application**, the shortest way is the mixin: a New console command that opens the user's shell in the
+application's folder.
+
+```python
+from turboframe.ui.app import DesktopApp
+from turboframe.ui.console import CM_NEW_CONSOLE, ConsoleMixin
+
+class MyApp(ConsoleMixin, DesktopApp):
+    def init_menu_bar(self):
+        return Menu([SubMenu("~F~ile", *self.console_menu_items(), ...)])   # "New console"
+
+    @work(group="command")
+    async def run_command(self, command):                # from on_command_message, as the other mixins
+        if await self.console_command(command):           # CM_NEW_CONSOLE: True once handled
+            return
+        ...
+```
+
+Hooks, each with a default: `console_argv()` (None: the user's shell, `$SHELL` or `%COMSPEC%`), `console_cwd()`
+(the application's `folder`), `console_env()` (the application's environment), `console_title()`,
+`place_console(window)`. `open_console()` opens one from code. In web mode the command is offered only when the
+class sets `CONSOLE_IN_WEB = True`: read section 6.1 first.
+
+**Another program or another source of bytes**: a `ConsoleWindow` takes a session factory, called with the
+view's size once it is known, so the program starts with the right size.
+
+```python
+from turboframe.ui.console import ConsoleWindow, local_session
+
+window = ConsoleWindow("Python", local_session(["python3", "-q"], cwd=folder), number=app.free_number())
+app.insert_window(window)
+
+async def my_factory(cols: int, rows: int) -> ConsoleSession:     # Turbops: an SSH channel instead
+    channel = await open_my_channel(cols, rows)                    # anything with the Channel protocol
+    return ConsoleSession(channel, AvtEmulator(cols, rows))
+```
+
+**What the user does**:
+
+| Key or gesture | In a console |
+|---|---|
+| any key (Ctrl+C, F10, Tab, Alt+letters included) | goes to the program |
+| Ctrl+] (`ConsoleView.DESKTOP_KEY`) | gives the keyboard back to the desktop (menus, F10, Alt+number) until the console is clicked or focused |
+| Shift+PageUp, Shift+PageDown, the wheel | scroll the history (the wheel goes to the program when it asked for the mouse); new output returns to the bottom |
+| the mouse | goes to the program when it asked for it; otherwise, or with Shift, it selects, and the selection is copied to the clipboard on release |
+| paste | sent as typed; a paste with a line break asks first unless the program asked for bracketed paste; one too large is refused whole |
+
+When the program ends the window says so ("The program ended with status 0.") and stays, to read;
+`ConsoleWindow(..., close_when_ended=True)` closes instead. Closing the window ends the program and what it
+started (section 4.1.1 says how far that goes). Keys typed before the program has started are kept and sent
+when it has.
+
+**Limits to know**: joined emoji and combining marks with no composed form may take more cells than in other
+terminals (pyavt); on Windows in native mode Ctrl+Space (NUL) is not sent, because Textual's Windows driver
+reports Shift and Ctrl pressed alone as that same NUL; in web mode the browser keeps some keys (Ctrl+W, Ctrl+T,
+Ctrl+N, Ctrl+Tab). An application frozen into a binary carries pyavt's and, on Windows, pywinpty's compiled
+parts, whose license texts it must ship ([third-party.md](third-party.md), "The console in a frozen binary").
 
 ## 1. What it is, and what it is not
 
@@ -439,8 +505,8 @@ Textual and textual-vision are already required. No SSH library.
   Unicode-licensed Rust crates compiled into it (Turbops listed them: its
   [third-party.md](https://github.com/divengine/turbops/blob/0e6e883aa0051a7fa9e671f55d2a99c0b7fca896/docs/third-party.md),
   issue divengine/turbops#13). TurboFrame does not redistribute pyavt (pip installs it), so this concerns
-  applications that freeze it into a binary. TurboFrame will document the texts such a binary must carry, in the
-  release that ships the console.
+  applications that freeze it into a binary. The texts such a binary must carry, for pyavt and pywinpty, are in
+  [third-party.md](third-party.md), "The console in a frozen binary" (read from both wheels' SBOMs).
 
 ## 8. The emulator: pyavt, its upkeep, its license and the alternatives
 
@@ -621,3 +687,31 @@ without the maintainer's authorization.
   through `DESKTOP_KEY`.
 
 The rest of issue #21 (UI inspector, form designer) is not part of this work and stays in the backlog.
+
+## 14. What building it changed
+
+The parts were built as planned, in pull requests #81 and #83 to #88 (the design was #80). What the code showed:
+
+- **The plan's order.** `ConsoleMixin` came with the view (part 6), so the component tests could open a console
+  as an application does; part 7 kept the example and the native acceptance.
+- **The VT parser** (part 2) is a state machine that survives between reads, not the prototype's regular
+  expressions; CSI limits are counted as xterm counts them (32 numbers, `;` or `:`), so a colour's
+  sub-parameters (`38:2::r:g:b`) are not discarded. Text and the CSIs it does not watch go to the emulator in
+  whole pieces found by one search: measured 17.5 MB/s of CPU time for coloured text on the development machine,
+  where byte-by-byte reading did 0.8.
+- **The emulator** (part 3): pyavt reports every row as changed once, when it is created; `AvtEmulator` takes that
+  report itself. It follows the alternate screen (47, 1047, 1049), which pyavt does not report, and puts the text
+  in composed form (NFC), so a letter and its accent written apart take one cell, as the program counted them.
+  The view and the history are read once between two feeds.
+- **Local programs** (part 5): `TERM` is the console's (`xterm-256color`) even when the application runs in
+  another terminal (`screen-256color`, `tmux`), unless the application's `env` sets it. A program's end is seen
+  through a pidfd on Linux, so a job it left holding the terminal does not keep the console open. The working
+  folder is entered by a tiny program that then executes the argv (the same process), since `posix_spawn` has no
+  working folder and changing the parent's would race with its threads.
+- **Windows, native mode** (found by the real-terminal test of part 7): Textual's Windows driver reports Shift
+  and Ctrl pressed alone as NUL, so every shifted character reached `cmd.exe` with a `^@` after it. The view does
+  not send that NUL on Textual's Windows driver; elsewhere Ctrl+Space still sends it.
+- **Type-ahead**: keys typed before the program started were lost; they are kept (256 at most) and sent once it
+  has.
+- **The example** places the first console over the whole desktop before its program starts, and follows the
+  desktop's own resize (the application's resize event comes before the screen's new size).

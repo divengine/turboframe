@@ -1,12 +1,11 @@
 # Roadmap
 
-Status: **stage 2 started, toward v0.3.0.** Stage 1 (the extraction of the
+Status: **stage 2, v0.4.0 released.** Stage 1 (the extraction of the
 shared infrastructure) is complete and adopted by divide and turbodoo; v0.2.1
-fixed what they met. Stage 2 begins with the web mode
-([#67](https://github.com/divengine/turboframe/issues/67)): the same
-application served to a browser. Before it, the intermittent failures #65
-and #68 and the completion defect #69
-([packaging-and-releases.md, 4.1](packaging-and-releases.md#41-the-current-state-toward-030)).
+fixed what they met. Stage 2 brought the web mode
+([#67](https://github.com/divengine/turboframe/issues/67), v0.3.0) and the
+embedded terminal, the console
+([#21](https://github.com/divengine/turboframe/issues/21), v0.4.0).
 
 ## 1. Implemented
 
@@ -56,13 +55,26 @@ it opened, #73, found by the web mode's browser tests and reported to
 textual-vision; and the cookie two web servers shared, #77. Each in its own
 pull request. Notes: [releases/0.3.0.md](../releases/0.3.0.md).
 
-## 2. Now: after v0.3.0
+### 1.5 v0.4.0: the console
+
+The embedded terminal of #21, designed first ([console.md](console.md), #80)
+and built in the order its section 12 gives, one pull request per part: the
+channel and the VT adapter (#81), the emulator on pyavt (#83), the session
+(#84), local programs on a PTY or ConPTY (#85), the view, window and mixin
+(#86), the example and its real-terminal acceptance (#87), the browser and
+frozen acceptance and the performance measures (#88), the guide and the
+release (this one). SSH stays in Turbops, which can give a console its own
+channel. Notes: [releases/0.4.0.md](../releases/0.4.0.md).
+
+## 2. Now: after v0.4.0
 
 - Both consumers adopted v0.3.0: divide pilots the web mode, turbodoo took
-  the completion fix (#69).
-- In progress, toward v0.4.0: the embedded terminal, the console (#21),
-  designed in [console.md](console.md) and built in small pull requests in
-  the order its section 12 gives. SSH stays in Turbops.
+  the completion fix (#69). v0.4.0 changes nothing they use; the console is
+  theirs to take when they want one ([releases/0.4.0.md](../releases/0.4.0.md)).
+- Turbops may replace its console prototype with TurboFrame's console and an
+  SSH channel of its own; how is in the release notes. TurboFrame does not
+  change Turbops.
+- The rest of #21 (UI inspector, form designer) stays in the backlog.
 - #75 (native mode slow to react after a long idle period) waits for a
   manual reproduction; it does not block anything.
 

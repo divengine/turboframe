@@ -1,18 +1,18 @@
 # Testing strategy
 
-Status: in use since v0.1.0; describes v0.3.0.
+Status: in use since v0.1.0; describes v0.4.0.
 
 ## 1. Levels
 
 | Level | What | Where | Tools |
 |---|---|---|---|
-| Unit | Pure modules and pure helpers: process, search, text, git parsing, diff parsing, shadow geometry, LSP positions, palette matching, watcher batching, catalogue checks | `tests/` | pytest |
-| Component | One widget, screen or mixin in a small `DesktopApp` (or a bare Textual app): dialogs, filter, history, progress, diff view, editor, explorer, git windows, LSP, palette, language | `tests/` | pytest, `App.run_test()`, Pilot |
+| Unit | Pure modules and pure helpers: process, search, text, git parsing, diff parsing, shadow geometry, LSP positions, palette matching, watcher batching, catalogue checks; the console's VT adapter, emulator, session (on a fake channel) and local programs (a real PTY or ConPTY) | `tests/` | pytest |
+| Component | One widget, screen or mixin in a small `DesktopApp` (or a bare Textual app): dialogs, filter, history, progress, diff view, editor, explorer, git windows, LSP, palette, language, the console's view, window and mixin | `tests/` | pytest, `App.run_test()`, Pilot |
 | Package rules | Version, licence, SPDX headers, the layer rules, `__all__`, the provenance table, release notes | `tests/test_package.py` | pytest, `ast` |
 | Catalogue | TurboFrame's Spanish catalogue is complete and compiled | `tests/test_catalogue.py` | `turboframe.testing.i18n` |
-| Examples | The example desktop, the five tutorial steps and the example applications (workbench, language server, Git, watching, debugger) run and do what the wiki says; the workbench's catalogue passes the checks | `tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py` | Pilot |
-| Web (browser) | The web mode in Chromium through Playwright: fixed and automatic sizes, keys, the mouse and the menu bar, sessions and their end, the workbench, the clipboard (RT-WEB-1 to 6); a one-file PyInstaller executable (RT-WEB-7) | `acceptance/web/` (CI jobs `web` and `frozen`, Linux and Windows) | Playwright, psutil |
-| Real terminal | Escape sequences Pilot cannot send, the screen a terminal shows, the processes left at exit: the example desktop and a child process (RT-TF-1, 2), the workbench and the language server example with its server (RT-TF-3, 4) | `acceptance/terminal/` | `turboframe.testing.terminal` (tui-test, psutil) |
+| Examples | The example desktop, the five tutorial steps and the example applications (workbench, language server, Git, watching, debugger, consoles) run and do what the wiki says; the workbench's catalogue passes the checks | `tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py` | Pilot |
+| Web (browser) | The web mode in Chromium through Playwright: fixed and automatic sizes, keys, the mouse and the menu bar, sessions and their end, the workbench, the clipboard (RT-WEB-1 to 6); the console example: a command, a paste, a full-screen program, a copied selection, a closed tab ending its shell (RT-WEB-8); one-file PyInstaller executables, the second with pyavt (RT-WEB-7, RT-WEB-9) | `acceptance/web/` (CI jobs `web` and `frozen`, Linux and Windows) | Playwright, psutil |
+| Real terminal | Escape sequences Pilot cannot send, the screen a terminal shows, the processes left at exit: the example desktop and a child process (RT-TF-1, 2), the workbench and the language server example with its server (RT-TF-3, 4); the console example: a shell command, a full-screen program, a resize, Ctrl+] and F10 to the menu, nothing left (RT-TF-5) | `acceptance/terminal/` | `turboframe.testing.terminal` (tui-test, psutil) |
 
 Most behaviour is tested at the unit level, because a UI test starts a whole
 application and costs memory and time.
@@ -58,7 +58,14 @@ when it is not installed; CI installs every extra.
   `no_process_left` and `terminal`; `need(ok, reason)` skips a test whose
   tool is missing and fails it when `<PREFIX>_ACCEPTANCE_STRICT=1`. The
   prefix comes from the `turboframe_acceptance_prefix` ini option
-  (TurboFrame's own tests use `TURBOFRAME`).
+  (TurboFrame's own tests use `TURBOFRAME`). `start()` runs the program with
+  `COLUMNS` and `LINES` empty: tui-test hands it `COLUMNS=80`, which Python's
+  `shutil.get_terminal_size` (Textual's) prefers to the terminal's size, so
+  before v0.4.0 the applications under test drew 80 columns in the
+  120-column terminal and did not follow a resize.
+- `turboframe.console.channel.FakeChannel`: a channel for the console's
+  tests, which records what is sent and feeds what the test gives
+  (`take`, `fail`).
 
 Fixtures that only TurboFrame's tests need stay in the test files (for
 example the `english` fixtures that reset the framework's language after a
@@ -85,7 +92,7 @@ waiting helper and the settings isolation.
 `tests.yml` (every push to `main` and every pull request):
 
 - `test`: Ubuntu with Python 3.11 and 3.12, and Windows with Python 3.12,
-  `fail-fast: false`. It installs `-e ".[dev,terminal,watch,lsp,i18n,web]"` and
+  `fail-fast: false`. It installs `-e ".[dev,terminal,watch,lsp,i18n,web,console]"` and
   runs `pytest -q` (the `tests/` folder).
 - `terminal`: `acceptance/terminal` in a real terminal on Ubuntu and
   Windows (Python 3.12), with `TURBOFRAME_ACCEPTANCE_STRICT=1`. On a failure
@@ -99,7 +106,15 @@ waiting helper and the settings isolation.
   PyInstaller file with `--collect-all turboframe --collect-all textual
   --collect-all textual_vision` (divide's recipe) and runs RT-WEB-7 against
   it (`TURBOFRAME_WEB_FROZEN` names the executable; without it the test is
-  skipped).
+  skipped); then `examples/console` the same way, with `--collect-all avt`
+  (and `winpty` on Windows), and runs RT-WEB-9 against it
+  (`TURBOFRAME_CONSOLE_FROZEN`).
+- `console-performance`: on Ubuntu and Windows, the console's measures
+  ([console.md](console.md), 10.5) with `TURBOFRAME_PERF=1`: key to echo
+  with eight consoles printing, the longest stall while one receives 20 MB,
+  no redraw when idle, memory with a full history. Each is written to the
+  job's evidence with the machine's description; a measure fails only above
+  twice its target, since the runners' speed varies.
 - `package`: builds the sdist and the wheel, checks that both carry the web
   mode's static files, installs the wheel in a clean virtual environment,
   imports `turboframe` and checks its version against `VERSION`.

@@ -58,7 +58,7 @@ jobs:
       - name: Install the wheel with its extras
         run: |
           cd dist && sha256sum -c SHA256SUMS && cd ..
-          python -m pip install "$(ls dist/*.whl)[dev,terminal,watch,lsp,i18n,web]" playwright
+          python -m pip install "$(ls dist/*.whl)[dev,terminal,watch,lsp,i18n,web,console]" playwright
       - name: The installed package is the one under test
         run: |
           cd "$RUNNER_TEMP"

@@ -15,7 +15,7 @@ drop-down menus, dialogs with shadows, a status line that always shows the next 
 Pascal's blue to green phosphor, and a progress box for long jobs. It is built on
 [Textual](https://github.com/Textualize/textual) and [textual-vision](https://github.com/karellen/textual-vision),
 and it runs anywhere there is a terminal: locally, over SSH, inside tmux, and in a web browser on the same
-machine (`--web`).
+machine (`--web`). Its windows can hold a terminal of their own: a shell, `vim` or `htop` in a console.
 
 ![A TurboFrame desktop: windows, menus and a status line](https://raw.githubusercontent.com/wiki/divengine/turboframe/images/desktop.png)
 
@@ -34,6 +34,9 @@ machine (`--web`).
 - **An editor and its tools**: a code editor with completion, signatures and diagnostics from a language server,
   a project explorer that follows changes on disk, git windows (changes, history, branches, blame), find in
   files, a command palette.
+- **A console**: a terminal in a window (`ConsoleWindow`) for the user's shell or any interactive program, on a
+  PTY on Linux and ConPTY on Windows, or fed by a channel the application gives (an SSH session); with its
+  history, selection and copy, pastes, and the keys left to the program.
 - **Tests**: Pilot helpers, catalogue checks, and a pytest plugin that drives your application in a real terminal.
 
 ![The workbench example: the explorer, an editor, Go to file, find in files and a run](https://raw.githubusercontent.com/wiki/divengine/turboframe/images/workbench.gif)
@@ -43,8 +46,8 @@ machine (`--web`).
 TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, Linux or Windows.
 
 ```bash
-pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.3.0"
-pip install "turboframe[watch,lsp,web] @ git+https://github.com/divengine/turboframe@v0.3.0"   # with extras
+pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.4.0"
+pip install "turboframe[watch,lsp,web,console] @ git+https://github.com/divengine/turboframe@v0.4.0"   # with extras
 ```
 
 | Extra | Installs | For |
@@ -54,6 +57,7 @@ pip install "turboframe[watch,lsp,web] @ git+https://github.com/divengine/turbof
 | `i18n` | Babel | the catalogue tool, `python -m turboframe.i18n_tools` (development) |
 | `terminal` | tui-test, psutil | the real-terminal test plugin (`turboframe.testing.terminal`) |
 | `web` | aiohttp | the web mode's server: `app --web 127.0.0.1:9090 --res 120x60` (`turboframe.web`) |
+| `console` | pyavt; pywinpty on Windows | the console: its emulator and, on Windows, ConPTY (`turboframe.console`, `turboframe.ui.console`) |
 
 The wheel, the sdist and their `SHA256SUMS` are on the
 [Releases](https://github.com/divengine/turboframe/releases) page. More in
@@ -86,7 +90,7 @@ are in [examples/tutorial](examples/tutorial), and every one is tested.
 
 Whole applications made of TurboFrame's components are in [examples/](examples/README.md): a workbench with an
 editor, an explorer, search, a command palette and kept settings; a language server in the editor; the Git
-windows; folders watched for changes; and a post-mortem debugger. Each is tested too.
+windows; folders watched for changes; a post-mortem debugger; and consoles in a desktop. Each is tested too.
 
 ## Documentation
 
@@ -100,7 +104,7 @@ windows; folders watched for changes; and a post-mortem debugger. Each is tested
 git clone https://github.com/divengine/turboframe
 cd turboframe
 python -m venv .venv
-.venv/bin/pip install -e ".[dev,terminal,watch,lsp,i18n]"
+.venv/bin/pip install -e ".[dev,terminal,watch,lsp,i18n,console]"
 .venv/bin/pytest                      # unit and component tests
 .venv/bin/pytest acceptance/terminal  # in a real terminal
 ```
