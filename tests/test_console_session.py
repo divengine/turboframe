@@ -58,17 +58,17 @@ async def test_the_view_is_told_at_a_bounded_rate():
     calls: list[float] = []
     loop = asyncio.get_running_loop()
 
-    async def program() -> None:  # a line every 5 ms for half a second
-        for _ in range(100):
+    async def program() -> None:  # a line every 20 ms or so (Windows' clock ticks every 16 ms) for 0.6 s at least
+        for _ in range(30):
             channel.give(b"a\r\n")
-            await asyncio.sleep(0.005)
+            await asyncio.sleep(0.02)
         channel.end()
 
     writing = asyncio.ensure_future(program())
     await session.run(lambda rows: calls.append(loop.time()))
     await writing
     gaps = [b - a for a, b in zip(calls, calls[1:-1])]  # the last one comes at the end, without waiting
-    assert len(calls) > 2 and all(gap >= 0.09 for gap in gaps)
+    assert len(calls) > 2 and all(gap >= 0.08 for gap in gaps)  # 0.1 s, measured by a clock that ticks coarsely
 
 
 async def test_the_last_change_is_told_after_a_pause():
