@@ -39,6 +39,9 @@ dependencies.
 | `watch` | `FolderWatcher`: folders watched through the system's notifications, coalesced into `Batch`es | `watch` (imported only once a folder is watched) |
 | `web` | the web mode's launcher: `launch`, `split_web_args`, `parse_address`, `parse_res`, `child_argv`, `WebOptions` ([web.md](web.md)) | |
 | `web.server` | `WebServer`, `Session`: the page, the WebSocket, one application process per tab, the security checks | `web` |
+| `console.channel` | the console's `Channel` protocol and `FakeChannel` for tests ([console.md](console.md), #21, toward v0.4.0) | |
+| `console.emulator` | the `Emulator` protocol and its `Cell`, `Style`, `Cursor`; no engine | |
+| `console.vt` | `VtAdapter`: answers programs, follows the mouse and paste modes, encodes keys, mouse and paste; `Answers` | |
 | `git` | git through its machine formats: status, log, details, blame, diffs, branches, remotes, stage, commit, discard, switch, fetch, pull, push, merge, stashes | |
 | `search` | `SearchOptions`, `find`, `find_wrapping`, `replace_all` over plain text | |
 | `lsp` | LSP positions in UTF-16, snippets, hovers (pure functions) | |
