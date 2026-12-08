@@ -713,6 +713,9 @@ The parts were built as planned, in pull requests #81 and #83 to #88 (the design
 - **Windows, native mode** (found by the real-terminal test of part 7): Textual's Windows driver reports Shift
   and Ctrl pressed alone as NUL, so every shifted character reached `cmd.exe` with a `^@` after it. The view does
   not send that NUL on Textual's Windows driver; elsewhere Ctrl+Space still sends it.
+- **The cursor's row**: pyavt reports the rows whose text changed, and the cursor can move without that (Enter in
+  Python's REPL, an arrow key); the view draws again the row the cursor left and the one it is on, or the old
+  cursor stayed on the screen (found taking the wiki's picture).
 - **Type-ahead**: keys typed before the program started were lost; they are kept (256 at most) and sent once it
   has.
 - **The example** places the first console over the whole desktop before its program starts, and follows the

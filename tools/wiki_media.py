@@ -654,6 +654,49 @@ async def shot_watch() -> None:
             save(app, "watch")
 
 
+async def shot_console() -> None:
+    """Two consoles side by side: git's log in the shell, and Python's REPL. bash without its start-up files and
+    with a plain prompt, so the picture shows nothing of the machine it was taken on."""
+    import os
+
+    from turboframe.ui.console import CM_NEW_CONSOLE, ConsoleWindow
+
+    cd = examples_module("console_desk", "console")
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder) / "shop"
+        root.mkdir()
+        git_project(root)
+        for message in ("Tax on totals", "Labels in title case"):
+            subprocess.run(["git", "commit", "-q", "-am", message], cwd=root, check=True, capture_output=True)
+            (root / "src" / "tax.py").write_text(f"RATE = 0.21  # {message}\n", encoding="utf-8")
+        os.environ["PS1"] = "shop$ "
+        app = cd.ConsoleDesk(root, ["bash", "--noprofile", "--norc"])
+
+        def consoles():
+            return [w for w in app.windows() if isinstance(w, ConsoleWindow) and w.view.session]
+
+        async def type_in(window, text: str, shown: str) -> None:
+            window.view.focus()
+            for char in text:
+                await pilot.press("enter" if char == "\n" else ("space" if char == " " else char))
+            await until(pilot, lambda: shown in window.view.session.emulator.text(), tries=400)
+
+        async with app.run_test(size=WIDE) as pilot:
+            await until(pilot, lambda: len(consoles()) == 1, tries=400)
+            command(app, CM_NEW_CONSOLE)
+            await until(pilot, lambda: len(consoles()) == 2, tries=400)
+            await settle(pilot, 10)
+            first, second = consoles()
+            await until(pilot, lambda: "shop$" in first.view.session.emulator.text(), tries=400)
+            await type_in(first, "git log --oneline --graph --decorate --color\n", "first")
+            await type_in(first, "ls src\n", "tax.py")
+            await type_in(second, "python3 -q\n", ">>>")
+            await type_in(second, "[n * n for n in range(12)]\n", "121]")
+            await type_in(second, "import sys; sys.version_info[:2]\n", "(3,")
+            await settle(pilot, 20)
+            save(app, "console")
+
+
 async def shot_debugger() -> None:
     pm = examples_module("post_mortem", "debugger")
     app = pm.PostMortem(ROOT / "examples" / "debugger" / "sample" / "average.py")
@@ -832,7 +875,7 @@ async def scene_debugger(rec_make) -> Recorder:
 
 
 SHOTS.update({"workbench": shot_workbench, "workbench-spanish": shot_workbench_spanish, "lsp": shot_lsp,
-              "git": shot_git, "watch": shot_watch, "debugger": shot_debugger})
+              "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 
