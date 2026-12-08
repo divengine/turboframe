@@ -105,6 +105,7 @@ class ConsoleView(Widget, can_focus=True):
         self._point: tuple[int, int] | None = None
         self._selecting = False
         self._mouse_down = False
+        self._cursor_drawn: int | None = None  # the row the cursor was last drawn on
         self._early: list[tuple[str, str | None]] = []  # keys typed before the program started: sent once it has
 
     # ---------------------------------------------------------------- the session
@@ -165,6 +166,13 @@ class ConsoleView(Widget, can_focus=True):
             self.refresh()
             return
         width = self.size.width
+        # the cursor may move without its row changing (an arrow key, a line ended): the row it left and the one
+        # it is on are drawn again, or the old cursor stays on the screen
+        rows = set(rows)
+        if self._cursor_drawn is not None:
+            rows.add(self._cursor_drawn)
+        if self.session is not None:
+            rows.add(self.session.emulator.cursor.row)
         for row in rows:
             self.refresh(Region(0, row, width, 1))
 
@@ -215,6 +223,8 @@ class ConsoleView(Widget, can_focus=True):
         row: Sequence[Cell] = emulator.row(y, self.back)
         cursor = emulator.cursor
         show_cursor = cursor.visible and self.back == 0 and cursor.row == y and self.has_focus and not self.ended
+        if show_cursor:
+            self._cursor_drawn = y
         line = emulator.history_size() - self.back + y
         selected = self._selected_columns(line, len(row))
         segments: list[Segment] = []

@@ -304,3 +304,20 @@ async def test_the_windows_drivers_nul_for_shift_and_ctrl_is_not_a_key(monkeypat
         monkeypatch.setattr(ConsoleView, "_windows_console", lambda self: False)
         await pilot.press("ctrl+@")  # elsewhere Ctrl+@ (Ctrl+Space) is NUL, which emacs uses
         await wait_for(pilot, lambda: channel.sent == b"A\x03\x00", what="the NUL")
+
+
+async def test_the_row_the_cursor_left_is_drawn_again_even_when_its_text_did_not_change(monkeypatch):
+    app = Desk()
+    async with app.run_test(size=SIZE) as pilot:
+        window, channel = await opened(pilot, app)
+        view = window.view
+        channel.give(b"abc")
+        await wait_for(pilot, lambda: "abc" in screen_text(view), what="the output")
+        view.render_line(0)  # the cursor drawn on row 0
+        refreshed: list[int] = []
+        original = view.refresh
+        monkeypatch.setattr(view, "refresh", lambda *regions, **kw: (refreshed.extend(r.y for r in regions),
+                                                                     original(*regions, **kw)))
+        view.session.emulator.feed(b"\r\n")  # the cursor goes to row 1; row 0's text is the same
+        view._changed(set())  # as when the emulator reports no changed row
+        assert {0, 1} <= set(refreshed)
