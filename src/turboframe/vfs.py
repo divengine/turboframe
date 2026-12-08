@@ -46,7 +46,8 @@ MAX_NAME = 255  # bytes of one name, in UTF-8
 MAX_PATH = 4096  # characters of a virtual path
 WINDOWS = sys.platform == "win32"
 _DEVICES = ({"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
-            | {f"{port}{n}" for port in ("COM", "LPT") for n in [*"123456789", "¹", "²", "³"]})
+            | {f"{port}{n}" for port in ("COM", "LPT")  # digits, and superscript 1, 2, 3
+               for n in [*"123456789", *map(chr, (0xB9, 0xB2, 0xB3))]})
 _SAVE = ".tfsave"
 
 
