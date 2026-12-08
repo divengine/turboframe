@@ -90,6 +90,14 @@ The limits: on a phosphor screen `cyan` and `magenta` share a background and dif
 level, and `red` is "loud" rather than red. A phosphor theme cannot say "danger" with colour. An application
 that needs that should say it in words (a title or a mark), not only with the palette.
 
+### 2.4 With 16 colours
+
+When the terminal has only 16 colours (`set_ansi16`, the colour depth `16`), every role snaps to the nearest
+slot. The 16-colour themes keep their six palettes as they are, because they are made of slots. modern-dark's
+tints and a phosphor theme's light levels do not survive: several of their palettes snap to the same black
+background and the same text, and only the frame or the selection may still differ. On such a terminal,
+choose turbo-pascal, turbo-c or free-pascal to tell the palettes apart.
+
 ## 3. Older or custom themes
 
 A `Palette` created without `windows=` (an older theme, or an application's own) still has all six palettes:

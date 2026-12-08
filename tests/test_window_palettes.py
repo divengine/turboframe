@@ -20,6 +20,15 @@ from turboframe.ui.windows import TVWindow
 COLOURED = [p for p in WINDOW_PALETTES if p != "blue"]
 
 
+@pytest.fixture(autouse=True)
+def full_colour():
+    """In true colour, whatever an earlier test (a 16-colour desktop) left behind, and left that way."""
+    themes.set_ansi16(False)
+    yield
+    themes.set_ansi16(False)
+    themes.use(themes.DEFAULT)
+
+
 def ratio(a: str, b: str) -> float:
     la, lb = _light(a), _light(b)
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
@@ -111,11 +120,8 @@ def test_a_theme_without_window_palettes_gets_coherent_ones():
 
 def test_16_colours_snap_the_palettes_to_slots():
     themes.set_ansi16(True)
-    try:
-        red = THEMES["modern-dark"].window_roles("red")
-        assert set(red.values()) <= {v.upper() for v in CGA.values()} | set(CGA.values())
-    finally:
-        themes.set_ansi16(False)
+    red = THEMES["modern-dark"].window_roles("red")
+    assert {v.upper() for v in red.values()} <= {v.upper() for v in CGA.values()}
 
 
 def test_an_unknown_palette_is_refused():
