@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The example applications (examples/workbench, lsp, git, watch, debugger) run and do what the wiki says."""
+"""The example applications (examples/workbench, lsp, git, watch, debugger, console) run and do what the wiki says."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from turboframe.ui.language import CM_LANGUAGE, LanguageDialog
 from turboframe.ui.palette import CM_GOTO_FILE, PaletteDialog
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
-for folder in ("workbench", "lsp", "git", "watch", "debugger"):
+for folder in ("workbench", "lsp", "git", "watch", "debugger", "console"):
     sys.path.insert(0, str(EXAMPLES / folder))
 import post_mortem  # noqa: E402
 import workbench  # noqa: E402
@@ -211,3 +211,32 @@ async def test_post_mortem_example():
         assert app.editors()[0].editor.execution_row == 13
         assert any("ZeroDivisionError" in line for line in app.output.lines)
         assert not any(str(EXAMPLES) in line for line in app.output.lines)  # paths relative to the program
+
+
+async def test_console_example(tmp_path):
+    pytest.importorskip("avt", reason="the console extra (pyavt) is not installed")
+    import console_desk
+    from turboframe.ui.console import CM_NEW_CONSOLE, ConsoleWindow
+
+    program = [sys.executable, "-c", "import os; print('console in', os.path.basename(os.getcwd())); input()"]
+    app = console_desk.ConsoleDesk(tmp_path, program)
+    async with app.run_test(size=SIZE) as pilot:
+        def consoles():
+            return [w for w in app.windows() if isinstance(w, ConsoleWindow)]
+
+        await wait_for(pilot, lambda: len(consoles()) == 1, timeout=WAIT, what="the first console")
+        first = consoles()[0]
+        await wait_for(pilot, lambda: f"console in {tmp_path.name}" in first.view.session.emulator.text()
+                       if first.view.session else False, timeout=WAIT, what="the program's output")
+        assert first.region.width == app.desktop.size.width  # the first one takes the desktop
+        emulator = first.view.session.emulator
+        assert (emulator.cols, emulator.rows) == (first.view.size.width, first.view.size.height)  # from the start
+        await pilot.resize_terminal(SIZE[0] + 10, SIZE[1] + 4)
+        await wait_for(pilot, lambda: first.region.width == app.desktop.size.width == SIZE[0] + 10
+                       and emulator.cols == first.view.size.width, what="the console to follow the terminal")
+        app.post_message(CommandMessage(CM_NEW_CONSOLE))
+        await wait_for(pilot, lambda: len(consoles()) == 2, timeout=WAIT, what="a second console")
+        await wait_for(pilot, lambda: all(w.region.width < app.desktop.size.width for w in consoles()),
+                       what="the consoles tiled")
+        sessions = [w.view.session for w in consoles()]
+    assert all(s is None or s.closed for s in sessions)
