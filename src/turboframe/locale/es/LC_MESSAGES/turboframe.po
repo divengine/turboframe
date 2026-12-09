@@ -1793,3 +1793,219 @@ msgstr "la prueba de AppContainer falló: {error}"
 
 msgid "Wrong user name or password."
 msgstr "Usuario o contraseña incorrectos."
+
+msgid "(new)"
+msgstr "(nuevo)"
+
+msgid "A sign-in lasts at most"
+msgstr "Un inicio de sesión dura como máximo"
+
+msgid "Account {id} added."
+msgstr "Cuenta {id} añadida."
+
+msgid "Account {id} disabled."
+msgstr "Cuenta {id} deshabilitada."
+
+msgid "Account {id} enabled."
+msgstr "Cuenta {id} habilitada."
+
+msgid "Account {id} exists."
+msgstr "La cuenta {id} ya existe."
+
+msgid "Address to listen on (HOST:PORT)"
+msgstr "Dirección en la que escuchar (HOST:PUERTO)"
+
+msgid "At least {count} characters."
+msgstr "Al menos {count} caracteres."
+
+msgid "At most {count} characters."
+msgstr "Como máximo {count} caracteres."
+
+msgid "Cancelled."
+msgstr "Cancelado."
+
+msgid "Certificate file (PEM)"
+msgstr "Fichero del certificado (PEM)"
+
+msgid "Changes to {file}:"
+msgstr "Cambios en {file}:"
+
+msgid "Configuration file"
+msgstr "Fichero de configuración"
+
+msgid "Configure the hosted web mode: its file, accounts and workspaces."
+msgstr "Configura el modo web alojado: su fichero, cuentas y espacios de trabajo."
+
+msgid "End a session after no input for (90s, 30m, 12h, 7d)"
+msgstr "Terminar una sesión tras no recibir entrada durante (90s, 30m, 12h, 7d)"
+
+msgid "First account: user name"
+msgstr "Primera cuenta: nombre de usuario"
+
+msgid "First workspace: id"
+msgstr "Primer espacio de trabajo: identificador"
+
+msgid "Full name"
+msgstr "Nombre completo"
+
+msgid "How browsers reach it: tls (its own certificate), proxy (a TLS proxy on this machine) or local (this machine only)"
+msgstr "Cómo llegan los navegadores: tls (su propio certificado), proxy (un proxy TLS en esta máquina) o local (solo esta máquina)"
+
+msgid "Its folder"
+msgstr "Su carpeta"
+
+msgid "No account {id}."
+msgstr "No existe la cuenta {id}."
+
+msgid "No accounts."
+msgstr "No hay cuentas."
+
+msgid "No password set."
+msgstr "No se ha establecido ninguna contraseña."
+
+msgid "No workspace {id}."
+msgstr "No existe el espacio de trabajo {id}."
+
+msgid "Not a valid answer: {answer}"
+msgstr "Respuesta no válida: {answer}"
+
+msgid "Not written: the file would not be valid."
+msgstr "No se ha escrito: el fichero no sería válido."
+
+msgid "Nothing to change."
+msgstr "Nada que cambiar."
+
+msgid "Nothing written."
+msgstr "No se ha escrito nada."
+
+msgid "Password of {id} changed."
+msgstr "Contraseña de {id} cambiada."
+
+msgid "Password: "
+msgstr "Contraseña: "
+
+msgid "Private key file (PEM)"
+msgstr "Fichero de la clave privada (PEM)"
+
+msgid "Public URL, as browsers open it"
+msgstr "URL pública, tal como la abren los navegadores"
+
+msgid "Sessions on this server, at most"
+msgstr "Sesiones en este servidor, como máximo"
+
+msgid "Sessions per account, at most"
+msgstr "Sesiones por cuenta, como máximo"
+
+msgid "State folder (one folder per account below it)"
+msgstr "Carpeta de estado (una carpeta por cuenta dentro de ella)"
+
+msgid "The same password again: "
+msgstr "La misma contraseña otra vez: "
+
+msgid "The two entries differ."
+msgstr "Las dos entradas no coinciden."
+
+msgid "This terminal cannot hide a password; run the command in a terminal."
+msgstr "Este terminal no puede ocultar una contraseña; ejecute la orden en un terminal."
+
+msgid "Workspace {id} added."
+msgstr "Espacio de trabajo {id} añadido."
+
+msgid "Workspace {id} exists."
+msgstr "El espacio de trabajo {id} ya existe."
+
+msgid "Workspace {id} is assigned to {accounts}; change their workspaces first."
+msgstr "El espacio de trabajo {id} está asignado a {accounts}; cambie antes sus espacios de trabajo."
+
+msgid "Workspace {id} removed."
+msgstr "Espacio de trabajo {id} eliminado."
+
+msgid "Workspaces of {id}: {workspaces}."
+msgstr "Espacios de trabajo de {id}: {workspaces}."
+
+msgid "Write them?"
+msgstr "¿Escribirlos?"
+
+msgid "Written: {file}. Check it with turboframe web config check."
+msgstr "Escrito: {file}. Compruébelo con turboframe web config check."
+
+msgid "accounts"
+msgstr "cuentas"
+
+msgid "add a workspace"
+msgstr "añade un espacio de trabajo"
+
+msgid "add an account; asks its password twice"
+msgstr "añade una cuenta; pide su contraseña dos veces"
+
+msgid "check the file"
+msgstr "comprueba el fichero"
+
+msgid "disable an account"
+msgstr "deshabilita una cuenta"
+
+msgid "disabled"
+msgstr "deshabilitada"
+
+msgid "enable an account"
+msgstr "habilita una cuenta"
+
+msgid "enabled"
+msgstr "habilitada"
+
+msgid "execution.isolation: {reason}"
+msgstr "execution.isolation: {reason}"
+
+msgid "guided creation or change of the file"
+msgstr "creación o cambio guiado del fichero"
+
+msgid "ids, names, state and workspaces; never hashes"
+msgstr "identificadores, nombres, estado y espacios de trabajo; nunca hashes"
+
+msgid "no"
+msgstr "no"
+
+msgid "remove a workspace no account has"
+msgstr "elimina un espacio de trabajo que ninguna cuenta tiene"
+
+msgid "set a new password, asked twice"
+msgstr "establece una contraseña nueva, pedida dos veces"
+
+msgid "set an account's workspaces"
+msgstr "establece los espacios de trabajo de una cuenta"
+
+msgid "the configuration file (default: ${env}, then ./{file})"
+msgstr "el fichero de configuración (por omisión: ${env}, después ./{file})"
+
+msgid "turboframe web needs the hosted extra: pip install \"turboframe[hosted]\""
+msgstr "turboframe web necesita el extra hosted: pip install \"turboframe[hosted]\""
+
+msgid "validate the file as the server would"
+msgstr "valida el fichero como lo haría el servidor"
+
+msgid "warning: account {id}: its hash was made with other parameters; set its password again with turboframe web user passwd"
+msgstr "aviso: cuenta {id}: su hash se hizo con otros parámetros; vuelva a establecer su contraseña con turboframe web user passwd"
+
+msgid "warning: {problem}"
+msgstr "aviso: {problem}"
+
+msgid "workspaces"
+msgstr "espacios de trabajo"
+
+msgid "{file}: accounts is not a list"
+msgstr "{file}: accounts no es una lista"
+
+msgid "{file}: no such file; create it with turboframe web configure"
+msgstr "{file}: no existe; créelo con turboframe web configure"
+
+msgid "{file}: not a YAML mapping"
+msgstr "{file}: no es un mapa YAML"
+
+msgid "{file}: valid ({accounts} accounts, {workspaces} workspaces)."
+msgstr "{file}: válido ({accounts} cuentas, {workspaces} espacios de trabajo)."
+
+msgid "{file}: workspaces is not a list"
+msgstr "{file}: workspaces no es una lista"
+
+msgid "{id}: lower-case letters, digits, '.', '_' and '-', up to 64, starting with a letter or digit"
+msgstr "{id}: letras minúsculas, dígitos, '.', '_' y '-', hasta 64, empezando por una letra o un dígito"
