@@ -68,7 +68,7 @@ dependencies.
 | Module | Responsibility |
 |---|---|
 | `ui.compat` | terminal compatibility: `fix_alt_keys`, `install_cell_scrollbars` |
-| `ui.themes` | nine palettes, colour roles (`$tf-*`), token kinds, colour depth |
+| `ui.themes` | nine palettes, colour roles (`$tf-*`), the six window palettes, token kinds, colour depth |
 | `ui.shadow` | Turbo Vision drop shadows (`ShadowScreen`, `install_shadows`, the `enabled` switch) |
 | `ui.filter` | lists and trees filtered by typing (`FilteredList`, `FilteredTree`, `Filtered`) |
 | `ui.windows` | `TVWindow`, frames, rules, scroll bars on the border, `WheelList`, `LocationsWindow` |
@@ -300,6 +300,11 @@ them: TurboFrame registers only diagnostics and diffs; an application calls
 tree-sitter captures. Why: both consumers had the same roles under different
 prefixes, and a single prefix with aliases lets each migrate without
 rewriting CSS.
+
+Window palettes (`TVWindow(palette=...)`, docs/window-palettes.md) are roles
+too: `$tf-window-<palette>-<role>` for six fixed names, given by every theme
+or derived for one that does not. An application names a palette, and each
+theme decides its colours, so a window keeps its meaning in every theme.
 
 `DesktopApp.watch_theme` refreshes every widget on a theme change, because
 what the code paints does not follow the CSS by itself.

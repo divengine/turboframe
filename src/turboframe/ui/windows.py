@@ -10,7 +10,7 @@ drawn on the border of the active window, inner rules, and a list of places in f
 
 from __future__ import annotations
 
-__all__ = ["RuleFrame", "IndicatorFrame", "Rule", "VRule", "HRule", "WheelList", "PassiveScrollBar", "FrameScrollBar", "HBAR_AFTER_INDICATOR", "TVWindow", "MessageItem", "MessageList", "LocationsWindow"]
+__all__ = ["RuleFrame", "IndicatorFrame", "Rule", "VRule", "HRule", "WheelList", "PassiveScrollBar", "FrameScrollBar", "HBAR_AFTER_INDICATOR", "TVWindow", "palette_css", "MessageItem", "MessageList", "LocationsWindow"]
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +30,7 @@ from textual_vision.scroll_bar import ScrollBar as TVScrollBar
 from textual_vision.window import Window
 
 from turboframe.ui.filter import Filtered, FilteredList
+from turboframe.ui.themes import WINDOW_PALETTES
 
 
 def _overlay(strip: Strip, x: int, text: str, style: Style) -> Strip:
@@ -295,6 +296,27 @@ class FrameScrollBar(PassiveScrollBar):
 HBAR_AFTER_INDICATOR = 18  # TEditWindow's: the line:column indicator is before it
 
 
+def palette_css(palette: str) -> str:
+    """The CSS of window palette ``palette`` (not blue, which is the chrome's own window and is not restyled),
+    which ``DesktopApp`` carries for the five others (it needs TurboFrame's themes, which give the variables):
+    the window's background and text, its frame (active, passive, title, icons) and the lists in it, from the
+    theme's ``$tf-window-<palette>-<role>`` variables. A list with colours of its own (the debugger's, the
+    locations') states them with ``!important`` to keep them in a palette window."""
+    w = f"TVWindow.-palette-{palette}"
+    v = f"$tf-window-{palette}"
+    return f"""
+    {w} {{ background: {v}-bg; color: {v}-text; }}
+    {w} > IndicatorFrame .frame--active {{ color: {v}-frame; }}
+    {w} > IndicatorFrame .frame--passive {{ color: {v}-frame-passive; }}
+    {w} > IndicatorFrame .frame--title {{ color: {v}-title; }}
+    {w} > IndicatorFrame .frame--icon {{ color: {v}-icon; }}
+    {w} ListViewer {{ background: {v}-list-bg; }}
+    {w} ListViewer > .list-viewer--normal {{ color: {v}-list-text; background: {v}-list-bg; }}
+    {w} ListViewer > .list-viewer--focused {{ color: {v}-selected-passive; background: {v}-selected-passive-bg; }}
+    {w} ListViewer:focus > .list-viewer--focused {{ color: {v}-selected; background: {v}-selected-bg; }}
+"""
+
+
 class TVWindow(Window):
     """Window whose frame is an IndicatorFrame and whose content is composed.
 
@@ -302,10 +324,13 @@ class TVWindow(Window):
     border where the view reaches it; the view's own bars go away there."""
 
     DEFAULT_CSS = "TVWindow { layers: frame content bars; }"
+    PALETTE = "blue"  # a subclass's own default (the debugger's windows: cyan)
 
-    def __init__(self, title: str = "", *, number: int = 0, **kwargs) -> None:
+    def __init__(self, title: str = "", *, number: int = 0, palette: str | None = None, **kwargs) -> None:
         super().__init__(title=title, **kwargs)
         self.number = number
+        self._palette = "blue"
+        self.palette = palette or self.PALETTE
         self.tv_options |= OptionFlag.TILEABLE  # Window > Tile only arranges tileable windows
         self.v_bar = FrameScrollBar()
         self.h_bar = FrameScrollBar(horizontal=True)
@@ -313,6 +338,22 @@ class TVWindow(Window):
 
     def compose_content(self) -> ComposeResult:
         yield from ()
+
+    @property
+    def palette(self) -> str:
+        """The window's palette, one of ``themes.WINDOW_PALETTES``: blue (the default, the theme's window as it
+        always was), cyan, gray, red, magenta or green. Set it to change the window's colours at any time;
+        every theme has all six. Only this window changes: its siblings and dialogs keep theirs."""
+        return self._palette
+
+    @palette.setter
+    def palette(self, name: str) -> None:
+        if name not in WINDOW_PALETTES:
+            raise ValueError(f"not a window palette: {name!r} (one of {', '.join(WINDOW_PALETTES)})")
+        self.remove_class(f"-palette-{self._palette}")
+        self._palette = name
+        if name != "blue":
+            self.add_class(f"-palette-{name}")
 
     # The frame and the content as textual_vision gives them, or None while the window opens or
     # closes: a window being closed loses its children before it goes, and work still under way

@@ -874,7 +874,23 @@ async def scene_debugger(rec_make) -> Recorder:
         return rec
 
 
-SHOTS.update({"workbench": shot_workbench, "workbench-spanish": shot_workbench_spanish, "lsp": shot_lsp,
+async def shot_palettes() -> None:
+    """The six window palettes (examples/palettes.py) in four themes, the red window active."""
+    import palettes
+
+    app = palettes.Palettes(themes.DEFAULT)
+    async with app.run_test(size=(120, 36)) as pilot:
+        await settle(pilot, 10)
+        app.raise_window(next(w for w in app.windows() if w.palette == "red"))
+        await settle(pilot)
+        for name in ("turbo-pascal", "free-pascal", "modern-dark", "phosphor-amber"):
+            app.theme = name
+            await settle(pilot, 8)
+            save(app, f"palettes-{name}")
+
+
+SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
+              "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
