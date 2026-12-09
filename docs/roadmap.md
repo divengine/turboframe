@@ -76,8 +76,8 @@ local `--web` mode and native mode do not change. Consoles and programs stay
 refused in the hosted mode until an isolation backend exists.
 
 Isolation ([multiuser-web.md](multiuser-web.md), 11): one interface with a backend per
-platform. Linux has bubblewrap. Windows is to get AppContainer behind a gate of
-negative tests. macOS has no adequate mechanism, so there programs and consoles
+platform. Linux has bubblewrap. Windows has AppContainer with a job object, whose
+gate of negative tests passed. macOS has no adequate mechanism, so there programs and consoles
 stay disabled in the hosted mode, with a message.
 
 Also in v0.5.0, independent of the web mode: six window palettes (#652,
