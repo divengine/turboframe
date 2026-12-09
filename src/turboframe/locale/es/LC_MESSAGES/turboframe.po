@@ -2018,3 +2018,15 @@ msgstr "el administrador no permite programas"
 
 msgid "the hosted session's context cannot be read"
 msgstr "no se puede leer el contexto de la sesión alojada"
+
+msgid "A closed tab's session is still ending; try again in {seconds} seconds."
+msgstr "La sesión de una pestaña cerrada aún está terminando; inténtelo de nuevo en {seconds} segundos."
+
+msgid "The server has no room for another session; try again later."
+msgstr "El servidor no tiene sitio para otra sesión; inténtelo más tarde."
+
+msgid "The server is busy; try again in a moment."
+msgstr "El servidor está ocupado; inténtelo de nuevo en un momento."
+
+msgid "You have too many sessions open; close one and try again."
+msgstr "Tiene demasiadas sesiones abiertas; cierre una e inténtelo de nuevo."
