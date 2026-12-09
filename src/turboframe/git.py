@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from turboframe import hosting
 from turboframe import process as children
 from turboframe.i18n import _
 
@@ -120,7 +121,10 @@ class GitError(RuntimeError):
 
 
 def program() -> str | None:
-    """The git command, or None when it is not installed."""
+    """The git command, or None when it is not installed, or in a hosted session that may not run programs
+    (the git commands are then hidden, as without git)."""
+    if not hosting.programs_allowed():
+        return None
     return shutil.which("git")
 
 

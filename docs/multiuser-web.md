@@ -406,13 +406,18 @@ from turboframe import hosting
 
 ctx = hosting.current()        # None natively and in the local web mode
 ctx.user                       # Identity: id, name, workspaces
-ctx.workspace                  # Workspace: id, title, and its VFS (root hidden)
-ctx.programs_allowed           # False in v0.5.0
+ctx.workspace                  # HostedWorkspace: id, title, root (as the session sees it); .fs() its VFS
+ctx.programs_allowed           # programs: allow and an isolation backend
+ctx.reason()                   # "Programs and consoles are disabled on this server: ..."
 ```
 
-The server passes the context to the session's process in its environment (identity, workspace id and root, the
-policy), never a secret. `hosting.current()` reads it once. TurboFrame's components consult it; an application
-may too.
+The server passes the context to the session's process in its environment (`TURBOFRAME_HOSTED`, JSON: identity,
+workspace id and root, home, the policy, the backend's name and guarantees, when the sign-in started and ends),
+never a secret. `hosting.current()` reads it once. A variable that is there but cannot be read is an error, and
+programs are refused: a broken context never makes a hosted session native. `Identity` lives in
+`turboframe.hosting` (`web.auth` re-exports it), so a session knows it without the `hosted` extra.
+TurboFrame's components consult `hosting.programs_allowed()` (True natively) or `hosting.check_programs()`
+(raises `ProgramsNotAllowed`); an application may too.
 
 ### 8.2 The User menu
 
@@ -444,9 +449,11 @@ mode nothing changes.
 - The environment is an allow-list: `PATH`, `LANG`, `LC_*`, `TZ`, `SYSTEMROOT`, `WINDIR`, `COMSPEC`, `PATHEXT`,
   `TEMP`/`TMP`/`TMPDIR` (set per account), `TERM`-related values the driver sets, TurboFrame's own variables and
   the ones an application names in `launch(hosted_env=(...))`. Nothing else of the server's.
-- Per account, below `server.state`: `home/` (`HOME`, `USERPROFILE`), `config/` (`XDG_CONFIG_HOME`, `APPDATA`),
-  `data/`, `cache/`, `tmp/`; created with 0700 on POSIX. `JsonStore`, histories and recent files therefore are each
-  account's own, with no change to them.
+- Per account, `server.state/ACCOUNT/home` (`HOME`, `USERPROFILE`), and inside it, so a sandbox that mounts the
+  home carries them: `.config` (`XDG_CONFIG_HOME`, `APPDATA`), `.local/share` (`XDG_DATA_HOME`, `LOCALAPPDATA`),
+  `.cache` (`XDG_CACHE_HOME`) and `.tmp` (`TMPDIR`, `TEMP`, `TMP`); created with 0700 on POSIX
+  (`hosting.Folders`). `JsonStore`, histories and recent files therefore are each account's own, with no change
+  to them. `hosting.session_env()` builds the environment from the allow-list and these folders.
 - The session's folder is its workspace root.
 
 ### 8.4 TurboFrame's web driver
@@ -469,8 +476,12 @@ The local mode keeps Textual's driver.
   `turboframe.process.start`, `run` and `communicate` raise `ProgramsNotAllowed` (an `OSError`, so callers that
   already handle a missing program show a message), the console's `LocalChannel` refuses the same way, and
   `ConsoleMixin` does not offer New console whatever `CONSOLE_IN_WEB` says.
-- TurboFrame's components that run programs (git, language servers, find in files' external tools, if any) see
-  `programs_allowed` and hide their commands instead of failing on use.
+- TurboFrame's components that run programs see `programs_allowed` and hide their commands instead of failing on
+  use: `git.program()` is None (the git commands are hidden, as without git), `lsp.session.find_command` finds no
+  server, and the language server's start refuses (pygls starts it, not `turboframe.process`).
+  `files.project_files` walks the folder instead of asking `git ls-files`.
+- Inside a session the policy is the context's: the server ran the whole session in the sandbox (11.2), so a
+  session that may run programs starts them as natively, already confined, and runs no trial of its own.
 - `launch(hosted=True)` is the application's declaration that it starts programs only through TurboFrame, or
   checks `hosting.current().programs_allowed` before starting one by itself. `--web-config` without it ends
   with "this application does not support the hosted web mode", status 2.

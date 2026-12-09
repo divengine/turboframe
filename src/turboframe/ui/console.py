@@ -490,9 +490,13 @@ class ConsoleMixin:
 
     # ------------------------------------------------------------- the command
     def console_offered(self) -> bool:
-        """Whether New console is offered: always natively; in web mode only with ``CONSOLE_IN_WEB``."""
+        """Whether New console is offered: always natively; in web mode only with ``CONSOLE_IN_WEB``; in a hosted
+        session also only when it may run programs (docs/multiuser-web.md, 9), whatever ``CONSOLE_IN_WEB`` says."""
+        from turboframe import hosting
         from turboframe.web import WEB_CHILD_ENV
 
+        if not hosting.programs_allowed():
+            return False
         return self.CONSOLE_IN_WEB or not os.environ.get(WEB_CHILD_ENV)
 
     def console_menu_items(self) -> list[MenuItem]:

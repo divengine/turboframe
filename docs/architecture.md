@@ -36,6 +36,7 @@ dependencies.
 | `config` | `JsonStore`: an application's settings in a JSON file; `config_home` | |
 | `recent` | `Recent`: recently opened folders and files over any store | |
 | `files` | `read_source`, `write_source` (atomic, refuses a file changed on disk; `lf=` and `newline=` since v0.2.1), `Stamp`, `SourceFile`, `newline_of`, `lf_text`, `project_files`, `read_text` | |
+| `hosting` | the hosted session's context (`current`, `HostingContext`, `Identity`, `HostedWorkspace`), the execution policy (`programs_allowed`, `check_programs`, `ProgramsNotAllowed`), the account's `Folders` and `session_env` ([multiuser-web.md](multiuser-web.md), 8.1, 8.3, 9) | |
 | `isolation` | one interface (`Sandbox`, `backend()`, `check()`, `start()`) and a backend per platform: bubblewrap on Linux, AppContainer on Windows (`appcontainer`), none on macOS, where it refuses with the reason. Never starts anything unconfined ([multiuser-web.md](multiuser-web.md), 11) | `bwrap` on Linux |
 | `appcontainer` | Windows' backend: an AppContainer profile and SID per account, ACL grants (`icacls`), `CreateProcessW` with the security capabilities, a job object that ends the tree and bounds memory, `SandboxedProcess` with `asyncio.subprocess.Process`'s interface ([multiuser-web.md](multiuser-web.md), 11.5) | |
 | `vfs` | `RootedFS`: a workspace's files under one root, by virtual paths; links never followed, hard links refused by default, every operation from a held descriptor or handle ([multiuser-web.md](multiuser-web.md), 10) | |

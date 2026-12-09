@@ -53,7 +53,7 @@ from lsprotocol import types
 from pygls.lsp.client import BaseLanguageClient
 from pygls.uris import from_fs_path, to_fs_path
 
-from turboframe import __version__
+from turboframe import __version__, hosting
 from turboframe import process as children
 from turboframe.i18n import _
 from turboframe.lsp import line_starts, to_offset, to_position
@@ -103,7 +103,9 @@ def find_command(server: ServerSpec, root: Path, override: list[str] | None = No
                  folders: Iterable[Path] = ()) -> list[str] | None:
     """The command line of ``server``: the user's (``override``), else the project's copy
     (``project_bins``), else one in ``folders`` (an environment's ``bin``), else the PATH's. None when
-    there is none."""
+    there is none, and in a hosted session that may not run programs (as if none were installed)."""
+    if not hosting.programs_allowed():
+        return None
     if override:
         program, rest = override[0], list(override[1:]) or list(server.command[1:])
         found = program if Path(program).is_file() else shutil.which(program)
@@ -307,6 +309,7 @@ class LspSession:
         self.prepare(self.temp)
         env = {**os.environ, "TMPDIR": str(self.temp), "TEMP": str(self.temp), "TMP": str(self.temp)}
         try:
+            hosting.check_programs()  # pygls starts the server itself, not through turboframe.process
             await self.client.start_io(*self.command, cwd=str(self.root), env=env, **children.options(group=True))
             children.track(self.client._server)
         except OSError as exc:

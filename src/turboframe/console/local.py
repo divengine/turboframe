@@ -34,7 +34,7 @@ from collections import deque
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from turboframe import process
+from turboframe import hosting, process
 from turboframe.console.channel import CLOSE_GRACE, MAX_AHEAD, MAX_PENDING, MAX_READ, ChannelFull
 
 __all__ = ["LocalChannel", "default_shell", "open_local"]
@@ -57,7 +57,9 @@ def _environment(env: Mapping[str, str] | None) -> dict[str, str]:
 
 async def open_local(argv: Sequence[str] | None = None, *, cwd: str | Path | None = None,
                      env: Mapping[str, str] | None = None, cols: int = 80, rows: int = 24) -> LocalChannel:
-    """Start ``argv`` (``default_shell()`` by default) on a pseudo-terminal of ``cols`` by ``rows``."""
+    """Start ``argv`` (``default_shell()`` by default) on a pseudo-terminal of ``cols`` by ``rows``.
+    ``turboframe.hosting.ProgramsNotAllowed`` in a hosted session that may not run programs."""
+    hosting.check_programs()
     argv = list(argv) if argv else default_shell()
     if cols < 1 or rows < 1:
         raise ValueError(f"not a size: {cols}x{rows}")

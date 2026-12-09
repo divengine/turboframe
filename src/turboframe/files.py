@@ -45,6 +45,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
+from turboframe import hosting
 from turboframe.i18n import _
 
 __all__ = ["MAX_BYTES", "MAX_FILES", "MAX_TEXT_BYTES", "HIDDEN_NAMES", "HIDDEN_SUFFIXES", "FileProblem",
@@ -200,6 +201,8 @@ def project_files(root: Path, limit: int = MAX_FILES, *, hidden: Collection[str]
     ones and the new ones it does not ignore), else a walk without the ``hidden`` folders, the folders whose
     name starts with a dot or ends with ``.egg-info``, and the files ending with ``hidden_suffixes``."""
     try:
+        if not hosting.programs_allowed():  # a hosted session that may not run programs: the walk, without git
+            raise OSError("programs are not allowed")
         done = subprocess.run(
             ["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
             capture_output=True, timeout=5, check=False,

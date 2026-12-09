@@ -35,6 +35,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import Argon2Error, InvalidHashError
 from argon2.profiles import RFC_9106_LOW_MEMORY
 
+from turboframe.hosting import Identity  # defined there: a session knows its identity without argon2
 from turboframe.i18n import N_
 from turboframe.web import is_loopback
 from turboframe.web.config import Account, HostedConfig, LoginPolicy
@@ -64,15 +65,6 @@ def needs_rehash(hashed: str) -> bool:
         return hasher().check_needs_rehash(hashed)
     except (Argon2Error, InvalidHashError):  # InvalidHashError is a ValueError
         return True
-
-
-@dataclass(frozen=True)
-class Identity:
-    """Who signed in: never the password or its hash."""
-
-    id: str
-    name: str
-    workspaces: tuple[str, ...]
 
 
 class Authenticator(Protocol):
