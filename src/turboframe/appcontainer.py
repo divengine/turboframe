@@ -215,7 +215,9 @@ def _environment(sandbox: Sandbox, temp: Path) -> str:
     paths = [str(p) for p in sandbox.install if p.is_dir()] + [rf"{system}\System32", system]
     env = {"SYSTEMROOT": system, "WINDIR": system, "PATH": ";".join(paths), "PATHEXT": ".COM;.EXE;.BAT;.CMD",
            "COMSPEC": rf"{system}\System32\cmd.exe", "HOME": str(sandbox.home), "USERPROFILE": str(sandbox.home),
-           "TEMP": str(temp), "TMP": str(temp), "USERNAME": sandbox.account, **sandbox.env}
+           "TEMP": str(temp), "TMP": str(temp), "USERNAME": sandbox.account,
+           # CreateProcessW points these at the container's own folder, and fails (203) if they are missing
+           "LOCALAPPDATA": str(sandbox.home), "APPDATA": str(sandbox.home), **sandbox.env}
     return "\0".join(f"{k}={v}" for k, v in sorted(env.items(), key=lambda kv: kv[0].upper())) + "\0\0"
 
 
