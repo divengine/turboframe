@@ -2,6 +2,7 @@
 // TurboFrame's web client: a terminal (xterm.js) that shows what the application's process draws and sends it
 // the keys and the mouse, through Textual's web protocol, relayed by turboframe.web.server over a WebSocket.
 // data-res="COLSxROWS" fixes the cells (the page scales them to the window); empty follows the window.
+// data-mode="hosted" on the body: the hosted mode's login, ticket and reconnection (docs/multiuser-web.md, 6.3, 6.4).
 (function () {
   "use strict";
   const el = document.getElementById("terminal");
@@ -51,32 +52,108 @@
   }
 
   const scheme = location.protocol === "https:" ? "wss:" : "ws:";
-  socket = new WebSocket(scheme + "//" + location.host + "/ws?width=" + term.cols + "&height=" + term.rows);
-  socket.binaryType = "arraybuffer";
-  socket.addEventListener("message", (event) => {
-    if (typeof event.data !== "string") {
-      term.write(new Uint8Array(event.data));
-      return;
-    }
-    let message;
-    try { message = JSON.parse(event.data); } catch (e) { return; }
-    if (message[0] === "open_url" && /^https?:\/\//.test(message[1].url)) {
-      window.open(message[1].url, "_blank", "noopener,noreferrer");
-    }
-  });
-  socket.addEventListener("close", () => {
+  const hosted = document.body.dataset.mode === "hosted";
+  const size = () => "width=" + term.cols + "&height=" + term.rows;
+
+  function ended(text) {
+    if (text) document.getElementById("ended-why").textContent = text;
     document.body.classList.add("ended");
     document.getElementById("ended").hidden = false;
     window.removeEventListener("beforeunload", keep);
-  });
+  }
+
+  // One WebSocket at a time; ``onText`` gets the JSON messages the terminal does not draw.
+  function open(path, onText, onClose) {
+    const opened = new WebSocket(scheme + "//" + location.host + path);
+    opened.binaryType = "arraybuffer";
+    let wasOpen = false;
+    opened.addEventListener("open", () => { wasOpen = true; });
+    opened.addEventListener("message", (event) => {
+      if (typeof event.data !== "string") {
+        term.write(new Uint8Array(event.data));
+        return;
+      }
+      let message;
+      try { message = JSON.parse(event.data); } catch (e) { return; }
+      if (message[0] === "open_url" && /^https?:\/\//.test(message[1].url)) {
+        window.open(message[1].url, "_blank", "noopener,noreferrer");
+      } else if (onText) {
+        onText(message);
+      }
+    });
+    opened.addEventListener("close", () => { if (socket === opened) onClose(wasOpen); });
+    socket = opened;
+    return opened;
+  }
+
+  if (!hosted) {
+    // the local mode: one session, ended with its tab
+    open("/ws?" + size(), null, () => ended(""));
+  } else {
+    // the hosted mode (docs/multiuser-web.md, 6.3 and 6.4): the login desktop, a ticket for the cookie, then the
+    // application's session; the tab's session id stays in sessionStorage, so a reload or a dropped connection
+    // takes that session back instead of starting the application again
+    const KEY = "turboframe-session";
+    let signedOut = false;
+    let tries = 0;
+
+    const login = (reason) => {
+      term.reset();
+      document.body.dataset.state = "login";
+      let signingIn = false;  // the server closes the login context once it gave the ticket
+      open("/ws/login?" + size() + (reason ? "&reason=" + encodeURIComponent(reason) : ""), (message) => {
+        if (message[0] === "turboframe-signed-in" && typeof message[1] === "string") {
+          signingIn = true;
+          fetch("/auth", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+                           body: JSON.stringify({ ticket: message[1] }) })
+            .then((response) => { if (response.ok) { sessionStorage.removeItem(KEY); application(); } else { login(""); } })
+            .catch(() => ended(""));
+        }
+      }, () => { if (!signingIn) ended(""); });  // idle for 2 minutes, or the server's limit (busy)
+    };
+
+    const application = () => {
+      term.reset();
+      document.body.dataset.state = "app";
+      signedOut = false;
+      const id = sessionStorage.getItem(KEY);
+      open("/ws?" + size() + (id ? "&session=" + encodeURIComponent(id) : ""), (message) => {
+        if (message[0] === "turboframe-session" && typeof message[1] === "string") {
+          sessionStorage.setItem(KEY, message[1]);
+          tries = 0;
+        } else if (message[0] === "turboframe-signed-out") {
+          signedOut = true;
+          sessionStorage.removeItem(KEY);
+          // the cookie no longer opens anything; it is cleared all the same
+          fetch("/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+                             body: "{}" }).catch(() => {}).finally(() => login(String(message[1] || "")));
+        }
+      }, () => {
+        if (signedOut) return;
+        // a dropped connection: the session waits on the server; take it back, a little later each time
+        if (tries++ < 20) {
+          setTimeout(() => {
+            fetch("/", { credentials: "same-origin", cache: "no-store" })
+              .then((response) => response.text())
+              .then((page) => (/data-state="app"/.test(page) ? application() : login("")))
+              .catch(() => setTimeout(application, 2000));
+          }, Math.min(10000, 500 * tries));
+        } else {
+          ended("");
+        }
+      });
+    };
+
+    if (document.body.dataset.state === "app") application(); else login("");
+  }
   term.onData((data) => send(["stdin", data]));
   term.onBinary((data) => send(["stdin", data]));
   term.textarea.addEventListener("focus", () => send(["focus"]));
   term.textarea.addEventListener("blur", () => send(["blur"]));
 
-  // a reload or a closed tab ends the session: the browser asks first
+  // a reload or a closed tab ends the local mode's session: the browser asks first (a hosted session waits instead)
   function keep(event) { event.preventDefault(); event.returnValue = ""; }
-  window.addEventListener("beforeunload", keep);
+  if (!hosted) window.addEventListener("beforeunload", keep);
   // The application's copy (Textual's copy_to_clipboard: OSC 52 "c;<base64>") goes to the system clipboard through
   // the browser's API, which needs a secure context (localhost is one) and, in some browsers, a recent key or click.
   // Only writes: a read ("?") is never answered, so the application cannot see what the clipboard holds.

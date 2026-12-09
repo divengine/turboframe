@@ -122,8 +122,9 @@ def test_only_their_modules_import_the_engine_and_conpty():
 
 
 OPTIONAL = {"pygls", "lsprotocol", "aiohttp", "avt", "ruamel", "argon2"}  # the lsp extra (lsp.session), the web extra (web.server), the console extra (console.avt), the hosted extra (web.config, web.auth, web.admin, web.sessions, web.hosted); watchdog only when used
+# __main__ runs when imported, and a PyInstaller runtime hook is run by the frozen executable, never imported
 MODULES = sorted(".".join(p.relative_to(ROOT / "src").with_suffix("").parts) for p in (ROOT / "src").rglob("*.py")
-                 if p.name != "__init__.py")
+                 if p.name not in ("__init__.py", "__main__.py", "login_hook.py"))
 
 
 def test_every_module_declares_its_public_names_and_has_them():

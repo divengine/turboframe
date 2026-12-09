@@ -112,6 +112,9 @@ msgstr ""
 msgid "A sign-in lasts at most"
 msgstr ""
 
+msgid "A tab did not answer."
+msgstr ""
+
 msgid "Abort the merge"
 msgstr ""
 
@@ -141,6 +144,10 @@ msgid "Address to listen on (HOST:PORT)"
 msgstr ""
 
 msgid "Amber phosphor on dark amber glass, nothing told by hue."
+msgstr ""
+
+#, python-brace-format
+msgid "Another tab has unsaved changes: {what}."
 msgstr ""
 
 msgid "AppContainer is for Windows"
@@ -380,6 +387,10 @@ msgstr ""
 msgid "End a session after no input for (90s, 30m, 12h, 7d)"
 msgstr ""
 
+#, python-brace-format
+msgid "Ends: {time}"
+msgstr ""
+
 msgid "Enter"
 msgstr ""
 
@@ -515,6 +526,9 @@ msgstr ""
 msgid "Green phosphor on dark green glass, nothing told by hue."
 msgstr ""
 
+msgid "Help"
+msgstr ""
+
 msgid ""
 "How browsers reach it: tls (its own certificate), proxy (a TLS proxy on "
 "this machine) or local (this machine only)"
@@ -530,6 +544,10 @@ msgid "Interface language"
 msgstr ""
 
 msgid "Invalid name."
+msgstr ""
+
+#, python-brace-format
+msgid "Isolation: {name} ({guarantees})"
 msgstr ""
 
 msgid "It applies from the next start."
@@ -553,6 +571,18 @@ msgstr ""
 
 #, python-brace-format
 msgid "Local  {n}"
+msgstr ""
+
+msgid "Logged out in another tab."
+msgstr ""
+
+msgid "Logging out ends them and those changes are lost."
+msgstr ""
+
+msgid "Login"
+msgstr ""
+
+msgid "Logout"
 msgstr ""
 
 msgid "Looking for references..."
@@ -580,6 +610,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Move {rel} to {folder}?"
+msgstr ""
+
+#, python-brace-format
+msgid "Name: {name}"
 msgstr ""
 
 msgid "Nested folders are fine (a/b/c)"
@@ -762,6 +796,9 @@ msgstr ""
 msgid "Problems"
 msgstr ""
 
+msgid "Profile"
+msgstr ""
+
 #, python-brace-format
 msgid "Programs and consoles are disabled on this server: {reason}"
 msgstr ""
@@ -853,6 +890,10 @@ msgstr ""
 msgid "Sessions per account, at most"
 msgstr ""
 
+#, python-brace-format
+msgid "Signed in: {time}"
+msgstr ""
+
 msgid "Some files are in conflict: solve them first."
 msgstr ""
 
@@ -914,6 +955,9 @@ msgid ""
 "The address opens once, within {minutes} minutes; then that browser stays"
 " in for {hours} hours. Restarting the server gives a new address and "
 "shuts every browser out."
+msgstr ""
+
+msgid "The application ended."
 msgstr ""
 
 msgid "The changes go aside, the files go back to the last commit"
@@ -983,13 +1027,29 @@ msgstr ""
 msgid "The same password again: "
 msgstr ""
 
+msgid "The server did not answer; try again."
+msgstr ""
+
 msgid "The server has no room for another session; try again later."
 msgstr ""
 
 msgid "The server is busy; try again in a moment."
 msgstr ""
 
+msgid "The session ended after a time without use."
+msgstr ""
+
+#, python-brace-format
+msgid "The session ends at {time}; save your work."
+msgstr ""
+
 msgid "The session has ended."
+msgstr ""
+
+msgid "The session reached its time limit."
+msgstr ""
+
+msgid "The session was ended by the server."
 msgstr ""
 
 msgid "The two entries differ."
@@ -1074,6 +1134,10 @@ msgstr ""
 msgid "Use a name inside the project folder."
 msgstr ""
 
+#, python-brace-format
+msgid "User: {id}"
+msgstr ""
+
 msgid "U~n~stage everything"
 msgstr ""
 
@@ -1081,6 +1145,9 @@ msgid "What the next commit takes (Ctrl+K commits it). Space takes a file out."
 msgstr ""
 
 msgid "Working..."
+msgstr ""
+
+msgid "Workspace"
 msgstr ""
 
 #, python-brace-format
@@ -1097,6 +1164,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Workspace {id} removed."
+msgstr ""
+
+#, python-brace-format
+msgid "Workspace: {title} ({id})"
 msgstr ""
 
 #, python-brace-format
@@ -1117,6 +1188,9 @@ msgid "Wrong user name or password."
 msgstr ""
 
 msgid "You have too many sessions open; close one and try again."
+msgstr ""
+
+msgid "You logged out."
 msgstr ""
 
 #, python-brace-format
@@ -1194,6 +1268,9 @@ msgid "cannot start {command}: {exc}"
 msgstr ""
 
 msgid "changed on disk since it was opened"
+msgstr ""
+
+msgid "changes"
 msgstr ""
 
 msgid "check the file"
@@ -1544,6 +1621,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "{count} occurrences replaced"
+msgstr ""
+
+#, python-brace-format
+msgid "{count} other tabs have unsaved changes: {what}."
+msgstr ""
+
+#, python-brace-format
+msgid "{count} tabs did not answer."
 msgstr ""
 
 #, python-brace-format
@@ -1949,6 +2034,15 @@ msgstr ""
 msgid "~L~anguage"
 msgstr ""
 
+msgid "~L~og out anyway"
+msgstr ""
+
+msgid "~L~ogin"
+msgstr ""
+
+msgid "~L~ogout"
+msgstr ""
+
 msgid "~M~erge into the current branch"
 msgstr ""
 
@@ -1995,7 +2089,13 @@ msgstr ""
 msgid "~O~verwrite"
 msgstr ""
 
+msgid "~P~assword"
+msgstr ""
+
 msgid "~P~aste"
+msgstr ""
+
+msgid "~P~rofile..."
 msgstr ""
 
 msgid "~P~rompt on replace"
@@ -2034,10 +2134,19 @@ msgstr ""
 msgid "~T~rue colour (24-bit)"
 msgstr ""
 
+msgid "~U~ser"
+msgstr ""
+
+msgid "~U~sername"
+msgstr ""
+
 msgid "~W~hat it is (optional)"
 msgstr ""
 
 msgid "~W~hole words only"
+msgstr ""
+
+msgid "~W~orkspace"
 msgstr ""
 
 msgid "~Y~es"

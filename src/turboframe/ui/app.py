@@ -44,8 +44,8 @@ from textual_vision.menus import MenuBar
 from textual_vision.status_line import StatusLine
 from textual_vision.window import Window
 
-from turboframe import process
-from turboframe.ui import themes
+from turboframe import hosting, process
+from turboframe.ui import themes, user
 from turboframe.ui.colors import ColorsMixin
 from turboframe.ui.compat import fix_alt_keys, install_cell_scrollbars
 from turboframe.ui.desktop import DeskTop, DropMenuBar, HintStatusLine
@@ -122,9 +122,31 @@ class DesktopApp(ColorsMixin, Application):
                 widget = HintStatusLine(defs=widget._defs)  # textual-vision's, not a second init_status_line()
                 self._status_line = widget
             elif isinstance(widget, MenuBar) and not isinstance(widget, DropMenuBar):
-                widget = DropMenuBar(menu=widget.menu)
+                menu = user.add_user_menu(widget.menu) if self.hosted() else widget.menu
+                widget = DropMenuBar(menu=menu)
                 self._menu_bar = widget
             yield widget
+
+    # ------------------------------------------------------------ the hosted mode
+    @staticmethod
+    def hosted() -> bool:
+        """A hosted session (docs/multiuser-web.md, 8): the User menu is there."""
+        try:
+            return hosting.current() is not None
+        except hosting.HostingError:
+            return False
+
+    def on_command_message(self, message) -> None:
+        """The User menu's commands (an application's own handler runs first, and does not know them)."""
+        if message.command == user.CM_PROFILE:
+            self.run_worker(user.show_profile(self), group="user")
+        elif message.command == user.CM_LOGOUT:
+            self.run_worker(user.logout(self), group="user", exclusive=True)
+
+    def on_hosted_meta(self, message) -> None:
+        """The server's packets (``turboframe.web.driver.HostedMeta``): a notice, the question about unsaved
+        documents, the answer to this tab's logout check."""
+        user.on_hosted_meta(self, message.kind, message.data)
 
     def on_mount(self) -> None:
         process.opening()  # processes may start (again: another app may have closed on this loop)

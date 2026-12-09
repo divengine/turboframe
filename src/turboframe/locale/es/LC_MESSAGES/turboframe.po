@@ -2039,3 +2039,102 @@ msgstr "el escritorio de inicio de sesión no arrancó: {why}"
 
 msgid "this executable was built without TurboFrame's login hook (docs/multiuser-web.md, 7.1), so it cannot serve the hosted mode"
 msgstr "este ejecutable se construyó sin el hook de inicio de sesión de TurboFrame (docs/multiuser-web.md, 7.1), así que no puede servir el modo alojado"
+
+msgid "A tab did not answer."
+msgstr "Una pestaña no respondió."
+
+msgid "Another tab has unsaved changes: {what}."
+msgstr "Otra pestaña tiene cambios sin guardar: {what}."
+
+msgid "Ends: {time}"
+msgstr "Termina: {time}"
+
+msgid "Help"
+msgstr "Ayuda"
+
+msgid "Isolation: {name} ({guarantees})"
+msgstr "Aislamiento: {name} ({guarantees})"
+
+msgid "Logged out in another tab."
+msgstr "Se cerró la sesión en otra pestaña."
+
+msgid "Logging out ends them and those changes are lost."
+msgstr "Cerrar la sesión las termina y esos cambios se pierden."
+
+msgid "Login"
+msgstr "Inicio de sesión"
+
+msgid "Logout"
+msgstr "Cerrar sesión"
+
+msgid "Name: {name}"
+msgstr "Nombre: {name}"
+
+msgid "Profile"
+msgstr "Perfil"
+
+msgid "Signed in: {time}"
+msgstr "Sesión iniciada: {time}"
+
+msgid "The application ended."
+msgstr "La aplicación terminó."
+
+msgid "The server did not answer; try again."
+msgstr "El servidor no respondió; inténtelo de nuevo."
+
+msgid "The session ended after a time without use."
+msgstr "La sesión terminó tras un tiempo sin uso."
+
+msgid "The session ends at {time}; save your work."
+msgstr "La sesión termina a las {time}; guarde su trabajo."
+
+msgid "The session reached its time limit."
+msgstr "La sesión alcanzó su tiempo máximo."
+
+msgid "The session was ended by the server."
+msgstr "El servidor terminó la sesión."
+
+msgid "User: {id}"
+msgstr "Usuario: {id}"
+
+msgid "Workspace"
+msgstr "Espacio de trabajo"
+
+msgid "Workspace: {title} ({id})"
+msgstr "Espacio de trabajo: {title} ({id})"
+
+msgid "You logged out."
+msgstr "Ha cerrado la sesión."
+
+msgid "changes"
+msgstr "cambios"
+
+msgid "{count} other tabs have unsaved changes: {what}."
+msgstr "{count} pestañas más tienen cambios sin guardar: {what}."
+
+msgid "{count} tabs did not answer."
+msgstr "{count} pestañas no respondieron."
+
+msgid "~L~og out anyway"
+msgstr "~C~errar sesión igualmente"
+
+msgid "~L~ogin"
+msgstr "~E~ntrar"
+
+msgid "~L~ogout"
+msgstr "~C~errar sesión"
+
+msgid "~P~assword"
+msgstr "~C~ontraseña"
+
+msgid "~P~rofile..."
+msgstr "~P~erfil..."
+
+msgid "~U~ser"
+msgstr "~U~suario"
+
+msgid "~U~sername"
+msgstr "~U~suario"
+
+msgid "~W~orkspace"
+msgstr "~E~spacio de trabajo"

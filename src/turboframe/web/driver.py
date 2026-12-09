@@ -8,8 +8,8 @@ The local ``--web`` mode keeps Textual's driver.
 - ``send(meta)``: a public way for TurboFrame (the login desktop, Logout) to write a meta packet to the server,
   instead of reaching the App's private ``_driver``. Only ``turboframe-*`` types.
 - Meta packets from the server: ``turboframe-redraw`` (after a reconnection: the whole screen again) is handled
-  here; ``turboframe-login-result``, ``turboframe-login-setup``, ``turboframe-notice`` and ``turboframe-unsaved?``
-  become a ``HostedMeta`` message to the App. ``turboframe-tick`` (the server's nudge after an Escape) is ignored,
+  here; ``turboframe-login-result``, ``turboframe-login-setup``, ``turboframe-notice``, ``turboframe-unsaved?`` and
+  ``turboframe-logout-check-result`` become a ``HostedMeta`` message to the App. ``turboframe-tick`` (the server's nudge after an Escape) is ignored,
   as Textual's driver ignores any type it does not know. Everything else is Textual's.
 """
 
@@ -26,7 +26,7 @@ from textual.message import Message
 
 DRIVER = "turboframe.web.driver:TurboFrameWebDriver"
 FROM_SERVER = frozenset({"turboframe-login-result", "turboframe-login-setup", "turboframe-notice",
-                         "turboframe-unsaved?"})
+                         "turboframe-unsaved?", "turboframe-logout-check-result"})
 
 
 class HostedMeta(Message):
