@@ -793,6 +793,9 @@ msgstr ""
 msgid "Refs    {refs}"
 msgstr ""
 
+msgid "Reload the page to sign in again."
+msgstr ""
+
 msgid "Reload the page to start the application again."
 msgstr ""
 
@@ -1463,6 +1466,10 @@ msgstr ""
 msgid "the hosted session's context cannot be read"
 msgstr ""
 
+#, python-brace-format
+msgid "the login desktop did not start: {why}"
+msgstr ""
+
 msgid "the project folder"
 msgstr ""
 
@@ -1476,6 +1483,11 @@ msgid "the workspace's root is a folder"
 msgstr ""
 
 msgid "this"
+msgstr ""
+
+msgid ""
+"this executable was built without TurboFrame's login hook (docs"
+"/multiuser-web.md, 7.1), so it cannot serve the hosted mode"
 msgstr ""
 
 msgid "this file"
