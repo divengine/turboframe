@@ -193,16 +193,24 @@ async def test_close_leaves_no_process_behind_even_one_that_ignores_hangup():
     assert alive() == []
 
 
+def running(pid: int) -> bool:
+    """Running and not a zombie; a process that ends between the two questions is not alive (it was a race)."""
+    try:
+        return psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
+    except psutil.NoSuchProcess:
+        return False
+
+
 async def test_kill_all_reaches_a_console_never_closed():
     channel = await open_local(python(CHILDREN))
     out = await read_until(channel, "kids")
     pids = [int(p) for p in out.split("kids", 1)[1].split()[:3]] + [channel.pid]
     channel.kill()
     for _ in range(100):
-        if not [p for p in pids if psutil.pid_exists(p) and psutil.Process(p).status() != psutil.STATUS_ZOMBIE]:
+        if not [p for p in pids if running(p)]:
             break
         await asyncio.sleep(0.05)
-    assert [p for p in pids if psutil.pid_exists(p) and psutil.Process(p).status() != psutil.STATUS_ZOMBIE] == []
+    assert [p for p in pids if running(p)] == []
     await channel.close()
 
 
