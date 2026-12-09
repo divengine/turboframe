@@ -155,6 +155,11 @@ class Backend:
     async def start(self, argv: Sequence[str], sandbox: Sandbox, **kwargs: Any) -> asyncio.subprocess.Process:
         raise NotImplementedError
 
+    def inside(self, sandbox: Sandbox) -> tuple[Path, Path]:
+        """The workspace and the home as the program inside sees them: the host's paths, unless the backend
+        mounts them elsewhere (bubblewrap: ``/workspace`` and ``/home/ACCOUNT``)."""
+        return sandbox.workspace, sandbox.home
+
 
 class Unsupported(Backend):
     """A platform, or a backend, with no adequate isolation: never starts anything."""
@@ -196,6 +201,9 @@ class Bubblewrap(Backend):
 
     def home_inside(self, sandbox: Sandbox) -> str:
         return f"/home/{sandbox.account}"
+
+    def inside(self, sandbox: Sandbox) -> tuple[Path, Path]:
+        return Path(self.WORKSPACE), Path(self.home_inside(sandbox))
 
     def _system(self, network: str) -> list[str]:
         args = ["--ro-bind", "/usr", "/usr"]

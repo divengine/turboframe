@@ -2030,3 +2030,12 @@ msgstr "El servidor está ocupado; inténtelo de nuevo en un momento."
 
 msgid "You have too many sessions open; close one and try again."
 msgstr "Tiene demasiadas sesiones abiertas; cierre una e inténtelo de nuevo."
+
+msgid "Reload the page to sign in again."
+msgstr "Recargue la página para iniciar sesión de nuevo."
+
+msgid "the login desktop did not start: {why}"
+msgstr "el escritorio de inicio de sesión no arrancó: {why}"
+
+msgid "this executable was built without TurboFrame's login hook (docs/multiuser-web.md, 7.1), so it cannot serve the hosted mode"
+msgstr "este ejecutable se construyó sin el hook de inicio de sesión de TurboFrame (docs/multiuser-web.md, 7.1), así que no puede servir el modo alojado"

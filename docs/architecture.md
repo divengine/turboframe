@@ -47,6 +47,8 @@ dependencies.
 | `web.admin` | the `turboframe web` tool: `configure`, `config check`, `user`, `workspace`; files written atomically and private ([multiuser-web.md](multiuser-web.md), 4.3-4.4) | `hosted` |
 | `cli` | the `turboframe` console script; imports `web.admin` only for `turboframe web`, and names the extra when it is missing | |
 | `web.sessions` | `SessionManager`: login contexts within `max_login`, single-use sign-in tickets, sign-ins (only digests kept), sessions within the limits, a tab's own session taken back, idle, lifetime, its notice, the reconnection grace, logout, revocation; no HTTP, no processes, a given clock ([multiuser-web.md](multiuser-web.md), 6.3, 6.4) | `hosted` |
+| `web.driver` | `TurboFrameWebDriver`: Textual's web driver with `send(meta)`, `turboframe-redraw`, and the hosted mode's meta packets as `HostedMeta` messages to the App ([multiuser-web.md](multiuser-web.md), 8.4) | |
+| `web.hosted` | `HostedServer`: the hosted mode's routes, login contexts, tickets, the cookie, sessions in the sandbox with their folders, environment and context, detach and take back, the timer that ends them; TLS or a proxy ([multiuser-web.md](multiuser-web.md), 6, 7.1, 7.3) | `hosted` |
 | `web.server` | `WebServer`, `Session`: the page, the WebSocket, one application process per tab, the security checks | `web` |
 | `console.channel` | the console's `Channel` protocol and `FakeChannel` for tests ([console.md](console.md), #21, toward v0.4.0) | |
 | `console.emulator` | the `Emulator` protocol and its `Cell`, `Style`, `Cursor`; no engine | |

@@ -333,6 +333,21 @@ tab opened later included), login contexts idle for 2 minutes. The server ends t
 A sign-in whose tabs have all closed stays valid until it is idle or its lifetime ends, so a new tab opens without
 signing in again.
 
+### 6.4.2 The server (`turboframe.web.hosted`)
+
+`HostedServer(argv, config)` is the hosted mode's server, beside the local mode's `WebServer`, which does not
+change. It checks `Host` against the public URL on every request and `Origin` on every WebSocket and `POST`; sends
+`Strict-Transport-Security` under HTTPS; runs the backend's trial before it binds (11.2, rule 5); and runs a
+timer every second that acts on `SessionManager.tick()`. A login context gets `turboframe-login-setup` (title and
+theme) when it starts; `turboframe-login` is the only type it may send, and the answer is `turboframe-login-result`
+(`ok: false` with the message, or `choose` with the account's workspaces, after which the login desktop sends
+`turboframe-login` again with one). A session's process gets the account's folders, `hosting.session_env`, TurboFrame's
+driver and its `HostingContext`, with the paths as it sees them (`Backend.inside`: bubblewrap mounts the workspace
+at `/workspace` and the home at `/home/ACCOUNT`). Inside a sandbox the application's own files must be readable:
+the interpreter's prefixes are (`default_install`); a script elsewhere goes in `execution.ro_paths`. The page and
+`client.js`'s login, ticket and reconnection steps, the login desktop and the logout question of 8.2 are pull
+request 9.
+
 ### 6.5 Several applications on one machine
 
 Each TurboFrame application is its own server: its own process, port, configuration, accounts, state folder and
@@ -900,7 +915,7 @@ owner's, by hand, with the checklist in the last pull request.
 | 6 | `turboframe.hosting` and the execution policy in `process`, the console and its mixin; the child's environment allow-list and per-account folders | 2 |
 | 7 | `turboframe.web.sessions`: sign-ins, sessions, limits, expiry, reconnection (no HTTP) | 3 |
 | 8 | `turboframe.web.driver` and the server's hosted mode: TLS, proxy, routes, login contexts, tickets, cookie | 6, 7 |
-| 9 | `turboframe.ui.login` and the User menu (Profile, Logout); `client.js` | 8 |
+| 9 | `turboframe.ui.login` and the User menu (Profile, Logout, the question of 8.2); `client.js` (login, ticket, cookie, the tab's session id, reconnection); the frozen executable's login hook | 8 |
 | 10 | TurboFrame's file components on the VFS in a hosted session | 5, 6 |
 | 11 | `launch(hosted=True)` and `--web-config`, the hosted example and its sample file, the guide (with the subdomain and proxy examples), the wiki, the release notes and the manual acceptance checklist | all |
 | 12 | `turboframe.isolation`: the interface, the bubblewrap backend, the explicit refusals elsewhere; the `execution` keys | 2 |
