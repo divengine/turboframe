@@ -99,6 +99,10 @@ msgstr ""
 msgid "256 colours"
 msgstr ""
 
+#, python-brace-format
+msgid "A closed tab's session is still ending; try again in {seconds} seconds."
+msgstr ""
+
 msgid "A folder cannot go inside itself."
 msgstr ""
 
@@ -976,6 +980,12 @@ msgstr ""
 msgid "The same password again: "
 msgstr ""
 
+msgid "The server has no room for another session; try again later."
+msgstr ""
+
+msgid "The server is busy; try again in a moment."
+msgstr ""
+
 msgid "The session has ended."
 msgstr ""
 
@@ -1101,6 +1111,9 @@ msgid "Written: {file}. Check it with turboframe web config check."
 msgstr ""
 
 msgid "Wrong user name or password."
+msgstr ""
+
+msgid "You have too many sessions open; close one and try again."
 msgstr ""
 
 #, python-brace-format

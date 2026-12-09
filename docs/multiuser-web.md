@@ -322,6 +322,17 @@ Reconnection takes back the session of that tab, never another one:
   against the limits; a new session refused by `max_per_user` because of detached ones is told so ("a closed tab's
   session is still ending; try again in N seconds"), and no detached session is ended to make room.
 
+### 6.4.1 Where the rules live
+
+`turboframe.web.sessions.SessionManager` holds 6.3 and 6.4 without HTTP or processes: `open_login`, `issue_ticket`
+and `redeem` (single use, 30 seconds; only SHA-256 digests of tickets and sign-in ids are kept), `attach` (a tab's
+own detached session, or a new one within the limits; `Refused` with `busy`, `user`, `ending` or `full`),
+`detach`, `input`, `logout`, `revoke`, and `tick()`, which the server calls periodically and which returns what is
+due: sessions ended (`idle`, `lifetime`, `grace`), one notice per session five minutes before the lifetime ends (a
+tab opened later included), login contexts idle for 2 minutes. The server ends the processes it is told to end.
+A sign-in whose tabs have all closed stays valid until it is idle or its lifetime ends, so a new tab opens without
+signing in again.
+
 ### 6.5 Several applications on one machine
 
 Each TurboFrame application is its own server: its own process, port, configuration, accounts, state folder and

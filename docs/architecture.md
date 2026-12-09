@@ -46,6 +46,7 @@ dependencies.
 | `web.auth` | `YamlAccounts` (Argon2id, the same cost and answer for every failure, two verifications at once), `LoginThrottle` (per account and per address), `client_address`, `sign_in` and its one log line, `hash_password`, `needs_rehash` ([multiuser-web.md](multiuser-web.md), 5) | `hosted` |
 | `web.admin` | the `turboframe web` tool: `configure`, `config check`, `user`, `workspace`; files written atomically and private ([multiuser-web.md](multiuser-web.md), 4.3-4.4) | `hosted` |
 | `cli` | the `turboframe` console script; imports `web.admin` only for `turboframe web`, and names the extra when it is missing | |
+| `web.sessions` | `SessionManager`: login contexts within `max_login`, single-use sign-in tickets, sign-ins (only digests kept), sessions within the limits, a tab's own session taken back, idle, lifetime, its notice, the reconnection grace, logout, revocation; no HTTP, no processes, a given clock ([multiuser-web.md](multiuser-web.md), 6.3, 6.4) | `hosted` |
 | `web.server` | `WebServer`, `Session`: the page, the WebSocket, one application process per tab, the security checks | `web` |
 | `console.channel` | the console's `Channel` protocol and `FakeChannel` for tests ([console.md](console.md), #21, toward v0.4.0) | |
 | `console.emulator` | the `Emulator` protocol and its `Cell`, `Style`, `Cursor`; no engine | |
