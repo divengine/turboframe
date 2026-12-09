@@ -43,7 +43,7 @@ an identity provider.
    system directly. So in the hosted mode, consoles and running programs are refused unless the server runs the
    sessions in an effective operating system sandbox. The core of v0.5.0 is built with them refused. Section 11
    gives one isolation interface with a backend per platform: bubblewrap on Linux (approved), AppContainer on
-   Windows (behind a gate), none on macOS, where programs and consoles stay disabled with a message. Never a
+   Windows (its gate passed), none on macOS, where programs and consoles stay disabled with a message. Never a
    silent run without isolation. An application must declare
    that it supports the hosted mode (`launch(hosted=True)`); one that has not is refused with a message.
 
@@ -647,7 +647,7 @@ Availability (checked): this project's development machine (Ubuntu 26.04, kernel
 ships an AppArmor profile for `bwrap`. The CI's Ubuntu runner installs the `bubblewrap` package and runs the
 trial and the negative tests.
 
-### 11.5 Windows: AppContainer and a job object (studied; planned for v0.5.0 behind a gate)
+### 11.5 Windows: AppContainer and a job object (in v0.5.0; its gate passed)
 
 The mechanisms Windows has:
 
@@ -697,6 +697,18 @@ tests pass on the Windows runner:
 If the console part fails, consoles stay disabled on Windows with the message, and programs without a console
 work. If the gate fails, Windows ships with programs disabled and the message, and the work goes to HomeAdmin.
 
+**Result (pull request 13):** the gate passed on GitHub's Windows Server runner, with Python 3.12: every test
+in `tests/test_appcontainer.py`, the console in a pseudo console inside the container included. Two details
+the build found:
+- `CreateProcessW` points `LOCALAPPDATA`, `TEMP` and `TMP` at the container's own folder, and fails with
+  error 203 if the environment block lacks them; the backend gives them.
+- A grant already present is not applied again, because applying it walks the whole folder tree.
+
+Not covered by the gate, and documented in the guide:
+- `network: host` (it needs a network the tests do not rely on);
+- the loopback exemption;
+- the memory limit under pressure.
+
 ### 11.6 macOS: no adequate mechanism (disabled in v0.5.0)
 
 | Mechanism | Verdict |
@@ -712,17 +724,18 @@ Seatbelt with a per-release verification and macOS CI, or Containerization.
 
 ### 11.7 What works where
 
-| Feature, guarantee | Linux (bubblewrap) | Windows (AppContainer, behind the gate) | macOS |
+| Feature, guarantee | Linux (bubblewrap) | Windows (AppContainer) | macOS |
 |---|---|---|---|
 | Hosted sessions: editing in the workspace (VFS) | yes | yes | yes |
-| Programs (`git`, language servers, Odoo...) | yes | yes, if the gate passes | **disabled**, with the message |
-| Consoles | yes | yes, if ConPTY in a container passes | **disabled**, with the message |
+| Programs (`git`, language servers, Odoo...) | yes | yes | **disabled**, with the message |
+| Consoles | yes | yes (ConPTY inside the container, checked) | **disabled**, with the message |
 | Files: only the workspace, the home, the installation, `ro_paths` and `rw_paths` | yes, plus the system read-only | yes, plus system folders read-only | not applicable |
 | Accounts kept apart | by mounts (same host user) | by SID per account (same host user) | not applicable |
 | Other processes invisible | yes (PID namespace) | cannot be opened (listing is limited, not empty) | not applicable |
 | Network off by default; `host` on request | yes; `host` includes loopback | yes; `host` without loopback unless exempted | not applicable |
 | Clean environment | yes | yes | not applicable |
-| Memory, files, file size per session | yes (rlimits) | yes (job object) | not applicable |
+| Memory per session | yes (rlimit on address space) | yes (job object, the whole tree) | not applicable |
+| Open files, file size per session | yes (rlimits) | no (Windows has no such limit) | not applicable |
 | CPU and process count per session | no (systemd unit for the whole server) | yes (job object) | not applicable |
 | System call filter | no | not applicable (AppContainer checks access) | not applicable |
 | Isolation crosses only through | a kernel flaw in user namespaces | a kernel or AppContainer flaw | not applicable |
@@ -759,13 +772,13 @@ applies to the whole session even with `programs: deny`.
   Windows until 13 and for macOS) and the configuration's `execution` keys. Unit tests of the command built for
   each `Sandbox`, and the trial and negative tests on Linux when `bwrap` is present. The server uses it in
   pull request 8.
-- Pull request 13: the AppContainer backend and the Windows gate (11.5).
+- Pull request 13: the AppContainer backend and the Windows gate (11.5), which passed.
 - After v0.5.0, in HomeAdmin: macOS (11.6); per-session cgroups on Linux; a seccomp profile; per-destination
   network rules.
 
 ## 12. Consumers
 
-| Application | Without isolation | With an isolation backend (11: Linux; Windows behind its gate) |
+| Application | Without isolation | With an isolation backend (11: Linux or Windows) |
 |---|---|---|
 | Examples (workbench) | yes, with `launch(hosted=True)` | yes |
 | divide | no: language servers, `git`, consoles | yes, `network: none`; its toolchains in `ro_paths` if outside the system |
