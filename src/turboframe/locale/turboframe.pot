@@ -20,6 +20,9 @@ msgstr ""
 msgid "\"{query}\" in {mask}: {count} in {files}"
 msgstr ""
 
+msgid "'\\' and ':' are not allowed in a name"
+msgstr ""
+
 msgid "(no differences in the text)"
 msgstr ""
 
@@ -943,6 +946,46 @@ msgstr ""
 msgid "[stopped]"
 msgstr ""
 
+msgid ""
+"a file with several hard links: refused, since one may be outside the "
+"workspace"
+msgstr ""
+
+msgid "a folder cannot be moved into itself"
+msgstr ""
+
+msgid "a folder, not a file"
+msgstr ""
+
+msgid "a link: links are not followed"
+msgstr ""
+
+msgid "a name cannot end with a dot or a space"
+msgstr ""
+
+#, python-brace-format
+msgid "a name longer than {n} bytes"
+msgstr ""
+
+msgid "a name with control characters"
+msgstr ""
+
+msgid "a network address needs tls (or behind_proxy on loopback)"
+msgstr ""
+
+#, python-brace-format
+msgid "a path longer than {n}"
+msgstr ""
+
+msgid "allow needs an isolation backend; without one, programs are refused"
+msgstr ""
+
+msgid "already exists"
+msgstr ""
+
+msgid "behind a proxy, listen on this machine's loopback address only"
+msgstr ""
+
 #, python-brace-format
 msgid "cannot serve on {where}: {why}"
 msgstr ""
@@ -951,8 +994,16 @@ msgstr ""
 msgid "cannot start {command}: {exc}"
 msgstr ""
 
+msgid "changed on disk since it was opened"
+msgstr ""
+
 #, python-brace-format
 msgid "detached at {oid}"
+msgstr ""
+
+msgid ""
+"fs.protected_hardlinks is 0: users can hard-link files they do not own "
+"into a workspace"
 msgstr ""
 
 msgid "git blame failed"
@@ -977,23 +1028,145 @@ msgstr ""
 msgid "git {command} failed"
 msgstr ""
 
+msgid "give accounts or accounts_file, not both"
+msgstr ""
+
+msgid "give tls or behind_proxy, not both"
+msgstr ""
+
+msgid "given twice"
+msgstr ""
+
+msgid "holds the configuration file"
+msgstr ""
+
+#, python-brace-format
+msgid "inside the root of workspace {id}"
+msgstr ""
+
+#, python-brace-format
+msgid "inside the root of workspace {other}"
+msgstr ""
+
+msgid "inside the state folder"
+msgstr ""
+
 msgid "it did not start"
 msgstr ""
 
+#, python-brace-format
+msgid "larger than {n:,} bytes"
+msgstr ""
+
 msgid "local"
+msgstr ""
+
+msgid ""
+"lower-case letters, digits, '.', '_' and '-', up to 64, starting with a "
+"letter or digit"
+msgstr ""
+
+msgid "more than max_total"
 msgstr ""
 
 #, python-brace-format
 msgid "more than {n} folders open"
 msgstr ""
 
+msgid "must be a duration: 90s, 30m, 12h or 7d"
+msgstr ""
+
+msgid "must be a list"
+msgstr ""
+
+msgid "must be a list of workspace ids"
+msgstr ""
+
+msgid "must be a mapping of keys and values"
+msgstr ""
+
+#, python-brace-format
+msgid "must be a whole number from {low} to {high}"
+msgstr ""
+
+msgid "must be an absolute path"
+msgstr ""
+
+msgid "must be http(s)://HOST[:PORT] with no path: one application per host name"
+msgstr ""
+
+msgid "must be https:// with tls or behind_proxy"
+msgstr ""
+
+#, python-brace-format
+msgid "must be one of: {choices}"
+msgstr ""
+
+msgid "must be text"
+msgstr ""
+
+msgid "must be true or false"
+msgstr ""
+
+#, python-brace-format
+msgid "must be {version}"
+msgstr ""
+
+msgid "no accounts: add one with turboframe web user add"
+msgstr ""
+
 msgid "no colours"
+msgstr ""
+
+#, python-brace-format
+msgid "no workspace {id}"
+msgstr ""
+
+msgid "not a folder"
+msgstr ""
+
+msgid "not a readable file"
+msgstr ""
+
+msgid "not a regular file"
+msgstr ""
+
+msgid "not a valid port"
+msgstr ""
+
+msgid "not a workspace path: it starts with a single '/'"
+msgstr ""
+
+msgid ""
+"not an Argon2id hash (a password is never written here: use turboframe "
+"web user passwd)"
+msgstr ""
+
+msgid "not an existing folder"
 msgstr ""
 
 msgid "not committed"
 msgstr ""
 
+msgid "not found"
+msgstr ""
+
+msgid "not in the workspace"
+msgstr ""
+
+msgid "on another file system: not entered"
+msgstr ""
+
+msgid "outside the workspace"
+msgstr ""
+
 msgid "remote"
+msgstr ""
+
+msgid "required"
+msgstr ""
+
+msgid "required: set it with turboframe web user passwd"
 msgstr ""
 
 #, python-brace-format
@@ -1010,6 +1183,15 @@ msgstr ""
 msgid "the project folder"
 msgstr ""
 
+msgid "the workspace's root cannot be deleted"
+msgstr ""
+
+msgid "the workspace's root cannot be moved or replaced"
+msgstr ""
+
+msgid "the workspace's root is a folder"
+msgstr ""
+
 msgid "this"
 msgstr ""
 
@@ -1020,6 +1202,12 @@ msgid "true colour"
 msgstr ""
 
 msgid "type to filter"
+msgstr ""
+
+msgid "unknown key"
+msgstr ""
+
+msgid "without tls or behind_proxy, only this machine can be served"
 msgstr ""
 
 msgid "yes"
@@ -1050,7 +1238,37 @@ msgid "{file} is not there (deleted)"
 msgstr ""
 
 #, python-brace-format
+msgid "{file}: cannot be read ({why})"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: holds password hashes and belongs to another user"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{file}: holds password hashes and can be read or written by other users; "
+"chmod 600 it"
+msgstr ""
+
+#, python-brace-format
 msgid "{file}: no changes since the last commit"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: not UTF-8 text"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: not valid YAML{where}: {why}"
+msgstr ""
+
+#, python-brace-format
+msgid "{id} has no workspace and cannot sign in"
+msgstr ""
+
+#, python-brace-format
+msgid "{id} is disabled"
 msgstr ""
 
 #, python-brace-format
@@ -1109,6 +1327,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{name} has been modified. Save it?"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} is a device name on Windows"
 msgstr ""
 
 #, python-brace-format

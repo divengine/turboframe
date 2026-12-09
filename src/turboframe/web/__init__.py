@@ -76,9 +76,10 @@ def is_loopback(host: str) -> bool:
         return False
 
 
-def parse_address(text: str | None) -> tuple[str, int]:
+def parse_address(text: str | None, *, loopback_only: bool = True) -> tuple[str, int]:
     """``HOST:PORT``, ``HOST``, ``:PORT`` or ``[IPV6]:PORT`` as ``(host, port)``; empty or None is the default.
-    Only loopback hosts are accepted: ``WebUsageError`` says why another one is not."""
+    Only loopback hosts are accepted (``WebUsageError`` says why another one is not), unless ``loopback_only`` is
+    False: the hosted mode's configuration, which requires TLS for the others (``turboframe.web.config``)."""
     text = (text or "").strip()
     match = _ADDRESS.match(text)
     if match is None:
@@ -93,7 +94,7 @@ def parse_address(text: str | None) -> tuple[str, int]:
     port = DEFAULT_PORT if port_text is None else int(port_text)
     if not 1 <= port <= 65535:
         raise WebUsageError(_("--web {value}: the port must be from 1 to 65535").format(value=text))
-    if not is_loopback(host):
+    if loopback_only and not is_loopback(host):
         raise WebUsageError(_("--web {value}: only this machine's addresses are served (127.0.0.1, localhost, "
                               "[::1]); serving to a network is not supported").format(value=text))
     return host, port

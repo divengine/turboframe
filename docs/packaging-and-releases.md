@@ -31,6 +31,7 @@ https://github.com/divengine/turboframe/releases
   | `lsp` | `pygls>=2.1,<3` | `turboframe.lsp.session`, `turboframe.ui.lsp` |
   | `i18n` | `babel>=2.12` | `turboframe.i18n_tools`, a development tool |
   | `web` | `aiohttp>=3.9.5,<4` | `turboframe.web.server`: the application in a browser (`--web`, [web.md](web.md)) |
+  | `hosted` | `turboframe[web]`, `argon2-cffi>=23.1,<26`, `ruamel.yaml>=0.18.6,<0.20` | `turboframe.web.config`: the hosted web mode's configuration; accounts' hashes later in v0.5.0 ([multiuser-web.md](multiuser-web.md)) |
   | `console` | `pyavt==0.1.2`; `pywinpty>=3.1,<4` on Windows only | `turboframe.console.avt` (the emulator), `turboframe.console.local` on Windows (ConPTY): the console ([console.md](console.md)) |
 
   An extra is added only when a module needs it.

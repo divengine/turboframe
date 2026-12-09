@@ -177,7 +177,7 @@ accounts:
   durations (`90s`, `30m`, `12h`, `7d`), ids (`[a-z0-9][a-z0-9._-]{0,63}`, unique), every workspace an account
   names exists, every root is an absolute path to an existing folder, no root is inside another, the state folder
   is not inside a root, TLS files are readable, `public_url` matches TLS or `behind_proxy`. The server refuses to
-  start on the first error and says which key and why, never a hash or a password.
+  start on any error and lists every one, each with its key and why, never a hash or a password.
 - **Fail closed.** An account with no workspace, a disabled account, or an account whose hash is not an Argon2id
   hash cannot sign in; the check reports it as a warning, the server as an error for a malformed hash.
 - **Permissions.** On POSIX the file holding hashes must not be writable by group or others, nor readable by
