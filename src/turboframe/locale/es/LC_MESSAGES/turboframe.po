@@ -1729,3 +1729,63 @@ msgstr "la raíz del espacio de trabajo es una carpeta"
 
 msgid "{name} is a device name on Windows"
 msgstr "{name} es un nombre de dispositivo en Windows"
+
+msgid "AppContainer is for Windows"
+msgstr "AppContainer es para Windows"
+
+msgid "AppContainer isolation for Windows is not in this version yet (docs/multiuser-web.md, 11.5)"
+msgstr "el aislamiento AppContainer para Windows aún no está en esta versión (docs/multiuser-web.md, 11.5)"
+
+msgid "macOS has no supported isolation for command-line programs (docs/multiuser-web.md, 11.6)"
+msgstr "macOS no tiene un aislamiento admitido para programas de línea de órdenes (docs/multiuser-web.md, 11.6)"
+
+msgid "Programs and consoles are disabled on this server: {reason}"
+msgstr "Los programas y las consolas están desactivados en este servidor: {reason}"
+
+msgid "bubblewrap (bwrap) is not installed: install the bubblewrap package"
+msgstr "bubblewrap (bwrap) no está instalado: instale el paquete bubblewrap"
+
+msgid "bubblewrap is for Linux"
+msgstr "bubblewrap es para Linux"
+
+msgid "bubblewrap's trial failed: {error}"
+msgstr "la prueba de bubblewrap falló: {error}"
+
+msgid "does not exist: {path}"
+msgstr "no existe: {path}"
+
+msgid "must be a list of folders"
+msgstr "debe ser una lista de carpetas"
+
+msgid "must be more than 0"
+msgstr "debe ser mayor que 0"
+
+msgid "network must be none or host"
+msgstr "network debe ser none o host"
+
+msgid "network, limits and paths need an isolation backend"
+msgstr "network, limits y las rutas necesitan un mecanismo de aislamiento"
+
+msgid "not a size: {text} (as 512m or 2g)"
+msgstr "no es un tamaño: {text} (como 512m o 2g)"
+
+msgid "not an absolute path: {path}"
+msgstr "no es una ruta absoluta: {path}"
+
+msgid "not an account id: {id}"
+msgstr "no es un identificador de cuenta: {id}"
+
+msgid "this operating system has no isolation backend"
+msgstr "este sistema operativo no tiene mecanismo de aislamiento"
+
+msgid "{kind}: no such folder: {path}"
+msgstr "{kind}: no existe la carpeta: {path}"
+
+msgid "{kind}: not an absolute path: {path}"
+msgstr "{kind}: no es una ruta absoluta: {path}"
+
+msgid "{kind}: the whole file system cannot be mounted"
+msgstr "{kind}: no se puede montar todo el sistema de ficheros"
+
+msgid "{kind}: {path} would expose the server's home"
+msgstr "{kind}: {path} expondría la carpeta personal del servidor"

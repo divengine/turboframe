@@ -115,6 +115,11 @@ No code is copied from a dependency; each is used through its package.
 | [pytest-asyncio](https://github.com/pytest-dev/pytest-asyncio) `>=0.23` | Apache-2.0 | extra `dev` |
 
 All are compatible with GPL-3.0-or-later ([licensing.md](licensing.md)).
+
+A system program, not a Python dependency: [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`,
+LGPL-2.0-or-later), the hosted mode's isolation on Linux (`turboframe.isolation`). It is run as a program and is
+neither linked nor shipped. The administrator installs the distribution's `bubblewrap` package
+([multiuser-web.md](multiuser-web.md), 11.4).
 | `src/turboframe/console/channel.py` | turbops `prototypes/embedded/channels.py` (`FakeChannel`) | `0e6e883aa0051a7fa9e671f55d2a99c0b7fca896` | The `Channel` protocol and its rules written down (read size, backpressure, input limit and `ChannelFull`, end, `failure`, cancellation, close); `exit_status`, `give()`, `take()`, `end()`, `fail()`; no SSH (`SshChannel` stays in Turbops). |
 | `src/turboframe/console/vt.py` | turbops `prototypes/embedded/vt.py` | `0e6e883aa0051a7fa9e671f55d2a99c0b7fca896` | A state machine that survives between reads instead of regular expressions (bounded strings and CSIs, CAN/SUB, ESC inside a sequence, C1 controls as UTF-8, RIS clearing the modes); `feed()` also returns the rows the emulator changed; the answers about the terminal from `Answers`; the `Emulator` protocol. The answers and the input encodings are the prototype's. |
 | `tests/test_console_vt.py` | turbops `prototypes/embedded/test_parts.py` (the adapter's tests) | `0e6e883aa0051a7fa9e671f55d2a99c0b7fca896` | A small emulator written for the tests instead of pyavt; more answers, keys and mouse cases; the parser's limits, splits, aborts, C1 and reset; the parts' import rules in `tests/test_package.py`. |

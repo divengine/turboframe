@@ -29,7 +29,9 @@ from urllib.parse import urlsplit
 from ruamel.yaml import YAML
 from ruamel.yaml.error import YAMLError
 
+from turboframe import isolation
 from turboframe.i18n import _
+from turboframe.isolation import Limits
 from turboframe.web import DEFAULT_HOST, DEFAULT_PORT, WebUsageError, is_loopback, parse_address, parse_res
 
 __all__ = ["Account", "ConfigError", "ExecutionPolicy", "HostedConfig", "LoginPolicy", "Problem", "ServerConfig",
@@ -105,8 +107,15 @@ class LoginPolicy:
 
 @dataclass(frozen=True)
 class ExecutionPolicy:
+    """docs/multiuser-web.md, 9 and 11.8: the isolation backend (none, auto, bubblewrap, appcontainer), whether
+    sessions may run programs, their network, limits and the administrator's extra paths."""
+
     isolation: str = "none"
     programs: str = "deny"
+    network: str = "none"
+    limits: Limits = Limits()
+    ro_paths: tuple[Path, ...] = ()
+    rw_paths: tuple[Path, ...] = ()
 
     @property
     def programs_allowed(self) -> bool:
@@ -291,6 +300,53 @@ class _Reader:
             self.fail(name, _("must be an absolute path"))
             return None
         return path
+
+
+def _execution(data: Any, problems: list[Problem]) -> ExecutionPolicy:
+    """The ``execution`` section, checked alone: the values, the backend for this platform, the paths. The
+    backend's trial is ``config check``'s and the server's start's (isolation.backend().check())."""
+    e = _Reader(data, "execution", problems, ("isolation", "programs", "network", "limits", "ro_paths", "rw_paths"))
+    name = e.choice("isolation", "none", ("none", "auto", *isolation.BACKENDS))
+    programs = e.choice("programs", "deny", ("deny", "allow"))
+    network = e.choice("network", "none", isolation.NETWORKS)
+    limits = Limits()
+    if e.has("limits"):
+        lm = _Reader(e.data.get("limits"), "execution.limits", problems, ("memory", "open_files", "file_size"))
+        sizes = {}
+        for key in ("memory", "file_size"):
+            if lm.has(key):
+                try:
+                    sizes[key] = isolation.parse_size(lm.data[key])
+                except ValueError as error:
+                    lm.fail(key, str(error))
+        limits = Limits(memory=sizes.get("memory"), file_size=sizes.get("file_size"),
+                        open_files=lm.integer("open_files", 0, 16, 1 << 20) if lm.has("open_files") else None)
+    paths = {}
+    for key in ("ro_paths", "rw_paths"):
+        items = e.data.get(key, [])
+        if not isinstance(items, list):
+            e.fail(key, _("must be a list of folders"))
+            items = []
+        found = []
+        for item in items:
+            path = Path(str(item)).expanduser()
+            if not path.is_absolute():
+                e.fail(key, _("not an absolute path: {path}").format(path=item))
+            elif not path.exists():
+                e.fail(key, _("does not exist: {path}").format(path=item))
+            else:
+                found.append(path)
+        paths[key] = tuple(found)
+    policy = ExecutionPolicy(isolation=name, programs=programs, network=network, limits=limits, **paths)
+    if name != "none":
+        chosen = isolation.backend(name)
+        if isinstance(chosen, isolation.Unsupported):
+            e.fail("isolation", chosen.check().reason)
+    elif network != "none" or paths["ro_paths"] or paths["rw_paths"] or limits != Limits():
+        e.fail("isolation", _("network, limits and paths need an isolation backend"))
+    if policy.programs_allowed and name == "none":
+        e.fail("programs", _("allow needs an isolation backend; without one, programs are refused"))
+    return policy
 
 
 def _server(data: Any, problems: list[Problem]) -> ServerConfig:
@@ -485,11 +541,7 @@ def load(path: str | os.PathLike) -> HostedConfig:
     lg = _Reader(r.data.get("login"), "login", problems, ("attempts", "window", "lockout"))
     login = LoginPolicy(attempts=lg.integer("attempts", 5, 1, 100), window=lg.duration("window", 900.0),
                         lockout=lg.duration("lockout", 900.0))
-    e = _Reader(r.data.get("execution"), "execution", problems, ("isolation", "programs"))
-    execution = ExecutionPolicy(isolation=e.choice("isolation", "none", ("none",)),
-                                programs=e.choice("programs", "deny", ("deny", "allow")))
-    if execution.programs_allowed and execution.isolation == "none":
-        e.fail("programs", _("allow needs an isolation backend; without one, programs are refused"))
+    execution = _execution(r.data.get("execution"), problems)
     workspaces = _workspaces(r.data.get("workspaces"), problems)
     accounts_path = path
     if r.has("accounts_file") and r.has("accounts"):

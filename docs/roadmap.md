@@ -75,6 +75,11 @@ then built in the order of its section 15, one pull request per part. The
 local `--web` mode and native mode do not change. Consoles and programs stay
 refused in the hosted mode until an isolation backend exists.
 
+Isolation ([multiuser-web.md](multiuser-web.md), 11): one interface with a backend per
+platform. Linux has bubblewrap. Windows is to get AppContainer behind a gate of
+negative tests. macOS has no adequate mechanism, so there programs and consoles
+stay disabled in the hosted mode, with a message.
+
 Also in v0.5.0, independent of the web mode: six window palettes (#652,
 [window-palettes.md](window-palettes.md)), `TVWindow(palette="cyan")` and the
 others, drawn by every theme in its own colours.

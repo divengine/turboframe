@@ -114,6 +114,14 @@ msgstr ""
 msgid "Amber phosphor on dark amber glass, nothing told by hue."
 msgstr ""
 
+msgid "AppContainer is for Windows"
+msgstr ""
+
+msgid ""
+"AppContainer isolation for Windows is not in this version yet (docs"
+"/multiuser-web.md, 11.5)"
+msgstr ""
+
 msgid "Apply it, ~k~eeping it"
 msgstr ""
 
@@ -650,6 +658,10 @@ msgid "Problems"
 msgstr ""
 
 #, python-brace-format
+msgid "Programs and consoles are disabled on this server: {reason}"
+msgstr ""
+
+#, python-brace-format
 msgid "Pulling {branch}"
 msgstr ""
 
@@ -986,6 +998,16 @@ msgstr ""
 msgid "behind a proxy, listen on this machine's loopback address only"
 msgstr ""
 
+msgid "bubblewrap (bwrap) is not installed: install the bubblewrap package"
+msgstr ""
+
+msgid "bubblewrap is for Linux"
+msgstr ""
+
+#, python-brace-format
+msgid "bubblewrap's trial failed: {error}"
+msgstr ""
+
 #, python-brace-format
 msgid "cannot serve on {where}: {why}"
 msgstr ""
@@ -999,6 +1021,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "detached at {oid}"
+msgstr ""
+
+#, python-brace-format
+msgid "does not exist: {path}"
 msgstr ""
 
 msgid ""
@@ -1066,6 +1092,11 @@ msgid ""
 "letter or digit"
 msgstr ""
 
+msgid ""
+"macOS has no supported isolation for command-line programs (docs"
+"/multiuser-web.md, 11.6)"
+msgstr ""
+
 msgid "more than max_total"
 msgstr ""
 
@@ -1077,6 +1108,9 @@ msgid "must be a duration: 90s, 30m, 12h or 7d"
 msgstr ""
 
 msgid "must be a list"
+msgstr ""
+
+msgid "must be a list of folders"
 msgstr ""
 
 msgid "must be a list of workspace ids"
@@ -1098,6 +1132,9 @@ msgstr ""
 msgid "must be https:// with tls or behind_proxy"
 msgstr ""
 
+msgid "must be more than 0"
+msgstr ""
+
 #, python-brace-format
 msgid "must be one of: {choices}"
 msgstr ""
@@ -1110,6 +1147,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "must be {version}"
+msgstr ""
+
+msgid "network must be none or host"
+msgstr ""
+
+msgid "network, limits and paths need an isolation backend"
 msgstr ""
 
 msgid "no accounts: add one with turboframe web user add"
@@ -1131,6 +1174,10 @@ msgstr ""
 msgid "not a regular file"
 msgstr ""
 
+#, python-brace-format
+msgid "not a size: {text} (as 512m or 2g)"
+msgstr ""
+
 msgid "not a valid port"
 msgstr ""
 
@@ -1140,6 +1187,14 @@ msgstr ""
 msgid ""
 "not an Argon2id hash (a password is never written here: use turboframe "
 "web user passwd)"
+msgstr ""
+
+#, python-brace-format
+msgid "not an absolute path: {path}"
+msgstr ""
+
+#, python-brace-format
+msgid "not an account id: {id}"
 msgstr ""
 
 msgid "not an existing folder"
@@ -1196,6 +1251,9 @@ msgid "this"
 msgstr ""
 
 msgid "this file"
+msgstr ""
+
+msgid "this operating system has no isolation backend"
 msgstr ""
 
 msgid "true colour"
@@ -1269,6 +1327,22 @@ msgstr ""
 
 #, python-brace-format
 msgid "{id} is disabled"
+msgstr ""
+
+#, python-brace-format
+msgid "{kind}: no such folder: {path}"
+msgstr ""
+
+#, python-brace-format
+msgid "{kind}: not an absolute path: {path}"
+msgstr ""
+
+#, python-brace-format
+msgid "{kind}: the whole file system cannot be mounted"
+msgstr ""
+
+#, python-brace-format
+msgid "{kind}: {path} would expose the server's home"
 msgstr ""
 
 #, python-brace-format
