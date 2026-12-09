@@ -1350,6 +1350,9 @@ msgstr ""
 msgid "no colours"
 msgstr ""
 
+msgid "no isolation backend is configured"
+msgstr ""
+
 #, python-brace-format
 msgid "no workspace {id}"
 msgstr ""
@@ -1426,6 +1429,9 @@ msgstr ""
 msgid "the AppContainer trial failed: {error}"
 msgstr ""
 
+msgid "the administrator does not allow programs"
+msgstr ""
+
 #, python-brace-format
 msgid "the application did not start: {why}"
 msgstr ""
@@ -1439,6 +1445,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "the configuration file (default: ${env}, then ./{file})"
+msgstr ""
+
+msgid "the hosted session's context cannot be read"
 msgstr ""
 
 msgid "the project folder"

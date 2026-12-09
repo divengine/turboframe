@@ -2009,3 +2009,12 @@ msgstr "{file}: workspaces no es una lista"
 
 msgid "{id}: lower-case letters, digits, '.', '_' and '-', up to 64, starting with a letter or digit"
 msgstr "{id}: letras minúsculas, dígitos, '.', '_' y '-', hasta 64, empezando por una letra o un dígito"
+
+msgid "no isolation backend is configured"
+msgstr "no hay ningún sistema de aislamiento configurado"
+
+msgid "the administrator does not allow programs"
+msgstr "el administrador no permite programas"
+
+msgid "the hosted session's context cannot be read"
+msgstr "no se puede leer el contexto de la sesión alojada"

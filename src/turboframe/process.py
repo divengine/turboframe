@@ -70,8 +70,12 @@ from dataclasses import dataclass
 from os import PathLike
 from typing import Callable, Mapping, Sequence
 
+from turboframe import hosting
+from turboframe.hosting import ProgramsNotAllowed
+
 __all__ = [
     "Output",
+    "ProgramsNotAllowed",
     "Result",
     "command_line",
     "communicate",
@@ -129,7 +133,10 @@ def track(process):
 
 async def start(*argv, group: bool = False, **kwargs):
     """``asyncio.create_subprocess_exec(*argv, **kwargs)`` with ``options(group=group)`` (which ``kwargs``
-    may extend), ``track()``-ed. Raises ``asyncio.CancelledError`` once the app on this loop is closing."""
+    may extend), ``track()``-ed. Raises ``asyncio.CancelledError`` once the app on this loop is closing, and
+    ``ProgramsNotAllowed`` (an ``OSError``) in a hosted session that may not run programs (docs/multiuser-web.md,
+    9); ``run()`` and ``communicate()`` start through it."""
+    hosting.check_programs()
     loop = asyncio.get_running_loop()
     if loop in _closing:
         # e.g. a timer that fired as the app closed: nothing may start now (see settle())
