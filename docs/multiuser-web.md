@@ -41,9 +41,10 @@ an identity provider.
    virtual file system (VFS) in which `/` is that root and nothing outside it can be named.
 9. **The VFS is not a sandbox.** An application, a console, a language server or `git` can call the operating
    system directly. So in the hosted mode, consoles and running programs are refused unless the server runs the
-   sessions in an effective operating system sandbox. The core of v0.5.0 is built with them refused. A minimal
-   Linux backend on bubblewrap, which would let real applications (divide, turbodoo, Turbops) be hosted, is
-   proposed in section 11 and is built only after the owner approves that proposal. An application must declare
+   sessions in an effective operating system sandbox. The core of v0.5.0 is built with them refused. Section 11
+   gives one isolation interface with a backend per platform: bubblewrap on Linux (approved), AppContainer on
+   Windows (behind a gate), none on macOS, where programs and consoles stay disabled with a message. Never a
+   silent run without isolation. An application must declare
    that it supports the hosted mode (`launch(hosted=True)`); one that has not is refused with a message.
 
 **Consequences.**
@@ -146,7 +147,7 @@ login:
   lockout: 15m
 
 execution:
-  isolation: none                     # none, or bubblewrap on Linux if section 11 is approved
+  isolation: none                     # none | auto | bubblewrap | appcontainer (section 11)
   programs: deny                      # deny, or allow when isolation is not none
 
 workspaces:
@@ -560,10 +561,12 @@ hostile, and that the attacker can change the tree *while* an operation runs.
 The VFS keeps a user of TurboFrame's components inside their workspace. It does not keep the application's own
 code there: that is trusted code, and its declaration (9) is the contract.
 
-## 11. Isolation: a minimal Linux backend on bubblewrap (proposal)
+## 11. Isolation: one interface, a backend per operating system
 
-Status: a proposal for the owner to approve before any of it is built. The core of v0.5.0 (configuration,
-authentication, sessions, VFS) does not wait for it and runs with programs refused.
+Status: the owner approved bubblewrap on Linux (2026-12-09) and asked for the same study on Windows and macOS,
+one interface for all three without plugins, security before parity, and never a silent run without isolation.
+This section is the result. The core of v0.5.0 (configuration, authentication, sessions, VFS) does not wait for
+it and runs with programs refused.
 
 ### 11.1 The problem
 
@@ -573,68 +576,162 @@ program. That separates TurboFrame's state; it is not a sandbox. divide, turbodo
 that way: they run language servers, debuggers, `git`, Odoo, shells and SSH, any of which can read and write
 whatever the server's user can.
 
-### 11.2 The proposal
+### 11.2 Rules
 
-`execution.isolation: bubblewrap` starts **each session's whole process** (the application, and so everything it
-starts) inside a [bubblewrap](https://github.com/containers/bubblewrap) sandbox (`bwrap`, LGPL-2.0-or-later, run as
-a program, not linked). Sandboxing the session rather than each program means the application needs no change:
-its consoles, language servers and `git` run inside with it and see only what it sees. The login context runs in
-one too.
+1. **The session is sandboxed, not each program.** The whole session process (the application, and so everything
+   it starts) runs inside the sandbox. The application needs no change: its consoles, language servers and `git`
+   run inside with it and see only what it sees. The login context runs in one too.
+2. **Never a silent fallback.** No backend ever starts a process unconfined. A backend that is missing, fails
+   its trial or does not exist on the platform raises `IsolationUnavailable` with the reason. `isolation: none`
+   is a separate, explicit choice that refuses programs.
+3. **Security before parity.** A platform without an adequate mechanism does not get a weak one. What needs
+   isolation (programs, consoles, the components that start programs) is disabled there, and the user sees why:
+   "Programs and consoles are disabled on this server: <reason>". Editing files in the workspace through the
+   VFS works on every platform.
+4. **No plugins.** The backends are a fixed table in `turboframe.isolation`, one per platform. There is no
+   registration API and no entry point: a new backend is a change to TurboFrame, reviewed like any other.
+5. **Checked at start.** `config check` and the server's start run the backend's trial. If it fails, the server
+   does not start (with `programs: allow`) rather than run sessions unconfined.
 
-What the sandbox gives a session:
+### 11.3 The interface (`turboframe.isolation`)
+
+```python
+Sandbox(account, workspace, home, install=(...), ro_paths=(...), rw_paths=(...),
+        network="none" | "host", limits=Limits(memory=..., open_files=..., file_size=...), env={...})
+
+backend = isolation.backend("auto")          # the platform's backend, or one by name
+availability = backend.check()               # Availability(available, reason, guarantees); runs a trial once
+process = await backend.start(argv, sandbox, stdin=PIPE, stdout=PIPE)   # raises IsolationUnavailable
+```
+
+- `Sandbox` describes what a session may reach. It is the same on every platform, and each backend maps it to
+  its mechanism. Inside, the workspace is the current folder and `HOME` is the account's home.
+- `Availability.guarantees` names what the backend enforces, from a fixed list: `files`, `processes`,
+  `identity`, `network`, `environment`, `limits`, `accounts`. The User menu's Profile and `config check` show it.
+- `backend.start()` returns an `asyncio.subprocess.Process`, so the server reads and writes the session's
+  driver protocol the same way on every platform.
+- `isolation.backend(name)`: `auto` gives the platform's backend; `bubblewrap` and `appcontainer` name one. On a
+  platform without one (macOS today), the result is a backend whose `check()` says why and whose `start()`
+  raises `IsolationUnavailable`.
+
+### 11.4 Linux: bubblewrap (in v0.5.0)
+
+[bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`, LGPL-2.0-or-later) is run as a program, not
+linked, and is a system package.
 
 | Resource | Inside the sandbox |
 |---|---|
-| Files | the system read-only (`/usr`, the dynamic linker's files, `/etc` entries from a fixed list: certificates, time zone, `passwd`/`group` for names, `resolv.conf` and `hosts` only with network); the application's installation read-only (`sys.prefix`, `sys.base_prefix`, or the frozen executable's folder); **the workspace** read-write at `/workspace`; **the account's state** read-write at its home (`/home/<id>`); a private `/tmp`; nothing else of the host: not the server's home, not other accounts' state or workspaces, not the configuration. |
-| Processes | a PID namespace of its own (`--unshare-pid`, a fresh `/proc`): it cannot see or signal other sessions or the server. `--die-with-parent`: it ends when the server does. `--new-session`: no terminal injection into the server's terminal. |
-| Identity | a user namespace (`--unshare-user`); all capabilities dropped (`--cap-drop ALL`); `no_new_privs` (bubblewrap sets it), so a setuid program inside gains nothing. |
-| Network | none by default (`--unshare-net`: no interfaces, no abstract Unix sockets of the host). `execution.network: host` shares the host's network, for applications that need it (Turbops' SSH, turbodoo's Odoo and its database): then it can reach any service the server's user can, including those on loopback, and the guide says so. |
-| IPC, host name | `--unshare-ipc`, `--unshare-uts`, `--unshare-cgroup-try`. |
-| Environment | `--clearenv`, then the allow-list of 8.3, with `HOME` and the temporary folder pointing inside. |
-| Resources | `RLIMIT_NOFILE`, `RLIMIT_FSIZE`, `RLIMIT_AS` (memory) and `RLIMIT_CORE=0`, set on the session before `bwrap` runs, from `execution.limits` in the file. |
+| Files | the system read-only (`/usr` and its links, `/etc` entries from a fixed list: certificates, time zone, `passwd`/`group` for names, the dynamic linker's cache; `resolv.conf` and `hosts` only with network); the application's installation read-only (`install`, by default `sys.prefix`, `sys.base_prefix`, or the frozen executable's folder); **the workspace** read-write at `/workspace`; **the account's home** read-write at `/home/<account>`; a private `/tmp`; nothing else of the host: not the server's home, not other accounts' homes or workspaces, not the configuration. |
+| Processes | a PID namespace of its own (a fresh `/proc`): it cannot see or signal other sessions or the server. `--die-with-parent`: it ends with the server. `--new-session`: no terminal injection. |
+| Identity | a user namespace; all capabilities dropped; `no_new_privs`, so a setuid program inside gains nothing. |
+| Network | none by default (`--unshare-net`: no interfaces, no abstract Unix sockets of the host). `network: host` shares the host's network, including services on loopback, and the guide says so. |
+| IPC, host name | private (`--unshare-all`). |
+| Environment | `--clearenv`, then the allow-list of 8.3, with `HOME` and `TMPDIR` inside. |
+| Resources | `RLIMIT_AS` (memory), `RLIMIT_NOFILE`, `RLIMIT_FSIZE` and `RLIMIT_CORE=0`, set before `bwrap` runs. |
 
-Extra read-only or read-write paths an application needs (a shared toolchain, Odoo's sources) are listed by the
-administrator in `execution.ro_paths` / `execution.rw_paths`: explicit, checked by `config check` (must exist,
-must not be the configuration, the state folder or another account's workspace).
-
-### 11.3 What it does not do, said plainly
+Its limits, said plainly:
 
 - **One operating system user for all accounts.** Every sandbox runs as the server's user, mapped. The sandbox
-  stops them from seeing each other's files and processes; it does not give them separate host accounts. A kernel
-  vulnerability in user namespaces would cross that line. A dedicated host account per TurboFrame account would
-  be stronger and needs a privileged helper; it is left out (no setuid, no root in TurboFrame).
-- **CPU and process counts.** `RLIMIT_NPROC` counts processes per host user, so it would be shared by all accounts
-  and cannot be per session; cgroup limits (CPU, memory, tasks) need systemd or a delegated cgroup. v0.5.0 does not
-  manage them: a fork bomb in one session can slow the whole server. The guide shows how to run the server itself
-  under a systemd unit with `TasksMax`, `MemoryMax` and `CPUQuota`, which bounds all sessions together. Per-session
-  cgroups through `systemd-run --user --scope` are a possible later step.
-- **System calls** are not filtered (no seccomp profile): bubblewrap's `--seccomp` needs a compiled filter, and
-  maintaining one is the container managers' work that this proposal avoids.
-- **Network policy** is all or nothing. Per-destination rules (allow SSH to these hosts) would need a firewall or a
-  proxy and are out of scope.
-- **Windows and macOS** have no backend. Hosted there, programs stay refused.
+  stops accounts from seeing each other's files and processes; it does not give them separate host accounts. A
+  kernel vulnerability in user namespaces would cross that line. A host account per TurboFrame account needs a
+  privileged helper; it is left out (no setuid, no root in TurboFrame).
+- **CPU and process counts** are not per session: `RLIMIT_NPROC` counts per host user, and cgroups need systemd
+  or delegation. The guide shows how to run the server under a systemd unit with `TasksMax`, `MemoryMax` and
+  `CPUQuota`, which bounds all sessions together.
+- **System calls** are not filtered (no seccomp profile).
+- **Network policy** is all or nothing.
+- A mount that would expose the server's home (the home itself or a folder above it) is refused, and so is `/`.
 
-### 11.4 Availability (checked)
+Availability (checked): this project's development machine (Ubuntu 26.04, kernel 7.0, bubblewrap 0.11.1, with
+`kernel.apparmor_restrict_unprivileged_userns=1`) runs it as an unprivileged user, because the distribution
+ships an AppArmor profile for `bwrap`. The CI's Ubuntu runner installs the `bubblewrap` package and runs the
+trial and the negative tests.
 
-- On this project's development machine (Ubuntu 26.04, kernel 7.0, bubblewrap 0.11.1 from the distribution, with
-  `kernel.apparmor_restrict_unprivileged_userns=1`), as an unprivileged user: a sandbox with the read-only system,
-  the application's virtual environment, a workspace and a home bound as above, `--unshare-all`, `--clearenv`,
-  `--cap-drop ALL`, `--new-session` and `--die-with-parent` started Python, imported Textual, read the workspace's
-  file, saw only the mounted paths at `/`, ran as PID 2 of its own namespace, and had no network (connect failed
-  with ENETUNREACH). Ubuntu's restriction of unprivileged user namespaces does not stop it: the distribution
-  ships an AppArmor profile for `bwrap` (`bwrap-userns-restrict`).
-- To be checked in the pull request that builds it: GitHub's `ubuntu-latest` runner (which has the same AppArmor
-  restriction on recent images; installing the `bubblewrap` package brings the profile), Debian and Fedora
-  defaults, and a server running under systemd with `ProtectHome` and similar options.
-- `config check` and the server's start run a trial sandbox (`bwrap ... true` with the server's mounts): if it
-  fails, the server refuses to start with the error, rather than run sessions unconfined. `isolation:
-  bubblewrap` on Windows, or without `bwrap` in `PATH`, is a configuration error.
+### 11.5 Windows: AppContainer and a job object (studied; planned for v0.5.0 behind a gate)
 
-### 11.5 Configuration
+The mechanisms Windows has:
+
+| Mechanism | Verdict |
+|---|---|
+| **AppContainer** (Windows 8.1 and later; `CreateProcessW` with `PROC_THREAD_ATTRIBUTE_SECURITY_CAPABILITIES`) | **Chosen.** A documented, supported boundary, used by Edge, Chrome and UWP. Access is denied unless an ACL grants it to the container's SID (or to ALL APPLICATION PACKAGES), on files, registry and objects. Children inherit the container. No network without capabilities. |
+| **Job object** | **With it**, not alone. It kills the session's whole tree when it ends, and limits memory, process count and CPU rate **per session** (better than Linux). It does not confine access by itself. |
+| Low integrity level, restricted tokens | Rejected alone. Low integrity stops writes, not reads: a session could read every account's files. Restricted tokens are Chromium's own sandbox, too much to build and maintain here. |
+| Windows Sandbox, Hyper-V, Windows containers | Rejected. A virtual machine or a container runtime per session: Pro or Enterprise editions, Docker or similar, one Windows Sandbox at a time, heavy. |
+| A Windows account per TurboFrame account | Rejected: it needs privileges and passwords for `LogonUser`, the same objection as on Linux. |
+| `Experimental_CreateProcessInSandbox` | Not yet: Microsoft marks it experimental. |
+
+How the backend maps a `Sandbox`:
+
+- **Accounts.** One AppContainer profile per account (`TurboFrame.<application>.<account>`), so each account has
+  its own SID. Two accounts cannot reach each other's workspace even though both run as the server's user. That
+  is stronger than Linux on this point.
+- **Files.** The server grants the account's SID read-write on its workspace and home, and read-and-execute on
+  the installation and `ro_paths`, with inheritable ACEs. These grants persist on disk: the server adds them at
+  start and `user remove` takes them away, and `config check` reports any that are missing or stale. System
+  folders stay readable, as for every packaged application (ALL APPLICATION PACKAGES). That is broader than
+  bubblewrap's `/usr`, but it is read-only. A Less Privileged AppContainer would remove even that; it is to be
+  tried.
+- **Processes.** A container cannot open processes outside it. The job object ends the tree and applies the
+  limits.
+- **Network.** None without capabilities. `network: host` gives `internetClient` and
+  `privateNetworkClientServer`. Loopback stays blocked for AppContainers unless an administrator exempts the
+  container (`CheckNetIsolation LoopbackExempt`), so an Odoo database on `localhost` needs that step, documented.
+- **Environment.** The backend builds the environment block itself.
+
+Cost and risk: about 600 to 900 lines of `ctypes`:
+- the profile and its SID;
+- the ACLs;
+- `STARTUPINFOEX` with the attribute list;
+- pipes the asyncio Proactor can read;
+- the job object.
+
+Tests run on the Windows CI runner. One combination is not verified: AppContainer with a pseudo console
+(ConPTY), which the consoles need. **Gate:** Windows gets `programs: allow` in v0.5.0 only if these negative
+tests pass on the Windows runner:
+- a session cannot read a file outside its grants;
+- it cannot reach another account's workspace;
+- it has no network with `network: none`;
+- its tree dies with the job;
+- a console works inside the container.
+
+If the console part fails, consoles stay disabled on Windows with the message, and programs without a console
+work. If the gate fails, Windows ships with programs disabled and the message, and the work goes to HomeAdmin.
+
+### 11.6 macOS: no adequate mechanism (disabled in v0.5.0)
+
+| Mechanism | Verdict |
+|---|---|
+| **Seatbelt** (`sandbox-exec`, `sandbox_init`, profiles in SBPL) | Kernel-enforced and strong, inherited by children, and still working on macOS 26. Browsers and several developer tools use it. But Apple deprecates `sandbox-exec` and `sandbox_init_with_parameters`, says SBPL has never been documented for third parties and is not API, and answers that it is not supported for restricting command-line processes. A profile can break, or stop confining, between macOS releases, and this project does not run macOS CI routinely. **Not adequate under rule 3.** |
+| **App Sandbox** (entitlements) | Needs a signed application bundle with entitlements; a child inherits it only if signed to. Not usable for an interpreter started per session. |
+| **Containerization** (macOS 26, Apple silicon: Linux in lightweight virtual machines) | Viable later: the session would run the Linux build inside a VM, with bubblewrap or the VM as the boundary. Heavy, Apple silicon only, and a different deployment. |
+| Endpoint Security | Observes; it does not confine. |
+
+On macOS, `isolation: auto` resolves to no backend. `check()` explains why, and in hosted mode programs and
+consoles are disabled with the message. Editing in the workspace works. The work is recorded in HomeAdmin:
+Seatbelt with a per-release verification and macOS CI, or Containerization.
+
+### 11.7 What works where
+
+| Feature, guarantee | Linux (bubblewrap) | Windows (AppContainer, behind the gate) | macOS |
+|---|---|---|---|
+| Hosted sessions: editing in the workspace (VFS) | yes | yes | yes |
+| Programs (`git`, language servers, Odoo...) | yes | yes, if the gate passes | **disabled**, with the message |
+| Consoles | yes | yes, if ConPTY in a container passes | **disabled**, with the message |
+| Files: only the workspace, the home, the installation, `ro_paths` and `rw_paths` | yes, plus the system read-only | yes, plus system folders read-only | not applicable |
+| Accounts kept apart | by mounts (same host user) | by SID per account (same host user) | not applicable |
+| Other processes invisible | yes (PID namespace) | cannot be opened (listing is limited, not empty) | not applicable |
+| Network off by default; `host` on request | yes; `host` includes loopback | yes; `host` without loopback unless exempted | not applicable |
+| Clean environment | yes | yes | not applicable |
+| Memory, files, file size per session | yes (rlimits) | yes (job object) | not applicable |
+| CPU and process count per session | no (systemd unit for the whole server) | yes (job object) | not applicable |
+| System call filter | no | not applicable (AppContainer checks access) | not applicable |
+| Isolation crosses only through | a kernel flaw in user namespaces | a kernel or AppContainer flaw | not applicable |
+
+### 11.8 Configuration
 
 ```yaml
 execution:
-  isolation: bubblewrap     # none (default) | bubblewrap (Linux only)
+  isolation: auto           # none (default) | auto | bubblewrap | appcontainer
   programs: allow           # allow is valid only with an isolation backend
   network: none             # none (default) | host
   limits: {memory: 2g, open_files: 1024, file_size: 1g}
@@ -642,28 +739,33 @@ execution:
   rw_paths: []
 ```
 
-### 11.6 What it means for each component
+`config.load` checks the file alone: the values, whether the backend exists for this platform, and whether the
+paths are absolute and exist. `config check` and the server's start then run the trial. `programs: allow` with
+`isolation: none`, or with a backend this platform does not have, is an error that names the reason. Isolation
+applies to the whole session even with `programs: deny`.
 
-- `turboframe.hosting.current().programs_allowed` is True; `process`, the console and `ConsoleMixin` work as in
-  native mode, inside the sandbox. `CONSOLE_IN_WEB` still applies: the application decides whether to offer
-  consoles; the sandbox decides what a console can reach.
+### 11.9 What it means for each component
+
+- `turboframe.hosting.current().programs_allowed` is True only with an available backend. Then `process`, the
+  console and `ConsoleMixin` work as in native mode, inside the sandbox. `CONSOLE_IN_WEB` still applies: the
+  application decides whether to offer consoles, and the sandbox decides what a console can reach.
 - The VFS keeps its rules (10): it is the application's view of the workspace, and the sandbox is the boundary.
-  Paths the application shows are inside the sandbox (`/workspace/...`), which is also what its programs see.
-- Turbops: each account's SSH keys, known hosts and inventory live in its own home in the sandbox; the host's
-  keys are never mounted. With `network: host` its sessions reach the hosts it manages.
+- Turbops: each account's SSH keys, known hosts and inventory live in its own home in the sandbox. The host's
+  keys are never mounted.
 
-### 11.7 Size and plan
+### 11.10 Plan
 
-One module, `turboframe.web.isolation` (about 300 lines: building the `bwrap` command from the configuration,
-the trial, the limits), used by the server where it starts a session or a login context. No daemon, no image, no
-container format, no new Python dependency (`bwrap` is a system package, documented in the guide's requirements).
-Tests: unit tests of the command built for each configuration (no sandbox needed), and one small Linux test that
-runs a trial sandbox when `bwrap` is present and is skipped otherwise. It becomes pull request 12, after 6 and 8,
-once the owner approves this section.
+- Pull request 12: `turboframe.isolation` (the interface, the bubblewrap backend, the explicit refusals for
+  Windows until 13 and for macOS) and the configuration's `execution` keys. Unit tests of the command built for
+  each `Sandbox`, and the trial and negative tests on Linux when `bwrap` is present. The server uses it in
+  pull request 8.
+- Pull request 13: the AppContainer backend and the Windows gate (11.5).
+- After v0.5.0, in HomeAdmin: macOS (11.6); per-session cgroups on Linux; a seccomp profile; per-destination
+  network rules.
 
 ## 12. Consumers
 
-| Application | Without isolation | With the bubblewrap backend (11) |
+| Application | Without isolation | With an isolation backend (11: Linux; Windows behind its gate) |
 |---|---|---|
 | Examples (workbench) | yes, with `launch(hosted=True)` | yes |
 | divide | no: language servers, `git`, consoles | yes, `network: none`; its toolchains in `ro_paths` if outside the system |
@@ -715,8 +817,7 @@ A reload on a signal would have to decide what happens to the sign-ins of change
 An identity provider, a proxy's identity header, public sign-up, password changes or account administration from
 the browser, password recovery, two-factor sign-in, sharing a session between users, file uploads and downloads,
 the clipboard beyond [web.md](web.md), 5 (#648 stays deferred), recovery files for unsaved changes, serving under
-a path prefix, and per-session CPU and process limits. The isolation backend (11) is in only if the owner approves
-its proposal.
+a path prefix, per-session CPU and process limits on Linux, and isolation on macOS (11.6).
 
 ## 14. Tests
 
@@ -758,7 +859,8 @@ owner's, by hand, with the checklist in the last pull request.
 | 9 | `turboframe.ui.login` and the User menu (Profile, Logout); `client.js` | 8 |
 | 10 | TurboFrame's file components on the VFS in a hosted session | 5, 6 |
 | 11 | `launch(hosted=True)` and `--web-config`, the hosted example and its sample file, the guide (with the subdomain and proxy examples), the wiki, the release notes and the manual acceptance checklist | all |
-| 12 | `turboframe.web.isolation`: the bubblewrap backend, `programs: allow` (only after the owner approves section 11) | 6, 8 |
+| 12 | `turboframe.isolation`: the interface, the bubblewrap backend, the explicit refusals elsewhere; the `execution` keys | 2 |
+| 13 | the AppContainer backend for Windows and its gate (11.5) | 12 |
 
 Each is reviewed and merged before the next that depends on it; 5 goes alongside 2 to 4. No release until the
 owner approves it.

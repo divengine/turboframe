@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import os
+import sys
 import textwrap
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import pytest
 
 pytest.importorskip("ruamel.yaml")
 
+from turboframe.isolation import Limits  # noqa: E402
 from turboframe.web.config import (  # noqa: E402
     ConfigError, HostedConfig, cookie_name, file_problems, load, parse_duration,
 )
@@ -262,14 +264,54 @@ def test_programs_need_an_isolation_backend(place, tmp_path):
             root: {tmp_path / 'docs'}
         """)
     assert any(p.startswith("execution.programs: allow needs an isolation backend") for p in problems(path))
-    bubble = place(body=f"""
+    other = place(body=f"""
         execution:
-          isolation: bubblewrap
+          isolation: {"appcontainer" if sys.platform.startswith("linux") else "bubblewrap"}
         workspaces:
           - id: docs
             root: {tmp_path / 'docs'}
         """)
-    assert any(p.startswith("execution.isolation: must be one of: none") for p in problems(bubble))
+    assert any(p.startswith("execution.isolation: ") and "is for" in p for p in problems(other))
+    loose = place(body=f"""
+        execution:
+          network: host
+        workspaces:
+          - id: docs
+            root: {tmp_path / 'docs'}
+        """)
+    assert any("need an isolation backend" in p for p in problems(loose))
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="bubblewrap is the Linux backend")
+def test_the_execution_section_with_bubblewrap(place, tmp_path):
+    (tmp_path / "tools").mkdir()
+    path = place(body=f"""
+        execution:
+          isolation: bubblewrap
+          programs: allow
+          network: host
+          limits: {{memory: 2g, open_files: 1024, file_size: 512m}}
+          ro_paths: [{tmp_path / 'tools'}]
+        workspaces:
+          - id: docs
+            root: {tmp_path / 'docs'}
+        """)
+    execution = load(path).execution
+    assert (execution.isolation, execution.programs_allowed, execution.network) == ("bubblewrap", True, "host")
+    assert execution.limits == Limits(memory=2 << 30, open_files=1024, file_size=512 << 20)
+    assert execution.ro_paths == (tmp_path / "tools",) and execution.rw_paths == ()
+    bad = place(body=f"""
+        execution:
+          isolation: bubblewrap
+          limits: {{memory: lots}}
+          ro_paths: [relative/path, {tmp_path / 'missing'}]
+        workspaces:
+          - id: docs
+            root: {tmp_path / 'docs'}
+        """)
+    found = problems(bad)
+    assert any(p.startswith("execution.limits.memory: not a size") for p in found)
+    assert any("not an absolute path" in p for p in found) and any("does not exist" in p for p in found)
 
 
 @pytest.mark.skipif(not POSIX, reason="POSIX permissions")
