@@ -23,6 +23,9 @@ msgstr ""
 msgid "'\\' and ':' are not allowed in a name"
 msgstr ""
 
+msgid "(new)"
+msgstr ""
+
 msgid "(no differences in the text)"
 msgstr ""
 
@@ -102,6 +105,9 @@ msgstr ""
 msgid "A monochrome screen: white and grays on black, nothing told by hue."
 msgstr ""
 
+msgid "A sign-in lasts at most"
+msgstr ""
+
 msgid "Abort the merge"
 msgstr ""
 
@@ -109,6 +115,25 @@ msgid "Abort the merge and go back to how the files were before it?"
 msgstr ""
 
 msgid "Abort the ~m~erge"
+msgstr ""
+
+#, python-brace-format
+msgid "Account {id} added."
+msgstr ""
+
+#, python-brace-format
+msgid "Account {id} disabled."
+msgstr ""
+
+#, python-brace-format
+msgid "Account {id} enabled."
+msgstr ""
+
+#, python-brace-format
+msgid "Account {id} exists."
+msgstr ""
+
+msgid "Address to listen on (HOST:PORT)"
 msgstr ""
 
 msgid "Amber phosphor on dark amber glass, nothing told by hue."
@@ -122,6 +147,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "Asking {name}..."
+msgstr ""
+
+#, python-brace-format
+msgid "At least {count} characters."
+msgstr ""
+
+#, python-brace-format
+msgid "At most {count} characters."
 msgstr ""
 
 #, python-brace-format
@@ -155,6 +188,9 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Cancelled."
+msgstr ""
+
 #, python-brace-format
 msgid "Cannot copy {rel}: {exc}"
 msgstr ""
@@ -175,6 +211,9 @@ msgstr ""
 msgid "Cannot rename: {exc}"
 msgstr ""
 
+msgid "Certificate file (PEM)"
+msgstr ""
+
 msgid "Change ~a~ll"
 msgstr ""
 
@@ -190,6 +229,10 @@ msgid "Changes back from {ref}"
 msgstr ""
 
 msgid "Changes put aside: Git > Branches > Stashes brings them back"
+msgstr ""
+
+#, python-brace-format
+msgid "Changes to {file}:"
 msgstr ""
 
 msgid "Colors"
@@ -224,6 +267,12 @@ msgid "Committed: {summary}"
 msgstr ""
 
 msgid "Completion is not available in this file."
+msgstr ""
+
+msgid "Configuration file"
+msgstr ""
+
+msgid "Configure the hosted web mode: its file, accounts and workspaces."
 msgstr ""
 
 msgid "Conflicts"
@@ -324,6 +373,9 @@ msgstr ""
 msgid "Empty search text"
 msgstr ""
 
+msgid "End a session after no input for (90s, 30m, 12h, 7d)"
+msgstr ""
+
 msgid "Enter"
 msgstr ""
 
@@ -412,6 +464,12 @@ msgstr ""
 msgid "Finding in files"
 msgstr ""
 
+msgid "First account: user name"
+msgstr ""
+
+msgid "First workspace: id"
+msgstr ""
+
 msgid "Forbidden: open the address the terminal printed."
 msgstr ""
 
@@ -423,6 +481,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "From {start}"
+msgstr ""
+
+msgid "Full name"
 msgstr ""
 
 msgid "Git"
@@ -450,6 +511,11 @@ msgstr ""
 msgid "Green phosphor on dark green glass, nothing told by hue."
 msgstr ""
 
+msgid ""
+"How browsers reach it: tls (its own certificate), proxy (a TLS proxy on "
+"this machine) or local (this machine only)"
+msgstr ""
+
 msgid "Ins"
 msgstr ""
 
@@ -463,6 +529,9 @@ msgid "Invalid name."
 msgstr ""
 
 msgid "It applies from the next start."
+msgstr ""
+
+msgid "Its folder"
 msgstr ""
 
 msgid "Kind"
@@ -533,6 +602,13 @@ msgstr ""
 msgid "New ~n~ame"
 msgstr ""
 
+#, python-brace-format
+msgid "No account {id}."
+msgstr ""
+
+msgid "No accounts."
+msgstr ""
+
 msgid "No branch is checked out (detached HEAD): switch to a branch first."
 msgstr ""
 
@@ -559,6 +635,9 @@ msgstr ""
 msgid "No merge is halfway"
 msgstr ""
 
+msgid "No password set."
+msgstr ""
+
 msgid "No place to go back to"
 msgstr ""
 
@@ -566,7 +645,15 @@ msgstr ""
 msgid "No such folder: {parent}"
 msgstr ""
 
+#, python-brace-format
+msgid "No workspace {id}."
+msgstr ""
+
 msgid "Not a line number"
+msgstr ""
+
+#, python-brace-format
+msgid "Not a valid answer: {answer}"
 msgstr ""
 
 msgid "Not committed yet · "
@@ -574,6 +661,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Not watched for outside changes: {name} ({why}). Ctrl+R refreshes."
+msgstr ""
+
+msgid "Not written: the file would not be valid."
 msgstr ""
 
 msgid "Nothing changed since the last commit"
@@ -590,7 +680,13 @@ msgid ""
 "every change first."
 msgstr ""
 
+msgid "Nothing to change."
+msgstr ""
+
 msgid "Nothing to put aside: nothing changed"
+msgstr ""
+
+msgid "Nothing written."
 msgstr ""
 
 #, python-brace-format
@@ -624,6 +720,13 @@ msgstr ""
 msgid "O~K~"
 msgstr ""
 
+#, python-brace-format
+msgid "Password of {id} changed."
+msgstr ""
+
+msgid "Password: "
+msgstr ""
+
 msgid "Paste"
 msgstr ""
 
@@ -649,11 +752,17 @@ msgstr ""
 msgid "Press Esc to stop"
 msgstr ""
 
+msgid "Private key file (PEM)"
+msgstr ""
+
 msgid "Problems"
 msgstr ""
 
 #, python-brace-format
 msgid "Programs and consoles are disabled on this server: {reason}"
+msgstr ""
+
+msgid "Public URL, as browsers open it"
 msgstr ""
 
 #, python-brace-format
@@ -731,6 +840,12 @@ msgstr ""
 msgid "Serving {title} at {url}"
 msgstr ""
 
+msgid "Sessions on this server, at most"
+msgstr ""
+
+msgid "Sessions per account, at most"
+msgstr ""
+
 msgid "Some files are in conflict: solve them first."
 msgstr ""
 
@@ -762,6 +877,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Stashes  {n}"
+msgstr ""
+
+msgid "State folder (one folder per account below it)"
 msgstr ""
 
 msgid "Stopped"
@@ -855,7 +973,13 @@ msgstr ""
 msgid "The same green phosphor on a black screen."
 msgstr ""
 
+msgid "The same password again: "
+msgstr ""
+
 msgid "The session has ended."
+msgstr ""
+
+msgid "The two entries differ."
 msgstr ""
 
 msgid "This address has expired. Restart the server for a new one."
@@ -873,6 +997,9 @@ msgid "This is the current branch: switch to another one first"
 msgstr ""
 
 msgid "This line is not committed yet"
+msgstr ""
+
+msgid "This terminal cannot hide a password; run the command in a terminal."
 msgstr ""
 
 #, python-brace-format
@@ -943,7 +1070,34 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
+#, python-brace-format
+msgid "Workspace {id} added."
+msgstr ""
+
+#, python-brace-format
+msgid "Workspace {id} exists."
+msgstr ""
+
+#, python-brace-format
+msgid "Workspace {id} is assigned to {accounts}; change their workspaces first."
+msgstr ""
+
+#, python-brace-format
+msgid "Workspace {id} removed."
+msgstr ""
+
+#, python-brace-format
+msgid "Workspaces of {id}: {workspaces}."
+msgstr ""
+
 msgid "Write a message: what this commit does, in a line."
+msgstr ""
+
+msgid "Write them?"
+msgstr ""
+
+#, python-brace-format
+msgid "Written: {file}. Check it with turboframe web config check."
 msgstr ""
 
 msgid "Wrong user name or password."
@@ -987,6 +1141,15 @@ msgstr ""
 msgid "a path longer than {n}"
 msgstr ""
 
+msgid "accounts"
+msgstr ""
+
+msgid "add a workspace"
+msgstr ""
+
+msgid "add an account; asks its password twice"
+msgstr ""
+
 msgid "allow needs an isolation backend; without one, programs are refused"
 msgstr ""
 
@@ -1017,12 +1180,31 @@ msgstr ""
 msgid "changed on disk since it was opened"
 msgstr ""
 
+msgid "check the file"
+msgstr ""
+
 #, python-brace-format
 msgid "detached at {oid}"
 msgstr ""
 
+msgid "disable an account"
+msgstr ""
+
+msgid "disabled"
+msgstr ""
+
 #, python-brace-format
 msgid "does not exist: {path}"
+msgstr ""
+
+msgid "enable an account"
+msgstr ""
+
+msgid "enabled"
+msgstr ""
+
+#, python-brace-format
+msgid "execution.isolation: {reason}"
 msgstr ""
 
 msgid ""
@@ -1061,7 +1243,13 @@ msgstr ""
 msgid "given twice"
 msgstr ""
 
+msgid "guided creation or change of the file"
+msgstr ""
+
 msgid "holds the configuration file"
+msgstr ""
+
+msgid "ids, names, state and workspaces; never hashes"
 msgstr ""
 
 #, python-brace-format
@@ -1153,6 +1341,9 @@ msgstr ""
 msgid "network, limits and paths need an isolation backend"
 msgstr ""
 
+msgid "no"
+msgstr ""
+
 msgid "no accounts: add one with turboframe web user add"
 msgstr ""
 
@@ -1216,10 +1407,19 @@ msgstr ""
 msgid "remote"
 msgstr ""
 
+msgid "remove a workspace no account has"
+msgstr ""
+
 msgid "required"
 msgstr ""
 
 msgid "required: set it with turboframe web user passwd"
+msgstr ""
+
+msgid "set a new password, asked twice"
+msgstr ""
+
+msgid "set an account's workspaces"
 msgstr ""
 
 #, python-brace-format
@@ -1235,6 +1435,10 @@ msgid "the application ended with {code}:"
 msgstr ""
 
 msgid "the browser's window"
+msgstr ""
+
+#, python-brace-format
+msgid "the configuration file (default: ${env}, then ./{file})"
 msgstr ""
 
 msgid "the project folder"
@@ -1261,13 +1465,32 @@ msgstr ""
 msgid "true colour"
 msgstr ""
 
+msgid "turboframe web needs the hosted extra: pip install \"turboframe[hosted]\""
+msgstr ""
+
 msgid "type to filter"
 msgstr ""
 
 msgid "unknown key"
 msgstr ""
 
+msgid "validate the file as the server would"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"warning: account {id}: its hash was made with other parameters; set its "
+"password again with turboframe web user passwd"
+msgstr ""
+
+#, python-brace-format
+msgid "warning: {problem}"
+msgstr ""
+
 msgid "without tls or behind_proxy, only this machine can be served"
+msgstr ""
+
+msgid "workspaces"
 msgstr ""
 
 msgid "yes"
@@ -1298,6 +1521,10 @@ msgid "{file} is not there (deleted)"
 msgstr ""
 
 #, python-brace-format
+msgid "{file}: accounts is not a list"
+msgstr ""
+
+#, python-brace-format
 msgid "{file}: cannot be read ({why})"
 msgstr ""
 
@@ -1316,11 +1543,27 @@ msgid "{file}: no changes since the last commit"
 msgstr ""
 
 #, python-brace-format
+msgid "{file}: no such file; create it with turboframe web configure"
+msgstr ""
+
+#, python-brace-format
 msgid "{file}: not UTF-8 text"
 msgstr ""
 
 #, python-brace-format
+msgid "{file}: not a YAML mapping"
+msgstr ""
+
+#, python-brace-format
 msgid "{file}: not valid YAML{where}: {why}"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: valid ({accounts} accounts, {workspaces} workspaces)."
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: workspaces is not a list"
 msgstr ""
 
 #, python-brace-format
@@ -1329,6 +1572,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "{id} is disabled"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{id}: lower-case letters, digits, '.', '_' and '-', up to 64, starting "
+"with a letter or digit"
 msgstr ""
 
 #, python-brace-format

@@ -121,7 +121,7 @@ def test_only_their_modules_import_the_engine_and_conpty():
     assert found == []
 
 
-OPTIONAL = {"pygls", "lsprotocol", "aiohttp", "avt", "ruamel", "argon2"}  # the lsp extra (lsp.session), the web extra (web.server), the console extra (console.avt), the hosted extra (web.config, web.auth); watchdog only when used
+OPTIONAL = {"pygls", "lsprotocol", "aiohttp", "avt", "ruamel", "argon2"}  # the lsp extra (lsp.session), the web extra (web.server), the console extra (console.avt), the hosted extra (web.config, web.auth, web.admin); watchdog only when used
 MODULES = sorted(".".join(p.relative_to(ROOT / "src").with_suffix("").parts) for p in (ROOT / "src").rglob("*.py")
                  if p.name != "__init__.py")
 

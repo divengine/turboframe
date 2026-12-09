@@ -145,6 +145,7 @@ login:
   attempts: 5                         # failed attempts per account, and per client address, within window
   window: 15m
   lockout: 15m
+  min_password: 8                     # characters turboframe web asks for; 8 to 1024
 
 execution:
   isolation: none                     # none | auto | bubblewrap | appcontainer (section 11)
@@ -207,8 +208,12 @@ accounts:
 | `turboframe web workspace add ID ROOT [--title TITLE]` / `remove ID` | removing one still assigned is refused. |
 
 `FILE` defaults to `./turboframe-web.yaml`; `TURBOFRAME_WEB_CONFIG` may name it instead, and an explicit argument
-wins. The tool is a console script `turboframe` of the package, the same for every application; it is also
-`python -m turboframe.web.admin`.
+wins. For the `user` and `workspace` commands the argument is `--config FILE`, before the command
+(`turboframe web --config /etc/myapp/web.yaml user list`). When the file names an `accounts_file`, the account
+commands change that file and leave the main one as it is. The tool is a console script `turboframe` of the
+package, the same for every application; it is also `python -m turboframe.web.admin` (without the word `web`).
+Without the `hosted` extra, `turboframe web` says which extra to install. Exit status: 0 done, 1 refused or invalid,
+2 usage.
 
 ### 4.4 The guided configuration and its safety
 
@@ -216,7 +221,8 @@ wins. The tool is a console script `turboframe` of the package, the same for eve
   state folder, the first workspace (id and root) and the first account (id, name, password twice).
 - Passwords through `getpass`, without echo. When the terminal cannot hide input (`getpass` falls back and warns),
   the tool stops instead of reading a visible password. Two entries that differ are asked again; an empty one is
-  refused; there is no minimum policy beyond a length of 8, which the administrator may raise in the file.
+  refused; there is no minimum policy beyond a length of 8, which the administrator may raise in the file
+  (`login.min_password`). Three tries without two equal entries stop the tool, and nothing is written.
 - Hashes with `argon2.PasswordHasher()` (Argon2id, random salt from the library, its default cost: 3 passes,
   64 MiB, 4 lanes; RFC 9106's second recommended option). The hash is never printed.
 - Ends with a summary without secrets or hashes, and writes only after a yes. An existing file is shown as a
@@ -224,8 +230,11 @@ wins. The tool is a console script `turboframe` of the package, the same for eve
 - Writes atomically: a temporary file in the same folder, created with the final permissions (0600 on POSIX, the
   ACL on Windows), flushed and synced, then `os.replace`. Keys the tool does not touch, their order and their
   comments are kept (`ruamel.yaml`'s round trip).
-- Validates the result as the server would before replacing the file: a change that would make the file invalid
-  is not written.
+- Validates the result as the server would before replacing the file (`config.load` with the new texts in
+  place of the files): a change that would make the file invalid is not written. A new account is checked before
+  its password is asked, so a mistyped workspace does not cost a password.
+- `config check` also reports what only a check can: hashes made with older parameters (`needs_rehash`), and the
+  isolation backend's trial when `execution.isolation` is not `none`.
 
 ## 5. Accounts and authentication
 

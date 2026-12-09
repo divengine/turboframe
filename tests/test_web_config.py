@@ -344,3 +344,18 @@ def test_the_local_web_mode_still_refuses_a_network_address():
         parse_address("0.0.0.0:8000")
     assert parse_address("0.0.0.0:8443", loopback_only=False) == ("0.0.0.0", 8443)
 
+
+
+def test_min_password_is_8_or_more(place):
+    path = place()
+    assert load(path).login.min_password == 8
+    path.write_text(path.read_text(encoding="utf-8") + "login:\n  min_password: 4\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="login.min_password"):
+        load(path)
+
+
+def test_pending_texts_are_read_instead_of_the_files(place):
+    path = place()
+    text = path.read_text(encoding="utf-8")
+    assert load(path, pending={path: text.replace("name: Ana", "name: Ana Pérez")}).accounts["ana"].name == "Ana Pérez"
+    assert load(path).accounts["ana"].name == "Ana"

@@ -23,6 +23,7 @@ import stat
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -103,6 +104,7 @@ class LoginPolicy:
     attempts: int = 5
     window: float = 15 * 60.0
     lockout: float = 15 * 60.0
+    min_password: int = 8  # characters; turboframe web asks for at least this many
 
 
 @dataclass(frozen=True)
@@ -206,9 +208,9 @@ def _yaml() -> YAML:
     return yaml
 
 
-def _read(path: Path, problems: list[Problem]) -> Any:
+def _read(path: Path, problems: list[Problem], pending: Mapping[Path, str] | None = None) -> Any:
     try:
-        text = path.read_text(encoding="utf-8")
+        text = pending[path] if pending and path in pending else path.read_text(encoding="utf-8")
     except OSError as exc:
         problems.append(Problem("", _("{file}: cannot be read ({why})").format(file=path, why=exc.strerror or exc)))
         return None
@@ -515,12 +517,16 @@ def _check_places(server: ServerConfig, workspaces: dict[str, Workspace], path: 
                                           "into a workspace")))
 
 
-def load(path: str | os.PathLike) -> HostedConfig:
-    """The configuration in ``path``, checked whole; ``ConfigError`` with every problem otherwise."""
+def load(path: str | os.PathLike, *, pending: Mapping[Path, str] | None = None) -> HostedConfig:
+    """The configuration in ``path``, checked whole; ``ConfigError`` with every problem otherwise.
+
+    ``pending`` maps absolute paths to texts not written yet, read instead of those files: ``turboframe web``
+    checks a change this way before writing it. Their permissions are not checked (the tool writes them 0600)."""
     path = Path(path).expanduser().absolute()
+    pending = {Path(k).absolute(): v for k, v in (pending or {}).items()}
     problems: list[Problem] = []
     warnings: list[Problem] = []
-    data = _read(path, problems)
+    data = _read(path, problems, pending)
     if problems:
         raise ConfigError(path, problems)
     r = _Reader(data, "", problems, ("version", "server", "sessions", "login", "execution", "workspaces",
@@ -538,9 +544,9 @@ def load(path: str | os.PathLike) -> HostedConfig:
                              on_logout=s.choice("on_logout", "end", ("end",)))
     if sessions.max_per_user > sessions.max_total:
         s.fail("max_per_user", _("more than max_total"))
-    lg = _Reader(r.data.get("login"), "login", problems, ("attempts", "window", "lockout"))
+    lg = _Reader(r.data.get("login"), "login", problems, ("attempts", "window", "lockout", "min_password"))
     login = LoginPolicy(attempts=lg.integer("attempts", 5, 1, 100), window=lg.duration("window", 900.0),
-                        lockout=lg.duration("lockout", 900.0))
+                        lockout=lg.duration("lockout", 900.0), min_password=lg.integer("min_password", 8, 8, 1024))
     execution = _execution(r.data.get("execution"), problems)
     workspaces = _workspaces(r.data.get("workspaces"), problems)
     accounts_path = path
@@ -551,7 +557,7 @@ def load(path: str | os.PathLike) -> HostedConfig:
         name = r.text("accounts_file") or ""
         accounts_path = (path.parent / Path(name).expanduser()).absolute()
         sub: list[Problem] = []
-        other = _read(accounts_path, sub) if name else None
+        other = _read(accounts_path, sub, pending) if name else None
         problems += sub
         a = _Reader(other, "accounts_file", problems, ("version", "accounts")) if not sub else None
         if a is not None and a.data.get("version") != VERSION:
@@ -563,7 +569,7 @@ def load(path: str | os.PathLike) -> HostedConfig:
     else:
         r.fail("accounts", _("no accounts: add one with turboframe web user add"))
         accounts = {}
-    if accounts_path.exists():
+    if accounts_path.exists() and accounts_path not in pending:
         problems += file_problems(accounts_path)
     _check_places(server, workspaces, path, accounts_path, problems, warnings)
     if problems:
