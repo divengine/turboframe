@@ -1790,3 +1790,6 @@ msgstr "{kind}: {path} expondría la carpeta personal del servidor"
 
 msgid "the AppContainer trial failed: {error}"
 msgstr "la prueba de AppContainer falló: {error}"
+
+msgid "Wrong user name or password."
+msgstr "Usuario o contraseña incorrectos."
