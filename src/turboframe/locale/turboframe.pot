@@ -946,6 +946,9 @@ msgstr ""
 msgid "Write a message: what this commit does, in a line."
 msgstr ""
 
+msgid "Wrong user name or password."
+msgstr ""
+
 #, python-brace-format
 msgid "[exit code {code}]"
 msgstr ""
