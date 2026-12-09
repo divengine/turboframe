@@ -234,8 +234,10 @@ async def test_an_lf_editor_counts_newlines_as_one_and_the_file_keeps_its_own(tm
         await started(pilot, app)
         window = app.active_editor()
         assert window.editor.text == "uno\ndos\n" and window.newline == "\r\n" and not window.dirty
+        await wait_for(pilot, lambda: app.focused is window.editor, what="the editor's focus")
         window.editor.move_cursor((2, 0))
         await pilot.press(*"tres", "enter")
+        await wait_for(pilot, lambda: window.dirty, what="the change")
         await pilot.press("f2")
         await wait_for(pilot, lambda: not window.dirty, what="the save")
         assert path.read_bytes() == b"uno\r\ndos\r\ntres\r\n" and window.newline == "\r\n"
@@ -256,8 +258,11 @@ async def test_by_default_an_editor_keeps_the_files_text_as_it_is(tmp_path):
         await started(pilot, app)
         window = app.active_editor()
         assert window.editor.text == "uno\r\ndos\r\n" and window.newline is None
+        await wait_for(pilot, lambda: app.focused is window.editor, what="the editor's focus")
         window.editor.move_cursor((0, 0))
-        await pilot.press("X", "f2")
+        await pilot.press("X")  # with the focus elsewhere, X was lost and F2 saved the text unchanged (Windows)
+        await wait_for(pilot, lambda: window.dirty, what="the change")
+        await pilot.press("f2")
         await wait_for(pilot, lambda: not window.dirty, what="the save")
         assert path.read_bytes() == b"Xuno\r\ndos\r\n"
 
