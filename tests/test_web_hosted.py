@@ -402,8 +402,8 @@ def test_the_backend_paths_reach_the_context(tmp_path):
         def _trial(self):
             return isolation.Availability(True, "", frozenset({"files"}))
 
-        def inside(self, sandbox):
-            return Path("/workspace"), Path("/home") / sandbox.account
+        def inside(self, sandbox):  # paths of its own, absolute on every system
+            return tmp_path / "mounted" / "workspace", tmp_path / "mounted" / "home" / sandbox.account
 
     config = load(configuration(tmp_path))
     server = HostedServer(["app"], config, authenticator=YamlAccounts(config.accounts, using=CHEAP),
@@ -413,6 +413,7 @@ def test_the_backend_paths_reach_the_context(tmp_path):
     _ident, sign_in = current.redeem(current.issue_ticket(login, hosting.Identity("ana", "Ana", ("docs",)), "docs"))
     env, folders, root = server.session_command(sign_in, (80, 24))
     ctx = hosting.HostingContext.from_json(env[ENV])
-    assert ctx.workspace.root == Path("/workspace") and ctx.home == Path("/home/ana")
-    assert env["HOME"] == str(Path("/home/ana")) and ctx.guarantees == ("files",)
+    assert ctx.workspace.root == tmp_path / "mounted" / "workspace"
+    assert ctx.home == tmp_path / "mounted" / "home" / "ana" and env["HOME"] == str(ctx.home)
+    assert ctx.guarantees == ("files",)
     assert root == tmp_path / "docs" and folders.home == tmp_path / "state" / "ana" / "home"
