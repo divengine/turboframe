@@ -722,7 +722,8 @@ Seatbelt with a per-release verification and macOS CI, or Containerization.
 | Other processes invisible | yes (PID namespace) | cannot be opened (listing is limited, not empty) | not applicable |
 | Network off by default; `host` on request | yes; `host` includes loopback | yes; `host` without loopback unless exempted | not applicable |
 | Clean environment | yes | yes | not applicable |
-| Memory, files, file size per session | yes (rlimits) | yes (job object) | not applicable |
+| Memory per session | yes (rlimit on address space) | yes (job object, the whole tree) | not applicable |
+| Open files, file size per session | yes (rlimits) | no (Windows has no such limit) | not applicable |
 | CPU and process count per session | no (systemd unit for the whole server) | yes (job object) | not applicable |
 | System call filter | no | not applicable (AppContainer checks access) | not applicable |
 | Isolation crosses only through | a kernel flaw in user namespaces | a kernel or AppContainer flaw | not applicable |

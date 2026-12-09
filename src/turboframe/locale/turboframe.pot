@@ -117,11 +117,6 @@ msgstr ""
 msgid "AppContainer is for Windows"
 msgstr ""
 
-msgid ""
-"AppContainer isolation for Windows is not in this version yet (docs"
-"/multiuser-web.md, 11.5)"
-msgstr ""
-
 msgid "Apply it, ~k~eeping it"
 msgstr ""
 
@@ -1222,6 +1217,10 @@ msgid "required"
 msgstr ""
 
 msgid "required: set it with turboframe web user passwd"
+msgstr ""
+
+#, python-brace-format
+msgid "the AppContainer trial failed: {error}"
 msgstr ""
 
 #, python-brace-format

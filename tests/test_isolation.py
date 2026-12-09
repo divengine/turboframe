@@ -94,10 +94,10 @@ def test_a_sandbox_is_checked(places, monkeypatch):
 
 async def test_no_backend_ever_runs_unconfined(places):
     """On a platform without isolation, or with the backend missing, start() refuses with the reason."""
-    for made in (backend("auto", platform="darwin"), backend("auto", platform="freebsd14"),
-                 backend("auto", platform="win32"), backend("bubblewrap", platform="win32"),
-                 backend("appcontainer", platform="linux"), Bubblewrap(program=None),
-                 ):
+    elsewhere = [backend("auto", platform="win32")] if sys.platform != "win32" else []  # AppContainer off Windows
+    for made in (backend("auto", platform="darwin"), backend("auto", platform="freebsd14"), *elsewhere,
+                 backend("bubblewrap", platform="win32"), backend("appcontainer", platform="linux"),
+                 Bubblewrap(program=None)):
         if isinstance(made, Bubblewrap):
             made.program = None
             made.executable = lambda: None  # bwrap not installed
@@ -111,7 +111,8 @@ async def test_no_backend_ever_runs_unconfined(places):
 
 def test_the_reasons_say_what_and_where():
     assert "macOS" in backend("auto", platform="darwin").check().reason
-    assert "11.5" in backend("auto", platform="win32").check().reason
+    if sys.platform != "win32":
+        assert "for Windows" in backend("auto", platform="win32").check().reason
     assert "for Linux" in backend("bubblewrap", platform="win32").check().reason
     assert "for Windows" in backend("appcontainer", platform="linux").check().reason
     assert disabled_message("no bwrap").endswith(": no bwrap")
@@ -123,6 +124,7 @@ def test_the_backends_are_a_fixed_table():
     assert set(isolation.BACKENDS) == {"bubblewrap", "appcontainer"}
     assert isinstance(backend("auto", platform="linux"), Bubblewrap)
     assert isinstance(backend("auto", platform="darwin"), Unsupported)
+    assert backend("auto", platform="win32").name == "appcontainer"
     assert set(Bubblewrap.GUARANTEES) <= set(isolation.GUARANTEES)
 
 

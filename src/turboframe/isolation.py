@@ -5,7 +5,8 @@
 A ``Sandbox`` says what a session may reach (its workspace, its home, the installation, extra paths, the network,
 limits, its environment). ``backend(name)`` gives the backend for this platform (``"auto"``) or one by name;
 ``check()`` runs its trial once and says whether it is available and what it guarantees; ``start()`` runs a
-program inside, as an ``asyncio.subprocess.Process``.
+program inside, as an ``asyncio.subprocess.Process`` (on Windows an object with the same interface:
+``turboframe.appcontainer.SandboxedProcess``).
 
 The rule that matters: **no backend ever starts a process unconfined.** A backend that is missing, fails its
 trial, or does not exist on this platform raises ``IsolationUnavailable`` with the reason; the caller disables
@@ -286,17 +287,22 @@ def _core_only() -> None:
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 
-WINDOWS_PENDING = N_("AppContainer isolation for Windows is not in this version yet (docs/multiuser-web.md, 11.5)")
 MACOS_NONE = N_("macOS has no supported isolation for command-line programs (docs/multiuser-web.md, 11.6)")
 OTHER_NONE = N_("this operating system has no isolation backend")
 
 # The fixed table: a backend is a change to TurboFrame, not a plugin.
 BACKENDS: dict[str, Any] = {
     "bubblewrap": Bubblewrap,
-    "appcontainer": lambda: Unsupported("appcontainer", WINDOWS_PENDING),
+    "appcontainer": lambda: _appcontainer(),
 }
 PLATFORM_BACKEND = {"linux": "bubblewrap", "win32": "appcontainer"}
 NOT_HERE = {"bubblewrap": N_("bubblewrap is for Linux"), "appcontainer": N_("AppContainer is for Windows")}
+
+
+def _appcontainer() -> Backend:
+    from turboframe.appcontainer import AppContainer  # Windows' backend, in its own module (ctypes, Win32)
+
+    return AppContainer()
 
 
 def _platform() -> str:
