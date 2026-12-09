@@ -53,9 +53,12 @@ class Script(admin.Terminal):
         return "\n".join(self.said)
 
 
+LONG = "documents-" + "x" * 90  # a root longer than a YAML line: it must not be folded, nor its file rewritten
+
+
 @pytest.fixture
 def place(tmp_path):
-    (tmp_path / "docs").mkdir()
+    (tmp_path / LONG).mkdir()
     (tmp_path / "notes").mkdir()
     path = tmp_path / "web.yaml"
     path.write_text(textwrap.dedent(f"""\
@@ -67,7 +70,7 @@ def place(tmp_path):
           state: {tmp_path / 'state'}
         workspaces:
           - id: docs
-            root: {tmp_path / 'docs'}
+            root: {tmp_path / LONG}
         accounts: []
         """), encoding="utf-8")
     if POSIX:

@@ -144,6 +144,7 @@ def _yaml() -> YAML:
     yaml.allow_duplicate_keys = False
     yaml.preserve_quotes = True
     yaml.indent(mapping=2, sequence=4, offset=2)
+    yaml.width = 4096  # long paths stay on their line
     return yaml
 
 
@@ -169,6 +170,10 @@ class _Document:
         out = StringIO()
         _yaml().dump(self.data, out)
         return out.getvalue()
+
+    def changed(self) -> bool:
+        """Its data differs from the file's: a file whose data did not change is not rewritten."""
+        return not self.original or _plain(_yaml().load(self.original)) != _plain(self.data)
 
 
 def _plain(value: Any) -> Any:
@@ -241,7 +246,7 @@ class Admin:
     def _check(self) -> tuple[HostedConfig, dict[Path, str]]:
         """The configuration the change would leave, checked as the server checks it; ``Stop`` listing every
         problem otherwise (nothing is written then)."""
-        texts = {d.path: d.text() for d in self._documents()}
+        texts = {d.path: d.text() for d in self._documents() if d.changed()}
         try:
             return load(self.path, pending=texts), texts
         except ConfigError as error:
@@ -249,7 +254,7 @@ class Admin:
 
     def _commit(self, *, confirm: bool = False) -> HostedConfig:
         config, texts = self._check()
-        changed = [d for d in self._documents() if texts[d.path] != d.original]
+        changed = [d for d in self._documents() if d.path in texts]
         if confirm:
             before: dict[str, str] = {}
             after: dict[str, str] = {}
