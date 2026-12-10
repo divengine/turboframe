@@ -38,8 +38,8 @@ def hosted(tmp_path):
     """A workspace (``tmp_path/ws``) with a secret beside it, and the session's context."""
     root = tmp_path / "ws"
     (root / "notes").mkdir(parents=True)
-    (root / "notes" / "plan.md").write_text("plan\n", encoding="utf-8")
-    (root / "readme.txt").write_text("hello\n", encoding="utf-8")
+    (root / "notes" / "plan.md").write_bytes(b"plan\n")  # bytes: the same on every system
+    (root / "readme.txt").write_bytes(b"hello\n")
     (tmp_path / "secret.txt").write_text("secret\n", encoding="utf-8")
     history.set_store(history.MemoryStore())
     hosting.use(context(root))
