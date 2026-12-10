@@ -50,6 +50,7 @@ from textual_vision.input_line import InputLine
 from textual_vision.list_box import ListBox
 from textual_vision.menus import Menu
 
+from turboframe import workspace
 from turboframe.files import project_files
 from turboframe.i18n import N_, _
 from turboframe.ui import history
@@ -417,7 +418,7 @@ class PaletteMixin:
             menu = bar.menu if bar is not None else self.init_menu_bar()  # type: ignore[attr-defined]
             return menu_items(menu) if menu is not None else []
         root = self.palette_root()
-        return [file_item(f) for f in project_files(Path(root).resolve())] if root is not None else []
+        return [file_item(f) for f in project_files(workspace.path(root).resolve())] if root is not None else []
 
     def palette_recent_files(self) -> list[str]:
         """The files open in windows (those with a ``path``) inside the folder, relative to it, the one on top
@@ -425,11 +426,11 @@ class PaletteMixin:
         root = self.palette_root()
         if root is None:
             return []
-        root = Path(root).resolve()
+        root = workspace.path(root).resolve()
         found = []
         for window in reversed(self.windows()):  # type: ignore[attr-defined]
             path = getattr(window, "path", None)
-            path = Path(path).resolve() if path is not None else None
+            path = workspace.path(path).resolve() if path is not None else None
             if path is not None and path.is_relative_to(root):
                 found.append(path.relative_to(root).as_posix())
         return found
@@ -449,7 +450,7 @@ class PaletteMixin:
             command, param = value
             self.post_message(CommandMessage(command, info=param))  # type: ignore[attr-defined]
         else:
-            await self.palette_open(Path(self.palette_root()).resolve() / value)
+            await self.palette_open(workspace.path(self.palette_root()).resolve() / value)
 
     # ------------------------------------------------------------- the commands
     async def palette(self, *, commands: bool = False) -> None:

@@ -47,6 +47,7 @@ dependencies.
 | `web.admin` | the `turboframe web` tool: `configure`, `config check`, `user`, `workspace`; files written atomically and private ([multiuser-web.md](multiuser-web.md), 4.3-4.4) | `hosted` |
 | `cli` | the `turboframe` console script; imports `web.admin` only for `turboframe web`, and names the extra when it is missing | |
 | `web.sessions` | `SessionManager`: login contexts within `max_login`, single-use sign-in tickets, sign-ins (only digests kept), sessions within the limits, a tab's own session taken back, idle, lifetime, its notice, the reconnection grace, logout, revocation; no HTTP, no processes, a given clock ([multiuser-web.md](multiuser-web.md), 6.3, 6.4) | `hosted` |
+| `workspace` | the paths TurboFrame's file components use: `Path` natively, `WorkspacePath` (virtual, through the session's VFS, never a real path) in a hosted session ([multiuser-web.md](multiuser-web.md), 10) | |
 | `ui.login` | `LoginApp`: the hosted mode's login desktop (no menu bar, no status line, the Login dialog, the workspace choice); runs none of the application's code ([multiuser-web.md](multiuser-web.md), 7) | |
 | `ui.user` | the User menu of a hosted session (Profile, Logout and its question about other tabs), the lifetime notice, the answer about unsaved documents ([multiuser-web.md](multiuser-web.md), 8.2) | |
 | `web.pyinstaller` | the frozen executable's login hook and its path (`python -m turboframe.web.pyinstaller`) ([multiuser-web.md](multiuser-web.md), 7.1) | |

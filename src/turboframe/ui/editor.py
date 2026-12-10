@@ -55,6 +55,7 @@ from textual_vision.constants import Command, OptionFlag
 from textual_vision.events import CommandMessage
 from textual_vision.group import TVViewMixin
 
+from turboframe import workspace
 from turboframe.files import SourceFile, Stamp, read_source
 from turboframe.i18n import N_, _
 from turboframe.ui import themes
@@ -684,7 +685,10 @@ class EditorWindow(TVWindow):
     def __init__(self, source: SourceFile | None = None, *, root: Path | None = None, number: int = 0,
                  untitled: int = 0, read_only: bool = False) -> None:
         self.path: Path | None = source.path if source is not None else None
-        self.root = root
+        try:
+            self.root = workspace.path(root) if root is not None else None  # a hosted session's: virtual
+        except OSError:
+            self.root = None  # (a folder outside the workspace: the file's name alone)
         self.untitled = untitled
         self.saved_text = source.text if source is not None else ""
         self.stamp: Stamp | None = source.stamp if source is not None else None

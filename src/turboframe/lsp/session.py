@@ -103,8 +103,9 @@ def find_command(server: ServerSpec, root: Path, override: list[str] | None = No
                  folders: Iterable[Path] = ()) -> list[str] | None:
     """The command line of ``server``: the user's (``override``), else the project's copy
     (``project_bins``), else one in ``folders`` (an environment's ``bin``), else the PATH's. None when
-    there is none, and in a hosted session that may not run programs (as if none were installed)."""
-    if not hosting.programs_allowed():
+    there is none, and in a hosted session (as if none were installed: a language server works on the
+    computer's paths, and a hosted session's editors on the workspace's)."""
+    if hosting.current_or_refused() is not None:
         return None
     if override:
         program, rest = override[0], list(override[1:]) or list(server.command[1:])
