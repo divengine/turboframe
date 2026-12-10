@@ -107,7 +107,11 @@ class LoginDialog(TVDialog):
             return True
         self.username = self.user_line.data.strip()
         self.password = self.password_line.data
-        return bool(self.username and self.password)
+        empty = self.user_line if not self.username else self.password_line if not self.password else None
+        if empty is not None:  # Login pressed (a click) with a field empty: the cursor goes there, not to the button
+            empty.tv_select_self()
+            return False
+        return True
 
 
 class WorkspaceDialog(TVDialog):

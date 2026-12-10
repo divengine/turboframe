@@ -75,6 +75,26 @@ async def test_the_login_dialog_sends_the_sign_in_and_keeps_the_user_name_on_a_f
         assert again.user_line.data == "" and again.password_line.data == "" and dialog(app, LoginDialog) is again
 
 
+async def test_login_with_a_field_empty_puts_the_cursor_there(plain):
+    """A click on Login before typing leaves the typing to the empty field, not to the button."""
+    app = LoginApp()
+    async with app.run_test(size=(100, 30)) as pilot:
+        await wait_for(pilot, lambda: dialog(app, LoginDialog) is not None)
+        login = dialog(app, LoginDialog)
+        await wait_for(pilot, lambda: app.screen.focused is login.user_line)
+        button = app.screen.query_one("#login")
+        await pilot.click(button)
+        assert dialog(app, LoginDialog) is login
+        await wait_for(pilot, lambda: app.screen.focused is login.user_line)
+        await type_text(pilot, "ana")
+        await pilot.click(button)
+        await wait_for(pilot, lambda: app.screen.focused is login.password_line)
+        await type_text(pilot, "secret")
+        await pilot.press("enter")
+        await wait_for(pilot, lambda: plain)
+        assert plain == [{"type": "turboframe-login", "username": "ana", "password": "secret", "workspace": None}]
+
+
 async def test_several_workspaces_are_chosen(plain):
     app = LoginApp()
     async with app.run_test(size=(100, 30)) as pilot:
