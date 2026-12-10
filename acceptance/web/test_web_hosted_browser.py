@@ -108,10 +108,12 @@ def text(page) -> str:
 
 def sign_in(page, password: str) -> None:
     until(lambda: "Username" in text(page) and "Password" in text(page), "the login desktop")
-    page.click("#terminal")
+    page.click("#terminal", position={"x": 5, "y": 5})  # the desktop's corner: the page's centre is near Login
     page.keyboard.type("ana")
+    until(lambda: "  ana " in text(page), "the user name typed")
     page.keyboard.press("Tab")
     page.keyboard.type(password)
+    until(lambda: "*" * len(password) in text(page), "the password typed")
     page.keyboard.press("Enter")
 
 
@@ -130,6 +132,7 @@ def test_rt_web_10_the_hosted_mode(browser, tmp_path):
         until(lambda: "Wrong user name or password." in text(page), "the refusal")
         assert hosted.applications() == []
         page.keyboard.type(PASSWORD)  # the user name was kept, the password cleared and focused
+        until(lambda: "*" * len(PASSWORD) in text(page), "the password typed again")
         page.keyboard.press("Enter")
         until(lambda: "plan.md" in text(page) and "User" in screen(page)[0], "the workbench, with its User menu")
         assert "outside.md" not in text(page)
