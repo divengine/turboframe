@@ -80,7 +80,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.5.0
+### 4.1 The current state: 0.5.0, and 0.5.1.dev0 on `main`
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -100,8 +100,9 @@ and with it; its release pull request set `VERSION` to `0.3.0`. The console
 step: `VERSION` stayed `0.3.0` until the release pull request of 0.4.0 set it
 to `0.4.0`, since nothing was released in between. After v0.4.0 `main`
 carried `0.5.0.dev0` while the hosted web mode (#90) and the window palettes
-were built; the release pull request of 0.5.0 set it to `0.5.0`. After the
-tag, the next functional change bumps it to the next `.dev0`.
+were built; the release pull request of 0.5.0 set it to `0.5.0`. The first
+fix after v0.5.0 (#106: the Login dialog's focus when a field is empty) made
+`main` `0.5.1.dev0`.
 
 ## 5. Release procedure
 
