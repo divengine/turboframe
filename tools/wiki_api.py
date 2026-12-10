@@ -29,6 +29,9 @@ MODULES = [
     "turboframe.testing.terminal", "turboframe.web", "turboframe.web.server", "turboframe.console",
     "turboframe.console.channel", "turboframe.console.vt", "turboframe.console.emulator", "turboframe.console.avt",
     "turboframe.console.session", "turboframe.console.local", "turboframe.ui.console",
+    "turboframe.hosting", "turboframe.isolation", "turboframe.vfs", "turboframe.workspace", "turboframe.web.config",
+    "turboframe.web.auth", "turboframe.web.sessions", "turboframe.web.hosted", "turboframe.web.admin",
+    "turboframe.ui.login", "turboframe.ui.user",
 ]
 from turboframe import __version__  # noqa: E402
 
@@ -240,6 +243,17 @@ SUMMARY = {
     "turboframe.console.session": "a console's pump: channel to emulator, keys and pastes to the program, the redraws",
     "turboframe.console.local": "a local program on a PTY (Linux) or ConPTY (Windows), and the user's shell",
     "turboframe.ui.console": "the console's view, its window and the mixin with New console",
+    "turboframe.hosting": "a hosted session's context: the account, the workspace, its folders, the execution policy",
+    "turboframe.isolation": "the sandbox of hosted sessions: bubblewrap on Linux, AppContainer on Windows",
+    "turboframe.vfs": "RootedFS: a workspace under one root, reached by virtual paths only",
+    "turboframe.workspace": "the paths TurboFrame's file components use: Path natively, the workspace's when hosted",
+    "turboframe.web.config": "the hosted mode's YAML file, read and checked whole",
+    "turboframe.web.auth": "accounts, Argon2id and the sign-in throttle",
+    "turboframe.web.sessions": "sign-ins and sessions: limits, expiry, reconnection",
+    "turboframe.web.hosted": "the hosted server (--web-config)",
+    "turboframe.web.admin": "the turboframe web tool: configure, config check, user, workspace",
+    "turboframe.ui.login": "the login desktop of the hosted mode",
+    "turboframe.ui.user": "the User menu: Profile and Logout",
 }
 
 
