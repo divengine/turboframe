@@ -121,9 +121,10 @@ class GitError(RuntimeError):
 
 
 def program() -> str | None:
-    """The git command, or None when it is not installed, or in a hosted session that may not run programs
-    (the git commands are then hidden, as without git)."""
-    if not hosting.programs_allowed():
+    """The git command, or None when it is not installed, or in a hosted session (the git commands are then
+    hidden, as without git): git works on the computer's paths, and a hosted session's components on the
+    workspace's (``turboframe.workspace``); the console, when the server allows programs, has git."""
+    if hosting.current_or_refused() is not None:
         return None
     return shutil.which("git")
 

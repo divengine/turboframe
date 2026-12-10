@@ -41,6 +41,7 @@ from textual_vision.list_box import ListBox
 from rich.cells import cell_len
 from rich.segment import Segment
 
+from turboframe import workspace
 from turboframe.i18n import _
 from turboframe.search import SearchOptions
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS
@@ -239,7 +240,9 @@ class FileList(WheelList, FilteredList, ListBox):
 
 
 def shown_path(path: Path) -> str:
-    """``path`` with the home folder as ``~``, as a shell shows it."""
+    """``path`` with the home folder as ``~``, as a shell shows it (a hosted workspace's: its virtual path)."""
+    if isinstance(path, workspace.WorkspacePath):
+        return str(path.resolve())
     try:
         return "~/" + path.relative_to(Path.home()).as_posix()
     except ValueError:
@@ -301,7 +304,7 @@ class FileDialog(TVDialog):
         self.select_name = self.SELECT_NAME if select_name is None else select_name
         if folders:
             pattern = "."
-        self.directory = directory.resolve()
+        self.directory = workspace.path(directory).resolve()
         self.pattern = pattern
         self.ok_label = _('~O~pen') if ok_label is None else ok_label
         self.chosen: Path | None = None
@@ -393,9 +396,7 @@ class FileDialog(TVDialog):
             self.chosen = self.directory
             self.end_modal(Command.OK)
             return
-        target = Path(text).expanduser()
-        if not target.is_absolute():
-            target = self.directory / target
+        target = workspace.typed(text, self.directory)
         if any(ch in target.name for ch in "*?[") and not self.folders:
             if target.parent.is_dir():
                 self.directory = target.parent.resolve()
@@ -576,8 +577,7 @@ async def browse_into(
     ``folders``: choose a folder, not a file."""
     current = line.data.strip()
     if current:
-        here = Path(current).expanduser()
-        here = here if here.is_absolute() else start / here
+        here = workspace.typed(current, start)
         if here.is_dir():
             start = here
         elif here.parent.is_dir():

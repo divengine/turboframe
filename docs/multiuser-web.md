@@ -618,9 +618,24 @@ hostile, and that the attacker can change the tree *while* an operation runs.
     from programs does not arise because programs are refused.
 - **Saves.** `write_bytes` keeps what `turboframe.files.write_source` guarantees (atomic replace, a change on disk
   since the stamp is refused), through the descriptors above.
-- **Use.** In the hosted mode TurboFrame's `FileDialog`, explorer, find files, recent files and editor open and
-  save through the session's `RootedFS` and show virtual paths. Natively nothing changes: they take a plain path
-  as now. Applications adopt the VFS where they handle files themselves; nothing forces it on them.
+- **Use.** In the hosted mode TurboFrame's `FileDialog`, explorer, find in files, go to file, recent files and
+  editor open and save through the session's `RootedFS` and show virtual paths. Natively nothing changes: they
+  take a plain path as now. Applications adopt the VFS where they handle files themselves; nothing forces it on
+  them. How (`turboframe.workspace`):
+  - `workspace.path(x)` is what a component makes a path with: `Path` natively, a `WorkspacePath` hosted. A
+    `WorkspacePath` is a `PurePosixPath` whose `exists`, `is_dir`, `stat`, `iterdir`, `read_bytes`,
+    `write_bytes`, `mkdir`, `rename`, `unlink` and `rmdir` go through the VFS, and whose `__fspath__` raises
+    `TypeError`: a component that forgot this module fails instead of reaching a real path with the same name.
+    A real path given to it (the application's `folder`, from its current folder) becomes the virtual one when
+    it is under the root, and is refused otherwise.
+  - `turboframe.files` reads, saves (the VFS's atomic save and stamp check) and lists (the VFS's walk, without
+    git) a `WorkspacePath`; `workspace.copy`, `rmtree`, `count`, `typed` and `normal` cover what the explorer
+    did with `shutil` and `os.path`. A folder holding links is not copied (said, before anything is written).
+  - The explorer's watcher watches the folders' real paths (`workspace.real`, after the VFS's checks) and maps
+    what it reports back to virtual paths.
+  - Recent files are kept per workspace (`recent:<id>` in the account's store).
+  - Git and the language servers stay off in a hosted session in v0.5.0 (as without git or a server): they work
+    on real paths. With programs allowed, the console has git. Profile says so.
 - **Tests** are negative first: every refused form above has its test, and a link or a FIFO swapped in between a
   listing and the operation (made by the test, not by timing) is refused. Windows-only cases run on the Windows CI.
 

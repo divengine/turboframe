@@ -10,6 +10,9 @@ path first (once, resolved), ``forget`` takes it out, ``entries`` reads those
 still on disk. Only real paths are kept; one that no longer exists is left out
 when the list is read. The store is any object with ``load() -> dict`` and
 ``save(dict)`` (``turboframe.config.JsonStore``).
+
+In a hosted session the paths are the workspace's virtual ones (``turboframe.workspace``), kept under the key
+followed by the workspace's id: an account with two workspaces has two lists.
 """
 
 from __future__ import annotations
@@ -18,12 +21,14 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from turboframe import hosting, workspace
+
 __all__ = ["KINDS", "LIMIT", "Recent"]
 
 LIMIT = 12
 KINDS = ("folders", "files")
 # what a path of each kind must still be on disk to be listed; another kind, only that it exists
-_ON_DISK: dict[str, Callable[[Path], bool]] = {"folders": Path.is_dir, "files": Path.is_file}
+_ON_DISK: dict[str, Callable[[Any], bool]] = {"folders": lambda p: p.is_dir(), "files": lambda p: p.is_file()}
 
 
 class Recent:
@@ -32,7 +37,11 @@ class Recent:
     def __init__(self, store: Any, key: str = "recent", *, limit: int = LIMIT,
                  kinds: tuple[str, ...] = KINDS) -> None:
         self.store = store
-        self.key = key
+        try:
+            context = hosting.current()
+        except hosting.HostingError:
+            context = None
+        self.key = key if context is None else f"{key}:{context.workspace.id}"
         self.limit = limit
         self.kinds = tuple(kinds)
 
@@ -60,14 +69,22 @@ class Recent:
     def entries(self, kind: str) -> list[Path]:
         """The ``kind`` (``"folders"``, ``"files"``) still on disk, newest first."""
         self._check(kind)
-        test = _ON_DISK.get(kind, Path.exists)
-        return [Path(p) for p in self.stored()[kind] if test(Path(p))]
+        test = _ON_DISK.get(kind, lambda p: p.exists())
+        out = []
+        for text in self.stored()[kind]:
+            try:
+                path = workspace.path(text)
+                if test(path):
+                    out.append(path)
+            except OSError:
+                continue
+        return out
 
     def add(self, kind: str, path: Path) -> None:
         """``path`` first in its list (and only once), resolved."""
         self._check(kind)
         stored = self.stored()
-        text = str(Path(path).expanduser().resolve())
+        text = str(workspace.path(path).expanduser().resolve())
         stored[kind] = [text, *(p for p in stored[kind] if p != text)][:self.limit]
         self._keep(stored)
 

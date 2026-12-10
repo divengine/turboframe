@@ -26,7 +26,7 @@ there is one (11.2: the session is sandboxed, not each program), and gives it it
 from __future__ import annotations
 
 __all__ = ["ENV", "Folders", "HostedWorkspace", "HostingContext", "HostingError", "Identity", "ProgramsNotAllowed",
-           "check_programs", "current", "programs_allowed", "session_env", "use"]
+           "check_programs", "current", "current_or_refused", "programs_allowed", "session_env", "use"]
 
 import json
 import os
@@ -276,6 +276,14 @@ def use(context: HostingContext | None | object = _UNSET) -> None:
     argument, forget it so that ``current()`` reads the environment again."""
     global _current
     _current = context
+
+
+def current_or_refused() -> HostingContext | bool | None:
+    """``current()``, or True when the context cannot be read: anything but None means a hosted session."""
+    try:
+        return current()
+    except HostingError:
+        return True
 
 
 def programs_allowed() -> bool:

@@ -47,6 +47,7 @@ from textual_vision.constants import Command
 from textual_vision.input_line import InputLine
 from textual_vision.label import Label
 
+from turboframe import workspace
 from turboframe.files import MAX_FILES, project_files, read_text
 from turboframe.i18n import _, ngettext
 from turboframe.search import SearchError, SearchOptions, compile_pattern
@@ -253,11 +254,11 @@ class FindInFilesMixin:
             await self.run_dialog(information(_('Find in files'), str(exc)))  # type: ignore[attr-defined]
             return
         self.search_text, self.search_options = dialog.search_text, dialog.options
-        root = Path(folder).resolve()
+        root = workspace.path(folder).resolve()
         patterns = masks(dialog.mask)
         edited = {}
         for path, text in self.find_files_edited():
-            path = Path(path).resolve() if path is not None else None  # an untitled editor has none
+            path = workspace.path(path).resolve() if path is not None else None  # an untitled editor has none
             if path is not None and path.is_relative_to(root):
                 edited[path.relative_to(root).as_posix()] = text
         started = time.monotonic()

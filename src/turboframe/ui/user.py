@@ -60,6 +60,7 @@ def profile_text(ctx: HostingContext) -> str:
     if ctx.programs_allowed:
         lines.append(_("Isolation: {name} ({guarantees})").format(name=ctx.isolation,
                                                                     guarantees=", ".join(ctx.guarantees) or "-"))
+        lines.append(_("Git and language servers: in the console only."))
     else:
         lines.append(ctx.reason())
     return "\n".join(lines)

@@ -46,6 +46,7 @@ from textual.widgets.text_area import Selection
 from textual_vision.constants import Command
 from textual_vision.window import Window
 
+from turboframe import workspace
 from turboframe.files import ChangedOnDisk, FileProblem, write_source
 from turboframe.i18n import _
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS
@@ -177,7 +178,7 @@ class EditorMixin:
 
     async def open_file(self, path: Path) -> EditorWindow | None:
         """``path`` in its editor (opened if it is not), on top; None when it cannot be opened (said)."""
-        path = Path(path).resolve()
+        path = workspace.path(path).resolve()
         window = self.editor_for(path)
         if window is None:
             try:
@@ -199,8 +200,8 @@ class EditorMixin:
         """File > Open: the file dialog, from the folder of the file being edited (or the open folder)."""
         editor = self.active_editor()
         start = (editor.path.parent if editor is not None and editor.path is not None
-                 else self.editor_root() or Path.cwd())
-        dialog = FileDialog(_('Open File'), Path(start))
+                 else self.editor_root() or workspace.start())
+        dialog = FileDialog(_('Open File'), workspace.path(start))
         if await self.run_dialog(dialog) != Command.OK or dialog.chosen is None:  # type: ignore[attr-defined]
             return None
         return await self.open_file(dialog.chosen)
@@ -254,7 +255,7 @@ class EditorMixin:
         if window.path is not None:
             start, name = window.path.parent, window.path.name
         else:
-            start, name = Path(self.editor_root() or Path.cwd()), ""
+            start, name = workspace.path(self.editor_root() or workspace.start()), ""
         dialog = FileDialog(_('Save File As'), start, name=name, ok_label=_('~S~ave'))
         if await self.run_dialog(dialog) != Command.OK or dialog.chosen is None:  # type: ignore[attr-defined]
             return False
@@ -333,7 +334,7 @@ class EditorMixin:
         """Open ``path`` and select ``start`` to ``end``, offsets counted with ``\\n`` newlines (what Find in
         files' results, the references and the problems give)."""
         if path is not None:
-            self._goto_location(Path(path), start, end)
+            self._goto_location(workspace.path(path), start, end)
 
     @work(group="editor-open")
     async def _goto_location(self, path: Path, start: int, end: int | None) -> None:
@@ -366,7 +367,7 @@ class EditorMixin:
         if command == Command.NEW:
             self.new_file()
         elif command == Command.OPEN:
-            if isinstance(info, Path):
+            if isinstance(info, Path | workspace.WorkspacePath):
                 await self.open_file(info)
             else:
                 await self.choose_and_open()

@@ -43,7 +43,6 @@ from __future__ import annotations
 
 import asyncio
 import importlib.util
-import os
 import shutil
 import threading
 from collections.abc import Callable
@@ -67,7 +66,7 @@ from textual_vision.events import CommandMessage
 from textual_vision.group import TVViewMixin
 from textual_vision.menus import Menu, MenuItem, Separator
 
-from turboframe import files
+from turboframe import files, workspace
 from turboframe.files import FileProblem, read_source
 from turboframe.i18n import N_, _, ngettext
 from turboframe.ui import icons as icons_mod
@@ -161,12 +160,12 @@ def find_in_tree(root: Path, query: str, shown: Callable[[Path], bool], limit: i
     query = query.lower()
     found: list[Path] = []
     seen = 0
-    for folder, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if shown(Path(folder) / d))
+    for folder, dirs, names in workspace.walk(root, everything=True):  # (a hosted workspace's through its VFS)
+        dirs[:] = sorted(d for d in dirs if shown(folder / d))
         for name in (*dirs, *sorted(names)):
             seen += 1
-            if query in name.lower() and shown(Path(folder) / name):
-                found.append(Path(folder) / name)
+            if query in name.lower() and shown(folder / name):
+                found.append(folder / name)
                 if len(found) >= limit:
                     return found
         if seen >= budget:
@@ -192,6 +191,7 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
     ``on_change`` and ``on_error``, as ``FolderWatcher``; None: the folders are not watched, Ctrl+R refreshes).
     """
 
+    PATH = staticmethod(workspace.path)  # Textual's: a hosted session's tree shows the workspace (virtual paths)
     HIDDEN_NAMES: frozenset[str] = files.HIDDEN_NAMES
     HIDDEN_SUFFIXES: tuple[str, ...] = (*files.HIDDEN_SUFFIXES, ".swp", ".egg-info")
     GIT_COLOURS: dict[str, str] = GIT_COLOURS
@@ -349,7 +349,7 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
     def watched_folders(self) -> list[Path]:
         """The folder and each folder shown open, shallow ones first (they come first under the limit): what is
         watched, each alone. Closed folders are read when they open."""
-        out = [Path(self.path)]
+        out = [self.PATH(self.path)]
         queue = list(self.root.children)
         while queue:
             node = queue.pop(0)
@@ -367,9 +367,21 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
         def update() -> None:
             self._watch_update_due = False
             if self.watcher is not None and self.is_attached:
-                self.watcher.set_folders(self.watched_folders())
+                self.watcher.set_folders(self._real_folders(self.watched_folders()))
 
         self.call_after_refresh(update)
+
+    @staticmethod
+    def _real_folders(folders: list[Path]) -> list[Path]:
+        """What the watcher watches: the folders themselves natively, their real paths in a hosted workspace
+        (after the VFS checked them; the changes it reports are mapped back, ``_refresh_folders``)."""
+        out = []
+        for folder in folders:
+            try:
+                out.append(workspace.real(folder))
+            except OSError:
+                continue
+        return out
 
     def _changed_elsewhere(self, batch) -> None:  # watchdog's or the timer's thread: nothing of the UI here
         try:
@@ -400,9 +412,15 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
         self.run_worker(self._refresh_folders(batch.folders), group="explorer-watch")
 
     async def _refresh_folders(self, folders) -> None:
-        root = Path(self.path)
+        root = self.PATH(self.path)
         kept: list[Path] = []
-        for folder in sorted(folders, key=lambda p: len(p.parts)):
+        mapped = []
+        for folder in folders:  # the watcher's real paths, as the tree names them
+            try:
+                mapped.append(workspace.path(folder))
+            except OSError:
+                continue
+        for folder in sorted(mapped, key=lambda p: len(p.parts)):
             if not any(k == folder or k in folder.parents for k in kept):
                 kept.append(folder)  # an ancestor read again reads its open folders too
         for folder in kept:
@@ -554,7 +572,7 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
         # the bar on one of its entries stays on it: the loader may fill a folder again after the bar was put
         # there (a reveal, a move), and its nodes are new ones
         selected = self.selected_path
-        here = node.data.path if node.data is not None else Path(self.path)
+        here = node.data.path if node.data is not None else self.PATH(self.path)
         keep = selected is not None and selected.parent == here
         old = {c.data.path: c for c in node.children if c.data is not None}
         node.remove_children()
@@ -705,7 +723,7 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
         """The folders that hold a match, loaded (a folder loads when it opens: the filter looks in the whole
         folder, not only in what was opened)."""
         await asyncio.sleep(0.2)  # the next key is likely on its way
-        root = Path(self.path)
+        root = self.PATH(self.path)
         found = await asyncio.to_thread(find_in_tree, root, query, self.shown)
         if query != self.filter_text:
             return
@@ -873,7 +891,7 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
         """Where new files go: the folder under the bar, or the folder of the file under it."""
         path = self.selected_path
         if path is None:
-            return Path(self.path)
+            return self.PATH(self.path)
         return path if path.is_dir() else path.parent
 
     def _node_for(self, path: Path):
@@ -933,10 +951,10 @@ class ExplorerTree(FilteredTree, DirectoryTree, TVViewMixin):
 
     def _can_show(self, path: Path) -> bool:
         """``path`` is a file or a folder in the tree (not its root: no bar there)."""
-        return path.exists() and Path(self.path).resolve() in path.parents
+        return path.exists() and self.PATH(self.path).resolve() in path.parents
 
     async def _reveal_once(self, path: Path, reload: bool = True) -> bool:
-        root = Path(self.path).resolve()
+        root = self.PATH(self.path).resolve()
         path = path.resolve()
         try:
             parts = path.relative_to(root).parts
@@ -1070,7 +1088,7 @@ class ExplorerMixin:
             return None
         window = self.explorer_window()
         if window is None:
-            window = self.EXPLORER(Path(self.folder), number=self.free_number())  # type: ignore[attr-defined]
+            window = self.EXPLORER(workspace.path(self.folder), number=self.free_number())  # type: ignore[attr-defined]
             self.insert_window(window)  # type: ignore[attr-defined]
         self.raise_window(window)  # type: ignore[attr-defined]
         if focus:
@@ -1083,7 +1101,7 @@ class ExplorerMixin:
         parent = getattr(super(), "open_file", None)
         if parent is not None:
             return await parent(path)
-        path = Path(path).resolve()
+        path = workspace.path(path).resolve()
         window = next((w for w in self.editors() if w.path == path), None)
         if window is None:
             try:
@@ -1244,16 +1262,16 @@ class ExplorerMixin:
         """``path`` as the dialogs name it: relative to the folder, with ``/`` (``.`` for the folder itself)."""
         path = path.resolve()
         try:
-            return path.relative_to(Path(self.folder).resolve()).as_posix()  # type: ignore[arg-type]
-        except (TypeError, ValueError):
+            return path.relative_to(workspace.path(self.folder).resolve()).as_posix()  # type: ignore[arg-type]
+        except (TypeError, ValueError, OSError):
             return str(path)
 
     def in_folder(self, path: Path) -> bool:
         """``path`` is the open folder or inside it (``..`` resolved, links followed where they exist)."""
         if self.folder is None:
             return False
-        root = Path(self.folder).resolve()
-        path = Path(os.path.normpath(path.resolve() if path.exists() else Path(os.path.abspath(path))))
+        root = workspace.path(self.folder).resolve()
+        path = workspace.normal(path)
         return path == root or root in path.parents
 
     async def create_entry(self, tree: ExplorerTree, *, folder: bool) -> Path | None:
@@ -1303,7 +1321,7 @@ class ExplorerMixin:
         if error := bad_name(dialog.value, up=True):
             await self.run_dialog(information(title, error))  # type: ignore[attr-defined]
             return None
-        target = Path(os.path.normpath(path.parent / dialog.value))
+        target = workspace.normal(path.parent / dialog.value)
         if not self.in_folder(target.parent) or target == path.parent:
             await self._say(title, _('Use a name inside the project folder.'))
             return None
@@ -1347,7 +1365,7 @@ class ExplorerMixin:
         Asks before replacing a file; a folder is never merged into another, nor put inside itself."""
         title = _('Copy') if copy else _('Move')
         source = source.parent.resolve() / source.name  # a symbolic link moves as itself
-        folder = Path(os.path.normpath(folder.resolve() if folder.exists() else Path(os.path.abspath(folder))))
+        folder = workspace.normal(folder)
         rel = self.relative_name(source)
 
         async def say(text: str) -> None:
@@ -1390,11 +1408,12 @@ class ExplorerMixin:
             if target.exists() or target.is_symlink():
                 target.unlink()
             if not copy:
-                shutil.move(str(source), str(target))
-            elif source.is_dir() and not source.is_symlink():
-                shutil.copytree(source, target, symlinks=True)
+                if isinstance(source, workspace.WorkspacePath):
+                    source.rename(target)  # one workspace: a rename, never a copy
+                else:
+                    shutil.move(str(source), str(target))
             else:
-                shutil.copy2(source, target, follow_symlinks=False)
+                workspace.copy(source, target)
         except OSError as exc:
             text = _('Cannot copy {rel}: {exc}') if copy else _('Cannot move {rel}: {exc}')
             await say(text.format(rel=rel, exc=exc.strerror or exc))
@@ -1423,7 +1442,7 @@ class ExplorerMixin:
         path = tree.selected_path
         if path is None or self.folder is None:
             return None
-        root = Path(self.folder)
+        root = workspace.path(self.folder)
         where = self.relative_name(path.parent)
         hint = _('{rel} · a folder of the project (created if missing)').format(rel=self.relative_name(path))
         dialog = InputDialog(_('Move'), _('~T~o folder'), "" if where == "." else where, hint=hint,
@@ -1431,8 +1450,7 @@ class ExplorerMixin:
         if await self.run_dialog(dialog) != Command.OK:  # type: ignore[attr-defined]
             return None
         text = (dialog.value or "").strip()
-        folder = Path(text).expanduser() if text else root
-        folder = folder if folder.is_absolute() else root / folder
+        folder = workspace.typed(text, root) if text else root
         return await self.transfer(tree, path, folder, copy=False)
 
     @work(group="explorer")
@@ -1455,11 +1473,11 @@ class ExplorerMixin:
         if path is None:
             return False
         rel = self.relative_name(path)
-        if self.folder is not None and path.resolve() == Path(self.folder).resolve():
+        if self.folder is not None and path.resolve() == workspace.path(self.folder).resolve():
             await self._say(_('Delete'), _('The open folder itself is not deleted from here.'))
             return False
         if path.is_dir() and not path.is_symlink():
-            count = sum(1 for _entry in path.rglob("*"))
+            count = workspace.count(path)
             text = (ngettext('Delete the folder {rel} and the {n} item in it?',
                              'Delete the folder {rel} and the {n} items in it?', count).format(rel=rel, n=count)
                     if count else _('Delete the folder {rel}?').format(rel=rel))
@@ -1479,7 +1497,7 @@ class ExplorerMixin:
             return False
         try:
             if path.is_dir() and not path.is_symlink():
-                shutil.rmtree(path)
+                workspace.rmtree(path)
             else:
                 path.unlink()
         except OSError as exc:

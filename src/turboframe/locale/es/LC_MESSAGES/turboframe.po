@@ -2138,3 +2138,15 @@ msgstr "~U~suario"
 
 msgid "~W~orkspace"
 msgstr "~E~spacio de trabajo"
+
+msgid "Git and language servers: in the console only."
+msgstr "Git y servidores de lenguaje: solo en la consola."
+
+msgid "it holds links or special files, which are not copied in a workspace"
+msgstr "contiene enlaces o ficheros especiales, que no se copian en un espacio de trabajo"
+
+msgid "not in a hosted session"
+msgstr "no está en una sesión alojada"
+
+msgid "only files and folders are copied"
+msgstr "solo se copian ficheros y carpetas"

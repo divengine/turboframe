@@ -37,6 +37,7 @@ Listing and searching (find in files, go to file):
 
 from __future__ import annotations
 
+import errno
 import os
 import stat
 import subprocess
@@ -45,7 +46,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
-from turboframe import hosting
+from turboframe import hosting, workspace
 from turboframe.i18n import _
 
 __all__ = ["MAX_BYTES", "MAX_FILES", "MAX_TEXT_BYTES", "HIDDEN_NAMES", "HIDDEN_SUFFIXES", "FileProblem",
@@ -105,11 +106,17 @@ def lf_text(text: str) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
+def _missing(exc: OSError) -> bool:
+    return isinstance(exc, FileNotFoundError) or exc.errno == errno.ENOENT
+
+
 def _stamp(path: Path) -> Stamp | None:
     try:
         st = path.stat()
-    except FileNotFoundError:
-        return None
+    except OSError as exc:
+        if _missing(exc):
+            return None
+        raise
     return Stamp(st.st_mtime_ns, st.st_size)
 
 
@@ -164,11 +171,24 @@ def write_source(path: Path, text: str, *, expected: Stamp | None, overwrite: bo
         raise ChangedOnDisk(_("{name} was changed on disk by another program since it was opened").format(
             name=path.name))
     data = (text if newline is None else lf_text(text).replace("\n", newline)).encode("utf-8")
+    if isinstance(path, workspace.WorkspacePath):  # a hosted workspace: the VFS saves the same way, by descriptor
+        from turboframe.vfs import VfsChanged
+
+        try:
+            stamp = workspace.WorkspacePath._fs().write_bytes(str(path.resolve()), data, expected=expected,
+                                                              overwrite=overwrite)
+        except VfsChanged as exc:
+            raise ChangedOnDisk(_("{name} was changed on disk by another program since it was opened").format(
+                name=path.name)) from exc
+        except OSError as exc:
+            raise FileProblem(_("{name} cannot be saved: {reason}").format(
+                name=path.name, reason=exc.strerror or exc)) from exc
+        return SourceFile(path, text, stamp, newline)
     folder = path.parent
     try:
         mode = stat.S_IMODE(path.stat().st_mode)
     except FileNotFoundError:
-        mode = None
+        mode = None  # a new file
     except OSError as exc:
         raise FileProblem(_("{name} cannot be saved: {reason}").format(
             name=path.name, reason=exc.strerror or exc)) from exc
@@ -200,6 +220,19 @@ def project_files(root: Path, limit: int = MAX_FILES, *, hidden: Collection[str]
     """The folder's files relative to ``root``, with ``/``: git's list when it is a repository (the tracked
     ones and the new ones it does not ignore), else a walk without the ``hidden`` folders, the folders whose
     name starts with a dot or ends with ``.egg-info``, and the files ending with ``hidden_suffixes``."""
+    if isinstance(root, workspace.WorkspacePath):  # a hosted workspace: the VFS's walk (git sees real paths)
+        found = []
+        for folder, dirs, names in workspace.walk(root):
+            dirs[:] = sorted(d for d in dirs if d not in hidden and not d.startswith(".")
+                             and not d.endswith(".egg-info"))
+            rel = folder.relative_to(root.resolve())
+            for name in sorted(names):
+                if hidden_suffixes and name.endswith(hidden_suffixes):
+                    continue
+                found.append((rel / name).as_posix() if rel.parts else name)
+                if len(found) >= limit:
+                    return found
+        return found
     try:
         if not hosting.programs_allowed():  # a hosted session that may not run programs: the walk, without git
             raise OSError("programs are not allowed")

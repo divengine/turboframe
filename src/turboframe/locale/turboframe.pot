@@ -504,6 +504,9 @@ msgstr ""
 msgid "Git"
 msgstr ""
 
+msgid "Git and language servers: in the console only."
+msgstr ""
+
 msgid "Git: branches"
 msgstr ""
 
@@ -1359,6 +1362,9 @@ msgstr ""
 msgid "it did not start"
 msgstr ""
 
+msgid "it holds links or special files, which are not copied in a workspace"
+msgstr ""
+
 #, python-brace-format
 msgid "larger than {n:,} bytes"
 msgstr ""
@@ -1491,10 +1497,16 @@ msgstr ""
 msgid "not found"
 msgstr ""
 
+msgid "not in a hosted session"
+msgstr ""
+
 msgid "not in the workspace"
 msgstr ""
 
 msgid "on another file system: not entered"
+msgstr ""
+
+msgid "only files and folders are copied"
 msgstr ""
 
 msgid "outside the workspace"
