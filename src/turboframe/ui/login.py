@@ -71,7 +71,8 @@ class LoginDialog(TVDialog):
         yield self.user_line
         yield Label(_("~P~assword"), link=self.password_line)
         yield self.password_line
-        yield Static(self.message, classes="login-message", markup=False)
+        self.message_line = Static(self.message, classes="login-message", markup=False)
+        yield self.message_line
         with Horizontal(classes="dlg-buttons"):
             yield Button(_("~L~ogin"), Command.OK, is_default=True, id="login")
 
@@ -93,6 +94,13 @@ class LoginDialog(TVDialog):
             line._sel_start = line._sel_end = -1
             line.refresh()
         self.user_line.tv_select_self()
+
+    def show_message(self, text: str) -> None:
+        """The line under the fields (a failure, or why the last session ended)."""
+        self.message = text
+        line = getattr(self, "message_line", None)
+        if line is not None:
+            line.update(text)
 
     def valid(self, command: Command) -> bool:
         if command != Command.OK:
@@ -146,6 +154,7 @@ class LoginApp(DesktopApp):
         super().__init__(**kwargs)
         self._answer: asyncio.Future | None = None
         self.reason = ""
+        self.dialog: LoginDialog | None = None  # the one shown
 
     def init_menu_bar(self):
         return None
@@ -165,6 +174,8 @@ class LoginApp(DesktopApp):
                 self.theme = theme
             reason = message.data.get("reason")
             self.reason = reason_text(reason) if isinstance(reason, str) else ""
+            if self.reason and self.dialog is not None and not self.dialog.message:
+                self.dialog.show_message(self.reason)  # the setup came after the dialog was shown
         elif message.kind == "turboframe-login-result" and self._answer is not None and not self._answer.done():
             self._answer.set_result(dict(message.data))
 
@@ -182,7 +193,7 @@ class LoginApp(DesktopApp):
         await asyncio.sleep(0)  # the server's setup packet first, if it is there already
         username, message = "", self.reason
         while True:
-            dialog = LoginDialog(username=username, message=message or self.reason)
+            dialog = self.dialog = LoginDialog(username=username, message=message or self.reason)
             if await self.run_dialog(dialog) != Command.OK:
                 continue
             username, password = dialog.username, dialog.password

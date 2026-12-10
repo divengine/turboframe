@@ -73,7 +73,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install -e ".[dev,terminal,web,console]" playwright
+      - run: python -m pip install -e ".[dev,terminal,web,console,hosted]" playwright
       - name: Chromium for Playwright
         run: python -m playwright install --with-deps chromium
       - name: TurboFrame in a browser
@@ -102,7 +102,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install ".[dev,terminal,web,console]" playwright pyinstaller
+      - run: python -m pip install ".[dev,terminal,web,console,hosted]" playwright pyinstaller
       - name: Chromium for Playwright
         run: python -m playwright install --with-deps chromium
       - name: Build tests/web_app.py as one file

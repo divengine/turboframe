@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The same application in a web browser: ``app --web [HOST:PORT] [--res COLSxROWS|auto]``.
+"""The same application in a web browser: ``app --web [HOST:PORT] [--res COLSxROWS|auto]``, or to several people
+with accounts: ``app --web-config FILE`` (the hosted mode, docs/multiuser-web.md).
 
 An application calls ``launch()`` first thing in its ``main``::
 
@@ -22,7 +23,15 @@ is the same TUI, drawn by a terminal in the page.
 - Only loopback addresses are served (127.0.0.0/8, ::1, ``localhost``). The page is opened with a URL that holds
   a secret token, printed once on the terminal; see ``turboframe.web.server`` for what protects the server.
 
-The server needs the ``web`` extra (aiohttp); this module does not, so an application can import it always.
+The hosted mode: ``app --web-config FILE [--web ADDRESS] [--res SIZE]`` serves the application to the accounts
+of the configuration (``turboframe web configure`` writes it), each signing in from TurboFrame's login desktop.
+Only an application that declares it supports the mode serves it: ``launch(hosted=True)`` says that it starts
+programs only through TurboFrame (or checks ``turboframe.hosting.current().programs_allowed`` first). ``--web``
+and ``--res`` then replace the file's ``server.listen`` and ``server.res``, under the file's rules (a network
+address needs TLS; behind a proxy, loopback only).
+
+The server needs the ``web`` extra (aiohttp), the hosted mode the ``hosted`` extra too; this module needs
+neither, so an application can import it always.
 """
 
 from __future__ import annotations
@@ -59,6 +68,9 @@ class WebOptions:
     host: str = DEFAULT_HOST
     port: int = DEFAULT_PORT
     res: tuple[int, int] | None = None
+    config: str | None = None  # --web-config FILE: the hosted mode
+    listen: str | None = None  # the --web ADDRESS as given (None: not given)
+    res_given: bool = False
 
     @property
     def url_host(self) -> str:
@@ -123,11 +135,13 @@ def _looks_like_address(text: str) -> bool:
 
 
 def split_web_args(args: list[str]) -> tuple[WebOptions | None, list[str]]:
-    """``args`` (without the program) as ``(options, the rest)``: ``options`` is None without ``--web``. ``--res``
-    without ``--web`` is a ``WebUsageError``, as is a value given twice. The rest keeps its order."""
+    """``args`` (without the program) as ``(options, the rest)``: ``options`` is None without ``--web`` or
+    ``--web-config``. ``--res`` without either is a ``WebUsageError``, as is a value given twice. The rest keeps its
+    order. With ``--web-config`` the address may be any (the configuration's rules apply to it)."""
     web: str | None = None
     res: str | None = None
-    seen_web = seen_res = False
+    config: str | None = None
+    seen_web = seen_res = seen_config = False
     rest: list[str] = []
     i = 0
     while i < len(args):
@@ -135,7 +149,18 @@ def split_web_args(args: list[str]) -> tuple[WebOptions | None, list[str]]:
         if arg == "--":
             rest += args[i:]
             break
-        if arg == "--web" or arg.startswith("--web="):
+        if arg == "--web-config" or arg.startswith("--web-config="):
+            if seen_config:
+                raise WebUsageError(_("--web-config given twice"))
+            seen_config = True
+            if arg.startswith("--web-config="):
+                config = arg[len("--web-config="):]
+            elif i + 1 < len(args) and not args[i + 1].startswith("-"):
+                config = args[i + 1]
+                i += 1
+            if not config:
+                raise WebUsageError(_("--web-config needs the configuration file"))
+        elif arg == "--web" or arg.startswith("--web="):
             if seen_web:
                 raise WebUsageError(_("--web given twice"))
             seen_web = True
@@ -158,6 +183,10 @@ def split_web_args(args: list[str]) -> tuple[WebOptions | None, list[str]]:
         else:
             rest.append(arg)
         i += 1
+    if seen_config:
+        host, port = parse_address(web, loopback_only=False)
+        return WebOptions(host, port, parse_res(res), config=config, listen=web if seen_web else None,
+                          res_given=seen_res), rest
     if not seen_web:
         if seen_res:
             raise WebUsageError(_("--res goes with --web"))
@@ -196,13 +225,19 @@ def child_argv(rest: list[str]) -> list[str]:
 
 
 def launch(argv: list[str] | None = None, *, title: str | None = None, max_sessions: int = 4,
-           open_browser: bool = False) -> bool:
-    """Serve the application to a browser when ``argv`` (by default ``sys.argv``) has ``--web``; True once the
-    server stopped (Ctrl+C), False without ``--web``: the application then runs in its terminal as always.
+           open_browser: bool = False, hosted: bool = False, hosted_env: tuple[str, ...] = ()) -> bool:
+    """Serve the application to a browser when ``argv`` (by default ``sys.argv``) has ``--web`` (or, with
+    ``hosted``, ``--web-config``); True once the server stopped (Ctrl+C), False without them: the application then
+    runs in its terminal as always.
 
-    A usage error, a missing ``web`` extra or a port in use ends the program with a message and exit status 2.
-    In a session's own process (``WEB_CHILD_ENV``) it returns False: the web arguments were removed, and a nested
-    ``--web`` is refused rather than served again."""
+    ``hosted=True`` declares that the application supports the hosted mode (docs/multiuser-web.md, 9): it starts
+    programs only through TurboFrame, or checks ``turboframe.hosting.current().programs_allowed`` first.
+    ``hosted_env`` names environment variables of the server its sessions get (8.3); nothing else of the
+    server's environment reaches them.
+
+    A usage error, a missing extra, an invalid configuration or a port in use ends the program with a message and
+    exit status 2. In a session's own process (``WEB_CHILD_ENV``) it returns False: the web arguments were removed,
+    and a nested ``--web`` is refused rather than served again."""
     args = list(sys.argv if argv is None else argv)[1:]
     try:
         options, rest = split_web_args(args)
@@ -214,6 +249,9 @@ def launch(argv: list[str] | None = None, *, title: str | None = None, max_sessi
     if os.environ.get(WEB_CHILD_ENV):
         print(_("--web is not served from a web session"), file=sys.stderr)
         raise SystemExit(2)
+    if options.config is not None:
+        _serve_hosted(options, rest, title=title, hosted=hosted, hosted_env=hosted_env)
+        return True
     try:
         from turboframe.web.server import WebServer
     except ImportError as exc:  # aiohttp: the web extra
@@ -228,3 +266,55 @@ def launch(argv: list[str] | None = None, *, title: str | None = None, max_sessi
                                                          why=exc.strerror or exc), file=sys.stderr)
         raise SystemExit(2) from None
     return True
+
+
+def _fail(text: str) -> None:
+    print(text, file=sys.stderr)
+    raise SystemExit(2)
+
+
+def _serve_hosted(options: WebOptions, rest: list[str], *, title: str | None, hosted: bool,
+                  hosted_env: tuple[str, ...]) -> None:
+    """``--web-config``: load and check the file, apply ``--web`` and ``--res``, serve until stopped."""
+    if not hosted:
+        _fail(_("this application does not support the hosted web mode (--web-config): it has not declared it "
+                "with launch(hosted=True)"))
+    try:
+        import dataclasses
+
+        from turboframe import isolation
+        from turboframe.web import config as config_mod
+        from turboframe.web.hosted import HostedServer, login_command
+    except ImportError as exc:  # aiohttp, ruamel.yaml, argon2-cffi
+        _fail(_("--web-config needs the web and hosted extras: pip install \"turboframe[web,hosted]\" ({why})").format(
+            why=exc))
+    try:
+        config = config_mod.load(options.config)
+    except config_mod.ConfigError as exc:
+        _fail(str(exc))
+    except OSError as exc:
+        _fail(_("cannot read {file}: {why}").format(file=options.config, why=exc.strerror or exc))
+    for warning in config.warnings:
+        print(_("warning: {problem}").format(problem=warning), file=sys.stderr)
+    server = config.server
+    if options.listen is not None:
+        if server.behind_proxy and not is_loopback(options.host):
+            _fail(_("--web {value}: behind a proxy, listen on this machine's loopback address only").format(
+                value=options.listen))
+        if not server.tls and not server.behind_proxy and not is_loopback(options.host):
+            _fail(_("--web {value}: a network address needs tls in the configuration").format(value=options.listen))
+        server = dataclasses.replace(server, host=options.host, port=options.port)
+    if options.res_given:
+        server = dataclasses.replace(server, res=options.res)
+    config = dataclasses.replace(config, server=server)
+    try:
+        login_command()  # a frozen executable without the login hook stops here
+        hosted_server = HostedServer(child_argv(rest), config, title=title, hosted_env=hosted_env)
+        hosted_server.serve()
+    except WebUsageError as exc:
+        _fail(str(exc))
+    except isolation.IsolationUnavailable as exc:
+        _fail(str(exc))
+    except OSError as exc:
+        _fail(_("cannot serve on {where}: {why}").format(where=f"{server.host}:{server.port}",
+                                                         why=exc.strerror or exc))

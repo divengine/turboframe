@@ -105,6 +105,8 @@ async def test_the_server_gives_the_title_the_theme_and_why_the_last_session_end
                                                                "reason": "logout-elsewhere"}))
         await wait_for(pilot, lambda: app.title == "Notes server")
         assert app.theme == other and app.reason == "Logged out in another tab."
+        await wait_for(pilot, lambda: dialog(app, LoginDialog) is not None)
+        assert dialog(app, LoginDialog).message == "Logged out in another tab."  # shown though it came late
         app.post_message(HostedMeta("turboframe-login-setup", {"title": "x", "theme": "no such theme"}))
         await wait_for(pilot, lambda: app.title == "x")
         assert app.theme == other

@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: workbench VERSION\n"
-"Report-Msgid-Bugs-To: https://github.com/divengine/turboframe/issues\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -54,6 +54,10 @@ msgid "Save a~l~l"
 msgstr ""
 
 msgid "Save ~a~s..."
+msgstr ""
+
+#, python-brace-format
+msgid "[cannot run it: {why}]"
 msgstr ""
 
 #, python-brace-format

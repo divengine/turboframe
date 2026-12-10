@@ -23,6 +23,12 @@ msgstr ""
 msgid "'\\' and ':' are not allowed in a name"
 msgstr ""
 
+msgid ""
+"(AppArmor restricts unprivileged user namespaces on this system, "
+"kernel.apparmor_restrict_unprivileged_userns = 1: bwrap needs an AppArmor"
+" profile that allows them; docs/hosted-web.md, \"bubblewrap on Ubuntu\")"
+msgstr ""
+
 msgid "(new)"
 msgstr ""
 
@@ -39,6 +45,12 @@ msgid "(not running)"
 msgstr ""
 
 msgid "(nothing found)"
+msgstr ""
+
+msgid ", TLS"
+msgstr ""
+
+msgid ", behind a proxy"
 msgstr ""
 
 msgid "--res given twice"
@@ -69,6 +81,16 @@ msgid "--web needs the web extra: pip install \"turboframe[web]\" ({why})"
 msgstr ""
 
 #, python-brace-format
+msgid "--web {value}: a network address needs tls in the configuration"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"--web {value}: behind a proxy, listen on this machine's loopback address "
+"only"
+msgstr ""
+
+#, python-brace-format
 msgid "--web {value}: not an IPv6 address"
 msgstr ""
 
@@ -84,6 +106,18 @@ msgstr ""
 
 #, python-brace-format
 msgid "--web {value}: the port must be from 1 to 65535"
+msgstr ""
+
+msgid "--web-config given twice"
+msgstr ""
+
+msgid "--web-config needs the configuration file"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"--web-config needs the web and hosted extras: pip install "
+"\"turboframe[web,hosted]\" ({why})"
 msgstr ""
 
 #, python-brace-format
@@ -240,6 +274,11 @@ msgid "Changes back from {ref}"
 msgstr ""
 
 msgid "Changes put aside: Git > Branches > Stashes brings them back"
+msgstr ""
+
+msgid ""
+"Changes to the configuration take effect when the server restarts. Press "
+"Ctrl+C to stop."
 msgstr ""
 
 #, python-brace-format
@@ -806,6 +845,13 @@ msgstr ""
 msgid "Programs and consoles are disabled on this server: {reason}"
 msgstr ""
 
+#, python-brace-format
+msgid "Programs and consoles: allowed, inside the {name} sandbox"
+msgstr ""
+
+msgid "Programs and consoles: disabled"
+msgstr ""
+
 msgid "Public URL, as browsers open it"
 msgstr ""
 
@@ -885,6 +931,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Serving {title} at {url}"
+msgstr ""
+
+#, python-brace-format
+msgid "Serving {title} at {url} (listening on {where}{how})"
 msgstr ""
 
 msgid "Sessions on this server, at most"
@@ -1034,6 +1084,11 @@ msgid "The server did not answer; try again."
 msgstr ""
 
 msgid "The server has no room for another session; try again later."
+msgstr ""
+
+msgid ""
+"The server is busy or this account has all its sessions open: try again "
+"in a moment."
 msgstr ""
 
 msgid "The server is busy; try again in a moment."
@@ -1260,6 +1315,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "bubblewrap's trial failed: {error}"
+msgstr ""
+
+#, python-brace-format
+msgid "cannot read {file}: {why}"
 msgstr ""
 
 #, python-brace-format
@@ -1572,6 +1631,11 @@ msgid "the workspace's root is a folder"
 msgstr ""
 
 msgid "this"
+msgstr ""
+
+msgid ""
+"this application does not support the hosted web mode (--web-config): it "
+"has not declared it with launch(hosted=True)"
 msgstr ""
 
 msgid ""
@@ -1953,6 +2017,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "{where} · a path moves it too (../{name})"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{workspaces} workspaces, {accounts} accounts; sessions: at most {total}, "
+"{per_user} per account"
 msgstr ""
 
 msgid "~1~6 colours (ANSI)"

@@ -46,8 +46,8 @@ machine (`--web`). Its windows can hold a terminal of their own: a shell, `vim` 
 TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, Linux or Windows.
 
 ```bash
-pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.4.0"
-pip install "turboframe[watch,lsp,web,console] @ git+https://github.com/divengine/turboframe@v0.4.0"   # with extras
+pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.5.0"
+pip install "turboframe[watch,lsp,web,console,hosted] @ git+https://github.com/divengine/turboframe@v0.5.0"   # with extras
 ```
 
 | Extra | Installs | For |
@@ -57,6 +57,7 @@ pip install "turboframe[watch,lsp,web,console] @ git+https://github.com/divengin
 | `i18n` | Babel | the catalogue tool, `python -m turboframe.i18n_tools` (development) |
 | `terminal` | tui-test, psutil | the real-terminal test plugin (`turboframe.testing.terminal`) |
 | `web` | aiohttp | the web mode's server: `app --web 127.0.0.1:9090 --res 120x60` (`turboframe.web`) |
+| `hosted` | argon2-cffi, ruamel.yaml (and `web`) | the hosted web mode: `app --web-config FILE`, accounts, workspaces, the `turboframe web` tool ([docs/hosted-web.md](docs/hosted-web.md)) |
 | `console` | pyavt; pywinpty on Windows | the console: its emulator and, on Windows, ConPTY (`turboframe.console`, `turboframe.ui.console`) |
 
 The wheel, the sdist and their `SHA256SUMS` are on the

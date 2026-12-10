@@ -48,8 +48,8 @@ https://github.com/divengine/turboframe/releases
 
 | Need | Requirement |
 |---|---|
-| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.4.0` |
-| With extras | `turboframe[watch,lsp,console] @ git+https://github.com/divengine/turboframe@v0.4.0` |
+| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.5.0` |
+| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.5.0` |
 | A specific commit (testing a fix before a release) | `turboframe @ git+https://github.com/divengine/turboframe@<full-sha>` |
 | The latest `main` (never in a consumer's committed dependencies) | `turboframe @ git+https://github.com/divengine/turboframe` |
 | A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.4.0/turboframe-0.4.0-py3-none-any.whl` |
@@ -80,7 +80,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.4.0
+### 4.1 The current state: 0.5.0
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -98,8 +98,10 @@ is the minor release with the web mode (#67) and the fixes that came before
 and with it; its release pull request set `VERSION` to `0.3.0`. The console
 (#21) was built on top of it in pull requests #80 to #88 without the `.dev0`
 step: `VERSION` stayed `0.3.0` until the release pull request of 0.4.0 set it
-to `0.4.0`, since nothing was released in between. After the tag, the next
-functional change bumps it to the next `.dev0`.
+to `0.4.0`, since nothing was released in between. After v0.4.0 `main`
+carried `0.5.0.dev0` while the hosted web mode (#90) and the window palettes
+were built; the release pull request of 0.5.0 set it to `0.5.0`. After the
+tag, the next functional change bumps it to the next `.dev0`.
 
 ## 5. Release procedure
 

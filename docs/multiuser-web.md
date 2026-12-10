@@ -1,6 +1,7 @@
 # The multiuser web mode (design, v0.5.0)
 
-Status: design, not built. Target: v0.5.0, issue [#90](https://github.com/divengine/turboframe/issues/90). This document is the decision record (ADR), the audit of the web mode
+Status: built, in v0.5.0, issue [#90](https://github.com/divengine/turboframe/issues/90); how to use it is
+[hosted-web.md](hosted-web.md). This document is the decision record (ADR), the audit of the web mode
 of v0.4.0 it starts from, the configuration, the public contracts and the plan of small pull requests. It is
 reviewed before any code; what building it changes is added at the end, as [console.md](console.md) did.
 
@@ -958,3 +959,23 @@ owner's, by hand, with the checklist in the last pull request.
 
 Each is reviewed and merged before the next that depends on it; 5 goes alongside 2 to 4. No release until the
 owner approves it.
+
+## 16. What building it changed
+
+- **Git and language servers in hosted sessions** (9, 10): they work on the computer's paths, and TurboFrame's
+  components on the workspace's, so in v0.5.0 they are off in a hosted session (as if not installed), with
+  programs allowed or not. The console has git when programs are allowed. Profile says so. In HomeAdmin for later.
+- **How components reach the VFS** (10): `turboframe.workspace.path()` instead of `Path()`. Its `WorkspacePath`
+  refuses `os.fspath`, so a component that missed the change fails instead of reaching a real path that happens to
+  have the same name. A real path given to a hosted component (the application's `folder`, from its current folder)
+  becomes the virtual one when it is under the root.
+- **`--web` and `--res` with `--web-config`** (4.2): they replace `server.listen` and `server.res` under the file's
+  rules: a network address needs TLS, and behind a proxy only loopback is accepted.
+- **The busy page** (7.1): a WebSocket refused with 429 cannot be read by the page, so the page says the server is
+  busy (or the account's tabs are all open) when its first connection is refused before it opens.
+- **AppArmor on Ubuntu** (11.4): with `kernel.apparmor_restrict_unprivileged_userns = 1` (Ubuntu 23.10 and later),
+  `bwrap` without an AppArmor profile cannot set up its namespaces, and the trial fails. The server refuses to start
+  as designed, and the reason now names AppArmor; the guide gives the profile. Found on an Ubuntu 24.04 machine
+  while accepting the mode.
+- **The login desktop's setup can come after its dialog** (7.2): the reason the last session ended is shown in the
+  open dialog when it arrives late (found by the browser test).

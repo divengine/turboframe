@@ -109,7 +109,10 @@
             .then((response) => { if (response.ok) { sessionStorage.removeItem(KEY); application(); } else { login(""); } })
             .catch(() => ended(""));
         }
-      }, () => { if (!signingIn) ended(""); });  // idle for 2 minutes, or the server's limit (busy)
+      }, (wasOpen) => {
+        // refused before it opened: the server's limit (429); else idle for 2 minutes
+        if (!signingIn) ended(wasOpen ? "" : document.body.dataset.busy);
+      });
     };
 
     const application = () => {
@@ -128,8 +131,12 @@
           fetch("/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
                              body: "{}" }).catch(() => {}).finally(() => login(String(message[1] || "")));
         }
-      }, () => {
+      }, (wasOpen) => {
         if (signedOut) return;
+        if (!wasOpen && tries === 0) {  // refused at once (429): the server's or the account's session limit
+          ended(document.body.dataset.busy);
+          return;
+        }
         // a dropped connection: the session waits on the server; take it back, a little later each time
         if (tries++ < 20) {
           setTimeout(() => {
