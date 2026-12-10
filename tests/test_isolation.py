@@ -222,3 +222,21 @@ async def test_a_session_cannot_reach_another_accounts_workspace(places, tmp_pat
         sandbox(places, install=isolation.default_install()), stdout=asyncio.subprocess.PIPE)
     out, _ = await asyncio.wait_for(process.communicate(), 60)
     assert out.strip() == b"False"
+
+
+def test_a_failed_trial_names_apparmors_restriction(tmp_path, monkeypatch):
+    """Ubuntu 23.10 and later refuse bwrap's namespaces without an AppArmor profile: the reason says so."""
+    import subprocess
+
+    made = Bubblewrap()
+    monkeypatch.setattr(isolation.sys, "platform", "linux")
+    monkeypatch.setattr(made, "executable", lambda: "/usr/bin/bwrap")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(
+        a, 1, "", "bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted\n"))
+    flag = tmp_path / "apparmor_restrict_unprivileged_userns"
+    monkeypatch.setattr(Bubblewrap, "APPARMOR_USERNS", flag)
+    flag.write_text("1\n", encoding="ascii")
+    reason = made.check(again=True).reason
+    assert "RTM_NEWADDR" in reason and "AppArmor" in reason and not made.check().available
+    flag.write_text("0\n", encoding="ascii")
+    assert "AppArmor" not in made.check(again=True).reason

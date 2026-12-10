@@ -2150,3 +2150,51 @@ msgstr "no está en una sesión alojada"
 
 msgid "only files and folders are copied"
 msgstr "solo se copian ficheros y carpetas"
+
+msgid ", TLS"
+msgstr ", TLS"
+
+msgid ", behind a proxy"
+msgstr ", tras un proxy"
+
+msgid "--web {value}: a network address needs tls in the configuration"
+msgstr "--web {value}: una dirección de red necesita tls en la configuración"
+
+msgid "--web {value}: behind a proxy, listen on this machine's loopback address only"
+msgstr "--web {value}: tras un proxy, escuche solo en la dirección de bucle local de esta máquina"
+
+msgid "--web-config given twice"
+msgstr "--web-config indicado dos veces"
+
+msgid "--web-config needs the configuration file"
+msgstr "--web-config necesita el fichero de configuración"
+
+msgid "--web-config needs the web and hosted extras: pip install \"turboframe[web,hosted]\" ({why})"
+msgstr "--web-config necesita los extras web y hosted: pip install \"turboframe[web,hosted]\" ({why})"
+
+msgid "Changes to the configuration take effect when the server restarts. Press Ctrl+C to stop."
+msgstr "Los cambios en la configuración se aplican al reiniciar el servidor. Pulse Ctrl+C para detenerlo."
+
+msgid "Programs and consoles: allowed, inside the {name} sandbox"
+msgstr "Programas y consolas: permitidos, dentro del aislamiento {name}"
+
+msgid "Programs and consoles: disabled"
+msgstr "Programas y consolas: desactivados"
+
+msgid "Serving {title} at {url} (listening on {where}{how})"
+msgstr "Sirviendo {title} en {url} (escuchando en {where}{how})"
+
+msgid "cannot read {file}: {why}"
+msgstr "no se puede leer {file}: {why}"
+
+msgid "this application does not support the hosted web mode (--web-config): it has not declared it with launch(hosted=True)"
+msgstr "esta aplicación no admite el modo web alojado (--web-config): no lo ha declarado con launch(hosted=True)"
+
+msgid "{workspaces} workspaces, {accounts} accounts; sessions: at most {total}, {per_user} per account"
+msgstr "{workspaces} espacios de trabajo, {accounts} cuentas; sesiones: como máximo {total}, {per_user} por cuenta"
+
+msgid "(AppArmor restricts unprivileged user namespaces on this system, kernel.apparmor_restrict_unprivileged_userns = 1: bwrap needs an AppArmor profile that allows them; docs/hosted-web.md, \"bubblewrap on Ubuntu\")"
+msgstr "(AppArmor restringe los espacios de nombres de usuario sin privilegios en este sistema, kernel.apparmor_restrict_unprivileged_userns = 1: bwrap necesita un perfil de AppArmor que los permita; docs/hosted-web.md, \"bubblewrap on Ubuntu\")"
+
+msgid "The server is busy or this account has all its sessions open: try again in a moment."
+msgstr "El servidor está ocupado o esta cuenta tiene todas sus sesiones abiertas: inténtelo de nuevo en un momento."

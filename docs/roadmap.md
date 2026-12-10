@@ -1,11 +1,12 @@
 # Roadmap
 
-Status: **stage 2, v0.4.0 released.** Stage 1 (the extraction of the
+Status: **stage 2, v0.5.0 released.** Stage 1 (the extraction of the
 shared infrastructure) is complete and adopted by divide and turbodoo; v0.2.1
 fixed what they met. Stage 2 brought the web mode
 ([#67](https://github.com/divengine/turboframe/issues/67), v0.3.0) and the
 embedded terminal, the console
-([#21](https://github.com/divengine/turboframe/issues/21), v0.4.0).
+([#21](https://github.com/divengine/turboframe/issues/21), v0.4.0), and the hosted web mode
+([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0).
 
 ## 1. Implemented
 
@@ -66,14 +67,14 @@ frozen acceptance and the performance measures (#88), the guide and the
 release (#89). SSH stays in Turbops, which can give a console its own
 channel. Notes: [releases/0.4.0.md](../releases/0.4.0.md).
 
-## 2. Now: v0.5.0, the multiuser web mode
+### 1.6 v0.5.0: the hosted web mode
 
 The hosted web mode of #90: accounts in a YAML file, a login desktop, sessions
 with limits, expiry and reconnection, a User menu, and workspaces behind a
 rooted virtual file system. Designed first ([multiuser-web.md](multiuser-web.md)),
 then built in the order of its section 15, one pull request per part. The
-local `--web` mode and native mode do not change. Consoles and programs stay
-refused in the hosted mode until an isolation backend exists.
+local `--web` mode and native mode do not change. Pull requests #91 to #104;
+the guide is [hosted-web.md](hosted-web.md). Notes: [releases/0.5.0.md](../releases/0.5.0.md).
 
 Isolation ([multiuser-web.md](multiuser-web.md), 11): one interface with a backend per
 platform. Linux has bubblewrap. Windows has AppContainer with a job object, whose
@@ -84,7 +85,15 @@ Also in v0.5.0, independent of the web mode: six window palettes (#652,
 [window-palettes.md](window-palettes.md)), `TVWindow(palette="cyan")` and the
 others, drawn by every theme in its own colours.
 
-### 2.1 After v0.4.0
+## 2. Now
+
+### 2.1 After v0.5.0
+
+- In HomeAdmin, after v0.5.0: isolation on macOS; per-session cgroups on Linux;
+  a seccomp profile; per-destination network rules; git and language servers in
+  hosted sessions (they need the workspace's real paths).
+
+### 2.2 After v0.4.0
 
 - Both consumers adopted v0.3.0: divide pilots the web mode, turbodoo took
   the completion fix (#69). v0.4.0 changes nothing they use; the console is
@@ -96,7 +105,7 @@ others, drawn by every theme in its own colours.
 - #75 (native mode slow to react after a long idle period) waits for a
   manual reproduction; it does not block anything.
 
-### 2.2 Before: frozen at v0.2.1
+### 2.3 Before: frozen at v0.2.1
 
 - Both consumers adopted v0.2.0 (divide `0bb7bca`, turbodoo `503048a`), each
   in its own pull requests ([coordination.md](coordination.md)), and move to

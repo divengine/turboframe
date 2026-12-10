@@ -14,7 +14,10 @@ It shows, in one application:
 - Run > Run file (a Python file's output in a log window) and Run > Check syntax (in the Output window);
 - Options > Colors and Options > Language, kept with the histories and the recent files in one settings file
   (``turboframe.config.JsonStore``: ``~/.config/turboframe-workbench/config.json``, ``%APPDATA%`` on Windows);
-- its own texts in English and Spanish (``locale/``), with TurboFrame's.
+- its own texts in English and Spanish (``locale/``), with TurboFrame's;
+- in a browser, alone (``--web``) or for several people with accounts (``--web-config FILE``, the hosted mode:
+  ``hosted.yaml`` beside it is a sample). Hosted, the folder is the account's workspace, and Run file runs only
+  when the server allows programs (in a sandbox).
 """
 
 from __future__ import annotations
@@ -31,7 +34,7 @@ from textual_vision.events import CommandMessage
 from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
 from textual_vision.status_line import StatusDef, StatusItem
 
-from turboframe import i18n, process, web
+from turboframe import hosting, i18n, process, web, workspace
 from turboframe.config import JsonStore
 from turboframe.recent import Recent
 from turboframe.ui import history
@@ -99,7 +102,7 @@ class Workbench(LanguageMixin, PaletteMixin, FindInFilesMixin, SearchMixin, Edit
         self.recent = Recent(self.store)
         self.reopen = self.recent.entries("files")[:RECENT_SHOWN]  # File > 1..5, read before the menus are made
         super().__init__()
-        self.folder = Path(folder).resolve()  # the explorer's, Find in files' and Go to file's folder
+        self.folder = workspace.path(folder).resolve()  # the explorer's, Find in files' and Go to file's folder
         self.recent.add("folders", self.folder)
 
     # ------------------------------------------------------------- menus and status line
@@ -243,6 +246,9 @@ class Workbench(LanguageMixin, PaletteMixin, FindInFilesMixin, SearchMixin, Edit
         if window is None or window.path is None or window.path.suffix != ".py":
             await self.run_dialog(information(_("Run file"), _("Open a Python file to run it.")))
             return
+        if not hosting.programs_allowed():  # a hosted session without a sandbox: said, not tried
+            await self.run_dialog(information(_("Run file"), hosting.current().reason()))
+            return
         if window.dirty and not await self.save(window):
             return
         log = LogWindow(_("Run: {name}").format(name=window.path.name), number=self.free_number())
@@ -250,11 +256,14 @@ class Workbench(LanguageMixin, PaletteMixin, FindInFilesMixin, SearchMixin, Edit
         self.arrange()
         with self.busy(_("Running")):
             try:
-                result = await process.run([sys.executable, str(window.path)], cwd=window.path.parent,
-                                           on_line=log.add, timeout=60)
+                # a program gets real paths (a hosted workspace's, after the VFS's checks)
+                result = await process.run([sys.executable, str(workspace.real(window.path))],
+                                           cwd=workspace.real(window.path.parent), on_line=log.add, timeout=60)
                 log.add(_("[exit code {code}]").format(code=result.code))
             except TimeoutError:
                 log.add(_("[stopped after 60 seconds]"))
+            except OSError as exc:
+                log.add(_("[cannot run it: {why}]").format(why=exc.strerror or exc))
 
     def check_syntax(self) -> None:
         """Run > Check syntax: Python compiles the active editor's text; the verdict in the Output window."""
@@ -280,12 +289,14 @@ class Workbench(LanguageMixin, PaletteMixin, FindInFilesMixin, SearchMixin, Edit
 
 def main(argv: list[str] | None = None) -> None:
     args_in = sys.argv[1:] if argv is None else list(argv)
-    # --web [HOST:PORT] [--res COLSxROWS|auto]: the same workbench in a browser (the web extra)
-    if web.launch(["workbench", *args_in], title="Workbench"):
+    # --web [HOST:PORT] [--res COLSxROWS|auto]: the same workbench in a browser (the web extra); --web-config FILE:
+    # for several people with accounts (the hosted extra too). hosted=True: it runs programs through TurboFrame.
+    if web.launch(["workbench", *args_in], title="Workbench", hosted=True):
         return
     parser = argparse.ArgumentParser(prog="workbench", description="A workbench made of TurboFrame's components.",
                                      epilog="--web [HOST:PORT] [--res COLSxROWS|auto] serves it to a web browser "
-                                            "(pip install \"turboframe[web]\").")
+                                            "(pip install \"turboframe[web]\"); --web-config FILE to several people "
+                                            "with accounts (pip install \"turboframe[web,hosted]\").")
     parser.add_argument("folder", nargs="?", type=Path, help="the folder to open (default: the last one)")
     parser.add_argument("--language", help="en, es or auto (kept with Options > Language otherwise)")
     args = parser.parse_args(args_in)
@@ -295,6 +306,8 @@ def main(argv: list[str] | None = None) -> None:
                if args.language in (None, "auto") else args.language)
     folders = Recent(store).entries("folders")
     folder = args.folder or (folders[0] if folders else Path.cwd())
+    if workspace.hosted():  # a hosted session: the account's workspace, whatever was given
+        folder = workspace.start()
     Workbench(folder, store).run()
 
 

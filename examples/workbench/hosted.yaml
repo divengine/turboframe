@@ -1,0 +1,35 @@
+# The workbench in the hosted web mode: a sample configuration (docs/multiuser-web.md, 4.1).
+# Copy it (chmod 600: it will hold the password hashes), change the two paths, then add an account (its
+# password is asked twice, hidden):
+#
+#   turboframe web --config hosted.yaml user add ana --workspace notes
+#   turboframe web config check hosted.yaml
+#   python examples/workbench/workbench.py --web-config hosted.yaml
+#
+# and open http://127.0.0.1:8765. This one serves this machine only; for a network, run
+# "turboframe web configure", which asks for TLS (or a proxy) and writes the file for you.
+version: 1
+
+server:
+  listen: "127.0.0.1:8765"
+  public_url: "http://127.0.0.1:8765"
+  res: auto
+  state: /var/tmp/workbench-web          # one folder per account below it: home, settings, cache, temporary files
+  title: Workbench
+
+sessions:
+  max_total: 8
+  max_per_user: 3
+  idle: 30m
+  lifetime: 12h
+
+execution:
+  isolation: none                       # bubblewrap (Linux) or appcontainer (Windows) to allow programs
+  programs: deny                        # Run file then says why it does not run
+
+workspaces:
+  - id: notes
+    root: /srv/workbench/notes          # an existing folder: the account's files, "/" in the workbench
+    title: Notes
+
+accounts: []                            # "turboframe web user add" writes each account here (only its hash)

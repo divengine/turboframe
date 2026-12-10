@@ -1,7 +1,7 @@
 # Coordination between the three workstreams
 
 Status: in use. Current state: v0.3.0 (the web mode) adopted by both
-consumers; v0.4.0 (the console, #21) released
+consumers; v0.4.0 (the console, #21) and v0.5.0 (the hosted web mode, #90) released
 ([roadmap.md](roadmap.md)). Turbops, a third application, pins v0.2.1 and
 has its own console prototype.
 
@@ -26,8 +26,8 @@ pull requests, CI and releases.
 
 | | TurboFrame | divide | turbodoo |
 |---|---|---|---|
-| Version | v0.4.0 (release pull request); v0.3.0 (`8d0a3a4`) before it | pins TurboFrame at `v0.3.0` (adopted in `94dc55d`) | pins TurboFrame at `8d0a3a4`, v0.3.0 (adopted in `6682f97`) |
-| Work | stage 2: the web mode (#67, v0.3.0) and the console (#21, v0.4.0: #80 to #88) done; #75 waits for a reproduction | may move to v0.4.0; nothing it uses changed ([releases/0.4.0.md](../releases/0.4.0.md)) | may move to v0.4.0; nothing it uses changed |
+| Version | v0.5.0 (release pull request); v0.4.0 before it | pins TurboFrame at `v0.3.0` (adopted in `94dc55d`) | pins TurboFrame at `8d0a3a4`, v0.3.0 (adopted in `6682f97`) |
+| Work | stage 2: the web mode (#67, v0.3.0), the console (#21, v0.4.0) and the hosted web mode (#90, v0.5.0: #91 to #104) done; #75 waits for a reproduction | may move to v0.5.0; nothing it uses changed ([releases/0.5.0.md](../releases/0.5.0.md)) | may move to v0.5.0; nothing it uses changed |
 
 Before adopting v0.2.0 both consumers pinned `2d2de2b`, the commit on
 TurboFrame's `main` just before the v0.1.0 release commit. What each

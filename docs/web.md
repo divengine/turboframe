@@ -2,7 +2,8 @@
 
 Status: in v0.3.0 (issue [#67](https://github.com/divengine/turboframe/issues/67)); 4.2, an application with a
 console, since v0.4.0. How to use it is in the
-wiki's "Web Mode" guide; this document is how it is built and why.
+wiki's "Web Mode" guide; this document is how it is built and why. The hosted mode for several people with
+accounts (`--web-config`, v0.5.0) is [multiuser-web.md](multiuser-web.md) and its guide [hosted-web.md](hosted-web.md).
 
 `app --web [HOST:PORT] [--res COLSxROWS|auto]` serves the same application to a web browser. Nothing of the
 application changes: each browser tab runs the application's own process, as it runs in a terminal, and the page

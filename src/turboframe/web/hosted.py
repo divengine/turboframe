@@ -44,6 +44,7 @@ import json
 import os
 import secrets
 import shutil
+import signal
 import ssl
 import sys
 import tempfile
@@ -107,7 +108,8 @@ def hosted_page(title: str, res: tuple[int, int] | None, state: str) -> str:
 <title>{html.escape(title)}</title>
 <link rel="stylesheet" href="/static/xterm.css"><link rel="stylesheet" href="/static/turboframe-web.css">
 <script src="/static/xterm.js"></script><script src="/static/addon-fit.js"></script>
-</head><body class="{'fixed' if res else 'auto'}" data-mode="hosted" data-state="{html.escape(state)}">
+</head><body class="{'fixed' if res else 'auto'}" data-mode="hosted" data-state="{html.escape(state)}"
+data-busy="{html.escape(_('The server is busy or this account has all its sessions open: try again in a moment.'))}">
 <div id="terminal" data-res="{size}"></div>
 <div id="ended" hidden><p id="ended-why">{html.escape(_('The session has ended.'))}</p>
 <p>{html.escape(_('Reload the page to sign in again.'))}</p></div>
@@ -727,3 +729,49 @@ class HostedServer:
         process.closing()
         await process.settle()
         process.kill_all()
+
+    def describe(self) -> list[str]:
+        """What the server says when it starts: where, how many workspaces and accounts, what programs may do."""
+        server, execution = self.config.server, self.config.execution
+        where = f"[{server.host}]:{server.port}" if ":" in server.host else f"{server.host}:{server.port}"
+        lines = [_("Serving {title} at {url} (listening on {where}{how})").format(
+            title=self.title, url=self.public_url, where=where,
+            how=_(", TLS") if server.tls else _(", behind a proxy") if server.behind_proxy else "")]
+        lines.append(_("{workspaces} workspaces, {accounts} accounts; sessions: at most {total}, {per_user} per "
+                       "account").format(workspaces=len(self.config.workspaces), accounts=len(self.config.accounts),
+                                         total=self.config.sessions.max_total,
+                                         per_user=self.config.sessions.max_per_user))
+        if execution.programs == "allow" and self.backend is not None:
+            lines.append(_("Programs and consoles: allowed, inside the {name} sandbox").format(
+                name=execution.isolation))
+        else:
+            lines.append(_("Programs and consoles: disabled"))
+        lines.append(_("Changes to the configuration take effect when the server restarts. Press Ctrl+C to stop."))
+        return lines
+
+    async def run(self) -> None:
+        """Serve until Ctrl+C or SIGTERM."""
+        await self.start()
+        for line in self.describe():
+            print(line, flush=True)
+        self._stopped = asyncio.Event()
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            try:
+                loop.add_signal_handler(sig, self._stopped.set)
+            except (NotImplementedError, RuntimeError):  # Windows: Ctrl+C cancels asyncio.run's task instead
+                pass
+        if hasattr(signal, "SIGBREAK"):
+            signal.signal(signal.SIGBREAK, lambda *_args: loop.call_soon_threadsafe(self._stopped.set))
+        try:
+            await self._stopped.wait()
+        finally:
+            await self.stop()
+
+    def serve(self) -> None:
+        """``run()`` until stopped; ``OSError`` when the address cannot be bound, ``isolation.IsolationUnavailable``
+        when the configured isolation does not work here."""
+        try:
+            asyncio.run(self.run())
+        except KeyboardInterrupt:
+            pass

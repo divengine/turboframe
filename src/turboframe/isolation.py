@@ -254,8 +254,23 @@ class Bubblewrap(Backend):
             return Availability(False, _("bubblewrap's trial failed: {error}").format(error=error))
         if done.returncode != 0:
             detail = (done.stderr.strip().splitlines() or [f"status {done.returncode}"])[-1]
-            return Availability(False, _("bubblewrap's trial failed: {error}").format(error=detail))
+            reason = _("bubblewrap's trial failed: {error}").format(error=detail)
+            if self._apparmor_restricts():
+                reason += " " + _("(AppArmor restricts unprivileged user namespaces on this system, "
+                                  "kernel.apparmor_restrict_unprivileged_userns = 1: bwrap needs an AppArmor profile "
+                                  "that allows them; docs/hosted-web.md, \"bubblewrap on Ubuntu\")")
+            return Availability(False, reason)
         return Availability(True, "", self.GUARANTEES)
+
+    APPARMOR_USERNS = Path("/proc/sys/kernel/apparmor_restrict_unprivileged_userns")
+
+    @classmethod
+    def _apparmor_restricts(cls) -> bool:
+        """Ubuntu 23.10 and later: user namespaces need an AppArmor profile, and bwrap has none by default."""
+        try:
+            return cls.APPARMOR_USERNS.read_text(encoding="ascii").strip() == "1"
+        except OSError:
+            return False
 
     def _true(self) -> str:
         return next((p for p in ("/usr/bin/true", "/bin/true") if (self.root / p[1:]).exists()), "/usr/bin/true")

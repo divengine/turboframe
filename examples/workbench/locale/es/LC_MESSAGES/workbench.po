@@ -57,6 +57,10 @@ msgid "Save ~a~s..."
 msgstr "Guardar ~c~omo..."
 
 #, python-brace-format
+msgid "[cannot run it: {why}]"
+msgstr "[no se puede ejecutar: {why}]"
+
+#, python-brace-format
 msgid "[exit code {code}]"
 msgstr "[código de salida {code}]"
 
@@ -157,3 +161,4 @@ msgstr "~M~osaico"
 
 msgid "~W~indow"
 msgstr "~V~entana"
+
