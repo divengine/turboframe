@@ -224,7 +224,8 @@ async def test_sign_in_the_ticket_and_the_cookie(tmp_path):
         ws = await h.login()
         await until(lambda: h.logins)
         fake = h.logins[0]
-        assert fake.stdin.metas()[0] == {"type": "turboframe-login-setup", "title": "Hosted test", "theme": ""}
+        assert fake.stdin.metas()[0] == {"type": "turboframe-login-setup", "title": "Hosted test", "theme": "",
+                                         "reason": ""}
         fake.meta({"type": "turboframe-login", "username": "ana", "password": "wrong!", "workspace": None})
         await until(lambda: len(fake.stdin.metas()) > 1)
         assert fake.stdin.metas()[1] == {"type": "turboframe-login-result", "ok": False,
@@ -417,3 +418,35 @@ def test_the_backend_paths_reach_the_context(tmp_path):
     assert ctx.home == tmp_path / "mounted" / "home" / "ana" and env["HOME"] == str(ctx.home)
     assert ctx.guarantees == ("files",)
     assert root == tmp_path / "docs" and folders.home == tmp_path / "state" / "ana" / "home"
+
+
+async def test_logout_asks_the_other_tabs_and_ends_them_all(tmp_path, monkeypatch):
+    monkeypatch.setattr(hosted, "UNSAVED_WAIT", 0.5)
+    async with Hosted(tmp_path) as h:
+        cookie = await h.sign_in()
+        one, _ = await h.open(cookie)
+        two, _ = await h.open(cookie)
+        three, _ = await h.open(cookie)
+        asking, saving, silent = h.sessions
+        asking.meta({"type": "turboframe-logout-check"})
+        await until(lambda: any(m["type"] == "turboframe-unsaved?" for m in saving.stdin.metas()))
+        question = next(m for m in saving.stdin.metas() if m["type"] == "turboframe-unsaved?")
+        saving.meta({"type": "turboframe-unsaved", "id": question["id"], "count": 1, "titles": ["notes.md"]})
+        await until(lambda: any(m["type"] == "turboframe-logout-check-result" for m in asking.stdin.metas()))
+        result = next(m for m in asking.stdin.metas() if m["type"] == "turboframe-logout-check-result")
+        assert result["tabs"] == [{"answered": True, "count": 1, "titles": ["notes.md"]}, {"answered": False}]
+        asking.meta({"type": "turboframe-logout"})
+        assert await one.receive_json(timeout=10) == ["turboframe-signed-out", "logout"]
+        assert await two.receive_json(timeout=10) == ["turboframe-signed-out", "logout-elsewhere"]
+        assert await three.receive_json(timeout=10) == ["turboframe-signed-out", "logout-elsewhere"]
+        assert h.server.manager.sign_in(cookie) is None
+
+
+async def test_the_login_desktop_is_told_why_the_last_session_ended(tmp_path):
+    async with Hosted(tmp_path) as h:
+        for reason, told in (("idle", "idle"), ("<script>", "")):
+            ws = await h.client.ws_connect(f"/ws/login?reason={reason}", headers=h.headers())
+            await until(lambda: h.logins and h.logins[-1].stdin.metas())
+            assert h.logins[-1].stdin.metas()[0]["reason"] == told
+            await ws.close()
+            await until(lambda: h.server.manager.logins == 0)

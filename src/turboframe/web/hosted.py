@@ -42,6 +42,7 @@ import asyncio
 import html
 import json
 import os
+import secrets
 import shutil
 import ssl
 import sys
@@ -73,6 +74,9 @@ TICK = 1.0  # seconds between two looks at what is due
 MAX_BODY = 4096  # bytes of a POST's JSON
 MAX_FIELD = 1024  # characters of a user name, password or workspace id from a login context
 STDERR_KEPT = 64 * 1024
+UNSAVED_WAIT = 2.0  # seconds the other tabs have to say what they have not saved (8.2)
+MAX_TITLES = 20  # titles of unsaved documents kept from one tab's answer
+SIGNED_OUT = ("logout", "logout-elsewhere", "idle", "lifetime", "revoked", "ended")  # reasons the page may show
 
 
 def driver_env(cols: int, rows: int) -> dict[str, str]:
@@ -243,6 +247,8 @@ class Relay:
                 await asyncio.shield(proc.wait())
         process.kill_group(proc)  # what it left behind in its group, if anything
         for task in self._tasks:
+            if task is asyncio.current_task():
+                continue  # stopped from its own pump: it ends by itself
             try:
                 await asyncio.wait_for(task, grace)
             except (asyncio.TimeoutError, asyncio.CancelledError):
@@ -280,6 +286,7 @@ class HostedServer:
         self.secure = parts.scheme == "https"
         self.cookie = cookie_name(server.public_url)
         self._logins: dict[str, Relay] = {}
+        self._questions: dict[str, dict[str, asyncio.Future]] = {}  # logout checks waiting for other tabs
         self._runner: web.AppRunner | None = None
         self._ticker: asyncio.Task | None = None
         self._stopped: asyncio.Event | None = None
@@ -400,8 +407,10 @@ class HostedServer:
             relay.socket = socket
             self._logins[login] = relay
             relay.start()
+            reason = request.query.get("reason", "")
             await relay.write_meta({"type": "turboframe-login-setup", "title": self.title,
-                                    "theme": self.config.server.theme or ""})
+                                    "theme": self.config.server.theme or "",
+                                    "reason": reason if reason in SIGNED_OUT else ""})
             await self._serve(socket, relay, lambda: self.manager.login_input(login))
         finally:
             self.manager.close_login(login)
@@ -490,6 +499,7 @@ class HostedServer:
                 await socket.close()
                 return socket
             relay = Relay(proc, resizable=self.config.server.res is None)
+            relay.on_meta = lambda meta: self._session_meta(session, meta)
             session.handle = relay
             relay.socket = socket
             relay.start()
@@ -507,6 +517,59 @@ class HostedServer:
                 if not relay.ended.is_set() and session in session.sign_in.sessions:
                     self.manager.detach(session)  # a dropped connection: the tab may take it back
         return socket
+
+    async def _session_meta(self, session: Session, meta: dict) -> None:
+        """What a session may ask (8.2): which other tabs of its sign-in hold unsaved changes
+        (``turboframe-logout-check``), its own answer to that question (``turboframe-unsaved``), and to log out
+        (``turboframe-logout``). Nothing else from a session means anything to the server."""
+        kind = meta.get("type")
+        if kind == "turboframe-unsaved":
+            waiting = self._questions.get(str(meta.get("id", "")), {})
+            future = waiting.get(session.id)
+            if future is not None and not future.done():
+                count = meta.get("count")
+                titles = meta.get("titles")
+                titles = [str(t)[:200] for t in titles[:MAX_TITLES]] if isinstance(titles, list) else []
+                future.set_result({"count": count if isinstance(count, int) and count >= 0 else len(titles),
+                                   "titles": titles})
+        elif kind == "turboframe-logout-check" and session in session.sign_in.sessions:
+            asyncio.ensure_future(self._logout_check(session))  # not in the pump: its screen keeps coming
+        elif kind == "turboframe-logout" and session in session.sign_in.sessions:
+            asyncio.ensure_future(self._logout(session))  # ending it stops this very pump
+
+    async def _logout_check(self, session: Session) -> None:
+        tabs = await self._ask_unsaved(session)
+        await session.handle.write_meta({"type": "turboframe-logout-check-result", "tabs": tabs})
+
+    async def _logout(self, session: Session) -> None:
+        ended = self.manager.logout(session.sign_in)
+        await asyncio.gather(*(self._end(e.session, "logout" if e.session is session else "logout-elsewhere")
+                               for e in ended), return_exceptions=True)
+
+    async def _ask_unsaved(self, asking: Session) -> list[dict]:
+        """Ask every other tab of ``asking``'s sign-in, attached or not, what it has not saved; wait at most
+        ``UNSAVED_WAIT``. The tabs with something unsaved, and those that did not answer (``answered: false``)."""
+        others = [s for s in asking.sign_in.sessions if s is not asking and s.handle is not None
+                  and not s.handle.ended.is_set()]
+        if not others:
+            return []
+        loop = asyncio.get_running_loop()
+        question = secrets.token_hex(8)
+        waiting = {s.id: loop.create_future() for s in others}
+        self._questions[question] = waiting
+        try:
+            for other in others:
+                await other.handle.write_meta({"type": "turboframe-unsaved?", "id": question})
+            await asyncio.wait(list(waiting.values()), timeout=UNSAVED_WAIT)
+        finally:
+            self._questions.pop(question, None)
+        tabs = []
+        for future in waiting.values():
+            if not future.done():
+                tabs.append({"answered": False})
+            elif future.result()["count"]:
+                tabs.append({"answered": True, **future.result()})
+        return tabs
 
     async def _watch(self, session: Session, relay: Relay) -> None:
         """The application ended by itself (the user quit it): its place is freed and its page told."""

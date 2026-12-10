@@ -344,9 +344,14 @@ theme) when it starts; `turboframe-login` is the only type it may send, and the 
 `turboframe-login` again with one). A session's process gets the account's folders, `hosting.session_env`, TurboFrame's
 driver and its `HostingContext`, with the paths as it sees them (`Backend.inside`: bubblewrap mounts the workspace
 at `/workspace` and the home at `/home/ACCOUNT`). Inside a sandbox the application's own files must be readable:
-the interpreter's prefixes are (`default_install`); a script elsewhere goes in `execution.ro_paths`. The page and
-`client.js`'s login, ticket and reconnection steps, the login desktop and the logout question of 8.2 are pull
-request 9.
+the interpreter's prefixes are (`default_install`); a script elsewhere goes in `execution.ro_paths`.
+
+The page (`client.js`, `data-mode="hosted"`): in login state it opens `/ws/login` (with `reason=` after a
+sign-out, so the login desktop says why); on `turboframe-signed-in` it posts the ticket to `/auth` and opens `/ws`
+with the tab's session id from `sessionStorage`; on `turboframe-signed-out` it posts `/logout` (which clears the
+cookie even when the sign-in has ended) and goes back to the login desktop; on a dropped connection it opens `/ws`
+again with the same id, a little later each time, and asks the page's state first so an ended sign-in goes to the
+login desktop. A reload no longer asks before leaving: the session waits on the server.
 
 ### 6.5 Several applications on one machine
 
@@ -420,8 +425,15 @@ on success, sends the page `["turboframe-signed-in", ticket]` and ends the conte
 `/auth`, gets the cookie and opens `/ws`. The password is never in a URL, a cookie, a log or a file.
 
 Page messages added to those of [web.md](web.md), 2: from the server, `["turboframe-signed-in", ticket]`,
-`["turboframe-session", ID]` (6.4) and `["turboframe-signed-out", reason]` (logout, logout in another tab, idle,
-lifetime, revoked); from the page, nothing new (the session id goes in the WebSocket's URL).
+`["turboframe-session", ID]` (6.4) and `["turboframe-signed-out", reason]` (`logout`, `logout-elsewhere`, `idle`,
+`lifetime`, `revoked`, `ended` when the application quit); from the page, nothing new (the session id goes in the
+WebSocket's URL).
+
+The login desktop is `turboframe.ui.login.LoginApp`. Escape clears the fields instead of closing the dialog;
+`turboframe-login-setup` brings the title, the theme (one of TurboFrame's, else ignored) and the reason the last
+session ended. A frozen executable gets it through `turboframe/web/pyinstaller/login_hook.py`
+(`--runtime-hook "$(python -m turboframe.web.pyinstaller)"`), which sets the mark `sys._turboframe_login_hook`
+and, with `TURBOFRAME_WEB_ROLE=login`, runs the login desktop and exits before the application's script.
 
 ## 8. The application in the hosted mode
 
@@ -467,8 +479,16 @@ mode nothing changes.
   4. Log out anyway: the server ends the sign-in, then each session is asked to quit (not to save) and ends; every
      tab of the sign-in goes back to the login desktop with "You logged out" (or, in the other tabs, "Logged out
      in another tab").
-  A change made in another tab between the question and the confirmation is lost as well; the dialog says
-  "changes", not a number, when the answers are older than 10 seconds.
+  A change made in another tab between the question and the confirmation is lost as well.
+
+The packets (`turboframe.ui.user`, `web.hosted`): the session sends `turboframe-logout-check`; the server sends
+`turboframe-unsaved?` with a question id to each other session of the sign-in, which answers
+`turboframe-unsaved` (id, count, titles), and returns `turboframe-logout-check-result` with the tabs that hold
+something or did not answer within 2 seconds; the session then sends `turboframe-logout`, and every tab gets
+`["turboframe-signed-out", "logout"]` (this one) or `"logout-elsewhere"`. The server handles them outside the
+session's output pump, so its screen keeps coming while the others answer. The menu's commands are
+`FRAMEWORK_COMMANDS[60]` and `[61]`; `DesktopApp.on_command_message` handles them after the application's own
+handler, which does not know them.
 
 ### 8.3 The session's environment and folders
 
