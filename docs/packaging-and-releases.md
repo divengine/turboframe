@@ -48,8 +48,8 @@ https://github.com/divengine/turboframe/releases
 
 | Need | Requirement |
 |---|---|
-| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.5.0` |
-| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.5.0` |
+| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.5.1` |
+| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.5.1` |
 | A specific commit (testing a fix before a release) | `turboframe @ git+https://github.com/divengine/turboframe@<full-sha>` |
 | The latest `main` (never in a consumer's committed dependencies) | `turboframe @ git+https://github.com/divengine/turboframe` |
 | A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.4.0/turboframe-0.4.0-py3-none-any.whl` |
@@ -80,7 +80,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.5.0, and 0.5.1.dev0 on `main`
+### 4.1 The current state: 0.5.1
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -102,7 +102,9 @@ to `0.4.0`, since nothing was released in between. After v0.4.0 `main`
 carried `0.5.0.dev0` while the hosted web mode (#90) and the window palettes
 were built; the release pull request of 0.5.0 set it to `0.5.0`. The first
 fix after v0.5.0 (#106: the Login dialog's focus when a field is empty) made
-`main` `0.5.1.dev0`.
+`main` `0.5.1.dev0`; with #109 (a save on Windows tries again a busy file)
+it became the patch release 0.5.1, whose release pull request set `VERSION`
+to `0.5.1`.
 
 ## 5. Release procedure
 

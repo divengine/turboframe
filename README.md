@@ -46,8 +46,8 @@ machine (`--web`). Its windows can hold a terminal of their own: a shell, `vim` 
 TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, Linux or Windows.
 
 ```bash
-pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.5.0"
-pip install "turboframe[watch,lsp,web,console,hosted] @ git+https://github.com/divengine/turboframe@v0.5.0"   # with extras
+pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.5.1"
+pip install "turboframe[watch,lsp,web,console,hosted] @ git+https://github.com/divengine/turboframe@v0.5.1"   # with extras
 ```
 
 | Extra | Installs | For |
