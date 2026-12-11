@@ -1,7 +1,7 @@
 # TurboFrame documentation
 
 These documents explain how TurboFrame itself is built, why its decisions
-were taken, and how to maintain and develop it. They describe v0.5.0. How to
+were taken, and how to maintain and develop it. They describe v0.5.1. How to
 build an application with TurboFrame (installation, the tutorial, a guide to
 each component, the API reference) is in the
 [wiki](https://github.com/divengine/turboframe/wiki), not here.
@@ -9,7 +9,7 @@ each component, the API reference) is in the
 State: stage 1 is complete and adopted by divide and turbodoo; v0.2.1 is the
 maintenance release that fixed what they met. Stage 2 added the web mode
 (v0.3.0), the console, a terminal in a window (v0.4.0), and the hosted web
-mode for several people with accounts (v0.5.0).
+mode for several people with accounts (v0.5.0, fixed in v0.5.1).
 See [roadmap.md](roadmap.md).
 
 ## Design and internals
@@ -33,7 +33,7 @@ See [roadmap.md](roadmap.md).
 | [testing.md](testing.md) | test levels, rules against timing-dependent tests, fixtures, the package rules, CI |
 | [packaging-and-releases.md](packaging-and-releases.md) | GitHub-only distribution, metadata and extras, versioning, the current state, the release procedure |
 | [coordination.md](coordination.md) | how TurboFrame works with its consumers: boundaries, current state, requests, release and migration flow |
-| [roadmap.md](roadmap.md) | what is implemented (v0.1.0, v0.2.0, v0.2.1, v0.3.0, v0.4.0, v0.5.0), the adoption and its maintenance release, stage 2, the original plan, decisions |
+| [roadmap.md](roadmap.md) | what is implemented (v0.1.0, v0.2.0, v0.2.1, v0.3.0, v0.4.0, v0.5.0, v0.5.1), the adoption and its maintenance release, stage 2, the original plan, decisions |
 
 ## Origin and provenance
 

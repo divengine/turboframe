@@ -1,12 +1,12 @@
 # Roadmap
 
-Status: **stage 2, v0.5.0 released.** Stage 1 (the extraction of the
+Status: **stage 2, v0.5.1 released.** Stage 1 (the extraction of the
 shared infrastructure) is complete and adopted by divide and turbodoo; v0.2.1
 fixed what they met. Stage 2 brought the web mode
 ([#67](https://github.com/divengine/turboframe/issues/67), v0.3.0) and the
 embedded terminal, the console
 ([#21](https://github.com/divengine/turboframe/issues/21), v0.4.0), and the hosted web mode
-([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0).
+([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance release v0.5.1.
 
 ## 1. Implemented
 
@@ -84,6 +84,12 @@ stay disabled in the hosted mode, with a message.
 Also in v0.5.0, independent of the web mode: six window palettes (#652,
 [window-palettes.md](window-palettes.md)), `TVWindow(palette="cyan")` and the
 others, drawn by every theme in its own colours.
+
+### 1.7 v0.5.1: two fixes
+
+The hosted sign-in's focus when Login is pressed with a field empty (#106),
+and a save on Windows that tries again, a few times, a file another program
+holds open (#109). Notes: [releases/0.5.1.md](../releases/0.5.1.md).
 
 ## 2. Now
 
