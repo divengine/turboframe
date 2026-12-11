@@ -19,7 +19,9 @@ Opening and saving (an editor's files):
   newlines (``newline_of``, ``lf_text``).
 - A save (``write_source``) writes a temporary file next to the target, then
   replaces the target. An interrupted save leaves the old file whole. The
-  permissions are kept.
+  permissions are kept. On Windows a target another program holds open for a
+  moment (git, an antivirus) is tried again a few times, about one second in
+  all, before the save reports it.
 - A save first checks that the file on disk is still the one that was opened
   (its ``Stamp``). If another program changed it, the save is refused
   (``ChangedOnDisk``), so the interface can ask before overwriting.
@@ -41,7 +43,9 @@ import errno
 import os
 import stat
 import subprocess
+import sys
 import tempfile
+import time
 from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
@@ -154,6 +158,21 @@ def changed_on_disk(path: Path, stamp: Stamp | None) -> bool:
     return _stamp(path) != stamp
 
 
+# On Windows a file another program has open (git reading it for a status, an antivirus scanning it) cannot be
+# replaced for a moment: the save tries again a few times, about one second in all, then reports the problem.
+REPLACE_DELAYS = (0.05, 0.1, 0.2, 0.25, 0.4)
+
+
+def _replace(source: str, target: Path) -> None:
+    for delay in REPLACE_DELAYS if sys.platform == "win32" else ():
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            time.sleep(delay)
+    os.replace(source, target)
+
+
 def write_source(path: Path, text: str, *, expected: Stamp | None, overwrite: bool = False,
                  newline: str | None = None) -> SourceFile:
     """Save ``text`` to ``path``, atomically.
@@ -204,7 +223,7 @@ def write_source(path: Path, text: str, *, expected: Stamp | None, overwrite: bo
             os.fsync(handle.fileno())
         if mode is not None:
             os.chmod(temporary, mode)
-        os.replace(temporary, path)
+        _replace(temporary, path)
     except OSError as exc:
         try:
             os.unlink(temporary)
