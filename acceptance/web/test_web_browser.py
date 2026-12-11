@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -467,7 +469,10 @@ def test_rt_web_8_a_console_in_the_browser(browser, tmp_path):
     and its output appears; a paste reaches the program; a full-screen program takes keys; a selection is copied to
     the system clipboard; closing the tab ends the console's shell, and stopping the server leaves no process."""
     pytest.importorskip("avt", reason="pyavt is not installed (the console extra)")
-    project = tmp_path / "project"
+    # The shell starts in this folder and its prompt shows it: a short path keeps a prompt and a command on one row
+    # (pytest's tmp_path grows with its run number and wrapped "echo pasted-ok" across two rows)
+    short = Path(tempfile.mkdtemp(prefix="tf-"))
+    project = short / "project"
     project.mkdir()
     served = Served([sys.executable, str(CONSOLE_DESK), str(project)], "100x30", tmp_path)
     try:
@@ -509,6 +514,7 @@ def test_rt_web_8_a_console_in_the_browser(browser, tmp_path):
         context.close()
     finally:
         served.stop()
+        shutil.rmtree(short, ignore_errors=True)
     assert served.proc.returncode is not None and served.descendants() == []
 
 
