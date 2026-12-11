@@ -155,3 +155,40 @@ def test_newlines_mixed_none_and_bad(tmp_path):
     # text given with \r\n to a newline write is taken as \n text: no \r\r\n
     write_source(path, "a\r\nb\n", expected=None, overwrite=True, newline="\r\n")
     assert path.read_bytes() == b"a\r\nb\r\n"
+
+
+@pytest.mark.parametrize("busy", [2, 99])
+def test_a_file_busy_on_windows_is_replaced_after_a_few_tries_and_never_forever(tmp_path, english, monkeypatch, busy):
+    """Windows refuses to replace a file another program has open (git status, an antivirus): the save tries again
+    a few times, then reports the problem as before. Elsewhere it never waits."""
+    from turboframe import files
+
+    path = tmp_path / "index.tpl"
+    path.write_text("old")
+    real, tries, waits = os.replace, [], []
+
+    def replace(source, target):
+        tries.append(target)
+        if len(tries) <= busy:
+            raise PermissionError(13, "Access is denied")
+        real(source, target)
+
+    monkeypatch.setattr(files.sys, "platform", "win32")
+    monkeypatch.setattr(files.os, "replace", replace)
+    monkeypatch.setattr(files.time, "sleep", waits.append)
+    stamp = read_source(path).stamp
+    if busy == 2:
+        write_source(path, "new", expected=stamp)
+        assert path.read_text() == "new" and len(tries) == 3 and len(waits) == 2
+    else:
+        with pytest.raises(FileProblem, match="cannot be saved: Access is denied"):
+            write_source(path, "new", expected=stamp)
+        assert path.read_text() == "old" and len(tries) == len(files.REPLACE_DELAYS) + 1
+        assert sum(waits) <= 1.0
+        assert not list(tmp_path.glob(f"*{files.SAVE_SUFFIX}"))  # the temporary file is removed
+    tries.clear(), waits.clear()
+    monkeypatch.setattr(files.sys, "platform", "linux")
+    if busy == 99:
+        with pytest.raises(FileProblem):
+            write_source(path, "other", expected=read_source(path).stamp)
+        assert len(tries) == 1 and waits == []
