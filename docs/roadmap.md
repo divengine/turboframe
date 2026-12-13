@@ -95,7 +95,8 @@ holds open (#109). Notes: [releases/0.5.1.md](../releases/0.5.1.md).
 
 ### 2.1 After v0.5.0
 
-- In HomeAdmin, after v0.5.0: isolation on macOS; per-session cgroups on Linux;
+- In HomeAdmin, after v0.5.0: isolation on macOS (postponed after v0.5.1,
+  [multiuser-web.md, 11.6](multiuser-web.md)); per-session cgroups on Linux;
   a seccomp profile; per-destination network rules; git and language servers in
   hosted sessions (they need the workspace's real paths).
 
