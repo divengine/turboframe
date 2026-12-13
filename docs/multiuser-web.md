@@ -804,6 +804,18 @@ On macOS, `isolation: auto` resolves to no backend. `check()` explains why, and 
 consoles are disabled with the message. Editing in the workspace works. The work is recorded in HomeAdmin:
 Seatbelt with a per-release verification and macOS CI, or Containerization.
 
+Re-evaluated after v0.5.1 (December 2026) and postponed. Both options are blocked by macOS itself, not by
+TurboFrame:
+- Seatbelt would need macOS CI on every pull request and a profile checked on each macOS release, for a
+  mechanism Apple does not support. The project has no Mac to develop it on, and the macOS workflow runs only by
+  hand.
+- Containerization needs macOS 26 on Apple silicon with virtualization. GitHub's macOS runners are virtual
+  machines without nested virtualization, so it could not be tested in CI at all.
+
+The current behaviour was checked on macOS with v0.5.1 (the manual `macos` workflow, Python 3.11 and 3.12):
+`auto` resolves to no backend, and `check()` gives the reason. The task is reopened when a user needs hosted
+programs on macOS, or Apple offers a supported way to confine a command-line process.
+
 ### 11.7 What works where
 
 | Feature, guarantee | Linux (bubblewrap) | Windows (AppContainer) | macOS |
