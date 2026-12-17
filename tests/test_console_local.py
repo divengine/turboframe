@@ -5,7 +5,10 @@ ConPTY (Windows)."""
 from __future__ import annotations
 
 import asyncio
+import gc
 import os
+import signal
+import subprocess
 import sys
 import textwrap
 
@@ -21,6 +24,32 @@ from turboframe.console.local import LocalChannel, default_shell, open_local  # 
 
 psutil = pytest.importorskip("psutil", reason="the terminal extra (psutil) is not installed")
 WINDOWS = sys.platform == "win32"
+
+
+def spawns_with_setsid() -> bool:
+    """Whether this Python's os.posix_spawn takes setsid (not if built against a glibc older than 2.26: uv's)."""
+    try:
+        os.waitpid(os.posix_spawn("/bin/sh", ["sh", "-c", ":"], {}, setsid=True), 0)
+    except NotImplementedError:
+        return False
+    return True
+
+
+@pytest.fixture(autouse=True, params=["conpty"] if WINDOWS else ["posix_spawn", "shell"])
+def way(request, monkeypatch) -> str:
+    """Every test runs with each way a program is started on Linux, whatever this Python offers."""
+    if request.param == "posix_spawn" and not spawns_with_setsid():
+        pytest.skip("this Python's os.posix_spawn has no setsid")
+    if request.param == "shell":
+        real = os.posix_spawn
+
+        def posix_spawn(*args, setsid=False, **options):
+            if setsid:
+                raise NotImplementedError("posix_spawn: setsid unavailable on this platform")
+            return real(*args, **options)
+
+        monkeypatch.setattr(os, "posix_spawn", posix_spawn)
+    return request.param
 
 
 def python(code: str) -> list[str]:
@@ -257,3 +286,67 @@ async def test_the_folder_is_entered_without_python_as_in_a_frozen_application(t
     assert channel.exit_status == 0
     with pytest.raises(FileNotFoundError):
         await open_local(["no-such-program-tf"], cwd=folder)
+
+
+@pytest.mark.skipif(WINDOWS, reason="the ways a program is started on Linux")
+async def test_the_program_gets_its_own_name_and_only_the_terminal():
+    """argv[0] as given, not the path found; no descriptor of the application; the shell's process is the program's."""
+    kept = os.open(os.devnull, os.O_RDONLY)
+    channel = await open_local(["sh", "-c", "echo name $0 pid $$ end"], cols=200)
+    assert f"name sh pid {channel.pid} end" in await read_until(channel, "end")
+    await channel.close()
+    channel = await open_local(python("""
+        import os
+        def is_open(fd):
+            try:
+                return bool(os.fstat(fd))
+            except OSError:
+                return False
+        print("open", [fd for fd in range(64) if is_open(fd)], [os.ttyname(fd) == os.ttyname(0) for fd in (1, 2)])
+        """))
+    await read_until(channel, "open [0, 1, 2] [True, True]")
+    await channel.close()
+    os.close(kept)
+
+
+@pytest.mark.skipif(WINDOWS, reason="the ways a program is started on Linux")
+async def test_a_path_that_cannot_run_is_told_before_the_console_opens(tmp_path):
+    (tmp_path / "data").write_text("not a program")
+    before = len(os.listdir("/proc/self/fd"))
+    with pytest.raises(FileNotFoundError, match="missing"):
+        await open_local([str(tmp_path / "missing")])
+    with pytest.raises(PermissionError):
+        await open_local([str(tmp_path / "data")])
+    with pytest.raises(PermissionError):
+        await open_local([str(tmp_path)])
+    assert len(os.listdir("/proc/self/fd")) == before
+
+
+@pytest.mark.skipif(WINDOWS, reason="the ways a program is started on Linux")
+async def test_only_the_channel_reaps_the_program():
+    """subprocess also reaps its children, when it starts another or drops one: the status must not be lost there."""
+    channels = [await open_local(["/bin/sh", "-c", f"exit {n}"]) for n in (5, 6, 7)]
+    killed = await open_local(["/bin/sh", "-c", "kill -TERM $$"])
+    for _ in range(5):
+        gc.collect()
+        subprocess.run(["/bin/sh", "-c", ":"], check=True)
+        await asyncio.sleep(0.02)
+    for channel in (*channels, killed):
+        await read_to_end(channel)
+        await channel.close()
+    assert [c.exit_status for c in channels] == [5, 6, 7] and killed.exit_status == -signal.SIGTERM
+
+
+@pytest.mark.skipif(WINDOWS, reason="the ways a program is started on Linux")
+async def test_a_console_closed_at_once_leaves_nothing():
+    """close() and kill() before the program had time to start, the shell that opens the terminal included."""
+    channels = [await open_local(["/bin/sh", "-c", "sleep 60"]) for _ in range(10)]
+    for channel in channels[:5]:
+        channel.kill()
+    await asyncio.wait_for(asyncio.gather(*(c.close() for c in channels)), 10)
+    for _ in range(100):
+        if not any(running(c.pid) for c in channels):
+            break
+        await asyncio.sleep(0.02)
+    assert not [c.pid for c in channels if running(c.pid)]
+    assert all(c.exit_status is not None for c in channels)

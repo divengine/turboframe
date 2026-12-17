@@ -132,6 +132,46 @@ jobs:
           path: ${{ runner.temp }}/frozen-evidence
           if-no-files-found: ignore
 
+  console-uv:
+    # The console on the Pythons uv installs (#112): they are built against an old glibc, so their os.posix_spawn has
+    # no setsid and a local program is started the other way (docs/console.md, 4.1.1). No setup-python here, and the
+    # second step fails unless the tests run on uv's own Python.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    env:
+      UV_PYTHON_PREFERENCE: only-managed
+    steps:
+      - uses: actions/checkout@v4
+      - name: A virtual environment on uv's Python
+        run: |
+          pipx install uv
+          uv python install ${{ matrix.python }}
+          uv venv --python ${{ matrix.python }} .venv
+          uv pip install --python .venv/bin/python -e ".[dev,terminal,console]"
+      - name: It is uv's Python, not the system's
+        run: |
+          UV_PYTHONS="$(uv python dir)" .venv/bin/python - <<'PY'
+          import os, pathlib, platform, sys
+          base, uv = pathlib.Path(sys.base_prefix).resolve(), pathlib.Path(os.environ["UV_PYTHONS"]).resolve()
+          assert base.is_relative_to(uv), f"{base} is not in {uv}"
+          assert platform.python_version().startswith("${{ matrix.python }}."), sys.version
+          try:
+              os.waitpid(os.posix_spawn("/bin/true", ["true"], {}, setsid=True), 0)
+              setsid = "available"
+          except NotImplementedError as error:
+              setsid = str(error)
+          print(f"Python {sys.version}\nin {base}\nsetsid: {setsid}")
+          PY
+      - name: The console's tests
+        run: .venv/bin/python -m pytest -v -rs -p no:cacheprovider tests/test_console_*.py tests/test_ui_console.py
+      - name: The console in a real terminal
+        env:
+          TURBOFRAME_ACCEPTANCE_STRICT: "1"
+        run: .venv/bin/python -m pytest -v -rs -p no:cacheprovider acceptance/terminal/test_rt_console.py
+
   console-performance:
     # docs/console.md, 10.5: the console's measures on every pull request, written to the job's evidence with the
     # machine's description; a measure fails only above twice its target.

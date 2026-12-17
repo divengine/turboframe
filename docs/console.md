@@ -234,6 +234,17 @@ Measured on 2026-12-05 with a throwaway spike, on Linux locally (Python 3.14) an
   which `preexec_fn` would do and which is unsafe in a process with threads (a Textual application has them). Seen
   working, with a thread running in the parent: the child is its session's leader, with the PTY as its controlling
   terminal and its own group in the foreground.
+- A Python without `setsid` in `os.posix_spawn` (#112). CPython offers it only if it was compiled against glibc 2.26
+  or later, whatever the glibc of the machine; the Pythons uv installs are built for glibc 2.17 and raise
+  `NotImplementedError`. There `console.local` uses `subprocess.Popen(..., start_new_session=True)`, which makes the
+  session in C, with no Python code in the child either, to start `/bin/sh`. As the session's leader it opens the
+  slave by its path (so it becomes the controlling terminal) and is replaced by the program with `exec`: the same
+  process, with its `argv` as given. The shell receives the slave already open: otherwise the master could be read
+  while no slave is open, which looks like the program's end. `Popen` is told not to reap the process, since the
+  channel does. A program that is missing or not executable is refused before the console opens, as in the first
+  way; a file the system cannot execute (a bad interpreter line) is reported by the shell inside the console. The
+  channel's tests run with both ways on every Python that has both, and the `console-uv` CI job runs the console's
+  tests on uv's Pythons.
 - Job control: an interactive bash on it reports `monitor on`, and puts a background job in its own process group.
 - Size: `TIOCSWINSZ` on the master; the child sees the new size (`stty size`: `24 80`, then `30 100`).
 - Cleanup, by `close()`, in this order: `SIGHUP` to the session's foreground group and the master closed (what a
@@ -707,7 +718,7 @@ The parts were built as planned, in pull requests #81 and #83 to #88 (the design
   another terminal (`screen-256color`, `tmux`), unless the application's `env` sets it. A program's end is seen
   through a pidfd on Linux, so a job it left holding the terminal does not keep the console open. The working
   folder is entered by `/bin/sh` (`cd`, then `exec` of the argv: the same process), since `posix_spawn` has no
-  working folder and changing the parent's would race with its threads. A first version used
+  working folder (on either way of starting a program, 4.1.1) and changing the parent's would race with its threads. A first version used
   `sys.executable -c` for it, which in a frozen application is the application itself: the frozen example ran
   a second copy of itself in its console (found by RT-WEB-9).
 - **Windows, native mode** (found by the real-terminal test of part 7): Textual's Windows driver reports Shift

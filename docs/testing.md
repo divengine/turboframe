@@ -109,6 +109,10 @@ waiting helper and the settings isolation.
   skipped); then `examples/console` the same way, with `--collect-all avt`
   (and `winpty` on Windows), and runs RT-WEB-9 against it
   (`TURBOFRAME_CONSOLE_FROZEN`).
+- `console-uv`: on Ubuntu, the console's tests and its real-terminal test on
+  the Pythons 3.11 and 3.12 that uv installs, whose `os.posix_spawn` has no
+  `setsid` ([console.md](console.md), 4.1.1). It fails if the interpreter is
+  not uv's.
 - `console-performance`: on Ubuntu and Windows, the console's measures
   ([console.md](console.md), 10.5) with `TURBOFRAME_PERF=1`: key to echo
   with eight consoles printing, the longest stall while one receives 20 MB,
