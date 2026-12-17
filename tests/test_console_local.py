@@ -309,6 +309,20 @@ async def test_the_program_gets_its_own_name_and_only_the_terminal():
     os.close(kept)
 
 
+@pytest.mark.skipif(WINDOWS, reason="POSIX signals: Linux only")
+async def test_the_signals_python_ignores_are_not_ignored_in_the_program():
+    """Python ignores SIGPIPE and SIGXFSZ, and an ignored signal stays so across exec: `yes | head -1` would print
+    "Broken pipe" instead of ending quietly (#115)."""
+    channel = await open_local(["grep", "SigIgn", "/proc/self/status"])
+    out = (await read_to_end(channel)).decode()
+    await channel.close()
+    ignored = int(out.split()[1], 16)
+    assert [s.name for s in (signal.SIGPIPE, signal.SIGXFSZ) if ignored >> (s - 1) & 1] == []
+    channel = await open_local(["/bin/sh", "-c", "yes | head -1"])
+    assert await read_to_end(channel) == b"y\r\n"
+    await channel.close()
+
+
 @pytest.mark.skipif(WINDOWS, reason="the ways a program is started on Linux")
 async def test_a_path_that_cannot_run_is_told_before_the_console_opens(tmp_path):
     (tmp_path / "data").write_text("not a program")

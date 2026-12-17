@@ -245,6 +245,9 @@ Measured on 2026-12-05 with a throwaway spike, on Linux locally (Python 3.14) an
   way; a file the system cannot execute (a bad interpreter line) is reported by the shell inside the console. The
   channel's tests run with both ways on every Python that has both, and the `console-uv` CI job runs the console's
   tests on uv's Pythons.
+- Signals: Python ignores `SIGPIPE` and `SIGXFSZ`, and an ignored signal stays ignored across `exec`, so the program
+  starts with both at their default action (`setsigdef`; `subprocess` does it by itself). Without it,
+  `yes | head -1` printed "Broken pipe" (#115).
 - Job control: an interactive bash on it reports `monitor on`, and puts a background job in its own process group.
 - Size: `TIOCSWINSZ` on the master; the child sees the new size (`stty size`: `24 80`, then `30 100`).
 - Cleanup, by `close()`, in this order: `SIGHUP` to the session's foreground group and the master closed (what a

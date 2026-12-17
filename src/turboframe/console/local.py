@@ -152,7 +152,8 @@ class _PosixChannel(LocalChannel):
                 argv, env = self._in_folder(argv, cwd, env)
             program = argv[0] if os.sep in argv[0] else _which(argv[0], env)
             try:
-                self.pid = os.posix_spawn(program, argv, env, setsid=True, file_actions=actions)
+                self.pid = os.posix_spawn(program, argv, env, setsid=True, file_actions=actions,
+                                          setsigdef=(signal.SIGPIPE, signal.SIGXFSZ))  # Python ignores them
             except NotImplementedError:  # this Python was built without POSIX_SPAWN_SETSID; nothing was started
                 self.pid = self._spawn_by_shell(program, argv, env, slave, path)
         except BaseException:
