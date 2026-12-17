@@ -80,7 +80,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.5.2
+### 4.1 The current state: 0.5.2, and 0.5.3.dev0 on `main`
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -106,7 +106,9 @@ fix after v0.5.0 (#106: the Login dialog's focus when a field is empty) made
 it became the patch release 0.5.1, whose release pull request set `VERSION`
 to `0.5.1`. The first fix after v0.5.1 (#112: the console on the Pythons uv
 installs) made `main` `0.5.2.dev0`, with the notes of 0.5.2 begun in the same
-pull request; the release pull request set `VERSION` to `0.5.2`.
+pull request; the release pull request set `VERSION` to `0.5.2`. The
+first fix after v0.5.2 (#115: the signals a console's programs inherit) made
+`main` `0.5.3.dev0`.
 
 ## 5. Release procedure
 
