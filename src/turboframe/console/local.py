@@ -6,10 +6,12 @@
 
 - **Linux**: a PTY from the standard library. The program is started with ``os.posix_spawn(..., setsid=True)`` and
   file actions that open the PTY's slave by its path, so it leads a new session with the PTY as its controlling
-  terminal (a shell has job control) and no Python code runs in the child between fork and exec. The master is
-  read only when ``read()`` is awaited, so the kernel's buffer is the backpressure. ``close()`` hangs up (SIGHUP
-  to the foreground group, the master closed), waits ``CLOSE_GRACE`` for the program, then kills with SIGKILL every
-  process still in its session.
+  terminal (a shell has job control) and no Python code runs in the child between fork and exec. A Python built
+  against a glibc older than 2.26 (the ones uv installs) has no ``setsid`` there: ``subprocess`` starts
+  ``/bin/sh`` in a new session, which opens the slave by its path and is replaced by the program (``exec``: the
+  same process), with the same result. The master is read only when ``read()`` is awaited, so the kernel's buffer
+  is the backpressure. ``close()`` hangs up (SIGHUP to the foreground group, the master closed), waits
+  ``CLOSE_GRACE`` for the program, then kills with SIGKILL every process still in its session.
 - **Windows**: ConPTY through pywinpty (the ``console`` extra). The program is put in a job object that kills what
   is left in it when it closes; a reader thread fills a bounded queue. ``close()`` ends the program, then closes
   the job.
@@ -24,9 +26,11 @@ console whose window was never closed.
 from __future__ import annotations
 
 import asyncio
+import errno
 import os
 import signal
 import struct
+import subprocess
 import sys
 import threading
 import time
@@ -147,7 +151,10 @@ class _PosixChannel(LocalChannel):
                     raise FileNotFoundError(f"no such folder: {cwd}")
                 argv, env = self._in_folder(argv, cwd, env)
             program = argv[0] if os.sep in argv[0] else _which(argv[0], env)
-            self.pid = os.posix_spawn(program, argv, env, setsid=True, file_actions=actions)
+            try:
+                self.pid = os.posix_spawn(program, argv, env, setsid=True, file_actions=actions)
+            except NotImplementedError:  # this Python was built without POSIX_SPAWN_SETSID; nothing was started
+                self.pid = self._spawn_by_shell(program, argv, env, slave, path)
         except BaseException:
             os.close(master)
             raise
@@ -161,6 +168,20 @@ class _PosixChannel(LocalChannel):
                 self._loop.add_reader(self._pidfd, self._on_exit)
             except OSError:
                 self._pidfd = -1
+
+    @staticmethod
+    def _spawn_by_shell(program: str, argv: list[str], env: dict[str, str], slave: int, path: str) -> int:
+        # subprocess makes the new session in C (no Python in the child, unlike preexec_fn), but the terminal becomes
+        # the session's only when its leader opens it: the POSIX shell does, then argv replaces it. The shell gets
+        # the slave already open: with no slave open, a read of the master would take it for the program's end.
+        if not os.path.exists(program):  # told here, as posix_spawn does, not by the shell inside the console
+            raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), program)
+        if os.path.isdir(program) or not os.access(program, os.X_OK):
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), program)
+        child = subprocess.Popen(["/bin/sh", "-c", 'exec 0<>"$0" 1>&0 2>&0; exec "$@"', path, *argv], env=env,
+                                 start_new_session=True, stdin=slave, stdout=slave, stderr=slave)
+        child.returncode = 0  # the channel reaps the process (_reap): Popen must not, or its status would be lost
+        return child.pid
 
     @staticmethod
     def _in_folder(argv: list[str], cwd: str, env: dict[str, str]) -> tuple[list[str], dict[str, str]]:
@@ -215,8 +236,6 @@ class _PosixChannel(LocalChannel):
                 self._loop.call_later(0.05, self._wake)
             return b"" if self._loop.time() >= self._last_look else None
         except OSError as error:
-            import errno
-
             if error.errno != errno.EIO:  # EIO: every slave closed, the program's output ended
                 self._failure = f"reading the terminal: {error.strerror}"
             return b""
