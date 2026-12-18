@@ -48,8 +48,8 @@ https://github.com/divengine/turboframe/releases
 
 | Need | Requirement |
 |---|---|
-| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.5.2` |
-| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.5.2` |
+| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.5.3` |
+| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.5.3` |
 | A specific commit (testing a fix before a release) | `turboframe @ git+https://github.com/divengine/turboframe@<full-sha>` |
 | The latest `main` (never in a consumer's committed dependencies) | `turboframe @ git+https://github.com/divengine/turboframe` |
 | A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.4.0/turboframe-0.4.0-py3-none-any.whl` |
@@ -80,7 +80,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.5.2, and 0.5.3.dev0 on `main`
+### 4.1 The current state: 0.5.3
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -108,7 +108,7 @@ to `0.5.1`. The first fix after v0.5.1 (#112: the console on the Pythons uv
 installs) made `main` `0.5.2.dev0`, with the notes of 0.5.2 begun in the same
 pull request; the release pull request set `VERSION` to `0.5.2`. The
 first fix after v0.5.2 (#115: the signals a console's programs inherit) made
-`main` `0.5.3.dev0`.
+`main` `0.5.3.dev0`, and the release pull request set `VERSION` to `0.5.3`.
 
 ## 5. Release procedure
 
