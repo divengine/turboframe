@@ -51,7 +51,7 @@ from turboframe import workspace
 from turboframe.files import MAX_FILES, project_files, read_text
 from turboframe.i18n import _, ngettext
 from turboframe.search import SearchError, SearchOptions, compile_pattern
-from turboframe.ui.dialogs import TVDialog, information
+from turboframe.ui.dialogs import TVDialog, _select_for_typing, information
 from turboframe.ui.history import HistoryInput
 from turboframe.ui.windows import LocationsWindow, MessageItem
 
@@ -162,7 +162,7 @@ class FindInFilesDialog(TVDialog):
             yield Button(_('Cancel'), Command.CANCEL, id="cancel")
 
     def on_mount(self) -> None:
-        self.call_after_refresh(self.query_input.select_all)
+        _select_for_typing(self, self.query_input)
 
     def valid(self, command: Command) -> bool:
         if command != Command.OK:

@@ -223,6 +223,27 @@ async def test_a_dialog_is_ready_once_its_text_is_selected():
         assert dialog.input.data == "56"
 
 
+
+async def test_keys_typed_while_a_dialog_opens_replace_its_text():
+    """The line's text was selected only after the first refresh: '4' typed before that went in front of the '1'
+    and was selected with it, and '2' replaced both, so Go to line got 2 for 42 (RT-TF-1 on Windows, #119)."""
+    from turboframe.testing import wait_for
+
+    app = Desk()
+    async with app.run_test(size=(80, 24)) as pilot:
+        dialog = GotoLineDialog(1)
+        later: list = []
+        dialog.call_after_refresh = lambda callback, *args: later.append((callback, args)) or True  # not yet
+        app.run_dialog(dialog)
+        await wait_for(pilot, lambda: dialog.input.is_mounted and dialog.input.has_focus, what="the dialog")
+        await pilot.press("4", "2")
+        for callback, args in later:  # the first refresh comes after the keys
+            callback(*args)
+        assert dialog.input.data == "42"
+        await pilot.press("enter")
+        await settle(pilot)
+        assert app.results == [Command.OK] and dialog.line == 42
+
 def test_the_browse_title_is_translated():
     """#55: the Browse dialog's title said "browse" in English whatever the language."""
     dialog = InputDialog("Script", "~F~ile", "", browse=("*.py", Path(".")))

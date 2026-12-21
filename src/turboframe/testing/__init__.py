@@ -37,7 +37,7 @@ async def wait_for(pilot, predicate: Callable[[], bool], *, timeout: float = 10.
 def dialog_ready(app) -> bool:
     """A dialog is up and takes keys: its screen is pushed, the dialog is mounted and done starting (a dialog of
     ``turboframe.ui.dialogs``: its text selected), and the widget with the focus is mounted. The screen is pushed
-    first; keys pressed before the rest are lost, or replaced when the text is selected after them."""
+    first; keys pressed before the focused widget is mounted are lost."""
     from turboframe.ui.dialogs import DialogScreen
 
     screen = app.screen
