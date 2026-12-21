@@ -916,10 +916,25 @@ async def shot_catalog() -> None:
         save(app, "catalog-source")
 
 
+async def shot_commands() -> None:
+    """examples/commands: the View menu open over a note, Word wrap checked, the hint in the status line."""
+    fresh()
+    desk = examples_module("commands_desk", "commands")
+    app = desk.CommandsDesk()
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: isinstance(app.focused, desk.TextArea) and app.note() is not None)
+        app.desktop.tile()
+        await pilot.press(*"Commands defined once: menus, keys and status line come from them.", "f8", "f2")
+        await settle(pilot)
+        await pilot.press("alt+v")
+        await settle(pilot, 8)
+        save(app, "commands")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
-              "catalog": shot_catalog})
+              "catalog": shot_catalog, "commands": shot_commands})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 
