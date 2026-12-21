@@ -59,7 +59,9 @@ async def test_the_layout_is_kept_between_runs(isolated_config):
         note = by_title(first, "Note 2")
         note.styles.offset, note.styles.width, note.styles.height = (40, 5), 30, 10
         first.raise_window(note)
-        await pilot.pause()
+        # capture() saves where the window is drawn: once it is there (a slow runner lays it out later)
+        await wait_for(pilot, lambda: place(first, note) == (40, 5, 30, 10) and first.windows()[-1] is note,
+                       what="moved and on top")
         first.post_message(CommandMessage(Command.QUIT))
         await pilot.pause()
     assert desk.WorkspaceDesk.store.load()["layout"]["windows"][-1]["key"] == "Note 2"

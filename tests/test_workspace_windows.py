@@ -114,7 +114,8 @@ async def test_the_layout_comes_back_in_a_new_run():
         two.styles.offset, two.styles.width, two.styles.height = (2, 1), 30, 8
         by_title(first, "three").zoom()
         first.raise_window(one)
-        await pilot.pause()
+        await wait_for(pilot, lambda: place(first, one) == (50, 10, 40, 12) and place(first, two) == (2, 1, 30, 8)
+                       and first.windows()[-1] is one, what="laid out")  # capture() reads what is drawn
         saved = json.loads(json.dumps(layout.capture(first)))  # through JSON, as a store keeps it
     assert [w["key"] for w in saved["windows"]] == ["two", "three", "one"]
 
