@@ -211,7 +211,7 @@ in `ui.desktop`. No consumer renumbers anything.
 `check_commands(values)` raises `ValueError` when an application command falls
 in the range or two are equal; the example desktop calls it.
 
-The range is allocated by index. v0.2.0 uses `FRAMEWORK_COMMANDS[0]` to `[50]`:
+The range is allocated by index (v0.2.0 used `FRAMEWORK_COMMANDS[0]` to `[50]`; 53 to 59 are free):
 
 | Indexes | Module | Commands |
 |---|---|---|
@@ -223,8 +223,11 @@ The range is allocated by index. v0.2.0 uses `FRAMEWORK_COMMANDS[0]` to `[50]`:
 | 42 to 47 | `ui.lsp` | `CM_LSP_DEFINITION`, `REFERENCES`, `HOVER`, `BACK`, `PROBLEMS`, `RESTART` |
 | 48, 49 | `ui.palette` | `CM_GOTO_FILE`, `CM_COMMANDS` |
 | 50 | `ui.language` | `CM_LANGUAGE` |
+| 51 | `ui.console` | `CM_NEW_CONSOLE` |
+| 52 | `ui.windowlist` | `CM_WINDOW_LIST` |
+| 60 to 62 | `ui.user` | `CM_PROFILE`, `CM_LOGOUT`, `CM_LOGOUT_ANYWAY` |
 
-A new framework command takes the next free index (51 onward); an index is
+A new framework command takes the next free index (53 onward); an index is
 never reused for another meaning, since applications bind keys to these
 values. The tests of `ui.dialogs`, `ui.explorer`, `ui.palette` and
 `ui.language` check that their commands are inside the range, and those of
@@ -510,7 +513,8 @@ docstring or comment.
 | `ui.desktop`, `ui.app` | Textual | `textual._time.get_time` (the events' clock) | when the menu bar was activated, to tell a click from before it (#73) |
 | `ui.app` | textual-vision | `StatusLine._defs` | `HintStatusLine` takes the definitions textual-vision's `compose` read (one `init_status_line()` call) |
 | `ui.commands` | textual-vision | `StatusLine._defs`, `MenuBar._menu_box` | the status line's items take the keys in force; an open menu shows a change |
-| `ui.desktop` | textual-vision | `DeskTop._z_order`; the `Group.current` setter (`TVDeskTop.current.fset`) | the window left on top when one closes; the window brought up gets its focus back (#12) |
+| `ui.desktop` | textual-vision | `DeskTop._z_order`; the `Group.current` setter (`TVDeskTop.current.fset`) | the window left on top when one closes; the window brought up gets its focus back (#12); Cascade in stacking order, `fit_windows` (#13) |
+| `ui.layout` | textual-vision | `Window._pre_zoom_offset`, `_pre_zoom_width`, `_pre_zoom_height` | a zoomed window's layout keeps the place it goes back to (#13) |
 | `ui.windows`, `ui.dialogs` | textual-vision | `Window._title`, `_window_flags`; `InputLine._cursor_pos`, `_sel_start`, `_sel_end` | frames with the number and indicator; selecting a line's text |
 | `ui.localmenu` | textual-vision | `MenuBox._box_width`, `_item_count` | place the box on the screen |
 | `ui.filter`, `ui.git` | Textual | `Tree._build`, `Tree._invalidate`, `textual.widgets._tree._TreeLine` | filtered trees; repaint on a theme change |
@@ -594,3 +598,5 @@ screenshots and screencasts from them. An example that needs an extra
 | v0.3.0 | A menu opened right after a click on the desktop | closed at once: textual-vision's `Application.on_mouse_down` gets a click as it bubbles back up, and the desktop's click came back after the next one had opened the menu | `DesktopApp.on_mouse_down` stops it for a click older than the menu's activation (`DropMenuBar.activated_at`); found by the web mode's browser tests, reproduced without a browser (`tests/test_menu_clicks.py`). Reported upstream: karellen/textual-vision#2 (#73) |
 | #12 | Commands | numbers bound by hand to menus, keys and the status line; "no registry" (3.2) | `ui.commands`: each command defined once, its state asked where commands start; the numbers, the reserved range and `on_command_message` unchanged (3.2, 4.3) |
 | #12 | A window brought up | textual-vision gave the focus back only to its own views: a Textual widget's window got it itself (Alt+number, a window closed over it) | the widget that had it in that window, else its first (`ui.desktop.restore_focus`) |
+| #13 | Window > Cascade | textual-vision's `cascade()`: every window, the docked ones too, in mount order | `ui.desktop.DeskTop.cascade()`: the tileable windows beside the docked ones, in stacking order |
+| #13 | A smaller terminal | windows were left where they were, some out of reach | `DeskTop.fit_windows()` on each resize: every window inside the desktop |

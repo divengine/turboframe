@@ -155,3 +155,20 @@ async def test_the_commands_scenario_shows_the_catalogs_commands_in_a_local_menu
         assert "~S~cenarios" in names and f"√ {theme}" in names
         await pilot.press("enter")  # Scenarios, the first
         await wait_for(pilot, lambda: "Chose Scenarios" in hints, what="the choice")
+
+
+async def test_the_window_list_scenario_and_alt_0():
+    from turboframe.ui.windowlist import WindowListDialog
+
+    app = catalog.Catalog()
+    async with app.run_test(size=SIZE) as pilot:
+        hints = said(app)
+        app.open_scenario(scenarios.SCENARIOS[0])
+        await wait_for(pilot, lambda: len(app.windows()) == 2, what="two windows")
+        app.open_scenario(next(s for s in scenarios.SCENARIOS if s.run is scenarios.window_list))
+        await wait_for(pilot, lambda: dialog_ready(app), what="the window list")
+        await pilot.press(*"scenarios", "enter")
+        await wait_for(pilot, lambda: "Scenarios on top" in hints, what="the choice")
+        await pilot.press("alt+0")
+        await wait_for(pilot, lambda: app.screen.query(WindowListDialog), what="Alt+0")
+        await pilot.press("escape")

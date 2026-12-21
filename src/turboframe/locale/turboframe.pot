@@ -1202,6 +1202,9 @@ msgstr ""
 msgid "What the next commit takes (Ctrl+K commits it). Space takes a file out."
 msgstr ""
 
+msgid "Windows"
+msgstr ""
+
 msgid "Working..."
 msgstr ""
 

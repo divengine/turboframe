@@ -32,6 +32,7 @@ from turboframe.ui.app import DesktopApp  # noqa: E402
 from turboframe.ui.commands import CommandDef  # noqa: E402
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS, check_commands  # noqa: E402
 from turboframe.ui.editor import CodeEditor  # noqa: E402
+from turboframe.ui.windowlist import CM_WINDOW_LIST, choose_window  # noqa: E402
 from turboframe.ui.windows import LocationsWindow, MessageItem, TVWindow  # noqa: E402
 
 CM_SCENARIOS = Command.USER + 1
@@ -104,6 +105,7 @@ class Catalog(DesktopApp):
         CommandDef(CM_SOURCE, "catalog.source", "S~o~urce", "f4", "The code of the scenario opened last"),
         CommandDef(CM_TILE, "window.tile", "~T~ile", "", "The windows side by side"),
         CommandDef(CM_NEXT, "window.next", "~N~ext", "f6", "The next window"),
+        CommandDef(CM_WINDOW_LIST, "window.list", "~L~ist...", "alt+0", "Every window, the one on top first"),
         CommandDef(Command.QUIT, "catalog.exit", "E~x~it", "alt+x", "Leave the catalog"),
         *(CommandDef(CM_THEME + i, f"theme.{name}", themes.get(name).label, "",
                      f"Every window in the {themes.get(name).label} theme", checkable=True)
@@ -118,7 +120,7 @@ class Catalog(DesktopApp):
         item = self.menu_item
         return Menu([
             SubMenu("~C~atalog", item(CM_SCENARIOS), item(CM_SOURCE), Separator(), item(Command.QUIT)),
-            SubMenu("~W~indow", item(CM_TILE), item(CM_NEXT)),
+            SubMenu("~W~indow", item(CM_WINDOW_LIST), item(CM_TILE), item(CM_NEXT)),
             SubMenu("~O~ptions", *(item(CM_THEME + i) for i in range(len(THEME_NAMES)))),
         ])
 
@@ -150,6 +152,8 @@ class Catalog(DesktopApp):
             self.desktop.tile()
         elif command == CM_NEXT:
             self.cycle_windows(forward=True)
+        elif command == CM_WINDOW_LIST:
+            self.run_worker(choose_window(self), group="window-list", exclusive=True)
         elif CM_THEME <= command < CM_THEME + len(THEME_NAMES):
             self.theme = THEME_NAMES[command - CM_THEME]
         else:

@@ -37,6 +37,7 @@ from turboframe.ui.history import HistoryInput
 from turboframe.ui.localmenu import pop_local_menu
 from turboframe.ui.progress import ProgressDialog, run_with_progress
 from turboframe.ui.themes import WINDOW_PALETTES
+from turboframe.ui.windowlist import choose_window
 from turboframe.ui.windows import MessageList, TVWindow
 
 TEXTUAL = "Textual"
@@ -302,6 +303,15 @@ async def window_palettes(app) -> str:
         app.insert_window(window)
     app.desktop.tile()
     return f"{len(WINDOW_PALETTES)} windows"
+
+
+@scenario("The window list", WINDOWS, TURBOFRAME,
+          "choose_window() (turboframe.ui.windowlist): Borland's Window > List, every window with its number, "
+          "the one on top first. The catalog offers it as Window > List, Alt+0.",
+          "Type to filter; Enter brings one up; Escape closes", action=True)
+async def window_list(app) -> str:
+    chosen = await choose_window(app)
+    return f"{chosen.title} on top" if chosen is not None else "Cancelled"
 
 
 @scenario("Commands defined once", COMMANDS, TURBOFRAME,

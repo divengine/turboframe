@@ -5,7 +5,8 @@
 # leaves the docked windows alone (#59; divide tiled right of its project window itself).
 """The desktop and its bars: F10 opens the first menu; the status line shows a hint, or a spinner while
 something runs in the background (Find in files over a large tree); Window > Tile arranges the windows beside
-the ones docked at a side (the explorer). The window brought up (raised, clicked, the one left when another
+the ones docked at a side (the explorer), and so does Cascade; when the desktop gets smaller, every window is
+kept inside it. The window brought up (raised, clicked, the one left when another
 closes) gets back the widget that had the focus in it. With the application's commands (``turboframe.ui.commands``)
 a menu greys what cannot run when it opens, the status line shows the hint of the item under the bar, and the
 status line's keys run only what can run."""
@@ -69,6 +70,46 @@ class DeskTop(TVDeskTop):
     def tile(self, region: Region | None = None) -> None:
         """Arrange the tileable windows in a grid over ``region``, by default ``tile_region()``."""
         super().tile(self.tile_region() if region is None else region)
+
+    def cascade(self, region: Region | None = None) -> None:
+        """Stagger the tileable windows over ``region`` (by default ``tile_region()``, beside the docked ones),
+        bottom to top: the one on top stays on top, the furthest down and right. textual-vision's own takes
+        every window, the docked ones too, in the order they were mounted."""
+        region = self.tile_region() if region is None else region
+        windows = [w for w in self._z_order
+                   if w.display and isinstance(w, TVViewMixin) and OptionFlag.TILEABLE in w.tv_options]
+        if not windows:
+            return
+        width, height = max(10, region.width * 2 // 3), max(5, region.height * 2 // 3)
+        room_x, room_y = max(0, region.width - width), max(0, region.height - height)
+        for i, window in enumerate(windows):
+            if window.zoomed:
+                window.unzoom()
+            window.styles.offset = (region.x + (i % (room_x + 1)), region.y + (i % (room_y + 1)))
+            window.styles.width = width
+            window.styles.height = height
+
+    def on_resize(self, event: events.Resize) -> None:
+        """A smaller terminal (or browser tab) keeps every window inside the desktop."""
+        self.call_after_refresh(self.fit_windows)
+
+    def fit_windows(self) -> None:
+        """Move each window that sticks out back inside the desktop, and shrink one larger than it: its title bar,
+        close and zoom icons stay where a click reaches them. A zoomed window follows the desktop by itself."""
+        width, height = self.size
+        if width <= 0 or height <= 0:
+            return
+        for window in self._z_order:
+            if window.zoomed or not window.display or not window.is_mounted:
+                continue
+            x, y = window.region.x - self.region.x, window.region.y - self.region.y
+            w, h = window.outer_size
+            new_w, new_h = min(w, width), min(h, height)
+            new_x, new_y = max(0, min(x, width - new_w)), max(0, min(y, height - new_h))
+            if (new_w, new_h) != (w, h):
+                window.styles.width, window.styles.height = new_w, new_h
+            if (new_x, new_y) != (x, y):
+                window.styles.offset = (new_x, new_y)
 
     @TVDeskTop.current.setter  # type: ignore[attr-defined]
     def current(self, child) -> None:
