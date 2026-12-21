@@ -146,7 +146,12 @@ this document.
 The epic begins with #10, #11 and #22. #10's first version is
 [capability-matrix.md](capability-matrix.md): TurboFrame stays on Textual
 and textual-vision, most of Terminal.Gui v2 is already there, and the few
-gaps fall into #13, #14, #16, #18 and #19. The catalog (#11) is next.
+gaps fall into #13, #14, #16, #18 and #19. The catalog (#11) is
+`examples/catalog`: each scenario a short function in `scenarios.py`, its
+widgets used as they are when they are Textual's or textual-vision's, found
+by typing, with its code (F4) and in every theme; each new component adds a
+scenario and its test (`tests/test_catalog.py`). The starters of #11 come
+next.
 
 ## 4. History: the original plan
 
