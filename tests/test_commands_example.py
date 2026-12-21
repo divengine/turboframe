@@ -9,7 +9,7 @@ from pathlib import Path
 from textual.widgets import TextArea
 from textual_vision.menus import MenuBox
 
-from turboframe.testing import wait_for
+from turboframe.testing import dialog_ready, wait_for
 from turboframe.ui.localmenu import LocalMenu
 from turboframe.ui.palette import PaletteDialog
 
@@ -67,8 +67,11 @@ async def test_the_local_menu_and_the_palette():
         await pilot.press("escape")
         await wait_for(pilot, lambda: in_note(app), what="back in the note")
         await pilot.press("alt+p")
-        await wait_for(pilot, lambda: app.screen.query(PaletteDialog), what="the palette")
-        await pilot.press(*"hidden", "enter")
+        await wait_for(pilot, lambda: dialog_ready(app), what="the palette")  # its line takes keys
+        await pilot.press(*"hidden")
+        palette = app.screen.query_one(PaletteDialog)
+        await wait_for(pilot, lambda: [i.text for i in palette.list.rows][:1] == ["Hidden thing"], what="the match")
+        await pilot.press("enter")
         await wait_for(pilot, lambda: "hidden" in log_text(app), what="the command off every menu")
 
 
