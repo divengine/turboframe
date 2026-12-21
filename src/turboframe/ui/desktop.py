@@ -5,7 +5,10 @@
 # leaves the docked windows alone (#59; divide tiled right of its project window itself).
 """The desktop and its bars: F10 opens the first menu; the status line shows a hint, or a spinner while
 something runs in the background (Find in files over a large tree); Window > Tile arranges the windows beside
-the ones docked at a side (the explorer)."""
+the ones docked at a side (the explorer). The window brought up (raised, clicked, the one left when another
+closes) gets back the widget that had the focus in it. With the application's commands (``turboframe.ui.commands``)
+a menu greys what cannot run when it opens, the status line shows the hint of the item under the bar, and the
+status line's keys run only what can run."""
 
 from __future__ import annotations
 
@@ -15,11 +18,12 @@ from textual.geometry import Region
 from textual_vision.constants import Command, OptionFlag
 from textual_vision.desktop import DeskTop as TVDeskTop
 from textual_vision.group import TVViewMixin
-from textual_vision.menus import MenuBar
+from textual_vision.menus import MenuBar, MenuItem
 from textual_vision.status_line import StatusLine
 from textual_vision.window import Window
 
-__all__ = ["FRAMEWORK_COMMANDS", "SPINNER", "DeskTop", "DropMenuBar", "HintStatusLine", "check_commands"]
+__all__ = ["FRAMEWORK_COMMANDS", "SPINNER", "DeskTop", "DropMenuBar", "HintStatusLine", "check_commands",
+           "focus_target", "remember_focus", "restore_focus"]
 
 # TurboFrame's own commands are numbered here, far above what applications number by hand from
 # Command.USER: an application never needs to renumber its commands.
@@ -66,6 +70,61 @@ class DeskTop(TVDeskTop):
         """Arrange the tileable windows in a grid over ``region``, by default ``tile_region()``."""
         super().tile(self.tile_region() if region is None else region)
 
+    @TVDeskTop.current.setter  # type: ignore[attr-defined]
+    def current(self, child) -> None:
+        """The window brought up (inserted, raised, clicked, or left on top when another closed) gets the focus
+        back where it was in it (``remember_focus``), or on its first widget that takes it; once textual-vision has
+        given the focus to the window, and only when the focus is not in one of its widgets by then (the
+        application may have put it somewhere in it)."""
+        TVDeskTop.current.fset(self, child)  # type: ignore[attr-defined]
+        if isinstance(child, Window):
+            if child.is_mounted:  # after textual-vision's own focus, queued the same way (Widget.focus)
+                self.app.call_later(restore_focus, child)
+            else:  # a window being inserted: once its widgets are there
+                self.call_after_refresh(restore_focus, child)
+
+    def remove_window(self, window: Window) -> None:
+        """Before a window with the focus goes, the focus moves to where it was in the window left on top: once
+        the window is gone, Textual would give it to the first widget it finds."""
+        focused = self.app.focused
+        if focused is not None and (focused is window or window in focused.ancestors):
+            rest = [w for w in self._z_order if w is not window]
+            target = focus_target(rest[-1]) if rest else None
+            if target is not None:
+                self.screen.set_focus(target)
+        super().remove_window(window)
+
+
+def remember_focus(widget) -> None:
+    """Note ``widget`` as the one with the focus in its window (``DesktopApp`` calls it on each focus)."""
+    window = next((a for a in widget.ancestors_with_self if isinstance(a, Window)), None)
+    if window is not None and window is not widget:
+        window._tf_focus = widget  # type: ignore[attr-defined]
+
+
+def restore_focus(window: Window) -> None:
+    """Give ``window`` the focus back: on the widget that last had it in it, else its first that takes it. Not
+    when the focus is in it already, when it is not the top window, or when a dialog is over it."""
+    if not window.is_attached or window.screen is not window.app.screen:
+        return
+    desktop = window.parent
+    if isinstance(desktop, TVDeskTop) and desktop.current is not window:
+        return
+    focused = window.app.focused
+    if focused is not None and focused is not window and window in focused.ancestors:
+        return
+    target = focus_target(window)
+    if target is not None:
+        target.focus()
+
+
+def focus_target(window: Window):
+    """Where the focus goes in ``window``: the widget that last had it there, else the first that takes it."""
+    target = getattr(window, "_tf_focus", None)
+    if target is None or not target.is_attached or window not in target.ancestors or not target.focusable:
+        target = next((w for w in window.screen.focus_chain if window in w.ancestors), None)
+    return target
+
 
 class DropMenuBar(MenuBar):
     """F10 opens the first menu right away.
@@ -76,10 +135,39 @@ class DropMenuBar(MenuBar):
     """
 
     activated_at = 0.0  # when the bar was last activated, on Textual's event clock (DesktopApp.on_mouse_down: #73)
+    focus_before = None  # the widget with the focus when the bar was activated: commands' scopes ask about it
 
     def activate(self) -> None:
+        if not self.active:
+            self.focus_before = self.app.focused
         super().activate()
         self.activated_at = get_time()
+
+    def deactivate(self) -> None:
+        super().deactivate()
+        status = getattr(self.app, "status_line", None)
+        if isinstance(status, HintStatusLine):
+            status.set_menu_hint(None)
+
+    def _open_menu_box(self) -> None:
+        """The application's commands decide what is greyed and checked just before a menu opens; while it is
+        open the status line shows the hint of the item under the bar."""
+        apply = getattr(self.app, "apply_command_state", None)
+        if apply is not None:
+            apply(self.menu)
+        super()._open_menu_box()
+        box = self._menu_box
+        if box is not None:
+            self.watch(box, "selected_index", lambda index: self._show_hint(box, index))
+
+    def _show_hint(self, box, index: int) -> None:
+        status = getattr(self.app, "status_line", None)
+        hint = getattr(self.app, "command_hint", None)
+        if not isinstance(status, HintStatusLine) or hint is None or box is not self._menu_box:
+            return
+        items = box.menu.items
+        item = items[index] if 0 <= index < len(items) else None
+        status.set_menu_hint(hint(item.command) if isinstance(item, MenuItem) and item.sub_menu is None else "")
 
     # Only F10 (or the status line) opens the first menu: Alt+letter activates the
     # bar and opens its own menu right after, and a box opened by activate() would
@@ -114,6 +202,7 @@ class HintStatusLine(StatusLine):
         self._next_token = 0
         self._frame = 0
         self._timer = None
+        self._menu_hint: str | None = None  # the hint of the menu item under the bar, while a menu is open
 
     def hint(self, help_ctx: int) -> str:
         return self._shown()
@@ -122,7 +211,22 @@ class HintStatusLine(StatusLine):
         if self._busy:
             label = list(self._busy.values())[-1]
             return f"{SPINNER[self._frame % len(SPINNER)]} {label}"
+        if self._menu_hint:
+            return self._menu_hint
         return self._plain
+
+    def set_menu_hint(self, text: str | None) -> None:
+        """The hint of the menu item under the bar (None: the menu closed, the application's hint again)."""
+        self._menu_hint = text
+        self._show()
+
+    def tv_handle_key(self, event: events.Key) -> bool:
+        """An item's key runs its command only when the application's commands say it can run now."""
+        item = self.find_by_key(event.key)
+        enabled = getattr(self.app, "command_enabled", None)
+        if item is not None and enabled is not None and not enabled(item.command):
+            return False
+        return super().tv_handle_key(event)
 
     def _show(self) -> None:
         text = self._shown()

@@ -81,12 +81,14 @@ async def test_the_list_filters_and_enter_opens_a_scenario():
 async def test_f4_shows_the_code_of_the_scenario_opened_last():
     app = catalog.Catalog()
     async with app.run_test(size=SIZE) as pilot:
-        hints = said(app)
-        app.post_message(CommandMessage(catalog.CM_SOURCE))
-        await wait_for(pilot, lambda: hints, what="the hint")
-        assert "first" in hints[-1] and not app.query(catalog.SourceWindow)
+        await wait_for(pilot, lambda: app.query(catalog.ScenariosWindow), what="the list")
+        assert not app.command_enabled(catalog.CM_SOURCE)  # greyed: no scenario opened yet
+        await pilot.press("f4")
+        await pilot.pause()
+        assert not app.query(catalog.SourceWindow)
         app.open_scenario(scenarios.SCENARIOS[0])
-        app.post_message(CommandMessage(catalog.CM_SOURCE))
+        assert app.command_enabled(catalog.CM_SOURCE) and app.command_problems() == []
+        await pilot.press("f4")
         await wait_for(pilot, lambda: app.query(catalog.SourceWindow), what="the source")
         code = app.query_one(catalog.SourceWindow).query_one(tw.TextArea)
         assert code.text == scenarios.SCENARIOS[0].code and code.read_only
@@ -95,8 +97,10 @@ async def test_f4_shows_the_code_of_the_scenario_opened_last():
 async def test_options_switch_the_theme():
     app = catalog.Catalog()
     async with app.run_test(size=SIZE) as pilot:
-        app.post_message(CommandMessage(catalog.CM_THEME + catalog.THEME_NAMES.index("phosphor-green")))
+        green = catalog.CM_THEME + catalog.THEME_NAMES.index("phosphor-green")
+        app.post_message(CommandMessage(green))
         await wait_for(pilot, lambda: themes.current().name == "phosphor-green", what="the theme")
+        assert app.is_checked(green) and not app.is_checked(catalog.CM_THEME)  # Options checks the one in use
 
 
 async def test_the_question_and_the_input_dialog():
@@ -134,3 +138,20 @@ async def test_the_window_palettes():
         await wait_for(pilot, lambda: hints and hints[-1].endswith("windows"), what="the windows")
         palettes = [w.palette for w in app.windows() if type(w) is TVWindow]
         assert sorted(palettes) == sorted(themes.WINDOW_PALETTES)
+
+
+async def test_the_commands_scenario_shows_the_catalogs_commands_in_a_local_menu():
+    from textual_vision.menus import MenuBox
+
+    from turboframe.ui.localmenu import LocalMenu
+
+    app = catalog.Catalog()
+    async with app.run_test(size=SIZE) as pilot:
+        hints = said(app)
+        app.open_scenario(next(s for s in scenarios.SCENARIOS if s.run is scenarios.commands_defined_once))
+        await wait_for(pilot, lambda: isinstance(app.screen, LocalMenu), what="the local menu")
+        names = [item.name for item in app.screen.query_one(MenuBox).menu.items]
+        theme = themes.get(app.theme).label
+        assert "~S~cenarios" in names and f"√ {theme}" in names
+        await pilot.press("enter")  # Scenarios, the first
+        await wait_for(pilot, lambda: "Chose Scenarios" in hints, what="the choice")

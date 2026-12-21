@@ -235,8 +235,16 @@ modules together for overlaps: the table above is the reference.
 The File commands (`Command.NEW`, `OPEN`, `SAVE`, `SAVE_AS`, `SAVE_ALL`,
 `CLOSE`) are textual-vision's own and are reused, not renumbered.
 
-There is no command registry, palette model or keymap DSL. An application
-binds keys and menus to the values and dispatches them (section 4.3).
+The numbers stay the contract. On top of them, an application may define each
+of its commands once (`ui.commands`, #12): a `CommandDef` gives the command's
+name, title, key, hint and scope, and `DesktopApp` (`CommandsMixin`) builds the
+menu item, the status line item, a local menu and the palette's line from it,
+binds the key (a Textual `Binding` whose action posts the `CommandMessage`, as
+the menu does) and keeps whether it can run and whether it is checked. It is
+not a second dispatcher: the commands still arrive in `on_command_message`
+(4.3); the state is asked where the commands start (Textual's `check_action`
+for keys, the menu bar before a menu opens, the status line, the palette). An
+application that binds its values by hand, as before, keeps working.
 
 ### 3.3 Mixins with cooperative hooks and defaults
 
@@ -457,6 +465,19 @@ they await dialogs. `git_command` returns True for every value of
 a Git command that is not offered does nothing. The explorer's commands come from its own tree and
 local menu, not from the application's dispatcher.
 
+With `COMMAND_DEFS` (3.2) a command reaches `on_command_message` only when it
+can run: `command_enabled(n)` says no when it was disabled
+(`disable_commands`), when its `scope` (window or widget classes) does not hold
+the focus, when a dialog, local menu or palette is open (unless `modal`), or
+when the application's `command_available(n)` hook says so. A key whose command
+cannot run goes on to the focused widget, or to the command with the same key
+in another scope (Textual tries a key's bindings in turn). While a menu is
+open, its keys are the menu's. `set_command_keys({name: key})` changes keys
+through Textual's keymap after refusing what clashes: a key the menu bar or
+the window numbers keep, an Alt+letter of a menu, a key another command has.
+Textual's keymap drops all of a key's bindings when it moves one, so the whole
+map is given each time.
+
 ## 5. Integration with Textual and textual-vision
 
 ### 5.1 What is used
@@ -488,6 +509,8 @@ docstring or comment.
 | `ui.desktop` | textual-vision | `MenuBar._menu_box`, `_open_menu_box()`; `StatusLine._hint_text`; `DeskTop.tile(region)` | F10 opens the first menu; the hint and spinner; Tile beside the docked windows |
 | `ui.desktop`, `ui.app` | Textual | `textual._time.get_time` (the events' clock) | when the menu bar was activated, to tell a click from before it (#73) |
 | `ui.app` | textual-vision | `StatusLine._defs` | `HintStatusLine` takes the definitions textual-vision's `compose` read (one `init_status_line()` call) |
+| `ui.commands` | textual-vision | `StatusLine._defs`, `MenuBar._menu_box` | the status line's items take the keys in force; an open menu shows a change |
+| `ui.desktop` | textual-vision | `DeskTop._z_order`; the `Group.current` setter (`TVDeskTop.current.fset`) | the window left on top when one closes; the window brought up gets its focus back (#12) |
 | `ui.windows`, `ui.dialogs` | textual-vision | `Window._title`, `_window_flags`; `InputLine._cursor_pos`, `_sel_start`, `_sel_end` | frames with the number and indicator; selecting a line's text |
 | `ui.localmenu` | textual-vision | `MenuBox._box_width`, `_item_count` | place the box on the screen |
 | `ui.filter`, `ui.git` | Textual | `Tree._build`, `Tree._invalidate`, `textual.widgets._tree._TreeLine` | filtered trees; repaint on a theme change |
@@ -569,3 +592,5 @@ screenshots and screencasts from them. An example that needs an extra
 | v0.3.0 | A completion with no answer | `([], False)`, as an empty one; superseded requests left in the server | `complete()` raises `LspTimeout`/`LspRequestFailed`; a superseded or timed-out request is cancelled in the server; one completion in flight per editor; an explicit one retried once, then the user told (#69) |
 | v0.3.0 | The web mode | (none) | `turboframe.web`: Textual's web protocol, TurboFrame's own server (textual-serve's has no security checks and uses a shell) and its own client on xterm.js (textual-serve's cannot fix the size), assets in the package, loopback only ([web.md](web.md), #67) |
 | v0.3.0 | A menu opened right after a click on the desktop | closed at once: textual-vision's `Application.on_mouse_down` gets a click as it bubbles back up, and the desktop's click came back after the next one had opened the menu | `DesktopApp.on_mouse_down` stops it for a click older than the menu's activation (`DropMenuBar.activated_at`); found by the web mode's browser tests, reproduced without a browser (`tests/test_menu_clicks.py`). Reported upstream: karellen/textual-vision#2 (#73) |
+| #12 | Commands | numbers bound by hand to menus, keys and the status line; "no registry" (3.2) | `ui.commands`: each command defined once, its state asked where commands start; the numbers, the reserved range and `on_command_message` unchanged (3.2, 4.3) |
+| #12 | A window brought up | textual-vision gave the focus back only to its own views: a Textual widget's window got it itself (Alt+number, a window closed over it) | the widget that had it in that window, else its first (`ui.desktop.restore_focus`) |

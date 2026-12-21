@@ -21,7 +21,10 @@
 - draws Turbo Vision's shadows (``ShadowScreen``);
 - puts ``DropMenuBar`` and ``HintStatusLine`` in place of textual-vision's bars;
 - numbers its windows 1 to 9: Alt+1..9 brings one up, ``cycle_windows`` is F6
-  and Shift+F6;
+  and Shift+F6; the window brought up gets the focus back where it had it;
+- defines each command once (``COMMAND_DEFS``, ``turboframe.ui.commands``): its menu
+  item, key, status line item, hint, whether it can run now and whether it is
+  checked;
 - shows a spinner while a block runs (``with app.busy("Indexing"):``);
 - runs a dialog modally (``await app.run_dialog(dialog)``, from a worker);
 - lets processes start once mounted and, when it closes, starts no more,
@@ -47,8 +50,9 @@ from textual_vision.window import Window
 from turboframe import hosting, process
 from turboframe.ui import themes, user
 from turboframe.ui.colors import ColorsMixin
+from turboframe.ui.commands import CommandsMixin
 from turboframe.ui.compat import fix_alt_keys, install_cell_scrollbars
-from turboframe.ui.desktop import DeskTop, DropMenuBar, HintStatusLine
+from turboframe.ui.desktop import DeskTop, DropMenuBar, HintStatusLine, remember_focus
 from turboframe.ui.dialogs import DialogScreen
 from turboframe.ui.shadow import ShadowScreen
 from turboframe.ui.themes import WINDOW_PALETTES
@@ -57,8 +61,8 @@ from turboframe.ui.windows import palette_css
 __all__ = ["DesktopApp"]
 
 
-class DesktopApp(ColorsMixin, Application):
-    """A Turbo Vision desktop: themes, shadows, the bars, numbered windows, busy, dialogs, its processes."""
+class DesktopApp(CommandsMixin, ColorsMixin, Application):
+    """A Turbo Vision desktop: themes, shadows, the bars, numbered windows, commands, busy, dialogs, processes."""
 
     ENABLE_COMMAND_PALETTE = False  # Textual's own palette (Ctrl+P) is not Turbo Vision's
     CELL_SCROLLBARS = True  # Textual's scroll bars' thumbs in whole cells (the process's, once installed)
@@ -111,6 +115,10 @@ class DesktopApp(ColorsMixin, Application):
         bar = self.menu_bar
         if isinstance(bar, DropMenuBar) and bar.active and event.time < bar.activated_at:
             event.prevent_default()  # not textual-vision's handler, for this stale click only
+
+    def on_descendant_focus(self, event: events.DescendantFocus) -> None:
+        """Each window remembers the widget with the focus in it, to give it back when the window comes up."""
+        remember_focus(event.widget)
 
     def init_desktop(self) -> DeskTop:
         """TurboFrame's desktop: Window > Tile (``desktop.tile()``) leaves the explorer uncovered."""

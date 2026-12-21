@@ -19,7 +19,7 @@ from pathlib import Path
 MODULES = [
     "turboframe.process", "turboframe.config", "turboframe.recent", "turboframe.files", "turboframe.watch",
     "turboframe.git", "turboframe.search", "turboframe.lsp", "turboframe.lsp.session", "turboframe.text",
-    "turboframe.i18n", "turboframe.i18n_tools", "turboframe.ui.app", "turboframe.ui.desktop", "turboframe.ui.windows",
+    "turboframe.i18n", "turboframe.i18n_tools", "turboframe.ui.app", "turboframe.ui.commands", "turboframe.ui.desktop", "turboframe.ui.windows",
     "turboframe.ui.filter", "turboframe.ui.findfiles", "turboframe.ui.palette", "turboframe.ui.dialogs",
     "turboframe.ui.history", "turboframe.ui.progress", "turboframe.ui.themes", "turboframe.ui.colors",
     "turboframe.ui.language", "turboframe.ui.shadow", "turboframe.ui.icons", "turboframe.ui.diffview",
@@ -206,7 +206,8 @@ SUMMARY = {
     "turboframe.i18n": "the framework's language, an application's domain, the language chosen",
     "turboframe.i18n_tools": "extract, update, compile and check an application's catalogues",
     "turboframe.ui.app": "DesktopApp, the base of an application",
-    "turboframe.ui.desktop": "the menu bar, the status line, the command range",
+    "turboframe.ui.commands": "commands defined once: menus, keys, status line, hints, state, scopes, keys by name",
+    "turboframe.ui.desktop": "the menu bar, the status line, the command range, the focus a window gets back",
     "turboframe.ui.windows": "windows, scroll bars, lists, the locations window",
     "turboframe.ui.filter": "type-to-filter lists and trees",
     "turboframe.ui.findfiles": "find in files: the dialog, the search, the results window",

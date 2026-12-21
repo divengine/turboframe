@@ -153,6 +153,9 @@ by typing, with its code (F4) and in every theme; each new component adds a
 scenario and its test (`tests/test_catalog.py`). The starters are
 `examples/starters` (a minimal desktop, a CRUD and an inline picker), with
 the code each takes measured by `tools/code_size.py` (examples/README.md).
+Commands (#12) are `turboframe.ui.commands`: each defined once, with its
+state, scope, keys changed by name, hints and the focus given back to the
+window brought up; `examples/commands` shows them.
 
 ## 4. History: the original plan
 

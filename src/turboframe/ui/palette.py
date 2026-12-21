@@ -54,6 +54,7 @@ from turboframe import workspace
 from turboframe.files import project_files
 from turboframe.i18n import N_, _
 from turboframe.ui import history
+from turboframe.ui.commands import key_label
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS
 from turboframe.ui.dialogs import TVDialog
 from turboframe.ui.windows import PassiveScrollBar, WheelList
@@ -172,6 +173,19 @@ def menu_items(menu: Menu, path: tuple[str, ...] = ()) -> list[Item]:
             found.extend(menu_items(entry.sub_menu, here))
         else:
             found.append(Item(" > ".join(here), (entry.command, entry.param), key=entry.key_code))
+    return found
+
+
+def _menu_commands(menu: Menu) -> set[int]:
+    """Every command of ``menu`` and its submenus, enabled or not."""
+    found: set[int] = set()
+    for entry in menu.items:
+        if entry.is_separator:
+            continue
+        if entry.sub_menu is not None:
+            found |= _menu_commands(entry.sub_menu)
+        else:
+            found.add(int(entry.command))
     return found
 
 
@@ -416,9 +430,25 @@ class PaletteMixin:
         if commands:
             bar = getattr(self, "menu_bar", None)
             menu = bar.menu if bar is not None else self.init_menu_bar()  # type: ignore[attr-defined]
-            return menu_items(menu) if menu is not None else []
+            if menu is not None and hasattr(self, "apply_command_state"):
+                self.apply_command_state(menu)  # what cannot run now is greyed, so left out
+            found = menu_items(menu) if menu is not None else []
+            return found + self._commands_off_the_menu({item.value[0] for item in found}, menu)
         root = self.palette_root()
         return [file_item(f) for f in project_files(workspace.path(root).resolve())] if root is not None else []
+
+    def _commands_off_the_menu(self, listed: set, menu: Menu | None) -> list[Item]:
+        """The application's ``COMMAND_DEFS`` that no menu holds (a key only) and that can run now."""
+        defs = getattr(self, "command_defs", None)
+        if defs is None:
+            return []
+        in_menu = _menu_commands(menu) if menu is not None else set()
+        found = []
+        for d in defs().values():
+            if int(d.command) in in_menu or int(d.command) in listed or not self.command_enabled(d.command):
+                continue
+            found.append(Item(d.plain_title, (d.command, None), key=key_label(self.command_key(d.command))))
+        return found
 
     def palette_recent_files(self) -> list[str]:
         """The files open in windows (those with a ``path``) inside the folder, relative to it, the one on top

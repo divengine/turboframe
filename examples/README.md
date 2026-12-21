@@ -13,6 +13,7 @@ pip install "textual[syntax]"   # optional: syntax colours in the editors
 |---|---|---|---|
 | [catalog/](catalog) | `python examples/catalog/catalog.py`, or `... --web 127.0.0.1:9090` | the catalog: every scenario of `catalog/scenarios.py` (Textual's and textual-vision's widgets as they are, TurboFrame's components), found by typing, opened with Enter, its code with F4, in each theme (Options) | |
 | [starters/](starters) | `python examples/starters/minimal.py`, `crud.py`, `inline.py` | three starting points to copy: the smallest desktop, records kept in a file, an inline picker (below) | |
+| [commands/](commands) | `python examples/commands/commands_desk.py [--keys KEYS.json]` | commands defined once (`COMMAND_DEFS`): menus, keys, status line, hints, a local menu and the palette from them; what can run greyed, Word wrap checked, one key in two windows, keys changed by name | |
 | [desktop.py](desktop.py) | `python examples/desktop.py` | a desktop with windows, menus, dialogs and themes | |
 | [palettes.py](palettes.py) | `python examples/palettes.py [theme]`, or `... --web` | the six window palettes side by side (`TVWindow(palette=...)`): change the theme, the active window (F6) and a window's palette | |
 | [tutorial/](tutorial) | `python examples/tutorial/step1_hello.py` (to `step5_tasks.py`) | the tutorial, one step per file | |
