@@ -92,9 +92,10 @@ the work.
 
 | Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
 |---|---|---|---|---|
-| Window (overlapped, movable, resizable) | textual-vision `Window` (`WindowFlag`: move, grow, close, zoom), `DeskTop` (`tile`, `cascade`) | `TVWindow`, numbered windows, shadows; Tile and Cascade beside the docked windows, Cascade in stacking order; every window kept inside a smaller desktop (`fit_windows`); the window list (`choose_window`, Alt+0); the layout kept between runs (`ui.layout`); the focus given back to the window brought up | native, composed, extended | #13 |
+| Window (overlapped, movable, resizable) | textual-vision `Window` (`WindowFlag`: move, grow, close, zoom), `DeskTop` (`tile`, `cascade`) | `TVWindow`, numbered windows, shadows; Tile and Cascade beside the docked windows, Cascade in stacking order; every window kept inside a smaller desktop (`fit_windows`); the window list (`choose_window`, Alt+0); the layout kept between runs (`ui.layout`); the focus given back to the window brought up; windows docked at the left, right or bottom (`DeskTop.dock`) | native, composed, extended | #13 |
 | FrameView (tiled, bordered) | containers with a `border` style | `RuleFrame` | native | |
-| Tabs | `Tabs`, `TabbedContent` | | native | #13 |
+| Tabs | `Tabs`, `TabbedContent`, `ContentSwitcher` | tabbed documents in a window (`ui.tabs`: `DocumentTabs`, `TabbedWindow`): a strip in the window's colours over Textual's `ContentSwitcher`, Ctrl+PgDn and Ctrl+PgUp | native, composed | #13 |
+| Split panes | Textual's horizontal and vertical layouts | `ui.panes.Split`: two panes and a divider the mouse drags, `move_divider` for a command; nested splits | composed | #13 |
 | Line | `Rule` | | native | |
 | ScrollBar | Textual's scroll bars; textual-vision `ScrollBar` | `PassiveScrollBar`, scroll bars on a window's border | native | |
 | Collapsible sections | `Collapsible` | | native | |
@@ -154,8 +155,6 @@ the work.
    - viewers (#18): a hex viewer;
    - charts, colours and images (#19): a colour picker of TurboFrame's own; graphs and images through
      maintained Textual extensions behind an extra (section 5.2);
-   - windows (#13): split panes, docking and tabbed documents (Window > Cascade, the window list and the
-     layout kept between runs are done).
 3. **Upstream, not here:** moving and resizing a window with the keyboard (Turbo Vision's Size/Move)
    belongs in textual-vision; key release events, if an application ever needs them, belong to Textual.
 4. **Deferred:** three-state check boxes, a character map, drag and drop of data, inline (non full

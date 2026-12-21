@@ -931,10 +931,27 @@ async def shot_commands() -> None:
         save(app, "commands")
 
 
+async def shot_workspace() -> None:
+    """examples/workspace: the Index docked at the left, the Messages at the bottom, the split Outline and the
+    tabbed Documents tiled between them."""
+    fresh()
+    desk = examples_module("workspace_desk", "workspace")
+    app = desk.WorkspaceDesk(fresh=True)
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: len(app.windows()) == 4 and len(app.documents.tabs) == 2)
+        await settle(pilot)
+        app.desktop.tile()
+        await settle(pilot)
+        app.raise_window(app.documents)
+        await pilot.press("ctrl+n")
+        await settle(pilot, 8)
+        save(app, "workspace")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
-              "catalog": shot_catalog, "commands": shot_commands})
+              "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 
