@@ -380,11 +380,13 @@ class CommandsMixin:
 
     # ------------------------------------------------------------- Textual's side
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
-        if action == "command" and parameters:
+        """For the bindings of ``COMMAND_DEFS`` (``command(<number>)``): can the command run now. An application's
+        own ``command('NAME')`` bindings (and its own ``action_command``) are left to it, as before."""
+        if action == "command" and parameters and type(parameters[0]) is int:
             bar = getattr(self, "menu_bar", None)
             if bar is not None and getattr(bar, "active", False):
                 return False  # the keys belong to the open menu
-            command = int(parameters[0])  # type: ignore[call-overload]
+            command = parameters[0]
             d = self.command_defs().get(command)
             if d is not None and d.key and not self.command_key(command):
                 return False  # its key was taken away (set_command_keys): the binding left behind does nothing

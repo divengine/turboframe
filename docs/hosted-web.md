@@ -54,7 +54,7 @@ def main() -> None:
 ## 3. Installing
 
 ```bash
-pip install "turboframe[web,hosted] @ git+https://github.com/divengine/turboframe@v0.5.3"
+pip install "turboframe[web,hosted] @ git+https://github.com/divengine/turboframe@v0.6.0"
 pip install my-app                     # the application, in the same environment
 ```
 

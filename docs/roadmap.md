@@ -1,12 +1,12 @@
 # Roadmap
 
-Status: **stage 2, v0.5.3 released.** Stage 1 (the extraction of the
+Status: **stage 2, v0.6.0 released.** Stage 1 (the extraction of the
 shared infrastructure) is complete and adopted by divide and turbodoo; v0.2.1
 fixed what they met. Stage 2 brought the web mode
 ([#67](https://github.com/divengine/turboframe/issues/67), v0.3.0) and the
 embedded terminal, the console
 ([#21](https://github.com/divengine/turboframe/issues/21), v0.4.0), and the hosted web mode
-([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3.
+([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3, then v0.6.0 (#11 to #13).
 
 ## 1. Implemented
 
@@ -102,6 +102,13 @@ A console can start local programs on the Pythons uv installs, whose
 A console's local programs start with SIGPIPE and SIGXFSZ at their default
 action, which Python ignores (#115). Notes:
 [releases/0.5.3.md](../releases/0.5.3.md).
+
+### 1.10 v0.6.0: the catalog, commands and the desktop's windows
+
+The example catalog and three starters (#11), commands defined once (#12),
+and the desktop's windows: docked windows, split panes, tabbed documents, the
+window list and the layout kept between runs (#13). Notes:
+[releases/0.6.0.md](../releases/0.6.0.md).
 
 ## 2. Now
 

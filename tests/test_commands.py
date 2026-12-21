@@ -6,6 +6,7 @@ checked; keys change by name, refused when they clash; the window brought up get
 from __future__ import annotations
 
 import pytest
+from textual.binding import Binding
 from textual.widgets import Input
 from textual_vision.constants import Command
 from textual_vision.events import CommandMessage
@@ -253,3 +254,28 @@ async def test_the_window_brought_up_gets_its_focus_back():
         await wait_for(pilot, lambda: getattr(app.focused, "id", None) == "one-b", what="the one left")
         await pilot.press("f10", "escape")  # a menu opened and closed leaves it where it was
         await wait_for(pilot, lambda: getattr(app.focused, "id", None) == "one-b", what="after the menu")
+
+
+class NamedCommandsApp(DesktopApp):
+    """An application with commands of its own, by name (divide's way): its bindings, its action_command and its
+    check_action calling super(). The mixin leaves them alone, the menu open or not."""
+
+    BINDINGS = [Binding("f9", "command('SAVE')", show=False, priority=True)]
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.ran: list[str] = []
+
+    def action_command(self, name: str) -> None:
+        self.ran.append(name)
+
+    def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
+        return super().check_action(action, parameters)
+
+
+async def test_an_application_s_own_named_commands_are_left_to_it():
+    app = NamedCommandsApp()
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.press("f9")
+        await wait_for(pilot, lambda: app.ran == ["SAVE"], what="its own command")
+        assert app.check_action("command", ("SAVE",)) is True

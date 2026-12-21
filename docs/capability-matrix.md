@@ -13,7 +13,7 @@ Versions compared:
 | Terminal.Gui (C#) | v2.6.0, 21 Nov 2026 | MIT |
 | Textual | 8.2.8 (TurboFrame requires `>=8.2,<9`) | MIT |
 | textual-vision | 0.0.1 (pinned) | Apache-2.0 |
-| TurboFrame | v0.5.3 | GPL-3.0-or-later |
+| TurboFrame | v0.6.0 | GPL-3.0-or-later |
 
 ## 1. How to read it
 
@@ -28,7 +28,7 @@ Each capability gets one class, the one that decides where its code goes:
 | **integration** | a maintained third-party package does it; TurboFrame may offer it behind an extra | an optional extra, never required |
 | **defer** | no consumer needs it, or the cost is out of proportion | nothing now |
 
-"TurboFrame" in the tables means v0.5.3. The family column names the stage 2 issue that would carry
+"TurboFrame" in the tables means v0.6.0. The family column names the stage 2 issue that would carry
 the work.
 
 ## 2. Views
