@@ -41,6 +41,7 @@ See [roadmap.md](roadmap.md).
 |---|---|
 | [vision.md](vision.md) | why TurboFrame exists, what it is and is not |
 | [comparative-study.md](comparative-study.md) | the original research on divide and turbodoo (historical) |
+| [capability-matrix.md](capability-matrix.md) | Terminal.Gui v2's capabilities against Textual, textual-vision and TurboFrame; the other Python TUI libraries; why TurboFrame stays on Textual (#10) |
 | [extraction-matrix.md](extraction-matrix.md) | where each shared component landed, the original matrix, what stays in the applications and why |
 | [licensing.md](licensing.md) | the licence, the rules for files, the provenance check |
 | [third-party.md](third-party.md) | the provenance of every adapted file, and every dependency's licence |

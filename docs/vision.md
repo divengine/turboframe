@@ -68,9 +68,11 @@ and [textual-vision](https://github.com/karellen/textual-vision).
 
 - Stage 1 is complete: the shared infrastructure is in TurboFrame, with the
   fixes from both copies merged ([extraction-matrix.md](extraction-matrix.md)).
-- The consumers are adopting it in their own repositories
-  ([coordination.md](coordination.md)); the framework is frozen meanwhile.
-- Stage 2, towards the third-party applications above, has not started.
+- divide, turbodoo and Turbops are built on it, each pinning a release in
+  its own repository ([coordination.md](coordination.md)).
+- Stage 2, towards the third-party applications above, has started: the web
+  mode (v0.3.0), the console (v0.4.0), the hosted web mode (v0.5.0), and the
+  capability matrix ([capability-matrix.md](capability-matrix.md)).
 
 ## Non-goals for now
 
