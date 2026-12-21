@@ -1,6 +1,6 @@
 # Packaging and releases (GitHub only)
 
-Status: in use since v0.1.0. Current release: v0.2.1. Releases:
+Status: in use since v0.1.0. Current release: v0.5.3. Releases:
 https://github.com/divengine/turboframe/releases
 
 ## 1. Principles
@@ -124,7 +124,7 @@ first fix after v0.5.2 (#115: the signals a console's programs inherit) made
      `VERSION` and `releases/<VERSION>.md` exists; builds the sdist and the
      wheel (from the sdist) once; writes `SHA256SUMS`;
    - `verify` (Ubuntu and Windows, Python 3.12): checks the sums, installs
-     the wheel with `[dev,terminal,watch,lsp,i18n,web]` and Playwright (not
+     the wheel with `[dev,terminal,watch,lsp,i18n,web,console,hosted]` and Playwright (not
      editable), checks that the imported package is the installed one with
      the right version, and runs the unit, real-terminal and browser suites
      against it (`TURBOFRAME_ACCEPTANCE_STRICT=1`: a missing tool fails
@@ -164,3 +164,7 @@ be added only if a demonstration application were worth installing that way.
   Windows); the release workflow started installing it, so the console's
   tests and RT-TF-5 run against the wheel; the licence texts a frozen binary
   with the console must carry are in [third-party.md](third-party.md).
+- v0.5.0: the hosted web mode (#90) and its `hosted` extra (argon2-cffi,
+  ruamel.yaml), installed by the release workflow too.
+- v0.5.1, v0.5.2 and v0.5.3: maintenance releases, no packaging change
+  (#106 and #109; #112; #115).

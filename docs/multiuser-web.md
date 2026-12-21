@@ -777,7 +777,7 @@ tests pass on the Windows runner:
 - a console works inside the container.
 
 If the console part fails, consoles stay disabled on Windows with the message, and programs without a console
-work. If the gate fails, Windows ships with programs disabled and the message, and the work goes to HomeAdmin.
+work. If the gate fails, Windows ships with programs disabled and the message, and the work is planned for later.
 
 **Result (pull request 13):** the gate passed on GitHub's Windows Server runner, with Python 3.12: every test
 in `tests/test_appcontainer.py`, the console in a pseudo console inside the container included. Two details
@@ -801,7 +801,7 @@ Not covered by the gate, and documented in the guide:
 | Endpoint Security | Observes; it does not confine. |
 
 On macOS, `isolation: auto` resolves to no backend. `check()` explains why, and in hosted mode programs and
-consoles are disabled with the message. Editing in the workspace works. The work is recorded in HomeAdmin:
+consoles are disabled with the message. Editing in the workspace works. The work is planned for later:
 Seatbelt with a per-release verification and macOS CI, or Containerization.
 
 Re-evaluated after v0.5.1 (December 2026) and postponed. Both options are blocked by macOS itself, not by
@@ -867,7 +867,7 @@ applies to the whole session even with `programs: deny`.
   each `Sandbox`, and the trial and negative tests on Linux when `bwrap` is present. The server uses it in
   pull request 8.
 - Pull request 13: the AppContainer backend and the Windows gate (11.5), which passed.
-- After v0.5.0, in HomeAdmin: macOS (11.6); per-session cgroups on Linux; a seccomp profile; per-destination
+- Planned after v0.5.0: macOS (11.6); per-session cgroups on Linux; a seccomp profile; per-destination
   network rules.
 
 ## 12. Consumers
@@ -976,7 +976,7 @@ owner approves it.
 
 - **Git and language servers in hosted sessions** (9, 10): they work on the computer's paths, and TurboFrame's
   components on the workspace's, so in v0.5.0 they are off in a hosted session (as if not installed), with
-  programs allowed or not. The console has git when programs are allowed. Profile says so. In HomeAdmin for later.
+  programs allowed or not. The console has git when programs are allowed. Profile says so. Planned for later.
 - **How components reach the VFS** (10): `turboframe.workspace.path()` instead of `Path()`. Its `WorkspacePath`
   refuses `os.fspath`, so a component that missed the change fails instead of reaching a real path that happens to
   have the same name. A real path given to a hosted component (the application's `folder`, from its current folder)

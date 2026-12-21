@@ -1,9 +1,10 @@
 # Coordination between the three workstreams
 
-Status: in use. Current state: v0.3.0 (the web mode) adopted by both
-consumers; v0.4.0 (the console, #21), v0.5.0 (the hosted web mode, #90) and its maintenance releases v0.5.1, v0.5.2 and v0.5.3 released
-([roadmap.md](roadmap.md)). Turbops, a third application, pins v0.2.1 and
-has its own console prototype.
+Status: in use. Current state: v0.5.3 released, after v0.4.0 (the console,
+#21), v0.5.0 (the hosted web mode, #90) and its maintenance releases v0.5.1
+and v0.5.2 ([roadmap.md](roadmap.md)). divide pins v0.3.0, turbodoo v0.5.3.
+Turbops, a third application, pins v0.5.1 and uses TurboFrame's console with
+an SSH channel of its own.
 
 There are three independent workstreams: **divide**, **turbodoo** and
 **TurboFrame**. Each owns its own repository: its code, branches, issues,
@@ -24,10 +25,10 @@ pull requests, CI and releases.
 
 ## 2. Current state
 
-| | TurboFrame | divide | turbodoo |
-|---|---|---|---|
-| Version | v0.5.3 (the signals of a console's programs); v0.5.2 before it | pins TurboFrame at `v0.3.0` (adopted in `94dc55d`) | pins TurboFrame at `8d0a3a4`, v0.3.0 (adopted in `6682f97`) |
-| Work | stage 2: the web mode (#67, v0.3.0), the console (#21, v0.4.0) and the hosted web mode (#90, v0.5.0: #91 to #104) done; #75 waits for a reproduction | may move to v0.5.3; nothing it uses changed ([releases/0.5.0.md](../releases/0.5.0.md), [releases/0.5.1.md](../releases/0.5.1.md), [releases/0.5.2.md](../releases/0.5.2.md), [releases/0.5.3.md](../releases/0.5.3.md)) | may move to v0.5.3; nothing it uses changed |
+| | TurboFrame | divide | turbodoo | Turbops |
+|---|---|---|---|---|
+| Version | v0.5.3 (the signals of a console's programs); v0.5.2 before it | pins TurboFrame at `v0.3.0` (adopted in `94dc55d`) | pins TurboFrame at `d05cba1`, v0.5.3 (adopted in `26337f2`; v0.5.1 in `71a7ab3` before it) | pins TurboFrame at `f512d87`, v0.5.1 (adopted in `09141c0`; the console since v0.4.0, `baef151`) |
+| Work | stage 2: the web mode (#67, v0.3.0), the console (#21, v0.4.0) and the hosted web mode (#90, v0.5.0: #91 to #104) done; next, the capability matrix (#10); #75 waits for a reproduction | may move to v0.5.3; nothing it uses changed ([releases/0.4.0.md](../releases/0.4.0.md) to [releases/0.5.3.md](../releases/0.5.3.md)) | current; it opens no console yet | may move to v0.5.3: its consoles get the fixes of #112 and #115 ([releases/0.5.3.md](../releases/0.5.3.md)) |
 
 Before adopting v0.2.0 both consumers pinned `2d2de2b`, the commit on
 TurboFrame's `main` just before the v0.1.0 release commit. What each
