@@ -980,6 +980,9 @@ msgstr ""
 "Lo que llevará el próximo commit (Ctrl+K lo hace). Espacio quita un "
 "archivo."
 
+msgid "Windows"
+msgstr "Ventanas"
+
 msgid "Working..."
 msgstr "Trabajando..."
 
