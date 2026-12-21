@@ -62,6 +62,7 @@ async def test_a_smaller_terminal_keeps_every_window_inside():
         two.styles.offset, two.styles.width, two.styles.height = (5, 3), 100, 30
         await pilot.pause()
         await pilot.resize_terminal(40, 12)
+        await wait_for(pilot, lambda: app.desktop.size == (40, 12), what="the smaller desktop")
         await wait_for(pilot, lambda: all(place(app, w)[0] + place(app, w)[2] <= app.desktop.size.width
                                           and place(app, w)[1] + place(app, w)[3] <= app.desktop.size.height
                                           for w in app.windows()), what="every window inside")
