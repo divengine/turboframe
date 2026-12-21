@@ -107,19 +107,20 @@ action, which Python ignores (#115). Notes:
 
 ### 2.1 After v0.5.0
 
-- In HomeAdmin, after v0.5.0: isolation on macOS (postponed after v0.5.1,
+- Planned after v0.5.0: isolation on macOS (postponed after v0.5.1,
   [multiuser-web.md, 11.6](multiuser-web.md)); per-session cgroups on Linux;
   a seccomp profile; per-destination network rules; git and language servers in
   hosted sessions (they need the workspace's real paths).
 
 ### 2.2 After v0.4.0
 
-- Both consumers adopted v0.3.0: divide pilots the web mode, turbodoo took
-  the completion fix (#69). v0.4.0 changes nothing they use; the console is
-  theirs to take when they want one ([releases/0.4.0.md](../releases/0.4.0.md)).
-- Turbops may replace its console prototype with TurboFrame's console and an
-  SSH channel of its own; how is in the release notes. TurboFrame does not
-  change Turbops.
+- divide pins v0.3.0 and pilots the web mode; nothing it uses changed since,
+  so moving is its choice. turbodoo moved to v0.5.1, then v0.5.3; it opens no
+  console yet. Each release's notes end with the steps
+  ([coordination.md](coordination.md)).
+- Turbops replaced its console prototype with TurboFrame's console (v0.4.0)
+  and an SSH channel of its own, and pins v0.5.1; v0.5.2 and v0.5.3 fix the
+  console on Linux. TurboFrame does not change Turbops.
 - The rest of #21 (UI inspector, form designer) stays in the backlog.
 - #75 (native mode slow to react after a long idle period) waits for a
   manual reproduction; it does not block anything.
