@@ -143,6 +143,11 @@ Stage 2 is tracked in issue #9 (the epic). It started after the applications
 adopted stage 1, with the web mode (#67). Its scope is decided there, not in
 this document.
 
+The epic begins with #10, #11 and #22. #10's first version is
+[capability-matrix.md](capability-matrix.md): TurboFrame stays on Textual
+and textual-vision, most of Terminal.Gui v2 is already there, and the few
+gaps fall into #13, #14, #16, #18 and #19. The catalog (#11) is next.
+
 ## 4. History: the original plan
 
 The proposal planned six steps, each with its own release. They were

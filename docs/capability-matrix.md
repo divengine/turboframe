@@ -1,0 +1,221 @@
+# Capability matrix (issue #10)
+
+Status: first version, checked on 21 December 2026. It maps what
+[Terminal.Gui](https://github.com/tui-cs/Terminal.Gui) v2 offers an application to what TurboFrame's
+stack already gives, says for each gap where it belongs, and records why TurboFrame stays on Textual. It
+is a decision document, not a plan to port Terminal.Gui: issue #9 asks for its functional coverage, not
+its classes.
+
+Versions compared:
+
+| Project | Version | Licence |
+|---|---|---|
+| Terminal.Gui (C#) | v2.6.0, 21 Nov 2026 | MIT |
+| Textual | 8.2.8 (TurboFrame requires `>=8.2,<9`) | MIT |
+| textual-vision | 0.0.1 (pinned) | Apache-2.0 |
+| TurboFrame | v0.5.3 | GPL-3.0-or-later |
+
+## 1. How to read it
+
+Each capability gets one class, the one that decides where its code goes:
+
+| Class | Meaning | Where the work goes |
+|---|---|---|
+| **native** | Textual or textual-vision already has it; an application uses it as it is | an example in the catalog (#11), no wrapper |
+| **compose** | made from existing widgets, with TurboFrame's conventions (dialog frame, hotkeys, histories, themes) | a TurboFrame module |
+| **extend** | needs a new widget or behaviour that no dependency has | a TurboFrame module, with tests and an example |
+| **upstream** | a gap or defect in textual-vision or Textual | an issue or pull request there ([architecture.md, 6](architecture.md#6-upstream-first)) |
+| **integration** | a maintained third-party package does it; TurboFrame may offer it behind an extra | an optional extra, never required |
+| **defer** | no consumer needs it, or the cost is out of proportion | nothing now |
+
+"TurboFrame" in the tables means v0.5.3. The family column names the stage 2 issue that would carry
+the work.
+
+## 2. Views
+
+### 2.1 Input and selection
+
+| Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
+|---|---|---|---|---|
+| Button | `Button`; textual-vision `Button` (Turbo Vision look, commands, default button) | used by every dialog | native | |
+| CheckBox (two or three states) | `Checkbox`, `Switch`; textual-vision `CheckBoxes` (a cluster, bitmask) | used in Find, Find in files | native; three states: defer | |
+| OptionSelector (radio group) | `RadioSet`; textual-vision `RadioButtons` | used in dialogs | native | |
+| FlagSelector | `SelectionList`; textual-vision `CheckBoxes` | | native | |
+| DropDownList (combo box) | `Select`; textual-vision `ComboBox` | `HistoryInput` (a line with its history) | native | |
+| TextField | `Input` (validators, suggester, restrict, password, max length); textual-vision `InputLine` | `HistoryInput` | native | |
+| TextValidateField (masked) | `MaskedInput`, `Input(validators=...)` | | native | |
+| NumericUpDown | `Input(type="integer")` without buttons | | compose | #14 |
+| DateEditor, TimeEditor | `MaskedInput` with a template | | compose | #14 |
+| DatePicker (calendar) | none | | extend (see 5.2) | #14 |
+| ColorPicker, ColorPicker16, AttributePicker | none | Options > Colors chooses a theme and a colour depth, not a colour | extend (see 5.2) | #19 |
+| LinearSelector, LinearRange (slider-like) | none | | defer (see 5.2) | #14 |
+| Link | `Link` | | native | |
+
+### 2.2 Lists, tables and trees
+
+| Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
+|---|---|---|---|---|
+| ListView | `ListView`, `OptionList`; textual-vision `ListBox`, `ListViewer` | `FilteredList` (filter by typing), `WheelList`, `LocationsWindow` | native, composed | |
+| TableView (infinite scrolling, table source) | `DataTable` (rows held in memory, sorting, cursor kinds) | | native; a data source for large tables: extend | #16 |
+| TreeView | `Tree`, `DirectoryTree` | `FilteredTree`, `ExplorerTree` (follows the disk) | native, composed | |
+
+### 2.3 Text
+
+| Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
+|---|---|---|---|---|
+| Label | `Label`, `Static`; textual-vision `Label` (hotkey that focuses its link) | | native | |
+| TextView (multi-line editor) | `TextArea` (undo, selection, syntax highlighting, line numbers) | `CodeEditor`, `EditorWindow` (atomic saves, newlines, language servers) | native, composed | |
+| Code (read-only highlighted code) | `TextArea(read_only=True, language=...)` | `CodeEditor` read-only | native | |
+| Markdown, MarkdownCodeBlock, MarkdownTable | `Markdown`, `MarkdownViewer` | | native | #18 |
+| HexView | none | | extend | #18 |
+| CharMap | none | | defer | #18 |
+
+### 2.4 Dialogs and wizards
+
+| Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
+|---|---|---|---|---|
+| Dialog | `ModalScreen`; textual-vision `Dialog` | `TVDialog`, `DialogScreen`, `MessageBox`, `confirm`, `information`, `InputDialog`, `GotoLineDialog`, `SearchDialog` | composed | |
+| Prompt&lt;T&gt; (any view in an OK/Cancel dialog, typed result) | `push_screen_wait` | `run_dialog`, `InputDialog` | compose: a typed form dialog | #14 |
+| Wizard, WizardStep | `ContentSwitcher` | | compose | #14 |
+| FileDialog, OpenDialog, SaveDialog | `DirectoryTree` only | `FileDialog` (folders, wildcards, extra buttons, a name line), `browse_into`; on the hosted workspace's VFS | composed | #15 |
+
+### 2.5 Menus and bars
+
+| Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
+|---|---|---|---|---|
+| MenuBar, Menu, MenuItem (cascading) | textual-vision `MenuBar`, `Menu`, `SubMenu`, `MenuItem` | `DropMenuBar` | native, composed | |
+| PopoverMenu (context menu) | none in Textual | `LocalMenu`, `pop_local_menu` (Alt+F10, right click) | composed | |
+| StatusBar, Shortcut | `Footer`; textual-vision `StatusLine`, `StatusDef`, `StatusItem` | `HintStatusLine` (keys and a hint) | native, composed | |
+| Bar (a row of shortcuts) | `Footer` | | native | |
+
+### 2.6 Windows, containers and layout
+
+| Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
+|---|---|---|---|---|
+| Window (overlapped, movable, resizable) | textual-vision `Window` (`WindowFlag`: move, grow, close, zoom), `DeskTop` | `TVWindow`, numbered windows, Window > Tile (textual-vision also has `cascade()`, not offered in a menu), shadows | native, composed | #13 |
+| FrameView (tiled, bordered) | containers with a `border` style | `RuleFrame` | native | |
+| Tabs | `Tabs`, `TabbedContent` | | native | #13 |
+| Line | `Rule` | | native | |
+| ScrollBar | Textual's scroll bars; textual-vision `ScrollBar` | `PassiveScrollBar`, scroll bars on a window's border | native | |
+| Collapsible sections | `Collapsible` | | native | |
+
+### 2.7 Data visualization
+
+| Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
+|---|---|---|---|---|
+| ProgressBar | `ProgressBar` | the progress box, `run_with_progress` (Esc stops) | native, composed | |
+| SpinnerView | `LoadingIndicator` | `SPINNER` in the status line, `busy()` | native, composed | |
+| GraphView, LegendAnnotation | `Sparkline` only | | integration (see 5.2) | #19 |
+| ImageView (cells, Sixel, Kitty) | none | | integration (see 5.2) | #19 |
+
+## 3. Capabilities across views
+
+| Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
+|---|---|---|---|---|
+| Layout: Pos and Dim, computed again on resize | CSS layout (grid, dock, layers, `fr`, `auto`, percentages), done again on resize | | native | |
+| Scrolling and virtual content | scrollable containers, `ScrollView`, the line API | | native | |
+| Inline output (scrolling with the terminal) | `App.run(inline=True)` | not supported by the desktop | defer | #20 |
+| Adornments: margin, border, padding | CSS box model | | native | |
+| Shadows | none in Textual | `ui.shadow` (Turbo Vision drop shadows) | composed | |
+| Line drawing with joined intersections | box borders; textual-vision frames | `RuleFrame` | native | |
+| Themes, schemes, switched at run time | Textual themes, CSS variables | nine palettes, colour roles (`$tf-*`), window palettes, colour depth, Options > Colors | composed | #17 |
+| Layered configuration (JSON files, environment) | none | `JsonStore`, `config_home`, `Recent`; the hosted mode's YAML | composed; keymaps from settings: extend | #17 |
+| Commands and key bindings | `BINDINGS`, actions; textual-vision `Command`, `CommandSet` | `FRAMEWORK_COMMANDS`, `check_commands`; Alt keys fixed (`fix_alt_keys`) | native, composed | #12 |
+| Hotkeys (`~F~ile`, Alt+letter) | textual-vision menus, labels and buttons | used everywhere | native | |
+| Kitty keyboard protocol, key release | not checked for this version | | upstream, if missing | |
+| Mouse: clicks, wheel, double click, grab | Textual mouse events, `capture_mouse` | windows and lists by mouse; the console passes the mouse to its program | native | |
+| Arrangement: move and resize by keyboard (Ctrl+F5) | textual-vision windows by mouse only (`Command.RESIZE` comes from a drag) | Window > Tile, Zoom, F6, Alt+number | upstream: Turbo Vision's Size/Move belongs in textual-vision | #13 |
+| Drag and drop of data | none | | defer | |
+| Focus and navigation (Tab, groups, F6) | Textual focus chain; textual-vision `StateFlag`, `Group` | F6 between windows, Alt+number, a dialog's Tab order | native, composed | #22 |
+| Clipboard | `copy_to_clipboard` (OSC 52), `clipboard` | the editor and the console; in the web mode through the browser | native, composed | #22 |
+| Unicode widths and graphemes | Rich's cell widths | `text`: the glyph policy (`CP437`, `screen_text`, `check_glyphs`) | native, composed | #22 |
+| True colour, fallback to 16 colours | Textual's colour system and depth detection | colour depth chosen in Options > Colors | native, composed | |
+| Localization | none | `i18n` (gettext domain, `es` catalogue), `i18n_tools`, `testing.i18n` | composed | |
+| Accessibility (keyboard first) | keyboard first; no screen reader support documented | every command reachable by keys | native | #22 |
+| Background work and timers | workers, `set_timer`, `set_interval`, async | `process` (children never outlive the app), `run_with_progress` | native, composed | |
+| Cancellable value-changing events | messages, `prevent()` | | native | |
+| Logging and frame metrics | `textual console`, `log` | | native | |
+| Testing: input injection, virtual time, test driver | Pilot (`run_test`, `press`, `click`), headless driver; snapshot tests with pytest-textual-snapshot | `wait_for`, `dialog_ready`, `isolated_config`, the real-terminal plugin (`testing.terminal`), `testing.i18n` | native, composed | #22 |
+| A terminal inside a view | none | the console (`ui.console`): a local program or a channel of the application | composed | |
+| Serving to a browser | `textual serve`, textual-web | the web mode (`--web`) and the hosted web mode (accounts, workspaces, sandbox) | composed | |
+| Samples catalog (UICatalog) | `textual demo`, the widget gallery | `examples/` (desktop, workbench, tutorial) | extend: a catalog | #11 |
+| Project templates (`dotnet new`) | none | the tutorial | extend: starters | #11 |
+| Visual designer (TerminalGuiDesigner) | none | | defer | #21 |
+
+## 4. What the matrix says
+
+1. **Most of Terminal.Gui v2 is already there.** Of about sixty views and features, most are marked
+   native or composed above: an import away in Textual or textual-vision, or a TurboFrame module that
+   divide, turbodoo or Turbops already use. What an application misses most is not a widget but a way
+   to find them: the catalog (#11).
+2. **The real gaps are few and fall into the planned families:**
+   - forms (#14): a numeric field, date and time fields, a typed form dialog, a wizard;
+   - large tables (#16): a table fed by a data source instead of rows in memory;
+   - viewers (#18): a hex viewer;
+   - charts, colours and images (#19): a colour picker of TurboFrame's own; graphs and images through
+     maintained Textual extensions behind an extra (section 5.2);
+   - windows (#13): Window > Cascade, which textual-vision already has.
+3. **Upstream, not here:** moving and resizing a window with the keyboard (Turbo Vision's Size/Move)
+   belongs in textual-vision; key release events, if an application ever needs them, belong to Textual.
+4. **Deferred:** three-state check boxes, a character map, drag and drop of data, inline (non full
+   screen) applications, and the visual designer, until an application asks for one.
+
+## 5. Alternatives and extensions
+
+Checked on 21 December 2026 from PyPI, the projects' repositories and their documentation; nothing
+was installed or run. "Unconfirmed" means no primary source said it.
+
+### 5.1 Other Python TUI libraries
+
+| Library | Latest release | Licence | Maintenance | Windows | Model | What it has that matters here | What rules it out as a base |
+|---|---|---|---|---|---|---|---|
+| **Textual** (the base) | 8.2.8, 30 Jun 2026 | MIT | active; one main maintainer plus contributors; 23 commits in six months | native console (Win32 input, VT output) | retained widget tree, asyncio, CSS | DataTable, Tree, TextArea, Markdown, modal screens, command palette, `textual serve`, Pilot and snapshot tests | (no menus, overlapping windows or file dialogs: textual-vision and TurboFrame add them) |
+| pyTermTk | 0.51.0a0, 29 Oct 2026; every release is an alpha | MIT | one author, active | claimed; how, unconfirmed | retained tree, Qt-like (layouts, signals and slots) | the widest widget set: windows, menus, file and colour dialogs, tables, trees, graphs, a terminal, date and time widgets, a designer; runs in a browser through Pyodide | alpha only, one maintainer, its own API: moving to it means rewriting TurboFrame and its three applications |
+| PyTermGUI | 7.8.1, 10 Sep 2026 | MIT | **archived** on 10 Sep 2026 | through the terminal's ANSI support | retained tree, window manager | windows and modals | no longer developed |
+| prompt_toolkit | 3.0.53, 26 Jul 2026 | BSD-3-Clause | maintained, slow (6 commits in six months) | VT100, or the Win32 console API | layout containers, asyncio | the best line editor; floats for overlap; tests without a terminal | made for prompts and REPLs: no tables, trees, file dialogs or desktop |
+| Urwid | 5.4.0, 17 Dec 2026 | LGPL-2.1-only | very active, four maintainers | partial: Windows 10 or later, some event loops missing | retained tree, pluggable loops (asyncio, trio, others) | overlays, menus, a file chooser, tables, trees, a terminal widget, graphs, true colour, a web display | partial Windows support, which TurboFrame requires; no CSS; a rewrite |
+| asciimatics | 1.15.0, 25 Oct 2023 | Apache-2.0 | commits in 2026, no release since 2023 | pywin32 (native console) | an animation loop of frames and effects | frames, pop-up dialogs and menus, a file browser, date and time pickers | a render loop for effects rather than a widget tree; no release in three years |
+| RunTUI (`runtui` on PyPI) | 0.1.5, 3 Oct 2026; first release Feb 2026 | MIT | unconfirmed | claimed, through pywinpty | unconfirmed | a window manager with a taskbar, calendar, colour picker, images, a terminal, a designer | ten months old, little known beyond its own claims; the name is shared with an unrelated Go tool |
+
+All six licences can be used by a GPL-3.0-or-later project.
+
+### 5.2 Textual extensions for the gaps
+
+| Gap | Candidate | Licence | Latest | Textual it declares | Verdict |
+|---|---|---|---|---|---|
+| graphs | textual-plotext (Textualize) | MIT | 1.0.1, Nov 2024 | `>=0.86.2` | integration candidate: try with Textual 8.2 first |
+| graphs | textual-plot | MIT | 0.10.1, Feb 2026 | `>=1.0.0`; needs numpy | integration candidate for numeric applications |
+| images | textual-image (Sixel, Kitty, half cells, fallback) | LGPL-3.0-or-later | 0.14.4, Nov 2026 | `>=0.68.0` | integration candidate |
+| images | rich-pixels | no licence in its metadata | 3.0.1, Mar 2024 | Rich only | not usable until its licence is clear |
+| large tables | textual-fastdatatable (Arrow or Polars back end) | MIT | 0.19.5, Oct 2026 | `>=7.3.0` | integration candidate, for data applications only (pyarrow is heavy) |
+| file dialogs | textual-fspicker | MIT | 1.1.0, Dec 2026 | `>=1.0.0` | not needed: TurboFrame's `FileDialog` has the Turbo Vision look and works on a hosted workspace |
+| completion in a line | textual-autocomplete | MIT | 4.0.6, Sep 2025 | `>=2.0.0` | possible later; the editor already has its own completion |
+| date picker | textual-datepicker | MIT | 0.2.4, Apr 2023; needs pendulum | `>=0.14.0` | too old: extend instead |
+| colour picker | textual-colorpicker | GPL-3.0 | 0.1.0, Jun 2025, a learning exercise by its own account | `>=3.3.0` | not a base: extend instead |
+| slider | textual-slider | GPL-3.0 | 0.2.0, Jan 2025 | `>=1.0.0` | defer with the slider |
+| hex viewer | none (texxd is an application and excludes Textual 8) | | | | extend |
+| terminal | textual-terminal (pyte) | LGPL-3.0-or-later | 0.3.0, Jan 2023 | `>=0.8.0` | superseded by TurboFrame's console |
+| windows | textual-window | MIT | 0.8.1, Aug 2025 | `<6.0.0`, excludes 8 | not usable; textual-vision has windows |
+| serving, snapshots | textual-serve, pytest-textual-snapshot (Textualize) | MIT | 1.1.3; 1.1.0 | | TurboFrame has its own server (web.md says why); snapshots: see #22 |
+
+None of these packages says it supports Textual 8: an integration starts with a test of the package on
+the pinned Textual, in CI, and becomes an optional extra only if it passes.
+
+### 5.3 Decision
+
+TurboFrame stays on Textual and textual-vision.
+
+- Nothing else offers, together, what TurboFrame relies on: a maintained retained widget tree on
+  asyncio, native Windows support (required in CI), serving to a browser, and headless tests with Pilot.
+- The library with the most widgets, pyTermTk, has never had a non-alpha release and has one author;
+  Urwid, the most active, supports Windows only partly. Either would mean rewriting TurboFrame and the
+  three applications built on it, for widgets that section 4 shows are few and can be added here.
+- The gaps are filled in this order of preference: an example of what Textual or textual-vision already
+  has (#11); a change upstream; a TurboFrame module built from existing widgets; a maintained extension
+  behind an extra; and, last, a new widget of TurboFrame's own.
+
+## 6. Not done yet
+
+Issue #10 also asks for small comparable prototypes of the alternative libraries. They were not built for
+this version: this document compares them from their documentation and releases. Prototypes, if the
+decision in 5.3 is ever in doubt, would run in CI or on a lab machine, not on a developer's.
