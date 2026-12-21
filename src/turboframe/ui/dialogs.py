@@ -103,7 +103,7 @@ class TVDialog(Dialog):
     TVDialog .dlg-buttons Button { margin: 0 1; }
     """
 
-    ready = False  # True once the dialog's own start-up (a text selected after the first refresh) is done
+    ready = False  # True once the dialog's own start-up (a text selected again after the first refresh) is done
 
     def compose_content(self) -> ComposeResult:
         yield from ()
@@ -337,7 +337,7 @@ class FileDialog(TVDialog):
     def on_mount(self) -> None:
         self.call_after_refresh(self._load)
         if self.select_name:
-            self.call_after_refresh(self.input.select_all)
+            _select_for_typing(self, self.input)
 
     def show_info(self, index: int | None = None) -> None:
         """The pane: the folder and its wildcard, then the entry under the bar."""
@@ -496,7 +496,7 @@ class SearchDialog(TVDialog):
             yield Button(_('Cancel'), Command.CANCEL, id="cancel")
 
     def on_mount(self) -> None:
-        self.call_after_refresh(self.query_input.select_all)
+        _select_for_typing(self, self.query_input)
 
     def _collect(self) -> None:
         bits = self.flags.value
@@ -534,6 +534,14 @@ def information(title: str, text: str) -> MessageBox:
     return MessageBox(title, text, [(_('O~K~'), Command.OK, "ok")], width=max(36, min(70, len(text) + 8)))
 
 
+def _select_for_typing(dialog: TVDialog, line: InputLine) -> None:
+    """Select ``line``'s text so that what the user types replaces it: at once, so keys typed while the dialog
+    opens replace the text instead of joining it ("4" before "1", then "2" over both, gave line 2 for 42), and
+    again after the first refresh, when the line knows its width to scroll by, unless typing has begun."""
+    line.select_all()
+    dialog.call_after_refresh(lambda: line.has_selection and line.select_all())
+
+
 class GotoLineDialog(TVDialog):
     DEFAULT_CSS = """
     GotoLineDialog { width: 40; height: 10; }
@@ -554,7 +562,7 @@ class GotoLineDialog(TVDialog):
             yield Button(_('Cancel'), Command.CANCEL, id="cancel")
 
     def on_mount(self) -> None:
-        self.call_after_refresh(self.input.select_all)
+        _select_for_typing(self, self.input)
 
     def valid(self, command: Command) -> bool:
         if command != Command.OK:

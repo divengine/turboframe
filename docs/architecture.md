@@ -364,11 +364,14 @@ owns (file names, records) is never rewritten.
 
 ### 3.9 Small fixes with a reason worth keeping
 
-- **`TVDialog.ready`.** A dialog selects its input line's text after its
-  first refresh. A key typed in that moment was selected and replaced. `ready`
-  becomes True through `call_after_refresh` in `TVDialog.on_mount`, which
-  runs after a subclass's own queued start-up, and
-  `turboframe.testing.dialog_ready` waits for it.
+- **`TVDialog.ready`.** A dialog selects its input line's text when it is
+  mounted, so keys typed while it opens replace the text, and again after its
+  first refresh, when the line knows its width, unless typing has begun
+  (`_select_for_typing`). Up to v0.5.3 it selected only after the refresh: a
+  key typed before joined the text and was replaced by the next one (Go to
+  line got 2 for 42 in RT-TF-1 on Windows, #119). `ready` becomes True through
+  `call_after_refresh` in `TVDialog.on_mount`, which runs after a subclass's
+  own queued start-up, and `turboframe.testing.dialog_ready` waits for it.
 - **TextArea's line cache.** Textual's `TextArea` caches rendered lines by
   what it knows (text, selection, highlights). `CodeEditor.set_diagnostics`
   and `set_marks` clear `_line_cache` after changing their spans; without it
