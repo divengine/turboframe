@@ -889,9 +889,37 @@ async def shot_palettes() -> None:
             save(app, f"palettes-{name}")
 
 
+async def shot_catalog() -> None:
+    """The catalog: the list filtered by typing, a scenario open, then a native one beside its code (F4)."""
+    fresh()
+    catalog = examples_module("catalog", "catalog")
+    scenarios = examples_module("scenarios", "catalog")
+    def of(run):
+        return next(s for s in scenarios.SCENARIOS if s.run is run)
+
+    app = catalog.Catalog()
+    async with app.run_test(size=(120, 34)) as pilot:
+        window = app.query_one(catalog.ScenariosWindow)
+        await until(pilot, lambda: len(window.items) == len(scenarios.SCENARIOS))
+        app.open_scenario(of(scenarios.vision_controls))
+        await settle(pilot, 8)
+        window.list.focus()
+        await pilot.press(*"input")
+        await settle(pilot, 8)
+        save(app, "catalog")
+        await pilot.press("escape")
+        app.open_scenario(of(scenarios.data_table))
+        await settle(pilot)
+        command(app, catalog.CM_SOURCE)
+        await until(pilot, lambda: app.query(catalog.SourceWindow))
+        await settle(pilot, 8)
+        save(app, "catalog-source")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
-              "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console})
+              "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
+              "catalog": shot_catalog})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 

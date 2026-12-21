@@ -1,16 +1,17 @@
 # TurboFrame examples
 
-Every example runs from a checkout of the repository with TurboFrame v0.3.0 installed, and is driven by the
-tests (`tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py`). None of them needs
+Every example runs from a checkout of the repository with TurboFrame v0.5.3 installed, and is driven by the
+tests (`tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py`, `tests/test_catalog.py`). None of them needs
 divide or turbodoo. The wiki explains each one step by step.
 
 ```bash
-pip install "turboframe[watch,lsp,web] @ git+https://github.com/divengine/turboframe@v0.3.0"
+pip install "turboframe[watch,lsp,web] @ git+https://github.com/divengine/turboframe@v0.5.3"
 pip install "textual[syntax]"   # optional: syntax colours in the editors
 ```
 
 | Example | Run | Shows | Needs |
 |---|---|---|---|
+| [catalog/](catalog) | `python examples/catalog/catalog.py`, or `... --web 127.0.0.1:9090` | the catalog: every scenario of `catalog/scenarios.py` (Textual's and textual-vision's widgets as they are, TurboFrame's components), found by typing, opened with Enter, its code with F4, in each theme (Options) | |
 | [desktop.py](desktop.py) | `python examples/desktop.py` | a desktop with windows, menus, dialogs and themes | |
 | [palettes.py](palettes.py) | `python examples/palettes.py [theme]`, or `... --web` | the six window palettes side by side (`TVWindow(palette=...)`): change the theme, the active window (F6) and a window's palette | |
 | [tutorial/](tutorial) | `python examples/tutorial/step1_hello.py` (to `step5_tasks.py`) | the tutorial, one step per file | |

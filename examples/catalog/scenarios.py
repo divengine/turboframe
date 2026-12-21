@@ -1,0 +1,301 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The catalog's scenarios: one function each, which is also the code the catalog shows (F4).
+
+A scenario either yields widgets, shown in a window, or is an action that runs on the application (a dialog,
+some windows) and returns what to say in the status line. ``source`` says whose component it is: Textual's
+and textual-vision's are used as they are (native, docs/capability-matrix.md); TurboFrame's are composed
+from them.
+
+Adding one: write a function under ``@scenario(...)``, and the catalog lists it; tests/test_catalog.py opens
+every scenario.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import inspect
+from collections.abc import Awaitable, Callable, Iterable
+from dataclasses import dataclass
+from pathlib import Path
+
+import textual.widgets as tw
+from textual.app import App
+from textual.suggester import SuggestFromList
+from textual.validation import Integer
+from textual.widget import Widget
+from textual_vision.cluster import CheckBoxes, RadioButtons
+from textual_vision.combo_box import ComboBox
+from textual_vision.constants import Command
+from textual_vision.input_line import InputLine
+from textual_vision.label import Label as TVLabel
+
+from turboframe.ui.dialogs import FileDialog, InputDialog, confirm
+from turboframe.ui.diffview import DiffView
+from turboframe.ui.filter import Filtered
+from turboframe.ui.history import HistoryInput
+from turboframe.ui.progress import ProgressDialog, run_with_progress
+from turboframe.ui.themes import WINDOW_PALETTES
+from turboframe.ui.windows import MessageList, TVWindow
+
+TEXTUAL = "Textual"
+VISION = "textual-vision"
+TURBOFRAME = "TurboFrame"
+
+INPUT = "Input"
+LISTS = "Lists"
+TEXT = "Text"
+DIALOGS = "Dialogs"
+WINDOWS = "Windows"
+DATA = "Data"
+
+
+@dataclass(frozen=True)
+class Scenario:
+    title: str
+    category: str
+    source: str  # TEXTUAL, VISION or TURBOFRAME
+    about: str
+    keys: str
+    run: Callable[..., Iterable[Widget]] | Callable[[App], Awaitable[str]]
+    action: bool  # run(app) is awaited; otherwise run() yields the widgets of the scenario's window
+    palette: str | None = None  # the window's (turboframe.ui.themes.WINDOW_PALETTES); blue by default
+
+    @property
+    def kind(self) -> str:
+        """The class of docs/capability-matrix.md: used as it is, or composed by TurboFrame."""
+        return "composed" if self.source == TURBOFRAME else "native"
+
+    @property
+    def label(self) -> str:
+        return f"{self.category}: {self.title} [{self.source}]"
+
+    @property
+    def code(self) -> str:
+        return inspect.getsource(self.run)
+
+
+SCENARIOS: list[Scenario] = []
+
+
+def scenario(title: str, category: str, source: str, about: str, keys: str = "", *, action: bool = False,
+             palette: str | None = None):
+    def add(run):
+        SCENARIOS.append(Scenario(title, category, source, about, keys, run, action, palette))
+        return run
+    return add
+
+
+# ------------------------------------------------------------------ input and selection
+
+@scenario("Input with validation and suggestions", INPUT, TEXTUAL,
+          "Input checks what is typed (here a whole number from 1 to 100) and can suggest a completion.",
+          "Type; Right accepts the suggestion; Tab moves on")
+def validated_input():
+    yield tw.Label("A number from 1 to 100:")
+    yield tw.Input(placeholder="42", validators=[Integer(minimum=1, maximum=100)], id="number")
+    yield tw.Label("A colour:")
+    yield tw.Input(placeholder="red, green, blue...", id="colour",
+                   suggester=SuggestFromList(["red", "green", "blue", "yellow"], case_sensitive=False))
+
+
+@scenario("A date in a masked input", INPUT, TEXTUAL,
+          "MaskedInput takes only what its template allows: here a date as year, month and day.",
+          "Type the digits; the dashes are already there")
+def masked_date():
+    yield tw.Label("Date (YYYY-MM-DD):")
+    yield tw.MaskedInput(template="9999-99-99", id="date")
+
+
+@scenario("Select and SelectionList", INPUT, TEXTUAL,
+          "Choose one from a drop-down, or several from a list.",
+          "Enter opens the drop-down; Space marks a line")
+def selections():
+    yield tw.Select([("Linux", "linux"), ("Windows", "windows"), ("macOS", "macos")], prompt="Platform")
+    yield tw.SelectionList(("Watch folders", "watch", True), ("Language servers", "lsp", True),
+                           ("Web mode", "web", False), ("Consoles", "console", False))
+
+
+@scenario("Check boxes, radio buttons and a switch", INPUT, TEXTUAL,
+          "Textual's own: a RadioSet, a Checkbox and a Switch.",
+          "Arrows move; Space or Enter changes")
+def toggles():
+    yield tw.RadioSet("Unified diff", "Side by side")
+    yield tw.Checkbox("Keep the file's newlines", True)
+    yield tw.Switch(value=True)
+
+
+@scenario("Turbo Vision controls", INPUT, VISION,
+          "textual-vision's input line, clusters and combo box, with hotkeys: Alt and the marked letter "
+          "reaches the control a label is linked to.",
+          "Alt+N, Alt+O, Alt+P; Space marks a box", palette="gray")  # the dialogs' colours
+def vision_controls():
+    name = InputLine(max_len=40)
+    name.data = "notes.md"
+    options = CheckBoxes(["~C~ase sensitive", "~W~hole words"])
+    scope = RadioButtons(["~A~ll files", "~O~pen files"])
+    yield TVLabel("~N~ame", link=name)
+    yield name
+    yield TVLabel("~O~ptions", link=options)
+    yield options
+    yield TVLabel("Sco~p~e", link=scope)
+    yield scope
+    yield ComboBox(["UTF-8", "Latin-1", "CP437"], editable=False)
+
+
+@scenario("An input line with a history", INPUT, TURBOFRAME,
+          "HistoryInput keeps what was entered in its history (here 'catalog'), offered again with Down.",
+          "Enter adds the line to the history; Down shows it", palette="gray")
+def history_input():
+    line = InputLine(max_len=60)
+    yield TVLabel("~S~earch for", link=line)
+    yield HistoryInput(line, "catalog")
+
+
+# ------------------------------------------------------------------ lists, tables and trees
+
+@scenario("A data table", LISTS, TEXTUAL,
+          "DataTable: columns, rows, a cursor; sorting is one call (sort()).",
+          "Arrows move the cursor")
+def data_table():
+    table = tw.DataTable(id="table")
+    table.add_columns("Release", "Date", "What")
+    table.add_rows([("v0.3.0", "2026-12-04", "the web mode"), ("v0.4.0", "2026-12-07", "the console"),
+                    ("v0.5.0", "2026-12-10", "the hosted web mode"), ("v0.5.3", "2026-12-18", "console signals")])
+    yield table
+
+
+@scenario("A tree", LISTS, TEXTUAL,
+          "Tree: nodes that fold and unfold.",
+          "Arrows move; Enter or Space folds")
+def tree():
+    root = tw.Tree("turboframe", id="tree")
+    root.root.expand()
+    ui = root.root.add("ui", expand=True)
+    for name in ("app", "dialogs", "windows", "console"):
+        ui.add_leaf(name)
+    root.root.add("web").add_leaf("hosted")
+    yield root
+
+
+@scenario("A list filtered by typing", LISTS, TURBOFRAME,
+          "Filtered(MessageList): with the list focused, letters go to the filter line above it; only the "
+          "lines that hold it stay.",
+          "Type to filter; Backspace; Escape empties it")
+def filtered_list():
+    yield Filtered(MessageList(["app.py", "dialogs.py", "diffview.py", "editor.py", "explorer.py", "filter.py",
+                                "history.py", "palette.py", "progress.py", "themes.py", "windows.py"]))
+
+
+# ------------------------------------------------------------------ text
+
+@scenario("A code editor", TEXT, TEXTUAL,
+          "TextArea with line numbers, undo and, with textual[syntax], syntax colours. TurboFrame's "
+          "CodeEditor builds on it (atomic saves, language servers).",
+          "Type; Ctrl+Z undoes")
+def code_area():
+    area = tw.TextArea('def hello(name):\n    return f"Hello, {name}"\n', show_line_numbers=True, id="code")
+    if "python" in area.available_languages:
+        area.language = "python"
+    yield area
+
+
+@scenario("Markdown", TEXT, TEXTUAL,
+          "Markdown renders headings, lists, tables and code.",
+          "")
+def markdown():
+    yield tw.Markdown("# TurboFrame\n\n- **native**: Textual's widgets, as they are\n- **composed**: TurboFrame's\n\n"
+                      "| Release | What |\n|---|---|\n| v0.4.0 | the console |\n| v0.5.0 | the hosted web mode |\n")
+
+
+@scenario("A diff", TEXT, TURBOFRAME,
+          "DiffView draws git's diff: unified or side by side, the words that changed in a stronger shade.",
+          "S switches unified and side by side; N and P go to the hunks")
+def diff():
+    class SampleDiff(DiffView):
+        def on_mount(self) -> None:  # Textual calls DiffView's on_mount too
+            self.show("diff --git a/hello.py b/hello.py\n--- a/hello.py\n+++ b/hello.py\n@@ -1,2 +1,2 @@\n"
+                      " def hello(name):\n-    return 'Hello ' + name\n+    return f\"Hello, {name}\"\n")
+
+    yield SampleDiff()
+
+
+# ------------------------------------------------------------------ data
+
+@scenario("Progress and a sparkline", DATA, TEXTUAL,
+          "ProgressBar and Sparkline, for a value and for a series.",
+          "")
+def progress_and_sparkline():
+    class Bar(tw.ProgressBar):
+        def on_mount(self) -> None:
+            self.update(progress=60)
+
+    yield Bar(total=100, show_eta=False, id="bar")
+    yield tw.Sparkline([1, 3, 2, 5, 8, 6, 9, 4, 7], summary_function=max)
+
+
+@scenario("Tabs", DATA, TEXTUAL,
+          "TabbedContent: one pane at a time.",
+          "Left and Right on the tabs")
+def tabs():
+    with tw.TabbedContent("Native", "Composed"):
+        yield tw.Static("Textual's and textual-vision's widgets, used as they are.")
+        yield tw.Static("TurboFrame's components, made from them.")
+
+
+# ------------------------------------------------------------------ dialogs and windows
+
+@scenario("A question", DIALOGS, TURBOFRAME,
+          "confirm() is a MessageBox with Yes and No; run_dialog() returns the command it ended with.",
+          "Y or N; Escape cancels", action=True)
+async def question(app) -> str:
+    answer = await app.run_dialog(confirm("Delete", "Delete notes.md?"))
+    return {Command.YES: "Yes", Command.NO: "No"}.get(answer, "Cancelled")
+
+
+@scenario("An input dialog", DIALOGS, TURBOFRAME,
+          "InputDialog: one line, its history, OK and Cancel.",
+          "Type; Enter is OK", action=True)
+async def input_dialog(app) -> str:
+    dialog = InputDialog("Rename", "~N~ew name", "notes.md")
+    if await app.run_dialog(dialog) == Command.OK:
+        return f"New name: {dialog.value}"
+    return "Cancelled"
+
+
+@scenario("The file dialog", DIALOGS, TURBOFRAME,
+          "FileDialog: folders, wildcards and a name line; in a hosted session, the workspace's files only.",
+          "Tab moves between the name, the list and the buttons", action=True)
+async def file_dialog(app) -> str:
+    dialog = FileDialog("Open", Path(__file__).parent, pattern="*.py")
+    if await app.run_dialog(dialog) == Command.OK and dialog.chosen is not None:
+        return f"Chosen: {dialog.chosen.name}"
+    return "Cancelled"
+
+
+@scenario("A progress box", DIALOGS, TURBOFRAME,
+          "run_with_progress() runs a job under a progress box; Esc stops it.",
+          "Esc stops the job", action=True)
+async def progress_box(app) -> str:
+    dialog = ProgressDialog("Count", [("Step", "")])
+
+    async def job() -> int:
+        for n in range(1, 11):
+            dialog.set("Step", f"{n} of 10")
+            dialog.progress(n / 10)
+            await asyncio.sleep(0.05)
+        return 10
+
+    done = await run_with_progress(app, dialog, job(), lambda steps: ("Done", True, [("Steps", str(steps))]))
+    return f"Steps: {done}" if done is not None else "Stopped"
+
+
+@scenario("Window palettes", WINDOWS, TURBOFRAME,
+          "TVWindow(palette=...): each window in one of the six palettes, whatever the theme. Window > Tile "
+          "arranges them; F6 goes to the next.",
+          "F6 next window; Alt+number brings one up", action=True)
+async def window_palettes(app) -> str:
+    for palette in WINDOW_PALETTES:
+        window = TVWindow(palette.capitalize(), number=app.free_number(), palette=palette)
+        app.insert_window(window)
+    app.desktop.tile()
+    return f"{len(WINDOW_PALETTES)} windows"
