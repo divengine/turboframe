@@ -28,9 +28,14 @@ def by_title(app, title):
     return next(w for w in app.windows() if w.title == title)
 
 
+def tiled(app) -> bool:
+    return all(place(app, w)[0] >= desk.INDEX_WIDTH for w in app.windows() if w.title != "Index")
+
+
 async def started(pilot, app):
     await wait_for(pilot, lambda: len(app.windows()) == 4 and app.focused is not None, what="the windows")
-    await pilot.pause()
+    if app.fresh:  # the first Tile comes a refresh later: once it is done, nothing moves the windows behind
+        await wait_for(pilot, lambda: tiled(app), what="tiled beside the Index")
 
 
 async def test_tile_cascade_and_the_list_leave_the_index_docked(isolated_config):
@@ -39,8 +44,6 @@ async def test_tile_cascade_and_the_list_leave_the_index_docked(isolated_config)
         await started(pilot, app)
         index = by_title(app, "Index")
         assert place(app, index)[:3] == (0, 0, desk.INDEX_WIDTH)
-        await wait_for(pilot, lambda: all(place(app, w)[0] >= desk.INDEX_WIDTH for w in app.windows()
-                                          if w is not index), what="tiled beside the Index")
         app.post_message(CommandMessage(desk.CM_CASCADE))
         await wait_for(pilot, lambda: place(app, by_title(app, "Note 3"))[0]
                        == place(app, by_title(app, "Note 2"))[0] + 1, what="cascaded")
