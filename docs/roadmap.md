@@ -157,8 +157,9 @@ Commands (#12) are `turboframe.ui.commands`: each defined once, with its
 state, scope, keys changed by name, hints and the focus given back to the
 window brought up; `examples/commands` shows them. The windows (#13): Cascade
 beside the docked windows, every window kept inside a smaller terminal, the
-window list (Alt+0) and the layout kept between runs (`turboframe.ui.layout`),
-in `examples/workspace`; split panes, docking and tabbed documents come next.
+window list (Alt+0), the layout kept between runs (`turboframe.ui.layout`),
+windows docked at a side (`DeskTop.dock`), split panes (`turboframe.ui.panes`)
+and tabbed documents (`turboframe.ui.tabs`), in `examples/workspace`.
 
 ## 4. History: the original plan
 

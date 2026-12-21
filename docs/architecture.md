@@ -600,3 +600,6 @@ screenshots and screencasts from them. An example that needs an extra
 | #12 | A window brought up | textual-vision gave the focus back only to its own views: a Textual widget's window got it itself (Alt+number, a window closed over it) | the widget that had it in that window, else its first (`ui.desktop.restore_focus`) |
 | #13 | Window > Cascade | textual-vision's `cascade()`: every window, the docked ones too, in mount order | `ui.desktop.DeskTop.cascade()`: the tileable windows beside the docked ones, in stacking order |
 | #13 | A smaller terminal | windows were left where they were, some out of reach | `DeskTop.fit_windows()` on each resize: every window inside the desktop |
+| #13 | Docking | an application placed its window at an edge and kept it out of tiling itself; a resize left it where it was | `DeskTop.dock(window, side, size)`: kept at the left, right or bottom on each resize, a size the user gives kept; Tile and Cascade use the room left |
+| #13 | Tabbed documents | Textual's `TabbedContent` (its own look, underline and animation) | `ui.tabs.DocumentTabs`: Textual's `ContentSwitcher` under a one-row strip in the window's colours |
+| #13 | Split panes | none in Textual nor textual-vision | `ui.panes.Split`: Textual's horizontal or vertical layout, the first pane sized in cells from a ratio kept when the window changes size |

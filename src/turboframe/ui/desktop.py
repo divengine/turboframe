@@ -5,8 +5,8 @@
 # leaves the docked windows alone (#59; divide tiled right of its project window itself).
 """The desktop and its bars: F10 opens the first menu; the status line shows a hint, or a spinner while
 something runs in the background (Find in files over a large tree); Window > Tile arranges the windows beside
-the ones docked at a side (the explorer), and so does Cascade; when the desktop gets smaller, every window is
-kept inside it. The window brought up (raised, clicked, the one left when another
+the ones docked at a side (the explorer), and so does Cascade; ``dock()`` keeps a window against the left, right or
+bottom edge whatever the desktop's size; when the desktop gets smaller, every window is kept inside it. The window brought up (raised, clicked, the one left when another
 closes) gets back the widget that had the focus in it. With the application's commands (``turboframe.ui.commands``)
 a menu greys what cannot run when it opens, the status line shows the hint of the item under the bar, and the
 status line's keys run only what can run."""
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from textual import events
 from textual._time import get_time
+from textual.css.scalar import Unit
 from textual.geometry import Region
 from textual_vision.constants import Command, OptionFlag
 from textual_vision.desktop import DeskTop as TVDeskTop
@@ -23,7 +24,7 @@ from textual_vision.menus import MenuBar, MenuItem
 from textual_vision.status_line import StatusLine
 from textual_vision.window import Window
 
-__all__ = ["FRAMEWORK_COMMANDS", "SPINNER", "DeskTop", "DropMenuBar", "HintStatusLine", "check_commands",
+__all__ = ["DOCK_SIDES", "FRAMEWORK_COMMANDS", "SPINNER", "DeskTop", "DropMenuBar", "HintStatusLine", "check_commands",
            "focus_target", "remember_focus", "restore_focus"]
 
 # TurboFrame's own commands are numbered here, far above what applications number by hand from
@@ -42,19 +43,99 @@ def check_commands(values) -> None:
         seen.add(int(value))
 
 
+DOCK_SIDES = ("left", "right", "bottom")
+
+
 class DeskTop(TVDeskTop):
     """textual-vision's desktop, whose ``tile()`` without a region leaves the docked windows uncovered.
 
     A window is docked when it is shown, not tileable (the application keeps it out of tiling: the explorer,
     ``ExplorerWindow``), not zoomed, and against the desktop's left or right edge. ``DesktopApp`` uses this
-    desktop (``init_desktop``)."""
+    desktop (``init_desktop``). ``dock()`` does it for the application, and keeps the window there."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self._docks: dict[Window, list] = {}  # window -> [side, wanted size, size last given]
+
+    # ---------------------------------------------------------------- docking
+    def dock(self, window: Window, side: str = "left", size: int = 24) -> None:
+        """Keep ``window`` against the desktop's ``side`` (``DOCK_SIDES``: left or right, as tall as the desktop
+        less the bottom docks; bottom, as wide as the desktop), ``size`` columns wide (rows tall at the bottom),
+        whatever the desktop's size. Tile and Cascade arrange the other windows in the room left; the user may
+        still resize it, and the new size is kept. Docked windows on the same side go side by side, in the order
+        they were docked."""
+        if side not in DOCK_SIDES:
+            raise ValueError(f"not a side: {side!r} (one of {', '.join(DOCK_SIDES)})")
+        if size < 1:
+            raise ValueError(f"a docked window needs a size: {size}")
+        if isinstance(window, TVViewMixin):
+            window.tv_options &= ~OptionFlag.TILEABLE
+        if window.zoomed:
+            window.unzoom()
+        self._docks.pop(window, None)  # docked again: last on its side
+        self._docks[window] = [side, size, None]
+        self.arrange_docked()
+
+    def undock(self, window: Window) -> None:
+        """Let ``window`` go: it stays where it is, and Tile and Cascade arrange it again."""
+        if self._docks.pop(window, None) is not None and isinstance(window, TVViewMixin):
+            window.tv_options |= OptionFlag.TILEABLE
+        self.arrange_docked()
+
+    def docked_side(self, window: Window) -> str | None:
+        """The side ``window`` is docked at, or None."""
+        dock = self._docks.get(window)
+        return dock[0] if dock else None
+
+    def _dock_plan(self) -> tuple[dict[Window, Region], Region]:
+        """Where each shown docked window goes, and the room left for the others."""
+        width, height = self.size
+        plan: dict[Window, Region] = {}
+        shown = [(w, d) for w, d in self._docks.items() if w.display and not w.zoomed and w.is_attached]
+        bottom = height
+        for window, (side, size, _given) in shown:
+            if side == "bottom":
+                rows = max(1, min(size, bottom - 1))
+                bottom -= rows
+                plan[window] = Region(0, bottom, width, rows)
+        left, right = 0, width
+        for window, (side, size, _given) in shown:
+            if side in ("left", "right"):
+                columns = max(1, min(size, right - left - 1))
+                if side == "left":
+                    plan[window] = Region(left, 0, columns, bottom)
+                    left += columns
+                else:
+                    right -= columns
+                    plan[window] = Region(right, 0, columns, bottom)
+        return plan, Region(left, 0, max(0, right - left), max(0, bottom))
+
+    def arrange_docked(self) -> None:
+        """Put each docked window back at its side (the desktop's size changed, one was docked, shown or hidden).
+        A docked window the user resized keeps the size given."""
+        width, height = self.size
+        if width <= 0 or height <= 0:
+            return
+        for window, dock in self._docks.items():  # the user (or a restored layout) resized it: that is its size now
+            size = _cells(window.styles.width), _cells(window.styles.height)
+            if dock[2] is not None and None not in size and size != dock[2]:
+                dock[1] = size[1] if dock[0] == "bottom" else size[0]
+        plan, _room = self._dock_plan()
+        for window, region in plan.items():
+            self._docks[window][2] = (region.width, region.height)
+            if (window.region.x - self.region.x, window.region.y - self.region.y) != (region.x, region.y):
+                window.styles.offset = (region.x, region.y)
+            if (_cells(window.styles.width), _cells(window.styles.height)) != (region.width, region.height):
+                window.styles.width, window.styles.height = region.width, region.height
 
     def tile_region(self) -> Region:
-        """The part of the desktop that Window > Tile arranges: all of it, less the docked windows' columns."""
+        """The part of the desktop that Window > Tile arranges: all of it, less the docked windows' room
+        (``dock()``, and a window kept out of tiling against the left or right edge, as the explorer was)."""
         width, height = self.size
-        left, right = 0, width
+        _plan, room = self._dock_plan()
+        left, right, bottom = room.x, room.right, room.bottom
         for window in self.query(Window):
-            if not window.display or window.zoomed:
+            if not window.display or window.zoomed or window in self._docks:
                 continue
             if isinstance(window, TVViewMixin) and OptionFlag.TILEABLE in window.tv_options:
                 continue
@@ -63,9 +144,9 @@ class DeskTop(TVDeskTop):
                 left = max(left, x + window.region.width)
             elif x + window.region.width >= width:
                 right = min(right, x)
-        if right - left <= 0:
+        if right - left <= 0 or bottom <= 0:
             return Region(0, 0, width, height)
-        return Region(left, 0, right - left, height)
+        return Region(left, 0, right - left, bottom)
 
     def tile(self, region: Region | None = None) -> None:
         """Arrange the tileable windows in a grid over ``region``, by default ``tile_region()``."""
@@ -90,17 +171,20 @@ class DeskTop(TVDeskTop):
             window.styles.height = height
 
     def on_resize(self, event: events.Resize) -> None:
-        """A smaller terminal (or browser tab) keeps every window inside the desktop."""
+        """The docked windows go back to their sides; a smaller terminal (or browser tab) keeps every window
+        inside the desktop."""
         self.call_after_refresh(self.fit_windows)
 
     def fit_windows(self) -> None:
         """Move each window that sticks out back inside the desktop, and shrink one larger than it: its title bar,
-        close and zoom icons stay where a click reaches them. A zoomed window follows the desktop by itself."""
+        close and zoom icons stay where a click reaches them. A zoomed window follows the desktop by itself; the
+        docked ones go back to their sides (``arrange_docked``)."""
         width, height = self.size
         if width <= 0 or height <= 0:
             return
+        self.arrange_docked()
         for window in self._z_order:
-            if window.zoomed or not window.display or not window.is_mounted:
+            if window.zoomed or not window.display or not window.is_mounted or window in self._docks:
                 continue
             x, y = window.region.x - self.region.x, window.region.y - self.region.y
             w, h = window.outer_size
@@ -133,7 +217,15 @@ class DeskTop(TVDeskTop):
             target = focus_target(rest[-1]) if rest else None
             if target is not None:
                 self.screen.set_focus(target)
+        docked = self._docks.pop(window, None) is not None
         super().remove_window(window)
+        if docked:  # its room goes back to the others
+            self.call_after_refresh(self.arrange_docked)
+
+
+def _cells(scalar) -> int | None:
+    """A size given in cells (``styles.width = 30``), or None (a percentage, ``auto``, nothing)."""
+    return int(scalar.value) if scalar is not None and scalar.unit == Unit.CELLS else None
 
 
 def remember_focus(widget) -> None:
