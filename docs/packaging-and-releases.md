@@ -1,6 +1,6 @@
 # Packaging and releases (GitHub only)
 
-Status: in use since v0.1.0. Current release: v0.5.3. Releases:
+Status: in use since v0.1.0. Current release: v0.6.0. Releases:
 https://github.com/divengine/turboframe/releases
 
 ## 1. Principles
@@ -48,8 +48,8 @@ https://github.com/divengine/turboframe/releases
 
 | Need | Requirement |
 |---|---|
-| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.5.3` |
-| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.5.3` |
+| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.6.0` |
+| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.6.0` |
 | A specific commit (testing a fix before a release) | `turboframe @ git+https://github.com/divengine/turboframe@<full-sha>` |
 | The latest `main` (never in a consumer's committed dependencies) | `turboframe @ git+https://github.com/divengine/turboframe` |
 | A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.4.0/turboframe-0.4.0-py3-none-any.whl` |
@@ -80,7 +80,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.5.3, and 0.5.4.dev0 on `main`
+### 4.1 The current state: 0.6.0
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -110,7 +110,9 @@ pull request; the release pull request set `VERSION` to `0.5.2`. The
 first fix after v0.5.2 (#115: the signals a console's programs inherit) made
 `main` `0.5.3.dev0`, and the release pull request set `VERSION` to `0.5.3`. The
 first fix after v0.5.3 (#119: keys typed while a dialog opens) made `main`
-`0.5.4.dev0`.
+`0.5.4.dev0`. The catalog and starters (#11), commands (#12) and the
+desktop's windows (#13) followed, new components, so the release is the minor
+0.6.0: its release pull request set `VERSION` to `0.6.0`.
 
 ## 5. Release procedure
 
@@ -170,3 +172,5 @@ be added only if a demonstration application were worth installing that way.
   ruamel.yaml), installed by the release workflow too.
 - v0.5.1, v0.5.2 and v0.5.3: maintenance releases, no packaging change
   (#106 and #109; #112; #115).
+- v0.6.0: the catalog and starters, commands and the desktop's windows (#11
+  to #13); no packaging change.
