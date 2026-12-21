@@ -12,6 +12,7 @@ pip install "textual[syntax]"   # optional: syntax colours in the editors
 | Example | Run | Shows | Needs |
 |---|---|---|---|
 | [catalog/](catalog) | `python examples/catalog/catalog.py`, or `... --web 127.0.0.1:9090` | the catalog: every scenario of `catalog/scenarios.py` (Textual's and textual-vision's widgets as they are, TurboFrame's components), found by typing, opened with Enter, its code with F4, in each theme (Options) | |
+| [starters/](starters) | `python examples/starters/minimal.py`, `crud.py`, `inline.py` | three starting points to copy: the smallest desktop, records kept in a file, an inline picker (below) | |
 | [desktop.py](desktop.py) | `python examples/desktop.py` | a desktop with windows, menus, dialogs and themes | |
 | [palettes.py](palettes.py) | `python examples/palettes.py [theme]`, or `... --web` | the six window palettes side by side (`TVWindow(palette=...)`): change the theme, the active window (F6) and a window's palette | |
 | [tutorial/](tutorial) | `python examples/tutorial/step1_hello.py` (to `step5_tasks.py`) | the tutorial, one step per file | |
@@ -21,6 +22,28 @@ pip install "textual[syntax]"   # optional: syntax colours in the editors
 | [watch/](watch) | `python examples/watch/watch_folder.py [FOLDER]` | folders watched for changes made outside the application, in the explorer and in a log | `watch` |
 | [console/](console) | `python examples/console/console_desk.py [FOLDER] [-- PROGRAM ...]`, or in a browser: `... --web` | local consoles: the user's shell (or PROGRAM) in windows; Ctrl+] gives the keyboard back to the desktop; offered in web mode too (`CONSOLE_IN_WEB`, read docs/console.md 6.1) | `console` (and `web` for `--web`) |
 | [debugger/](debugger) | `python examples/debugger/post_mortem.py [PROGRAM.py]` | a post-mortem debugger in the debugger windows: the call stack and each call's variables | |
+
+## Starters
+
+Three files to copy and grow, each with only TurboFrame, Textual and textual-vision:
+
+- `minimal.py`: a menu bar, a status line and one numbered window; the smallest useful desktop.
+- `crud.py`: contacts in a list filtered by typing; Ins adds one, Enter edits it, Del deletes it after a
+  question; they are kept in a JSON file in the user's configuration folder. Its dialog with two input lines is
+  written in the file, since TurboFrame has no form dialog yet (#14).
+- `inline.py`: a picker below the prompt, in the terminal's own scroll, like fzf: type to filter, Enter prints
+  the line. The desktop needs the whole screen, so it is a Textual `App` run with `inline=True` that takes
+  TurboFrame's filtered list and a theme (the desktop's own inline mode is #20).
+  `ls | python examples/starters/inline.py -` picks from the lines it reads (on Linux and macOS).
+
+What each takes, measured by `python tools/code_size.py` (code lines leave out blank lines, comments and
+docstrings; `tests/test_starters.py` checks this table):
+
+| Starter | Code lines | Of them, imports | Lines |
+|---|---|---|---|
+| [minimal.py](starters/minimal.py) | 23 | 8 | 40 |
+| [crud.py](starters/crud.py) | 112 | 15 | 146 |
+| [inline.py](starters/inline.py) | 43 | 9 | 71 |
 
 The workbench's catalogue was made with TurboFrame's tool (the `i18n` extra):
 

@@ -150,8 +150,9 @@ gaps fall into #13, #14, #16, #18 and #19. The catalog (#11) is
 `examples/catalog`: each scenario a short function in `scenarios.py`, its
 widgets used as they are when they are Textual's or textual-vision's, found
 by typing, with its code (F4) and in every theme; each new component adds a
-scenario and its test (`tests/test_catalog.py`). The starters of #11 come
-next.
+scenario and its test (`tests/test_catalog.py`). The starters are
+`examples/starters` (a minimal desktop, a CRUD and an inline picker), with
+the code each takes measured by `tools/code_size.py` (examples/README.md).
 
 ## 4. History: the original plan
 
