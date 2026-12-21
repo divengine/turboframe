@@ -83,9 +83,9 @@ the work.
 
 | Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
 |---|---|---|---|---|
-| MenuBar, Menu, MenuItem (cascading) | textual-vision `MenuBar`, `Menu`, `SubMenu`, `MenuItem` | `DropMenuBar` | native, composed | |
-| PopoverMenu (context menu) | none in Textual | `LocalMenu`, `pop_local_menu` (Alt+F10, right click) | composed | |
-| StatusBar, Shortcut | `Footer`; textual-vision `StatusLine`, `StatusDef`, `StatusItem` | `HintStatusLine` (keys and a hint) | native, composed | |
+| MenuBar, Menu, MenuItem (cascading) | textual-vision `MenuBar`, `Menu`, `SubMenu`, `MenuItem` | `DropMenuBar`; from `COMMAND_DEFS`, greyed when the command cannot run, checked items (√), the item's hint in the status line | native, composed, extended | #12 |
+| PopoverMenu (context menu) | none in Textual | `LocalMenu`, `pop_local_menu` (Alt+F10, right click); `command_menu()` builds one from commands | composed | #12 |
+| StatusBar, Shortcut | `Footer`; textual-vision `StatusLine`, `StatusDef`, `StatusItem` | `HintStatusLine` (keys and a hint); `status_item()` from a command, its key the one in force, it runs only what can run | native, composed | #12 |
 | Bar (a row of shortcuts) | `Footer` | | native | |
 
 ### 2.6 Windows, containers and layout
@@ -120,13 +120,13 @@ the work.
 | Line drawing with joined intersections | box borders; textual-vision frames | `RuleFrame` | native | |
 | Themes, schemes, switched at run time | Textual themes, CSS variables | nine palettes, colour roles (`$tf-*`), window palettes, colour depth, Options > Colors | composed | #17 |
 | Layered configuration (JSON files, environment) | none | `JsonStore`, `config_home`, `Recent`; the hosted mode's YAML | composed; keymaps from settings: extend | #17 |
-| Commands and key bindings | `BINDINGS`, actions; textual-vision `Command`, `CommandSet` | `FRAMEWORK_COMMANDS`, `check_commands`; Alt keys fixed (`fix_alt_keys`) | native, composed | #12 |
+| Commands and key bindings | `BINDINGS`, actions, `check_action`, keymaps (`set_keymap`); textual-vision `Command`, `CommandSet` | `FRAMEWORK_COMMANDS`, `check_commands`; Alt keys fixed (`fix_alt_keys`); `ui.commands`: each command defined once (`CommandDef`: menu, key, status line, hint, palette, local menu), enabled and checked state, scopes (one key, several windows), modal scope, keys changed by name with clashes refused | native, composed, extended | #12 |
 | Hotkeys (`~F~ile`, Alt+letter) | textual-vision menus, labels and buttons | used everywhere | native | |
 | Kitty keyboard protocol, key release | not checked for this version | | upstream, if missing | |
 | Mouse: clicks, wheel, double click, grab | Textual mouse events, `capture_mouse` | windows and lists by mouse; the console passes the mouse to its program | native | |
 | Arrangement: move and resize by keyboard (Ctrl+F5) | textual-vision windows by mouse only (`Command.RESIZE` comes from a drag) | Window > Tile, Zoom, F6, Alt+number | upstream: Turbo Vision's Size/Move belongs in textual-vision | #13 |
 | Drag and drop of data | none | | defer | |
-| Focus and navigation (Tab, groups, F6) | Textual focus chain; textual-vision `StateFlag`, `Group` | F6 between windows, Alt+number, a dialog's Tab order | native, composed | #22 |
+| Focus and navigation (Tab, groups, F6) | Textual focus chain; textual-vision `StateFlag`, `Group` | F6 between windows, Alt+number, a dialog's Tab order; the window brought up (or left on top when one closes) gets its focus back where it was | native, composed | #12, #22 |
 | Clipboard | `copy_to_clipboard` (OSC 52), `clipboard` | the editor and the console; in the web mode through the browser | native, composed | #22 |
 | Unicode widths and graphemes | Rich's cell widths | `text`: the glyph policy (`CP437`, `screen_text`, `check_glyphs`) | native, composed | #22 |
 | True colour, fallback to 16 colours | Textual's colour system and depth detection | colour depth chosen in Options > Colors | native, composed | |

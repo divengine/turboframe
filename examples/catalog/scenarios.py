@@ -26,6 +26,7 @@ from textual.widget import Widget
 from textual_vision.cluster import CheckBoxes, RadioButtons
 from textual_vision.combo_box import ComboBox
 from textual_vision.constants import Command
+from textual_vision.events import CommandMessage
 from textual_vision.input_line import InputLine
 from textual_vision.label import Label as TVLabel
 
@@ -33,6 +34,7 @@ from turboframe.ui.dialogs import FileDialog, InputDialog, confirm
 from turboframe.ui.diffview import DiffView
 from turboframe.ui.filter import Filtered
 from turboframe.ui.history import HistoryInput
+from turboframe.ui.localmenu import pop_local_menu
 from turboframe.ui.progress import ProgressDialog, run_with_progress
 from turboframe.ui.themes import WINDOW_PALETTES
 from turboframe.ui.windows import MessageList, TVWindow
@@ -47,6 +49,7 @@ TEXT = "Text"
 DIALOGS = "Dialogs"
 WINDOWS = "Windows"
 DATA = "Data"
+COMMANDS = "Commands"
 
 
 @dataclass(frozen=True)
@@ -299,3 +302,18 @@ async def window_palettes(app) -> str:
         app.insert_window(window)
     app.desktop.tile()
     return f"{len(WINDOW_PALETTES)} windows"
+
+
+@scenario("Commands defined once", COMMANDS, TURBOFRAME,
+          "COMMAND_DEFS (turboframe.ui.commands) defines each command once: its menu item, key, status line item "
+          "and hint come from it, and whether it can run now and is checked. This local menu (command_menu) "
+          "holds the catalog's own: the theme in use is checked; the menus grey what cannot run, and the status "
+          "line shows the hint of the item under the bar.",
+          "Arrows, Enter chooses; Escape closes", action=True)
+async def commands_defined_once(app) -> str:
+    menu = app.command_menu(*app.command_defs())
+    chosen = await pop_local_menu(app, menu, (4, 3))
+    if chosen is None:
+        return "Closed"
+    app.post_message(CommandMessage(chosen))
+    return f"Chose {app.command_defs()[chosen].plain_title}"

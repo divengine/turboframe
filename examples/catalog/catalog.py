@@ -3,7 +3,9 @@
 
 Each line of the Scenarios window says whose component it is: [native, Textual] and [native, textual-vision]
 are used as they are; [composed, TurboFrame] are TurboFrame's (docs/capability-matrix.md). Options switches
-the theme, so every scenario can be seen in each.
+the theme, so every scenario can be seen in each. Its own commands are defined once (COMMAND_DEFS): the menus,
+the keys and the status line come from them, Source is greyed until a scenario was opened, and Options checks
+the theme in use.
 
 Run it from a checkout:  python examples/catalog/catalog.py   (or ... --web 127.0.0.1:9090; Alt+X exits)
 """
@@ -18,7 +20,7 @@ from textual import work
 from textual.app import ComposeResult
 from textual.containers import VerticalScroll
 from textual_vision.constants import Command
-from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
+from textual_vision.menus import Menu, Separator, SubMenu
 from textual_vision.status_line import StatusDef, StatusItem
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -27,6 +29,7 @@ from scenarios import SCENARIOS, Scenario  # noqa: E402
 from turboframe import web  # noqa: E402
 from turboframe.ui import themes  # noqa: E402
 from turboframe.ui.app import DesktopApp  # noqa: E402
+from turboframe.ui.commands import CommandDef  # noqa: E402
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS, check_commands  # noqa: E402
 from turboframe.ui.editor import CodeEditor  # noqa: E402
 from turboframe.ui.windows import LocationsWindow, MessageItem, TVWindow  # noqa: E402
@@ -96,24 +99,41 @@ class SourceWindow(TVWindow):
 
 class Catalog(DesktopApp):
     TITLE = "TurboFrame catalog"
+    COMMAND_DEFS = [
+        CommandDef(CM_SCENARIOS, "catalog.scenarios", "~S~cenarios", "f3", "The list of scenarios"),
+        CommandDef(CM_SOURCE, "catalog.source", "S~o~urce", "f4", "The code of the scenario opened last"),
+        CommandDef(CM_TILE, "window.tile", "~T~ile", "", "The windows side by side"),
+        CommandDef(CM_NEXT, "window.next", "~N~ext", "f6", "The next window"),
+        CommandDef(Command.QUIT, "catalog.exit", "E~x~it", "alt+x", "Leave the catalog"),
+        *(CommandDef(CM_THEME + i, f"theme.{name}", themes.get(name).label, "",
+                     f"Every window in the {themes.get(name).label} theme", checkable=True)
+          for i, name in enumerate(THEME_NAMES)),
+    ]
 
     def __init__(self, palette: str | None = None) -> None:
         super().__init__(palette=palette)
         self.current: Scenario | None = None  # the scenario opened last: F4 shows its code
 
     def init_menu_bar(self) -> Menu:
+        item = self.menu_item
         return Menu([
-            SubMenu("~C~atalog", MenuItem("~S~cenarios", CM_SCENARIOS, "f3"), MenuItem("S~o~urce", CM_SOURCE, "f4"),
-                    Separator(), MenuItem("E~x~it", Command.QUIT, "alt+x")),
-            SubMenu("~W~indow", MenuItem("~T~ile", CM_TILE), MenuItem("~N~ext", CM_NEXT, "f6")),
-            SubMenu("~O~ptions", *(MenuItem(themes.get(n).label, CM_THEME + i) for i, n in enumerate(THEME_NAMES))),
+            SubMenu("~C~atalog", item(CM_SCENARIOS), item(CM_SOURCE), Separator(), item(Command.QUIT)),
+            SubMenu("~W~indow", item(CM_TILE), item(CM_NEXT)),
+            SubMenu("~O~ptions", *(item(CM_THEME + i) for i in range(len(THEME_NAMES)))),
         ])
 
     def init_status_line(self) -> list[StatusDef]:
-        return [StatusDef(0, 0xFFFF, [StatusItem("~F3~ Scenarios", "f3", CM_SCENARIOS),
-                                      StatusItem("~F4~ Source", "f4", CM_SOURCE),
+        return [StatusDef(0, 0xFFFF, [self.status_item(CM_SCENARIOS), self.status_item(CM_SOURCE),
                                       StatusItem("~F10~ Menu", "f10", Command.MENU),
-                                      StatusItem("~Alt+X~ Exit", "alt+x", Command.QUIT)])]
+                                      self.status_item(Command.QUIT)])]
+
+    def command_available(self, command: int) -> bool:
+        return self.current is not None if command == CM_SOURCE else True
+
+    def command_checked(self, command: int) -> bool | None:
+        if CM_THEME <= command < CM_THEME + len(THEME_NAMES):
+            return self.theme == THEME_NAMES[command - CM_THEME]
+        return None
 
     def on_mount(self) -> None:
         self.insert_window(ScenariosWindow())
@@ -164,8 +184,7 @@ class Catalog(DesktopApp):
         self.hint(await scenario.run(self))
 
     def show_source(self) -> None:
-        if self.current is None:
-            self.hint("Open a scenario first (Enter in Scenarios)")
+        if self.current is None:  # Source is greyed then (command_available); a test may still post it
             return
         self.insert_window(SourceWindow(self.current, self.free_number()))
 
