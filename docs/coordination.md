@@ -1,7 +1,7 @@
 # Coordination between the three workstreams
 
-Status: in use. Current state: v0.6.0 released (the catalog, commands and the
-desktop's windows, #11 to #13), after v0.4.0 (the console, #21), v0.5.0 (the
+Status: in use. Current state: v0.6.1 released (v0.6.0: the catalog, commands and the
+desktop's windows, #11 to #13; v0.6.1: the keys stay in an open menu, #135), after v0.4.0 (the console, #21), v0.5.0 (the
 hosted web mode, #90) and its maintenance releases v0.5.1 to v0.5.3
 ([roadmap.md](roadmap.md)). divide, turbodoo and Turbops pin v0.5.3; Turbops,
 a third application, uses TurboFrame's console with an SSH channel of its own.
@@ -27,7 +27,7 @@ pull requests, CI and releases.
 
 | | TurboFrame | divide | turbodoo | Turbops |
 |---|---|---|---|---|
-| Version | v0.6.0 (the catalog, commands, the desktop's windows); v0.5.3 before it | pins TurboFrame at `v0.5.3` (adopted in `daaa224`; v0.3.0 in `94dc55d` before it) | pins TurboFrame at `d05cba1`, v0.5.3 (adopted in `26337f2`; v0.5.1 in `71a7ab3` before it) | pins TurboFrame at `d05cba1`, v0.5.3 (adopted in `fe70b67`; v0.5.1 in `09141c0`; the console since v0.4.0, `baef151`) |
+| Version | v0.6.1 (the keys stay in an open menu); v0.6.0 before it | pins TurboFrame at `v0.5.3` (adopted in `daaa224`; v0.3.0 in `94dc55d` before it) | pins TurboFrame at `d05cba1`, v0.5.3 (adopted in `26337f2`; v0.5.1 in `71a7ab3` before it) | pins TurboFrame at `d05cba1`, v0.5.3 (adopted in `fe70b67`; v0.5.1 in `09141c0`; the console since v0.4.0, `baef151`) |
 | Work | stage 2: the web mode (#67, v0.3.0), the console (#21, v0.4.0), the hosted web mode (#90, v0.5.0), the capability matrix (#10), the catalog (#11), commands (#12) and the windows (#13, v0.6.0) done; #75 waits for a reproduction | may move to v0.6.0; nothing it uses was removed ([releases/0.6.0.md](../releases/0.6.0.md)) | may move to v0.6.0; nothing it uses was removed | may move to v0.6.0; nothing it uses was removed |
 
 Before adopting v0.2.0 both consumers pinned `2d2de2b`, the commit on
