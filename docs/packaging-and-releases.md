@@ -112,7 +112,9 @@ first fix after v0.5.2 (#115: the signals a console's programs inherit) made
 first fix after v0.5.3 (#119: keys typed while a dialog opens) made `main`
 `0.5.4.dev0`. The catalog and starters (#11), commands (#12) and the
 desktop's windows (#13) followed, new components, so the release is the minor
-0.6.0: its release pull request set `VERSION` to `0.6.0`.
+0.6.0: its release pull request set `VERSION` to `0.6.0`. Forms (#14) are the
+first new component after it: `main` is `0.7.0.dev0` (set just after #14's two
+pull requests, which forgot the step).
 
 ## 5. Release procedure
 

@@ -38,7 +38,7 @@ MODULES = [
 from turboframe import __version__  # noqa: E402
 
 # the sources of the release documented: its tag, so a link shows the code the page was made from
-REPO = f"https://github.com/divengine/turboframe/blob/v{__version__}/src/"
+REPO = f"https://github.com/divengine/turboframe/blob/{'main' if '.dev' in __version__ else 'v' + __version__}/src/"  # a .dev0: no tag yet
 
 
 def text(doc: str | None) -> str:
