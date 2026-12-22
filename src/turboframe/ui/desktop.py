@@ -20,7 +20,7 @@ from textual.geometry import Region
 from textual_vision.constants import Command, OptionFlag
 from textual_vision.desktop import DeskTop as TVDeskTop
 from textual_vision.group import TVViewMixin
-from textual_vision.menus import MenuBar, MenuItem
+from textual_vision.menus import MenuBar, MenuBox, MenuItem
 from textual_vision.status_line import StatusLine
 from textual_vision.window import Window
 
@@ -200,8 +200,12 @@ class DeskTop(TVDeskTop):
         """The window brought up (inserted, raised, clicked, or left on top when another closed) gets the focus
         back where it was in it (``remember_focus``), or on its first widget that takes it; once textual-vision has
         given the focus to the window, and only when the focus is not in one of its widgets by then (the
-        application may have put it somewhere in it)."""
+        application may have put it somewhere in it). Not while a menu is open: the keys belong to it, and the
+        window on top gets the focus when the menu closes (``DropMenuBar.deactivate``)."""
+        menu = self.app.focused if _menu_open(self.app) else None
         TVDeskTop.current.fset(self, child)  # type: ignore[attr-defined]
+        if menu is not None:  # textual-vision focused the window's widget (queued): the keys stay in the menu
+            self.app.call_later(_keep_menu_focus, menu)
         if isinstance(child, Window):
             if child.is_mounted:  # after textual-vision's own focus, queued the same way (Widget.focus)
                 self.app.call_later(restore_focus, child)
@@ -212,7 +216,9 @@ class DeskTop(TVDeskTop):
         """Before a window with the focus goes, the focus moves to where it was in the window left on top: once
         the window is gone, Textual would give it to the first widget it finds."""
         focused = self.app.focused
-        if focused is not None and (focused is window or window in focused.ancestors):
+        if _menu_open(self.app):
+            pass  # the focus is in the menu; the window on top gets it when the menu closes
+        elif focused is not None and (focused is window or window in focused.ancestors):
             rest = [w for w in self._z_order if w is not window]
             target = focus_target(rest[-1]) if rest else None
             if target is not None:
@@ -237,8 +243,14 @@ def remember_focus(widget) -> None:
 
 def restore_focus(window: Window) -> None:
     """Give ``window`` the focus back: on the widget that last had it in it, else its first that takes it. Not
-    when the focus is in it already, when it is not the top window, or when a dialog is over it."""
-    if not window.is_attached or window.screen is not window.app.screen:
+    when the focus is in it already, when it is not the top window, when a dialog is over it, or while a menu is
+    open (the keys belong to the menu; ``DropMenuBar.deactivate`` gives the focus back when it closes)."""
+    _restore_focus(window, now=False)
+
+
+def _restore_focus(window: Window, *, now: bool) -> None:
+    """``restore_focus``; ``now``: at once (``Screen.set_focus``) instead of queued (``Widget.focus``)."""
+    if not window.is_attached or window.screen is not window.app.screen or _menu_open(window.app):
         return
     desktop = window.parent
     if isinstance(desktop, TVDeskTop) and desktop.current is not window:
@@ -247,8 +259,23 @@ def restore_focus(window: Window) -> None:
     if focused is not None and focused is not window and window in focused.ancestors:
         return
     target = focus_target(window)
-    if target is not None:
+    if target is None:
+        return
+    if now:
+        window.screen.set_focus(target)
+    else:
         target.focus()
+
+
+def _menu_open(app) -> bool:
+    """The application's menu bar is active (a menu open, or the bar highlighted): the keys belong to it."""
+    return bool(getattr(getattr(app, "menu_bar", None), "active", False))
+
+
+def _keep_menu_focus(widget) -> None:
+    """Give the focus back to ``widget`` (in the open menu) if a window took it while the menu was open."""
+    if _menu_open(widget.app) and widget.is_attached and widget.app.focused is not widget:
+        widget.screen.set_focus(widget)
 
 
 def focus_target(window: Window):
@@ -277,10 +304,30 @@ class DropMenuBar(MenuBar):
         self.activated_at = get_time()
 
     def deactivate(self) -> None:
+        """The menu closes. The window on top gets the focus where it had it, unless the focus is in it already or
+        a dialog is over it: a restore skipped while the menu was open is not lost (#135). A command the menu ran
+        decides after that (its focus moves and dialogs come later)."""
+        was_active = self.active
         super().deactivate()
+        if was_active and self.is_attached:
+            self._focus_window_on_top(now=False)
         status = getattr(self.app, "status_line", None)
         if isinstance(status, HintStatusLine):
             status.set_menu_hint(None)
+
+    def _close_menu_box(self) -> None:
+        """When the menu closes with the focus in its box, the focus goes to the window on top before the box goes:
+        Textual, removing the focused box, would give it to the last widget it finds."""
+        if self._menu_box is not None and not self.active and self.is_attached:
+            focused = self.app.focused
+            if isinstance(focused, MenuBox) and focused.is_attached:
+                self._focus_window_on_top(now=True)
+        super()._close_menu_box()
+
+    def _focus_window_on_top(self, *, now: bool) -> None:
+        window = getattr(getattr(self.app, "desktop", None), "current", None)
+        if isinstance(window, Window):
+            _restore_focus(window, now=now)
 
     def _open_menu_box(self) -> None:
         """The application's commands decide what is greyed and checked just before a menu opens; while it is
