@@ -2345,3 +2345,111 @@ msgstr ""
 
 msgid "{column} cannot be changed"
 msgstr ""
+
+msgid "(press a key)"
+msgstr ""
+
+msgid "A theme's name has small letters, digits and dashes"
+msgstr ""
+
+msgid "Edit theme"
+msgstr ""
+
+msgid "Esc gives up"
+msgstr ""
+
+msgid "Key"
+msgstr ""
+
+msgid "Keys"
+msgstr ""
+
+msgid "Made from {base}. Enter on a colour to change it"
+msgstr ""
+
+msgid "Press the new key for {command} (now {key}):"
+msgstr ""
+
+msgid "no key"
+msgstr ""
+
+msgid "none"
+msgstr ""
+
+msgid "not a list"
+msgstr ""
+
+msgid "not an object"
+msgstr ""
+
+msgid "not one of {kinds}"
+msgstr ""
+
+msgid "not {count} values"
+msgstr ""
+
+msgid "not {kind}"
+msgstr ""
+
+msgid "{command} has no key of its own: the application gives it one first"
+msgstr ""
+
+msgid "{command}: {key}"
+msgstr ""
+
+msgid "{key} is the menu bar's or a window number's"
+msgstr ""
+
+msgid "{key} is {command}'s: remove it there first"
+msgstr ""
+
+msgid "{layer} was written by a newer version: it is not written"
+msgstr ""
+
+msgid "{layer}: the settings version {version!r} is not understood"
+msgstr ""
+
+msgid "{layer}: written by a newer version ({version}); read, but not written"
+msgstr ""
+
+msgid "{layer}: {name} is {value!r}: {why}"
+msgstr ""
+
+msgid "{layer}: {path} cannot be read: {why}"
+msgstr ""
+
+msgid "{layer}: {path} is not valid settings ({why}); kept as {kept}, the layer is read as empty"
+msgstr ""
+
+msgid "{layer}: {path} is not valid settings ({why}); the layer is read as empty"
+msgstr ""
+
+msgid "{name} is one of TurboFrame's themes: choose another name"
+msgstr ""
+
+msgid "{role} is {value}"
+msgstr ""
+
+msgid "{role}: a slot name or #RRGGBB, then Enter"
+msgstr ""
+
+msgid "{value} is not a colour: #RRGGBB"
+msgstr ""
+
+msgid "{value} is not a colour: a slot name or #RRGGBB"
+msgstr ""
+
+msgid "~A~pply"
+msgstr ""
+
+msgid "~C~hange..."
+msgstr ""
+
+msgid "~C~olour"
+msgstr ""
+
+msgid "~D~efault"
+msgstr ""
+
+msgid "~R~emove"
+msgstr ""

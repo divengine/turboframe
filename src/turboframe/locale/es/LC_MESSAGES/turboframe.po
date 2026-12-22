@@ -2309,3 +2309,111 @@ msgstr "No es un valor válido"
 
 msgid "{column} cannot be changed"
 msgstr "{column} no se puede cambiar"
+
+msgid "(press a key)"
+msgstr "(pulse una tecla)"
+
+msgid "A theme's name has small letters, digits and dashes"
+msgstr "El nombre de un tema lleva minúsculas, dígitos y guiones"
+
+msgid "Edit theme"
+msgstr "Editar tema"
+
+msgid "Esc gives up"
+msgstr "Esc renuncia"
+
+msgid "Key"
+msgstr "Tecla"
+
+msgid "Keys"
+msgstr "Teclas"
+
+msgid "Made from {base}. Enter on a colour to change it"
+msgstr "Hecho a partir de {base}. Enter sobre un color para cambiarlo"
+
+msgid "Press the new key for {command} (now {key}):"
+msgstr "Pulse la nueva tecla de {command} (ahora {key}):"
+
+msgid "no key"
+msgstr "sin tecla"
+
+msgid "none"
+msgstr "ninguna"
+
+msgid "not a list"
+msgstr "no es una lista"
+
+msgid "not an object"
+msgstr "no es un objeto"
+
+msgid "not one of {kinds}"
+msgstr "no es uno de {kinds}"
+
+msgid "not {count} values"
+msgstr "no son {count} valores"
+
+msgid "not {kind}"
+msgstr "no es {kind}"
+
+msgid "{command} has no key of its own: the application gives it one first"
+msgstr "{command} no tiene tecla propia: la aplicación debe darle una primero"
+
+msgid "{command}: {key}"
+msgstr "{command}: {key}"
+
+msgid "{key} is the menu bar's or a window number's"
+msgstr "{key} es de la barra de menús o de un número de ventana"
+
+msgid "{key} is {command}'s: remove it there first"
+msgstr "{key} es de {command}: quítela allí primero"
+
+msgid "{layer} was written by a newer version: it is not written"
+msgstr "{layer} lo escribió una versión más nueva: no se escribe"
+
+msgid "{layer}: the settings version {version!r} is not understood"
+msgstr "{layer}: no se entiende la versión de ajustes {version!r}"
+
+msgid "{layer}: written by a newer version ({version}); read, but not written"
+msgstr "{layer}: escrito por una versión más nueva ({version}); se lee, pero no se escribe"
+
+msgid "{layer}: {name} is {value!r}: {why}"
+msgstr "{layer}: {name} es {value!r}: {why}"
+
+msgid "{layer}: {path} cannot be read: {why}"
+msgstr "{layer}: no se puede leer {path}: {why}"
+
+msgid "{layer}: {path} is not valid settings ({why}); kept as {kept}, the layer is read as empty"
+msgstr "{layer}: {path} no son ajustes válidos ({why}); guardado como {kept}, la capa se lee vacía"
+
+msgid "{layer}: {path} is not valid settings ({why}); the layer is read as empty"
+msgstr "{layer}: {path} no son ajustes válidos ({why}); la capa se lee vacía"
+
+msgid "{name} is one of TurboFrame's themes: choose another name"
+msgstr "{name} es uno de los temas de TurboFrame: elija otro nombre"
+
+msgid "{role} is {value}"
+msgstr "{role} es {value}"
+
+msgid "{role}: a slot name or #RRGGBB, then Enter"
+msgstr "{role}: un nombre de color o #RRGGBB, y Enter"
+
+msgid "{value} is not a colour: #RRGGBB"
+msgstr "{value} no es un color: #RRGGBB"
+
+msgid "{value} is not a colour: a slot name or #RRGGBB"
+msgstr "{value} no es un color: un nombre de color o #RRGGBB"
+
+msgid "~A~pply"
+msgstr "~A~plicar"
+
+msgid "~C~hange..."
+msgstr "~C~ambiar..."
+
+msgid "~C~olour"
+msgstr "~C~olor"
+
+msgid "~D~efault"
+msgstr "~P~redeterminada"
+
+msgid "~R~emove"
+msgstr "~Q~uitar"

@@ -156,6 +156,25 @@ async def test_a_table_fed_a_page_at_a_time():
         assert table.total == 100_000 and table.row_count == 100
 
 
+async def test_change_the_keys_and_edit_a_theme():
+    from turboframe.ui.keymap import KeymapDialog
+    from turboframe.ui.themeeditor import ThemeEditorDialog
+    app = catalog.Catalog()
+    async with app.run_test(size=SIZE) as pilot:
+        hints = said(app)
+        app.open_scenario(ACTIONS["change_keys"])
+        await wait_for(pilot, lambda: dialog_ready(app) and isinstance(app.screen.dialog, KeymapDialog), what="keys")
+        await pilot.press("escape")
+        await wait_for(pilot, lambda: "Cancelled" in hints, what="cancelled")
+        before = app.theme
+        app.open_scenario(ACTIONS["theme_editor"])
+        await wait_for(pilot, lambda: dialog_ready(app) and isinstance(app.screen.dialog, ThemeEditorDialog),
+                       what="the theme editor")
+        await pilot.press("escape")
+        await wait_for(pilot, lambda: hints.count("Cancelled") == 2, what="cancelled")
+        assert app.theme == before
+
+
 async def test_open_several_files():
     app = catalog.Catalog()
     async with app.run_test(size=SIZE) as pilot:

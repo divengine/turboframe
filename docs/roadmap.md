@@ -179,6 +179,9 @@ links) and `open_files`, `save_file` and `choose_folder`, in
 Large data (#16): `ui.data`, a `DataTable` fed by a data source a page at a
 time (sorting, filtering, marks, editable cells, actions, stale loads
 dropped) and a `Tree` whose children come when opened, in `examples/data`.
+Settings, themes and keys (#17): `turboframe.settings` (typed settings
+in layers, versions and migrations, corrupt files kept aside), themes of
+the user's with a theme editor, and a keys editor, in `examples/settings`.
 
 ## 4. History: the original plan
 
