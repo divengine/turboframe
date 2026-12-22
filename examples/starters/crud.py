@@ -4,17 +4,15 @@ and edit one, a question before deleting, all kept in a JSON file in the user's 
 
     python examples/starters/crud.py        (Ins adds, Enter edits, Del deletes; Alt+X exits)
 
-The dialog with two lines is written here: TurboFrame has no form dialog yet (issue #14).
+The dialog is a form made from the ``Contact`` dataclass: ``prompt()`` returns one, or None when cancelled.
 """
 
 from __future__ import annotations
 
+from dataclasses import asdict, dataclass
+
 from textual import work
-from textual.containers import Horizontal
-from textual_vision.button import Button
 from textual_vision.constants import Command
-from textual_vision.input_line import InputLine
-from textual_vision.label import Label
 from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
 from textual_vision.status_line import StatusDef, StatusItem
 
@@ -22,7 +20,8 @@ from turboframe import web
 from turboframe.config import JsonStore
 from turboframe.ui.app import DesktopApp
 from turboframe.ui.desktop import check_commands
-from turboframe.ui.dialogs import TVDialog, confirm
+from turboframe.ui.dialogs import confirm
+from turboframe.ui.forms import form_field, prompt
 from turboframe.ui.windows import LocationsWindow, MessageItem
 
 CM_NEW = Command.USER + 1
@@ -31,40 +30,15 @@ CM_DELETE = Command.USER + 3
 check_commands([CM_NEW, CM_EDIT, CM_DELETE])
 
 
-class ContactDialog(TVDialog):
-    """A contact's name (required) and email."""
+@dataclass
+class Contact:
+    """A contact: the form's controls come from its fields (turboframe.ui.forms)."""
 
-    DEFAULT_CSS = """
-    ContactDialog { width: 56; height: 13; }
-    ContactDialog InputLine { width: 50; }
-    """
+    name: str = form_field("~N~ame", required=True, max_len=60, width=40)
+    email: str = form_field("~E~mail", default="", max_len=80, width=40)
 
-    def __init__(self, title: str, contact: dict | None = None) -> None:
-        super().__init__(title=title)
-        self.name_line = InputLine(max_len=60)
-        self.email_line = InputLine(max_len=80)
-        self.name_line.data = (contact or {}).get("name", "")
-        self.email_line.data = (contact or {}).get("email", "")
-        self.contact: dict | None = None
-
-    def compose_content(self):
-        yield Label("~N~ame", link=self.name_line)
-        yield self.name_line
-        yield Label("~E~mail", link=self.email_line)
-        yield self.email_line
-        with Horizontal(classes="dlg-buttons"):
-            yield Button("O~K~", Command.OK, is_default=True, id="ok")
-            yield Button("Cancel", Command.CANCEL, id="cancel")
-
-    def valid(self, command: Command) -> bool:
-        if command != Command.OK:
-            return True
-        name = self.name_line.data.strip()
-        if not name:
-            self.app.notify("A contact needs a name", severity="error")
-            return False
-        self.contact = {"name": name, "email": self.email_line.data.strip()}
-        return True
+    def __post_init__(self) -> None:
+        self.name, self.email = self.name.strip(), self.email.strip()
 
 
 class ContactsWindow(LocationsWindow):
@@ -122,13 +96,13 @@ class Contacts(DesktopApp):
 
     @work
     async def edit(self, index: int | None) -> None:
-        dialog = ContactDialog("New contact" if index is None else "Edit contact",
-                               None if index is None else self.contacts[index])
-        if await self.run_dialog(dialog) == Command.OK and dialog.contact is not None:
+        current = None if index is None else Contact(**self.contacts[index])
+        contact = await prompt(self, Contact, "New contact" if index is None else "Edit contact", current)
+        if contact is not None:
             if index is None:
-                self.contacts.append(dialog.contact)
+                self.contacts.append(asdict(contact))
             else:
-                self.contacts[index] = dialog.contact
+                self.contacts[index] = asdict(contact)
             self.save()
 
     @work

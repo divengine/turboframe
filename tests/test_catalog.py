@@ -15,6 +15,7 @@ from turboframe.testing import dialog_ready, wait_for
 from turboframe.ui import history, themes
 from turboframe.ui.dialogs import FileDialog, InputDialog, MessageBox
 from turboframe.ui.fields import CalendarDialog
+from turboframe.ui.forms import FormDialog, Wizard
 from turboframe.ui.history import MemoryStore
 from turboframe.ui.progress import ProgressDialog
 from turboframe.ui.windows import TVWindow
@@ -126,6 +127,23 @@ async def test_the_calendar():
         await wait_for(pilot, lambda: dialog_ready(app) and app.screen.query(CalendarDialog), what="the calendar")
         await pilot.press("right", "pagedown", "enter")
         await wait_for(pilot, lambda: "Chosen: 2027-01-23" in hints, what="the day")
+
+
+async def test_the_form_dialog_and_the_wizard():
+    app = catalog.Catalog()
+    async with app.run_test(size=SIZE) as pilot:
+        hints = said(app)
+        app.open_scenario(ACTIONS["form_dialog"])
+        await wait_for(pilot, lambda: dialog_ready(app) and app.screen.query(FormDialog), what="the form")
+        await pilot.press("enter")  # no subject: stays
+        await pilot.pause()
+        assert app.screen.query(FormDialog) and app.screen.dialog.form.errors == {"subject": "Required"}
+        await pilot.press(*"Plan", "tab", "tab", "tab", "up", "enter")
+        await wait_for(pilot, lambda: "Plan: 2026-12-22 10:00, 45 minutes" in hints, what="the meeting")
+        app.open_scenario(ACTIONS["wizard"])
+        await wait_for(pilot, lambda: dialog_ready(app) and app.screen.query(Wizard), what="the wizard")
+        await pilot.press(*"tf", "enter", "enter")
+        await wait_for(pilot, lambda: "tf (Application), MIT" in hints, what="the project")
 
 
 async def test_the_file_dialog_and_the_progress_box():

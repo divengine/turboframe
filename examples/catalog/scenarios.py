@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from datetime import date, time
 from decimal import Decimal
 from pathlib import Path
+from typing import Literal
 
 import textual.widgets as tw
 from textual.app import App
@@ -35,6 +36,7 @@ from textual_vision.label import Label as TVLabel
 from turboframe.ui.dialogs import FileDialog, InputDialog, confirm
 from turboframe.ui.diffview import DiffView
 from turboframe.ui.fields import DateField, NumberField, TimeField, pick_date
+from turboframe.ui.forms import FormStep, form_field, prompt, run_wizard
 from turboframe.ui.filter import Filtered
 from turboframe.ui.history import HistoryInput
 from turboframe.ui.localmenu import pop_local_menu
@@ -295,6 +297,48 @@ async def input_dialog(app) -> str:
 async def calendar_dialog(app) -> str:
     chosen = await pick_date(app, date(2026, 12, 22), maximum=date(2027, 12, 31))
     return f"Chosen: {chosen.isoformat()}" if chosen is not None else "Cancelled"
+
+
+@dataclass
+class Meeting:
+    """The form of the "A form dialog" scenario: each field's type chooses its control."""
+
+    subject: str = form_field("~S~ubject", required=True, width=30)
+    day: date = form_field("~D~ay", default=date(2026, 12, 22))
+    starts: time = form_field("S~t~arts", default=time(10, 0))
+    minutes: int = form_field("~M~inutes", default=30, minimum=15, maximum=240, step=15)
+    online: bool = form_field("~O~nline", default=True)
+
+
+@scenario("A form dialog", DIALOGS, TURBOFRAME,
+          "prompt() builds a form from a dataclass (turboframe.ui.forms) and returns an instance of it; OK with "
+          "something wrong stays, says what under the fields and goes to the first wrong control.",
+          "Tab moves; Up and Down change a number, a date or a time; Enter is OK", action=True)
+async def form_dialog(app) -> str:
+    meeting = await prompt(app, Meeting, "New meeting")
+    return f"{meeting.subject}: {meeting.day} {meeting.starts:%H:%M}, {meeting.minutes} minutes" if meeting \
+        else "Cancelled"
+
+
+@dataclass
+class Project:
+    name: str = form_field("~N~ame", required=True, width=24)
+    kind: Literal["Application", "Library"] = form_field("~K~ind", default="Application", columns=2)
+
+
+@dataclass
+class Licence:
+    licence: Literal["GPL-3.0-or-later", "MIT", "Apache-2.0"] = form_field("~L~icence", default="MIT")
+
+
+@scenario("A wizard", DIALOGS, TURBOFRAME,
+          "run_wizard(): steps with Back, Next and Finish; each step checked before the next, what was typed "
+          "kept on Back. FormStep makes a step of a form.",
+          "Enter is Next; Alt+B goes back; Escape cancels", action=True)
+async def wizard(app) -> str:
+    values = await run_wizard(app, "New project", [FormStep("Project", Project, text="What it is called."),
+                                                   FormStep("Licence", Licence)], width=56, height=16)
+    return f"{values[0].name} ({values[0].kind}), {values[1].licence}" if values else "Cancelled"
 
 
 @scenario("The file dialog", DIALOGS, TURBOFRAME,

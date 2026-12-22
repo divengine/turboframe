@@ -2270,3 +2270,18 @@ msgstr ""
 
 msgid "Choose a date"
 msgstr ""
+
+msgid "Required"
+msgstr ""
+
+msgid "< ~B~ack"
+msgstr ""
+
+msgid "~N~ext >"
+msgstr ""
+
+msgid "~F~inish"
+msgstr ""
+
+msgid "Step {n} of {total}: {title}"
+msgstr ""

@@ -948,10 +948,47 @@ async def shot_workspace() -> None:
         save(app, "workspace")
 
 
+async def shot_forms() -> None:
+    """examples/forms: a booking's form dialog after OK, saying what is wrong with it."""
+    desk = examples_module("forms_desk", "forms")
+    app = desk.FormsDesk()
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: len(app.list_window.list.all_items) == 1)
+        await pilot.press("insert")
+        await until(pilot, lambda: dialog_ready(app))
+        dialog = app.screen.dialog
+        await pilot.press(*"Grace Hopper")
+        dialog.current = dialog.form.controls["room"]
+        await pilot.press("right", "space")
+        dialog.form.controls["price"].data = "80.123"
+        await pilot.press("enter")
+        await settle(pilot, 8)
+        save(app, "forms")
+
+
+async def shot_forms_wizard() -> None:
+    """examples/forms: the wizard's company step, shown because the guest comes for a company."""
+    desk = examples_module("forms_desk", "forms")
+    app = desk.FormsDesk()
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: len(app.list_window.list.all_items) == 1)
+        await pilot.press("f7")
+        await until(pilot, lambda: dialog_ready(app))
+        wizard = app.screen.dialog
+        await pilot.press(*"Linus")
+        wizard.current = wizard.steps[0].form.controls["comes_for"]
+        await pilot.press("right", "space", "enter")
+        await until(pilot, lambda: wizard.index == 1)
+        await pilot.press(*"Kernel Ltd")
+        await settle(pilot, 8)
+        save(app, "forms-wizard")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
-              "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace})
+              "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace,
+              "forms": shot_forms, "forms-wizard": shot_forms_wizard})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 
