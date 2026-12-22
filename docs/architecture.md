@@ -106,6 +106,12 @@ dependencies.
 | `ui.editing` | `EditorMixin`: new, open, save, save as, save all, close, go to line |
 | `ui.searching` | `SearchMixin`: Find, Replace, Search again |
 | `ui.lsp` | `LspMixin`: language servers in the editors (needs the `lsp` extra) |
+| `ui.commands` | commands defined once: `CommandDef`, `CommandsMixin`, menus, keys and the status line from them |
+| `ui.layout` | the desktop's layout between runs |
+| `ui.windowlist` | Window > List: `WindowListDialog`, `choose_window` |
+| `ui.panes` | `Split`: two panes and a divider |
+| `ui.tabs` | `DocumentTabs`, `TabbedWindow` |
+| `ui.fields` | typed input lines (`NumberField`, `DateField`, `TimeField`) and the calendar (`Calendar`, `CalendarDialog`, `pick_date`) |
 
 `src/turboframe/locale/` holds the framework's catalogue (`turboframe.pot`,
 `es/LC_MESSAGES/turboframe.po` and its compiled `.mo`). `py.typed` is shipped.
@@ -516,6 +522,7 @@ docstring or comment.
 | `ui.desktop` | textual-vision | `DeskTop._z_order`; the `Group.current` setter (`TVDeskTop.current.fset`) | the window left on top when one closes; the window brought up gets its focus back (#12); Cascade in stacking order, `fit_windows` (#13) |
 | `ui.layout` | textual-vision | `Window._pre_zoom_offset`, `_pre_zoom_width`, `_pre_zoom_height` | a zoomed window's layout keeps the place it goes back to (#13) |
 | `ui.windows`, `ui.dialogs` | textual-vision | `Window._title`, `_window_flags`; `InputLine._cursor_pos`, `_sel_start`, `_sel_end` | frames with the number and indicator; selecting a line's text |
+| `ui.fields` | textual-vision | `InputLine._insert_char()`, `_cursor_pos`, `_sel_start`, `_sel_end`, `_first_pos` | a typed line refuses the characters its type cannot hold; a value written in puts the cursor at its end (#14) |
 | `ui.localmenu` | textual-vision | `MenuBox._box_width`, `_item_count` | place the box on the screen |
 | `ui.filter`, `ui.git` | Textual | `Tree._build`, `Tree._invalidate`, `textual.widgets._tree._TreeLine` | filtered trees; repaint on a theme change |
 | `ui.explorer` | Textual | `textual.widgets._directory_tree.DirEntry`, `DirectoryTree._populate_node`, `_add_to_load_queue`, `Tree._tree_nodes`, `Tree._invalidate`, `TreeNode._line`, `_allow_expand` | members under files, the watch race fix (3.9), reloads that keep the bar |
@@ -603,3 +610,5 @@ screenshots and screencasts from them. An example that needs an extra
 | #13 | Docking | an application placed its window at an edge and kept it out of tiling itself; a resize left it where it was | `DeskTop.dock(window, side, size)`: kept at the left, right or bottom on each resize, a size the user gives kept; Tile and Cascade use the room left |
 | #13 | Tabbed documents | Textual's `TabbedContent` (its own look, underline and animation) | `ui.tabs.DocumentTabs`: Textual's `ContentSwitcher` under a one-row strip in the window's colours |
 | #13 | Split panes | none in Textual nor textual-vision | `ui.panes.Split`: Textual's horizontal or vertical layout, the first pane sized in cells from a ratio kept when the window changes size |
+| #14 | Numbers, dates and times in a dialog | Textual's `Input(type=...)` and `MaskedInput`: Textual's look, not an `InputLine` | `ui.fields`: `InputLine`s that accept only their type's characters, read it (`value`), say what is wrong (`error`) and spin with Up and Down; dates written ISO 8601 in every language |
+| #14 | A calendar | none in Textual nor textual-vision; textual-datepicker last released in 2023 | `ui.fields.Calendar`: a month drawn by TurboFrame from Python's `calendar`, in a dialog (`pick_date`) or opened from a `DateField` |

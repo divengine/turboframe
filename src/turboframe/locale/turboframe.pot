@@ -2237,3 +2237,36 @@ msgstr ""
 msgid "~Y~es"
 msgstr ""
 
+
+msgid "Not a number"
+msgstr ""
+
+msgid "Not a whole number"
+msgstr ""
+
+msgid "At most {decimals} decimals"
+msgstr ""
+
+msgid "At least {minimum}"
+msgstr ""
+
+msgid "At most {maximum}"
+msgstr ""
+
+msgid "Not a date (YYYY-MM-DD)"
+msgstr ""
+
+msgid "Not before {date}"
+msgstr ""
+
+msgid "Not after {date}"
+msgstr ""
+
+msgid "Not a time (HH:MM:SS)"
+msgstr ""
+
+msgid "Not a time (HH:MM)"
+msgstr ""
+
+msgid "Choose a date"
+msgstr ""

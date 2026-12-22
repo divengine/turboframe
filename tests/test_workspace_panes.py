@@ -145,8 +145,10 @@ async def test_split_panes_share_the_window_and_the_divider_moves():
 
         window = app.windows()[0]  # a larger window keeps the share
         window.styles.width = 162
-        await wait_for(pilot, lambda: outer.room > room, what="wider")
-        assert abs(outer.first_size / outer.room - 30 / room) < 0.02
+        # The first pane is sized on the split's Resize, after the layout that made it wider (on Windows, CI saw
+        # the room grown and the first pane not yet): wait for both.
+        await wait_for(pilot, lambda: outer.room > room and abs(outer.first_size / outer.room - 30 / room) < 0.02,
+                       what="wider, the share kept")
         with pytest.raises(ValueError):
             Split(Static(), Static(), ratio=1.0)
 

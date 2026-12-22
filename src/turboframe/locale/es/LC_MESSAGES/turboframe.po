@@ -2201,3 +2201,36 @@ msgstr "(AppArmor restringe los espacios de nombres de usuario sin privilegios e
 
 msgid "The server is busy or this account has all its sessions open: try again in a moment."
 msgstr "El servidor está ocupado o esta cuenta tiene todas sus sesiones abiertas: inténtelo de nuevo en un momento."
+
+msgid "Not a number"
+msgstr "No es un número"
+
+msgid "Not a whole number"
+msgstr "No es un número entero"
+
+msgid "At most {decimals} decimals"
+msgstr "Como máximo {decimals} decimales"
+
+msgid "At least {minimum}"
+msgstr "Como mínimo {minimum}"
+
+msgid "At most {maximum}"
+msgstr "Como máximo {maximum}"
+
+msgid "Not a date (YYYY-MM-DD)"
+msgstr "No es una fecha (AAAA-MM-DD)"
+
+msgid "Not before {date}"
+msgstr "No antes del {date}"
+
+msgid "Not after {date}"
+msgstr "No después del {date}"
+
+msgid "Not a time (HH:MM:SS)"
+msgstr "No es una hora (HH:MM:SS)"
+
+msgid "Not a time (HH:MM)"
+msgstr "No es una hora (HH:MM)"
+
+msgid "Choose a date"
+msgstr "Elija una fecha"

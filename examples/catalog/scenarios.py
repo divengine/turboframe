@@ -16,6 +16,8 @@ import asyncio
 import inspect
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
+from datetime import date, time
+from decimal import Decimal
 from pathlib import Path
 
 import textual.widgets as tw
@@ -32,6 +34,7 @@ from textual_vision.label import Label as TVLabel
 
 from turboframe.ui.dialogs import FileDialog, InputDialog, confirm
 from turboframe.ui.diffview import DiffView
+from turboframe.ui.fields import DateField, NumberField, TimeField, pick_date
 from turboframe.ui.filter import Filtered
 from turboframe.ui.history import HistoryInput
 from turboframe.ui.localmenu import pop_local_menu
@@ -155,6 +158,26 @@ def history_input():
     yield HistoryInput(line, "catalog")
 
 
+@scenario("Numbers, dates and times", INPUT, TURBOFRAME,
+          "Typed input lines (turboframe.ui.fields): each takes only what its type can hold, reads it as an "
+          "int, a Decimal, a date or a time, and says what is wrong with the text.",
+          "Up and Down change the value; Page Up and Page Down by more; Ctrl+Down opens the calendar",
+          palette="gray")
+def typed_fields():
+    count = NumberField(3, minimum=1, maximum=10)
+    price = NumberField(Decimal("9.95"), decimals=2, step=Decimal("0.05"))
+    day = DateField(date(2026, 12, 22))
+    hour = TimeField(time(9, 30))
+    yield TVLabel("~C~opies (1 to 10)", link=count)
+    yield count
+    yield TVLabel("~P~rice", link=price)
+    yield price
+    yield TVLabel("~D~ate", link=day)
+    yield day
+    yield TVLabel("~T~ime", link=hour)
+    yield hour
+
+
 # ------------------------------------------------------------------ lists, tables and trees
 
 @scenario("A data table", LISTS, TEXTUAL,
@@ -264,6 +287,14 @@ async def input_dialog(app) -> str:
     if await app.run_dialog(dialog) == Command.OK:
         return f"New name: {dialog.value}"
     return "Cancelled"
+
+
+@scenario("A calendar", DIALOGS, TURBOFRAME,
+          "pick_date() runs a CalendarDialog: one month, the days outside the range greyed.",
+          "Arrows move the day; Page Up and Page Down the month; Enter chooses", action=True)
+async def calendar_dialog(app) -> str:
+    chosen = await pick_date(app, date(2026, 12, 22), maximum=date(2027, 12, 31))
+    return f"Chosen: {chosen.isoformat()}" if chosen is not None else "Cancelled"
 
 
 @scenario("The file dialog", DIALOGS, TURBOFRAME,
