@@ -2285,3 +2285,48 @@ msgstr ""
 
 msgid "Step {n} of {total}: {title}"
 msgstr ""
+
+msgid "A file needs a name"
+msgstr ""
+
+msgid "A name cannot end with a dot or a space"
+msgstr ""
+
+msgid "A name cannot hold {char}"
+msgstr ""
+
+msgid "A name has at most 255 bytes"
+msgstr ""
+
+msgid "Broken link"
+msgstr ""
+
+msgid "Cannot read {folder}: {why}"
+msgstr ""
+
+msgid "File ~t~ype"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "No such file: {name}"
+msgstr ""
+
+msgid "Show ~h~idden files"
+msgstr ""
+
+msgid "Sort by ~d~ate"
+msgstr ""
+
+msgid "Sort by ~e~xtension"
+msgstr ""
+
+msgid "Sort by ~n~ame"
+msgstr ""
+
+msgid "Sort by ~s~ize"
+msgstr ""
+
+msgid "{name} is a name Windows keeps for a device"
+msgstr ""

@@ -172,6 +172,10 @@ numbers, dates and times that spin with Up and Down, a calendar in a
 dialog), typed forms over dataclasses with their checks and an error
 summary, the form dialog (`prompt`) and wizards (`turboframe.ui.forms`), in
 `examples/forms`; the CRUD starter's dialog is now a form.
+File dialogs (#15): the file dialog's options (file types, sorting, hidden
+files, breadcrumbs, several files, Save's checks, unreadable folders and
+links) and `open_files`, `save_file` and `choose_folder`, in
+`examples/files`; its old calls are unchanged.
 
 ## 4. History: the original plan
 

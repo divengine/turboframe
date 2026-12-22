@@ -87,7 +87,7 @@ dependencies.
 | `ui.windows` | `TVWindow`, frames, rules, scroll bars on the border, `WheelList`, `LocationsWindow` |
 | `ui.desktop` | `DropMenuBar`, `HintStatusLine`, `SPINNER`, `FRAMEWORK_COMMANDS`, `check_commands` |
 | `ui.app` | `DesktopApp`, the base of an application |
-| `ui.dialogs` | `DialogScreen`, `TVDialog`, `MessageBox`, `FileDialog`, `SearchDialog`, `GotoLineDialog`, `InputDialog`, prompts |
+| `ui.dialogs` | `DialogScreen`, `TVDialog`, `MessageBox`, `FileDialog` (and `open_files`, `open_file`, `save_file`, `choose_folder`, `name_problem`), `SearchDialog`, `GotoLineDialog`, `InputDialog`, prompts |
 | `ui.history` | `HistoryInput` and the histories in the application's store |
 | `ui.progress` | the progress box and `run_with_progress` |
 | `ui.colors` | Options > Colors: `ColorsDialog`, `ColorsMixin` |
@@ -218,7 +218,7 @@ in `ui.desktop`. No consumer renumbers anything.
 `check_commands(values)` raises `ValueError` when an application command falls
 in the range or two are equal; the example desktop calls it.
 
-The range is allocated by index (v0.2.0 used `FRAMEWORK_COMMANDS[0]` to `[50]`; 53 to 59 are free):
+The range is allocated by index (v0.2.0 used `FRAMEWORK_COMMANDS[0]` to `[50]`; 63 onward are free):
 
 | Indexes | Module | Commands |
 |---|---|---|
@@ -233,9 +233,10 @@ The range is allocated by index (v0.2.0 used `FRAMEWORK_COMMANDS[0]` to `[50]`; 
 | 51 | `ui.console` | `CM_NEW_CONSOLE` |
 | 52 | `ui.windowlist` | `CM_WINDOW_LIST` |
 | 53, 54 | `ui.forms` | `CM_WIZARD_BACK`, `CM_WIZARD_NEXT` |
+| 55 to 59 | `ui.dialogs` | the file dialog's local menu: `CM_SORT_NAME`, `CM_SORT_EXTENSION`, `CM_SORT_SIZE`, `CM_SORT_DATE`, `CM_SHOW_HIDDEN` |
 | 60 to 62 | `ui.user` | `CM_PROFILE`, `CM_LOGOUT`, `CM_LOGOUT_ANYWAY` |
 
-A new framework command takes the next free index (53 onward); an index is
+A new framework command takes the next free index (63 onward); an index is
 never reused for another meaning, since applications bind keys to these
 values. The tests of `ui.dialogs`, `ui.explorer`, `ui.palette` and
 `ui.language` check that their commands are inside the range, and those of
@@ -524,6 +525,7 @@ docstring or comment.
 | `ui.desktop` | textual-vision | `DeskTop._z_order`; the `Group.current` setter (`TVDeskTop.current.fset`) | the window left on top when one closes; the window brought up gets its focus back (#12); Cascade in stacking order, `fit_windows` (#13) |
 | `ui.layout` | textual-vision | `Window._pre_zoom_offset`, `_pre_zoom_width`, `_pre_zoom_height` | a zoomed window's layout keeps the place it goes back to (#13) |
 | `ui.windows`, `ui.dialogs` | textual-vision | `Window._title`, `_window_flags`; `InputLine._cursor_pos`, `_sel_start`, `_sel_end` | frames with the number and indicator; selecting a line's text |
+| `ui.dialogs` | textual-vision | `ComboBox._select_by_offset()`, `_open_popup()`, `_close_popup()`, `_popup`, `_selected_index` | the file dialog's File type list answers the keys Turbo Vision's dispatch brings, and its list opens where the box is in a dialog (#15) |
 | `ui.fields` | textual-vision | `InputLine._insert_char()`, `_cursor_pos`, `_sel_start`, `_sel_end`, `_first_pos` | a typed line refuses the characters its type cannot hold; a value written in puts the cursor at its end (#14) |
 | `ui.localmenu` | textual-vision | `MenuBox._box_width`, `_item_count` | place the box on the screen |
 | `ui.filter`, `ui.git` | Textual | `Tree._build`, `Tree._invalidate`, `textual.widgets._tree._TreeLine` | filtered trees; repaint on a theme change |
@@ -619,3 +621,4 @@ screenshots and screencasts from them. An example that needs an extra
 | #14 | Prompt&lt;T&gt; | `run_dialog` with a dialog of the application's | `ui.forms.prompt(app, Model, title, value)`: a `FormDialog`, sized to its fields, the instance or None |
 | #14 | Wizards | none | `ui.forms.Wizard`: the steps in a `ContentSwitcher`, all mounted (Back finds what was typed), the hidden ones left out of Tab and the hotkeys; Next checks the step; `WizardStep.active` skips a step |
 | #14 | Three-state check boxes, sliders and ranges | none in Textual nor textual-vision | deferred, as the matrix decided (capability-matrix.md, 4): until an application asks for one |
+| #15 | File dialogs | `FileDialog`: a wildcard, folders first by name, hidden files never shown, a folder that cannot be read shown empty, Save's checks left to each application | the same dialog, its old calls unchanged, with options: file types (several wildcards with `;`), sorting and hidden files (Alt+F10, Ctrl+H), the folder as breadcrumbs (`PathBar`), Backspace up, several files marked with Ins, Save's name checked (`name_problem`, Windows' rules on Windows) and a question before replacing, Open's file that must exist, a folder that cannot be read not entered, links shown as links; `open_files`, `open_file`, `save_file`, `choose_folder`. Textual's `DirectoryTree` stays native (the explorer uses it); textual-fspicker is not needed (capability-matrix.md, 5.2) |
