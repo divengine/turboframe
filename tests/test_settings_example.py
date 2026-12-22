@@ -90,7 +90,8 @@ async def test_a_theme_and_keys_kept_for_the_next_start(home):
     again = desk.SettingsDesk(desk.make_settings())  # the next start
     async with again.run_test(size=SIZE) as pilot:
         await wait_for(pilot, lambda: "theme =" in said(again), what="started again")
-        assert again.theme == "harbour" and again.current_theme.variables["tf-desktop"] == "#203040"
+        assert again.theme == "harbour" and themes.current().ui["desktop"] == "#203040"
+        assert again.current_theme.variables["tf-desktop"] == themes.current().hex("#203040")
         assert again.command_key(desk.CM_EDITOR) == "ctrl+e"
         await pilot.press("ctrl+e")
         await a_dialog(pilot, again, FormDialog)

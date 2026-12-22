@@ -148,7 +148,8 @@ async def test_a_theme_edited_previewed_and_kept():
         dialog.colour_line.data = "#123456"
         await pilot.press("enter")
         await wait_for(pilot, lambda: app.theme in PREVIEWS, what="the preview")
-        assert app.current_theme.variables["tf-desktop"] == "#123456"
+        assert themes.current().ui["desktop"] == "#123456"
+        assert app.current_theme.variables["tf-desktop"] == themes.current().hex("#123456")  # 16 colours: snapped
         dialog.name_line.data = "turbo-c"
         await pilot.press("alt+k")
         await pilot.pause()
