@@ -29,9 +29,10 @@ async def test_orders_a_page_at_a_time_actions_and_regions():
         table = app.table
         await wait_for(pilot, lambda: table.row_count == 200 and not table.loading, what="the first page")
         assert table.total == 20_000
-        await pilot.pause()  # the desktop tiles its windows first
+        # the desktop tiles its windows and focuses the last one (the regions) first
+        await wait_for(pilot, lambda: app.focused is app.regions, what="the desktop settled")
         table.focus()
-        await pilot.pause()
+        await wait_for(pilot, lambda: app.focused is table, what="the table focused")
         await pilot.press("space", "space")
         assert table.marked == {1, 2}, table.marked
         app.act(desk.CM_SHIP, table.marked_records())
