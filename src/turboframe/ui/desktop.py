@@ -253,9 +253,12 @@ def restore_focus(window: Window) -> None:
 
 def focus_target(window: Window):
     """Where the focus goes in ``window``: the widget that last had it there, else the first that takes it."""
+    # The focus chain, not ``focusable``: a widget hidden with ``display: none`` (a document in a tab not shown)
+    # is still focusable, but out of the chain.
+    chain = window.screen.focus_chain
     target = getattr(window, "_tf_focus", None)
-    if target is None or not target.is_attached or window not in target.ancestors or not target.focusable:
-        target = next((w for w in window.screen.focus_chain if window in w.ancestors), None)
+    if target is None or not target.is_attached or window not in target.ancestors or target not in chain:
+        target = next((w for w in chain if window in w.ancestors), None)
     return target
 
 

@@ -9,6 +9,7 @@ from textual.widgets import Static, TextArea
 from turboframe.testing import wait_for
 from turboframe.ui import layout
 from turboframe.ui.app import DesktopApp
+from turboframe.ui.desktop import focus_target
 from turboframe.ui.panes import Split
 from turboframe.ui.tabs import DocumentTabs, TabbedWindow
 from turboframe.ui.windows import TVWindow
@@ -120,8 +121,10 @@ async def test_split_panes_share_the_window_and_the_divider_moves():
         await wait_for(pilot, lambda: app.query("#c"), what="the panes")
         await pilot.pause()
         outer, inner = app.query_one("#outer", Split), app.query_one("#inner", Split)
+        # The first pane takes its size on the split's first Resize, a layout later (CI saw 39, half, before it).
+        await wait_for(pilot, lambda: outer.first_size == 20, what="the first pane 20 wide")
         room = outer.room
-        assert outer.first_size == 20 and app.query_one("#a").outer_size.width == 20
+        assert app.query_one("#a").outer_size.width == 20
         assert outer.second.outer_size.width == room - 20
         assert inner.first_size == round(inner.room * 0.25)
         outer.move_divider(5)
@@ -200,6 +203,21 @@ async def test_tabbed_documents_add_switch_and_close():
         await tabs.close("three.txt")
         await tabs.close("one.txt")
         assert tabs.active is None and len(tabs) == 0
+
+
+async def test_a_window_brought_up_never_gives_the_focus_to_a_hidden_document():
+    """The window remembers the widget that had the focus in it; when that is a document whose tab is no longer
+    shown, the focus goes to the one shown (CI saw it stay on the hidden one: examples/workspace)."""
+    app = TabsDesk()
+    async with app.run_test(size=(80, 24)) as pilot:
+        await wait_for(pilot, lambda: app.window.tabs.is_mounted, what="the window")
+        tabs = app.window.tabs
+        await tabs.add(TextArea("one", id="one"), "one.txt")
+        await tabs.add(TextArea("two", id="two"), "two.txt")
+        await wait_for(pilot, lambda: getattr(app.focused, "id", None) == "two", what="the second in focus")
+        app.window._tf_focus = app.query_one("#one")  # remembered, then hidden: as when a tab switches first
+        assert not app.query_one("#one").display
+        assert focus_target(app.window) is app.query_one("#two")
 
 
 async def test_the_tab_strip_keeps_the_active_tab_in_sight():
