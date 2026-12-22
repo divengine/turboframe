@@ -125,10 +125,11 @@ class Lag:
 async def test_key_to_echo_with_eight_consoles_printing():
     app = Desk()
     async with app.run_test(size=SIZE) as pilot:
-        floods = [app.program(FLOOD, f"flood {n}", (n % 4) * 50, (n // 4) * 20, 50, 20) for n in range(8)]
+        # The echo program first: started after the eight floods, it could miss its 60 s on a busy runner (CI, twice).
         echo = app.program(ECHO, "echo", 0, 40, 100, 18)
         await wait_for(pilot, lambda: echo.view.session is not None and "echo ready" in echo.view.session.emulator.text(),
                        timeout=60, what="the echo program")
+        floods = [app.program(FLOOD, f"flood {n}", (n % 4) * 50, (n // 4) * 20, 50, 20) for n in range(8)]
         await wait_for(pilot, lambda: all(w.view.session for w in floods), timeout=60, what="the flooding programs")
         await pilot.pause(1.0)  # all printing
         session = echo.view.session
