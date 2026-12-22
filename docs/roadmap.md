@@ -1,12 +1,12 @@
 # Roadmap
 
-Status: **stage 2, v0.6.0 released.** Stage 1 (the extraction of the
+Status: **stage 2, v0.6.1 released.** Stage 1 (the extraction of the
 shared infrastructure) is complete and adopted by divide and turbodoo; v0.2.1
 fixed what they met. Stage 2 brought the web mode
 ([#67](https://github.com/divengine/turboframe/issues/67), v0.3.0) and the
 embedded terminal, the console
 ([#21](https://github.com/divengine/turboframe/issues/21), v0.4.0), and the hosted web mode
-([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3, then v0.6.0 (#11 to #13).
+([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3, then v0.6.0 (#11 to #13) and its maintenance release v0.6.1.
 
 ## 1. Implemented
 
@@ -109,6 +109,13 @@ The example catalog and three starters (#11), commands defined once (#12),
 and the desktop's windows: docked windows, split panes, tabbed documents, the
 window list and the layout kept between runs (#13). Notes:
 [releases/0.6.0.md](../releases/0.6.0.md).
+
+### 1.11 v0.6.1: the keys stay in an open menu
+
+A focus restore queued when a window came up, or a window brought up from
+code, no longer takes the keys from an open menu; when the menu closes, the
+window on top has the focus where it had it (#135). Notes:
+[releases/0.6.1.md](../releases/0.6.1.md).
 
 ## 2. Now
 

@@ -1,6 +1,6 @@
 # Packaging and releases (GitHub only)
 
-Status: in use since v0.1.0. Current release: v0.6.0. Releases:
+Status: in use since v0.1.0. Current release: v0.6.1. Releases:
 https://github.com/divengine/turboframe/releases
 
 ## 1. Principles
@@ -48,8 +48,8 @@ https://github.com/divengine/turboframe/releases
 
 | Need | Requirement |
 |---|---|
-| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.6.0` |
-| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.6.0` |
+| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.6.1` |
+| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.6.1` |
 | A specific commit (testing a fix before a release) | `turboframe @ git+https://github.com/divengine/turboframe@<full-sha>` |
 | The latest `main` (never in a consumer's committed dependencies) | `turboframe @ git+https://github.com/divengine/turboframe` |
 | A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.4.0/turboframe-0.4.0-py3-none-any.whl` |
@@ -80,7 +80,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.6.0
+### 4.1 The current state: 0.6.1
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -114,7 +114,12 @@ first fix after v0.5.3 (#119: keys typed while a dialog opens) made `main`
 desktop's windows (#13) followed, new components, so the release is the minor
 0.6.0: its release pull request set `VERSION` to `0.6.0`. Forms (#14) are the
 first new component after it: `main` is `0.7.0.dev0` (set just after #14's two
-pull requests, which forgot the step).
+pull requests, which forgot the step). With #14 to #17 on `main`, the patch
+release 0.6.1 (#135: a deferred focus restore took the keys from an open
+menu) was made on a branch from the tag v0.6.0, `release-0.6`: its pull
+request carried the fix and set `VERSION` to `0.6.1`, and the same fix went
+to `main` in a pull request of its own. The branch is deleted after the tag;
+a later 0.6.x would start again from the last tag.
 
 ## 5. Release procedure
 
@@ -176,3 +181,5 @@ be added only if a demonstration application were worth installing that way.
   (#106 and #109; #112; #115).
 - v0.6.0: the catalog and starters, commands and the desktop's windows (#11
   to #13); no packaging change.
+- v0.6.1: a maintenance release from the `release-0.6` branch, no packaging
+  change (#135).
