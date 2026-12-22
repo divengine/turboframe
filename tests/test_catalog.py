@@ -14,6 +14,7 @@ from textual_vision.events import CommandMessage
 from turboframe.testing import dialog_ready, wait_for
 from turboframe.ui import history, themes
 from turboframe.ui.dialogs import FileDialog, InputDialog, MessageBox
+from turboframe.ui.fields import CalendarDialog
 from turboframe.ui.history import MemoryStore
 from turboframe.ui.progress import ProgressDialog
 from turboframe.ui.windows import TVWindow
@@ -115,6 +116,16 @@ async def test_the_question_and_the_input_dialog():
         await wait_for(pilot, lambda: dialog_ready(app) and app.screen.query(InputDialog), what="the input dialog")
         await pilot.press(*"plan.md", "enter")
         await wait_for(pilot, lambda: "New name: plan.md" in hints, what="the new name")
+
+
+async def test_the_calendar():
+    app = catalog.Catalog()
+    async with app.run_test(size=SIZE) as pilot:
+        hints = said(app)
+        app.open_scenario(ACTIONS["calendar_dialog"])
+        await wait_for(pilot, lambda: dialog_ready(app) and app.screen.query(CalendarDialog), what="the calendar")
+        await pilot.press("right", "pagedown", "enter")
+        await wait_for(pilot, lambda: "Chosen: 2027-01-23" in hints, what="the day")
 
 
 async def test_the_file_dialog_and_the_progress_box():

@@ -44,9 +44,9 @@ the work.
 | DropDownList (combo box) | `Select`; textual-vision `ComboBox` | `HistoryInput` (a line with its history) | native | |
 | TextField | `Input` (validators, suggester, restrict, password, max length); textual-vision `InputLine` | `HistoryInput` | native | |
 | TextValidateField (masked) | `MaskedInput`, `Input(validators=...)` | | native | |
-| NumericUpDown | `Input(type="integer")` without buttons | | compose | #14 |
-| DateEditor, TimeEditor | `MaskedInput` with a template | | compose | #14 |
-| DatePicker (calendar) | none | | extend (see 5.2) | #14 |
+| NumericUpDown | `Input(type="integer")` without buttons | `ui.fields.NumberField`: a whole number or a `Decimal`, a range, Up and Down, Page Up and Page Down, the wheel | composed | #14 |
+| DateEditor, TimeEditor | `MaskedInput` with a template | `ui.fields.DateField` (ISO 8601, spins by day and month), `TimeField` (HH:MM or HH:MM:SS, round the clock) | composed | #14 |
+| DatePicker (calendar) | none | `ui.fields.Calendar`, `CalendarDialog`, `pick_date`; Ctrl+Down or Alt+Down in a `DateField` | extended | #14 |
 | ColorPicker, ColorPicker16, AttributePicker | none | Options > Colors chooses a theme and a colour depth, not a colour | extend (see 5.2) | #19 |
 | LinearSelector, LinearRange (slider-like) | none | | defer (see 5.2) | #14 |
 | Link | `Link` | | native | |

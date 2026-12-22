@@ -167,6 +167,9 @@ beside the docked windows, every window kept inside a smaller terminal, the
 window list (Alt+0), the layout kept between runs (`turboframe.ui.layout`),
 windows docked at a side (`DeskTop.dock`), split panes (`turboframe.ui.panes`)
 and tabbed documents (`turboframe.ui.tabs`), in `examples/workspace`.
+Forms (#14) begin with typed input lines and the calendar
+(`turboframe.ui.fields`: numbers, dates and times that spin with Up and
+Down, a calendar in a dialog), in the catalog.
 
 ## 4. History: the original plan
 
