@@ -2330,3 +2330,18 @@ msgstr ""
 
 msgid "{name} is a name Windows keeps for a device"
 msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Mark"
+msgstr ""
+
+msgid "Not a valid value"
+msgstr ""
+
+msgid "{column} cannot be changed"
+msgstr ""

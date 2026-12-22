@@ -176,6 +176,9 @@ File dialogs (#15): the file dialog's options (file types, sorting, hidden
 files, breadcrumbs, several files, Save's checks, unreadable folders and
 links) and `open_files`, `save_file` and `choose_folder`, in
 `examples/files`; its old calls are unchanged.
+Large data (#16): `ui.data`, a `DataTable` fed by a data source a page at a
+time (sorting, filtering, marks, editable cells, actions, stale loads
+dropped) and a `Tree` whose children come when opened, in `examples/data`.
 
 ## 4. History: the original plan
 

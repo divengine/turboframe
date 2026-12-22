@@ -33,6 +33,7 @@ from textual_vision.events import CommandMessage
 from textual_vision.input_line import InputLine
 from textual_vision.label import Label as TVLabel
 
+from turboframe.ui.data import Column, ListSource, RecordTable
 from turboframe.ui.dialogs import FileDialog, InputDialog, confirm, open_files
 from turboframe.ui.diffview import DiffView
 from turboframe.ui.fields import DateField, NumberField, TimeField, pick_date
@@ -260,6 +261,24 @@ def progress_and_sparkline():
 
     yield Bar(total=100, show_eta=False, id="bar")
     yield tw.Sparkline([1, 3, 2, 5, 8, 6, 9, 4, 7], summary_function=max)
+
+
+@scenario("A table fed a page at a time", DATA, TURBOFRAME,
+          "RecordTable: a DataTable fed by a data source, a page at a time (100,000 records here, 100 rows held "
+          "at first): a click on a header sorts, Space marks, F2 edits the Qty. RecordTree: a Tree whose "
+          "children come when a node is opened.",
+          "Click a header; Space marks; F2 edits")
+def record_table():
+    @dataclass(frozen=True)
+    class Item:
+        id: int
+        name: str
+        qty: int
+
+    source = ListSource([Item(n, f"item {n:06}", n * 7 % 100) for n in range(100_000)], key="id")
+    yield RecordTable(source, [Column("id", "Id", width=7), Column("name", "Name", width=12),
+                               Column("qty", "Qty", width=5, editable=True, parse=int)], page_size=100,
+                      id="records")
 
 
 @scenario("Tabs", DATA, TEXTUAL,

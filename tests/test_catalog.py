@@ -146,6 +146,16 @@ async def test_the_form_dialog_and_the_wizard():
         await wait_for(pilot, lambda: "tf (Application), MIT" in hints, what="the project")
 
 
+async def test_a_table_fed_a_page_at_a_time():
+    from turboframe.ui.data import RecordTable
+    app = catalog.Catalog()
+    async with app.run_test(size=SIZE) as pilot:
+        app.open_scenario(next(s for s in WIDGETS if s.run is scenarios.record_table))
+        await wait_for(pilot, lambda: app.query("#records") and app.query_one("#records").row_count, what="rows")
+        table = app.query_one("#records", RecordTable)
+        assert table.total == 100_000 and table.row_count == 100
+
+
 async def test_open_several_files():
     app = catalog.Catalog()
     async with app.run_test(size=SIZE) as pilot:

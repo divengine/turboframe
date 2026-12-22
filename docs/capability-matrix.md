@@ -56,8 +56,8 @@ the work.
 | Terminal.Gui v2 | Textual 8.2 / textual-vision | TurboFrame | Class | Family |
 |---|---|---|---|---|
 | ListView | `ListView`, `OptionList`; textual-vision `ListBox`, `ListViewer` | `FilteredList` (filter by typing), `WheelList`, `LocationsWindow` | native, composed | |
-| TableView (infinite scrolling, table source) | `DataTable` (rows held in memory, sorting, cursor kinds) | | native; a data source for large tables: extend | #16 |
-| TreeView | `Tree`, `DirectoryTree` | `FilteredTree`, `ExplorerTree` (follows the disk) | native, composed | |
+| TableView (infinite scrolling, table source) | `DataTable` (rows held in memory, sorting, cursor kinds) | `RecordTable` (`ui.data`): a `DataTable` fed by a `DataSource` a page at a time, typed `Column`s, a record's key kept across sorts and filters, stale loads dropped, marks, editable cells, a local menu of actions | native, extended | #16 |
+| TreeView | `Tree`, `DirectoryTree` | `FilteredTree`, `ExplorerTree` (follows the disk), `RecordTree` (`ui.data`: children asked for when a node is first opened) | native, composed, extended | #16 |
 
 ### 2.3 Text
 
@@ -153,7 +153,8 @@ the work.
 2. **The real gaps are few and fall into the planned families:**
    - forms (#14), done: a numeric field, date and time fields, a calendar, typed forms, a form dialog and a
      wizard (`ui.fields`, `ui.forms`, `examples/forms`);
-   - large tables (#16): a table fed by a data source instead of rows in memory;
+   - large tables (#16), done: a table fed by a data source a page at a time and a tree whose children come
+     when opened (`ui.data`, `examples/data`);
    - viewers (#18): a hex viewer;
    - charts, colours and images (#19): a colour picker of TurboFrame's own; graphs and images through
      maintained Textual extensions behind an extra (section 5.2);
