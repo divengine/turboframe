@@ -1010,11 +1010,34 @@ async def shot_files() -> None:
             (root / "locked").chmod(0o755)
 
 
+async def shot_data() -> None:
+    """examples/data: a million orders a page at a time, sorted by Qty, two marked; the regions' tree opened."""
+    desk = examples_module("data_desk", "data")
+    app = desk.DataDesk(delay=0.0)
+    async with app.run_test(size=SIZE) as pilot:
+        await settle(pilot)
+        table = app.table
+        await until(pilot, lambda: table.row_count and not table.loading)
+        table.sort_by("qty", descending=True)
+        await until(pilot, lambda: table.query_now.sort == "qty" and not table.loading)
+        table.focus()
+        await settle(pilot, 2)
+        await pilot.press("down", "space", "space")
+        south = app.regions.root.children[1]
+        south.expand()
+        await until(pilot, lambda: app.regions.loaded(south))
+        south.children[0].expand()
+        await until(pilot, lambda: app.regions.loaded(south.children[0]))
+        table.focus()
+        await settle(pilot, 8)
+        save(app, "data")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
               "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace,
-              "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files})
+              "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files, "data": shot_data})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 

@@ -2294,3 +2294,18 @@ msgstr "Ordenar por ~t~amaño"
 
 msgid "{name} is a name Windows keeps for a device"
 msgstr "{name} es un nombre que Windows reserva para un dispositivo"
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Mark"
+msgstr "Marcar"
+
+msgid "Not a valid value"
+msgstr "No es un valor válido"
+
+msgid "{column} cannot be changed"
+msgstr "{column} no se puede cambiar"
