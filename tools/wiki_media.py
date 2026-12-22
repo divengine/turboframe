@@ -984,11 +984,37 @@ async def shot_forms_wizard() -> None:
         save(app, "forms-wizard")
 
 
+async def shot_files() -> None:
+    """examples/files: the Open dialog with file types, two files marked and the folder as breadcrumbs."""
+    desk = examples_module("files_desk", "files")
+    root = WORK / "files-demo"
+    desk.demo_folder(root)
+    try:
+        app = desk.FilesDesk(root)
+        async with app.run_test(size=SIZE) as pilot:
+            await settle(pilot)
+            await pilot.press("f3")
+            await until(pilot, lambda: dialog_ready(app) and app.screen.dialog._entries)
+            dialog = app.screen.dialog
+            dialog.current = dialog.type_box
+            await pilot.press("down")
+            await until(pilot, lambda: "readme.txt" in dialog._entries)
+            dialog.current = dialog.list
+            dialog.list.focus()
+            dialog.list.focus_original(dialog._entries.index("notes.md"))
+            await pilot.press("insert")
+            await settle(pilot, 8)
+            save(app, "files")
+    finally:
+        if (root / "locked").exists():
+            (root / "locked").chmod(0o755)
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
               "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace,
-              "forms": shot_forms, "forms-wizard": shot_forms_wizard})
+              "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 

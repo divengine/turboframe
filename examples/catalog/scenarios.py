@@ -33,7 +33,7 @@ from textual_vision.events import CommandMessage
 from textual_vision.input_line import InputLine
 from textual_vision.label import Label as TVLabel
 
-from turboframe.ui.dialogs import FileDialog, InputDialog, confirm
+from turboframe.ui.dialogs import FileDialog, InputDialog, confirm, open_files
 from turboframe.ui.diffview import DiffView
 from turboframe.ui.fields import DateField, NumberField, TimeField, pick_date
 from turboframe.ui.forms import FormStep, form_field, prompt, run_wizard
@@ -349,6 +349,17 @@ async def file_dialog(app) -> str:
     if await app.run_dialog(dialog) == Command.OK and dialog.chosen is not None:
         return f"Chosen: {dialog.chosen.name}"
     return "Cancelled"
+
+
+@scenario("Open several files", DIALOGS, TURBOFRAME,
+          "open_files(): file types, Ins to mark several, Alt+F10 to sort or show hidden files, the folder as "
+          "breadcrumbs (a click goes up), Backspace up a folder. save_file() asks before replacing a file; "
+          "choose_folder() picks a folder.",
+          "Ins marks; Alt+F10 sorts; Backspace goes up", action=True)
+async def open_several(app) -> str:
+    chosen = await open_files(app, "Open", Path(__file__).parent,
+                              filters=[("Python files", "*.py"), ("All files", "*")])
+    return f"Chosen: {', '.join(p.name for p in chosen)}" if chosen else "Cancelled"
 
 
 @scenario("A progress box", DIALOGS, TURBOFRAME,

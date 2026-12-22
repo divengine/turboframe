@@ -2249,3 +2249,48 @@ msgstr "~F~inalizar"
 
 msgid "Step {n} of {total}: {title}"
 msgstr "Paso {n} de {total}: {title}"
+
+msgid "A file needs a name"
+msgstr "Un archivo necesita un nombre"
+
+msgid "A name cannot end with a dot or a space"
+msgstr "Un nombre no puede terminar en punto ni en espacio"
+
+msgid "A name cannot hold {char}"
+msgstr "Un nombre no puede contener {char}"
+
+msgid "A name has at most 255 bytes"
+msgstr "Un nombre tiene como máximo 255 bytes"
+
+msgid "Broken link"
+msgstr "Enlace roto"
+
+msgid "Cannot read {folder}: {why}"
+msgstr "No se puede leer {folder}: {why}"
+
+msgid "File ~t~ype"
+msgstr "~T~ipo de archivo"
+
+msgid "Link"
+msgstr "Enlace"
+
+msgid "No such file: {name}"
+msgstr "No existe el archivo: {name}"
+
+msgid "Show ~h~idden files"
+msgstr "Mostrar archivos ~o~cultos"
+
+msgid "Sort by ~d~ate"
+msgstr "Ordenar por ~f~echa"
+
+msgid "Sort by ~e~xtension"
+msgstr "Ordenar por ~e~xtensión"
+
+msgid "Sort by ~n~ame"
+msgstr "Ordenar por ~n~ombre"
+
+msgid "Sort by ~s~ize"
+msgstr "Ordenar por ~t~amaño"
+
+msgid "{name} is a name Windows keeps for a device"
+msgstr "{name} es un nombre que Windows reserva para un dispositivo"

@@ -78,7 +78,7 @@ the work.
 | Prompt&lt;T&gt; (any view in an OK/Cancel dialog, typed result) | `push_screen_wait` | `run_dialog`, `InputDialog`; `ui.forms.prompt(app, Model, title)`: a form made from a dataclass, returns an instance or None | composed | #14 |
 | Typed forms (fields bound to a model, validation, an error summary) | `Input(validators=...)` checks one line | `ui.forms.Form`: a control for each field of a dataclass, chosen by its type; each field's validators, a check of the whole instance, the summary under the fields, the focus on the first wrong control | composed | #14 |
 | Wizard, WizardStep | `ContentSwitcher` | `ui.forms.Wizard`, `WizardStep`, `FormStep`, `run_wizard`: Back, Next, Finish and Cancel, each step checked, what was typed kept, steps skipped | composed | #14 |
-| FileDialog, OpenDialog, SaveDialog | `DirectoryTree` only | `FileDialog` (folders, wildcards, extra buttons, a name line), `browse_into`; on the hosted workspace's VFS | composed | #15 |
+| FileDialog, OpenDialog, SaveDialog | `DirectoryTree` only | `FileDialog` (folders, wildcards, extra buttons, a name line; file types, sorting, hidden files, breadcrumbs, several files, Save's checks and question, a file that must exist, unreadable folders and links), `open_files`, `open_file`, `save_file`, `choose_folder`, `browse_into`; on the hosted workspace's VFS | composed | #15 |
 
 ### 2.5 Menus and bars
 

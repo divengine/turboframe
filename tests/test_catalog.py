@@ -146,6 +146,23 @@ async def test_the_form_dialog_and_the_wizard():
         await wait_for(pilot, lambda: "tf (Application), MIT" in hints, what="the project")
 
 
+async def test_open_several_files():
+    app = catalog.Catalog()
+    async with app.run_test(size=SIZE) as pilot:
+        hints = said(app)
+        app.open_scenario(ACTIONS["open_several"])
+        await wait_for(pilot, lambda: dialog_ready(app) and app.screen.query(FileDialog)
+                       and app.screen.dialog._entries, what="the dialog")
+        dialog = app.screen.dialog
+        dialog.current = dialog.list
+        dialog.list.focus()
+        dialog.list.focus_original(dialog._entries.index("catalog.py"))
+        await pilot.press("insert")
+        dialog.list.focus_original(dialog._entries.index("scenarios.py"))
+        await pilot.press("insert", "enter")
+        await wait_for(pilot, lambda: "Chosen: catalog.py, scenarios.py" in hints, what="both")
+
+
 async def test_the_file_dialog_and_the_progress_box():
     app = catalog.Catalog()
     async with app.run_test(size=SIZE) as pilot:
