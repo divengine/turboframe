@@ -1,11 +1,12 @@
 # TurboFrame examples
 
-Every example runs from a checkout of the repository with TurboFrame v0.5.3 installed, and is driven by the
+Every example runs from a checkout of the repository with that checkout installed (the examples follow the
+code beside them, which can be newer than the last release), and is driven by the
 tests (`tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py`, `tests/test_catalog.py`). None of them needs
 divide or turbodoo. The wiki explains each one step by step.
 
 ```bash
-pip install "turboframe[watch,lsp,web] @ git+https://github.com/divengine/turboframe@v0.5.3"
+pip install -e ".[watch,lsp,web]"   # in the checkout's folder
 pip install "textual[syntax]"   # optional: syntax colours in the editors
 ```
 
@@ -15,6 +16,7 @@ pip install "textual[syntax]"   # optional: syntax colours in the editors
 | [starters/](starters) | `python examples/starters/minimal.py`, `crud.py`, `inline.py` | three starting points to copy: the smallest desktop, records kept in a file, an inline picker (below) | |
 | [commands/](commands) | `python examples/commands/commands_desk.py [--keys KEYS.json]` | commands defined once (`COMMAND_DEFS`): menus, keys, status line, hints, a local menu and the palette from them; what can run greyed, Word wrap checked, one key in two windows, keys changed by name | |
 | [workspace/](workspace) | `python examples/workspace/workspace_desk.py [--fresh]` | the desktop's windows: docked windows, split panes, tabbed documents, the window list (Alt+0), Tile and Cascade beside the docked windows, windows kept inside a smaller terminal, the layout kept between runs | |
+| [forms/](forms) | `python examples/forms/forms_desk.py` | typed forms: bookings made from a dataclass in a form dialog (`prompt`), each field checked and the whole booking too, the summary of what is wrong, the calendar on Ctrl+Down; a wizard that registers a guest, with a step shown only for a company | |
 | [desktop.py](desktop.py) | `python examples/desktop.py` | a desktop with windows, menus, dialogs and themes | |
 | [palettes.py](palettes.py) | `python examples/palettes.py [theme]`, or `... --web` | the six window palettes side by side (`TVWindow(palette=...)`): change the theme, the active window (F6) and a window's palette | |
 | [tutorial/](tutorial) | `python examples/tutorial/step1_hello.py` (to `step5_tasks.py`) | the tutorial, one step per file | |
@@ -31,8 +33,8 @@ Three files to copy and grow, each with only TurboFrame, Textual and textual-vis
 
 - `minimal.py`: a menu bar, a status line and one numbered window; the smallest useful desktop.
 - `crud.py`: contacts in a list filtered by typing; Ins adds one, Enter edits it, Del deletes it after a
-  question; they are kept in a JSON file in the user's configuration folder. Its dialog with two input lines is
-  written in the file, since TurboFrame has no form dialog yet (#14).
+  question; they are kept in a JSON file in the user's configuration folder. Its dialog is a form made from a
+  `Contact` dataclass (`turboframe.ui.forms.prompt`, #14).
 - `inline.py`: a picker below the prompt, in the terminal's own scroll, like fzf: type to filter, Enter prints
   the line. The desktop needs the whole screen, so it is a Textual `App` run with `inline=True` that takes
   TurboFrame's filtered list and a theme (the desktop's own inline mode is #20).
@@ -44,7 +46,7 @@ docstrings; `tests/test_starters.py` checks this table):
 | Starter | Code lines | Of them, imports | Lines |
 |---|---|---|---|
 | [minimal.py](starters/minimal.py) | 23 | 8 | 40 |
-| [crud.py](starters/crud.py) | 112 | 15 | 146 |
+| [crud.py](starters/crud.py) | 87 | 13 | 120 |
 | [inline.py](starters/inline.py) | 43 | 9 | 71 |
 
 The workbench's catalogue was made with TurboFrame's tool (the `i18n` extra):

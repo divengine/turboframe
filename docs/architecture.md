@@ -112,6 +112,7 @@ dependencies.
 | `ui.panes` | `Split`: two panes and a divider |
 | `ui.tabs` | `DocumentTabs`, `TabbedWindow` |
 | `ui.fields` | typed input lines (`NumberField`, `DateField`, `TimeField`) and the calendar (`Calendar`, `CalendarDialog`, `pick_date`) |
+| `ui.forms` | typed forms over dataclasses (`Form`, `form_field`), `FormDialog` and `prompt`, wizards (`Wizard`, `WizardStep`, `FormStep`, `run_wizard`) |
 
 `src/turboframe/locale/` holds the framework's catalogue (`turboframe.pot`,
 `es/LC_MESSAGES/turboframe.po` and its compiled `.mo`). `py.typed` is shipped.
@@ -231,6 +232,7 @@ The range is allocated by index (v0.2.0 used `FRAMEWORK_COMMANDS[0]` to `[50]`; 
 | 50 | `ui.language` | `CM_LANGUAGE` |
 | 51 | `ui.console` | `CM_NEW_CONSOLE` |
 | 52 | `ui.windowlist` | `CM_WINDOW_LIST` |
+| 53, 54 | `ui.forms` | `CM_WIZARD_BACK`, `CM_WIZARD_NEXT` |
 | 60 to 62 | `ui.user` | `CM_PROFILE`, `CM_LOGOUT`, `CM_LOGOUT_ANYWAY` |
 
 A new framework command takes the next free index (53 onward); an index is
@@ -612,3 +614,7 @@ screenshots and screencasts from them. An example that needs an extra
 | #13 | Split panes | none in Textual nor textual-vision | `ui.panes.Split`: Textual's horizontal or vertical layout, the first pane sized in cells from a ratio kept when the window changes size |
 | #14 | Numbers, dates and times in a dialog | Textual's `Input(type=...)` and `MaskedInput`: Textual's look, not an `InputLine` | `ui.fields`: `InputLine`s that accept only their type's characters, read it (`value`), say what is wrong (`error`) and spin with Up and Down; dates written ISO 8601 in every language |
 | #14 | A calendar | none in Textual nor textual-vision; textual-datepicker last released in 2023 | `ui.fields.Calendar`: a month drawn by TurboFrame from Python's `calendar`, in a dialog (`pick_date`) or opened from a `DateField` |
+| #14 | Forms | an application wrote a `TVDialog` for each record, its lines read and checked by hand (`examples/starters/crud.py`) | `ui.forms.Form`: a dataclass is the form; its fields' types choose textual-vision's controls (an `InputLine`, clusters) or `ui.fields`'; `read()` gives the instance or the errors, field by field, with the dataclass's own `__post_init__` and the form's `validate`. Textual's `Input`, `Select` and `SelectionList` stay native: an application uses them as they are; a form uses the Turbo Vision controls, which the dialogs' Tab, Enter and hotkeys know |
+| #14 | Prompt&lt;T&gt; | `run_dialog` with a dialog of the application's | `ui.forms.prompt(app, Model, title, value)`: a `FormDialog`, sized to its fields, the instance or None |
+| #14 | Wizards | none | `ui.forms.Wizard`: the steps in a `ContentSwitcher`, all mounted (Back finds what was typed), the hidden ones left out of Tab and the hotkeys; Next checks the step; `WizardStep.active` skips a step |
+| #14 | Three-state check boxes, sliders and ranges | none in Textual nor textual-vision | deferred, as the matrix decided (capability-matrix.md, 4): until an application asks for one |

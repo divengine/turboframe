@@ -14,6 +14,7 @@ import pytest
 from textual_vision.events import CommandMessage
 
 from turboframe.testing import dialog_ready, wait_for
+from turboframe.ui.forms import FormDialog
 from turboframe.ui.windows import TVWindow
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,9 +39,9 @@ def lines_of(app: crud.Contacts) -> list[str]:
 
 async def type_contact(pilot, app, name: str, email: str) -> None:
     await wait_for(pilot, lambda: dialog_ready(app), what="the dialog")
-    dialog = app.screen.query_one(crud.ContactDialog)
-    dialog.name_line.data = name
-    dialog.email_line.data = email
+    controls = app.screen.query_one(FormDialog).form.controls
+    controls["name"].data = name
+    controls["email"].data = email
     await pilot.press("enter")
 
 
@@ -60,9 +61,9 @@ async def test_the_crud_adds_edits_and_deletes_and_keeps_them(isolated_config):
         await pilot.press("insert")  # a contact needs a name: the dialog stays
         await type_contact(pilot, app, "  ", "x@example.org")
         await pilot.pause()
-        assert app.screen.query(crud.ContactDialog)
+        assert app.screen.query(FormDialog)
         await pilot.press("escape")
-        await wait_for(pilot, lambda: not app.screen.query(crud.ContactDialog), what="cancelled")
+        await wait_for(pilot, lambda: not app.screen.query(FormDialog), what="cancelled")
 
         app.window.list.focus()
         await pilot.press("down", "enter")  # Enter edits the contact under the bar
@@ -111,5 +112,5 @@ def test_the_readme_says_what_each_starter_takes():
 def test_each_starter_is_one_file_with_no_other_example(name):
     source = (ROOT / "examples" / "starters" / f"{name}.py").read_text()
     imported = re.findall(r"^(?:from|import) (\S+)", source, re.M)
-    assert all(m.split(".")[0] in {"__future__", "os", "sys", "pathlib", "textual", "textual_vision", "turboframe"}
+    assert all(m.split(".")[0] in {"__future__", "dataclasses", "os", "sys", "pathlib", "textual", "textual_vision", "turboframe"}
                for m in imported), imported

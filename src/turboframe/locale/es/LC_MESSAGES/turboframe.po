@@ -2234,3 +2234,18 @@ msgstr "No es una hora (HH:MM)"
 
 msgid "Choose a date"
 msgstr "Elija una fecha"
+
+msgid "Required"
+msgstr "Obligatorio"
+
+msgid "< ~B~ack"
+msgstr "< ~A~trás"
+
+msgid "~N~ext >"
+msgstr "~S~iguiente >"
+
+msgid "~F~inish"
+msgstr "~F~inalizar"
+
+msgid "Step {n} of {total}: {title}"
+msgstr "Paso {n} de {total}: {title}"
