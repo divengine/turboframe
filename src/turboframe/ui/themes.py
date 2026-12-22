@@ -45,9 +45,10 @@ from textual_vision.themes import THEME_TURBO_C, THEME_TURBO_PASCAL
 
 from turboframe.i18n import N_
 
-__all__ = ["CGA", "CONSOLE_SLOTS", "CSS_PREFIX", "DEFAULT", "DEPTHS", "DEPTH_LABELS", "PHOSPHORS", "PHOSPHOR_ATTRS", "SLOTS",
+__all__ = ["BUILT_IN", "CGA", "CONSOLE_SLOTS", "CSS_PREFIX", "DEFAULT", "DEPTHS", "DEPTH_LABELS", "PHOSPHORS", "PHOSPHOR_ATTRS", "SLOTS",
            "SYNTAX_ROLES", "THEMES", "TOKENS", "UI_ROLES", "WINDOW_PALETTES", "WINDOW_ROLES", "Palette", "Phosphor", "add_css_alias", "ansi16", "current",
-           "get", "recolour", "set_ansi16", "token", "treesitter_tokens", "use"]
+           "base_of", "derive", "get", "is_colour", "load_user_themes", "recolour", "register", "set_ansi16", "theme_data",
+           "theme_from_data", "token", "treesitter_tokens", "unregister", "use"]
 
 SLOTS = (
     "black", "blue", "green", "cyan", "red", "magenta", "brown", "lightgray",
@@ -763,6 +764,100 @@ def use(name: str) -> Palette:
     global _current
     _current = name if name in THEMES else DEFAULT
     return THEMES[_current]
+
+
+# ---------------------------------------------------------------- themes of the user's (#17)
+BUILT_IN = frozenset(THEMES)  # the themes TurboFrame ships: a user's theme never takes one of their names
+_HEX = "0123456789abcdefABCDEF"
+
+
+def is_colour(value: object) -> bool:
+    """A slot name (``"blue"``) or a ``#RRGGBB``."""
+    return isinstance(value, str) and (value in SLOTS or (
+        len(value) == 7 and value[0] == "#" and all(c in _HEX for c in value[1:])))
+
+
+def derive(base: Palette, name: str, label: str = "", description: str = "", *,
+           ansi: Mapping[str, str] | None = None, ui: Mapping[str, str] | None = None,
+           syntax: Mapping[str, str] | None = None) -> Palette:
+    """A theme made from ``base`` with some colours changed: ``ansi`` slots, ``ui`` roles, ``syntax`` roles
+    (each a slot name or a ``#RRGGBB``). The chrome (menus, dialogs, buttons) and the window palettes stay
+    ``base``'s. ValueError: an unknown role or slot, or not a colour."""
+    for table, known in ((ansi, SLOTS), (ui, UI_ROLES), (syntax, SYNTAX_ROLES)):
+        for role, value in (table or {}).items():
+            if role not in known:
+                raise ValueError(f"no role {role!r}")
+            if not is_colour(value) or (table is ansi and not value.startswith("#")):
+                raise ValueError(f"{role}: {value!r} is not a colour")
+    return dataclasses.replace(
+        base, name=name, label=label or name, description=description or base.description,
+        ansi={**base.ansi, **(ansi or {})}, ui={**base.ui, **(ui or {})}, syntax={**base.syntax, **(syntax or {})},
+        _styles={})
+
+
+_bases: dict[str, str] = {}  # a user's theme -> the built-in theme it was made from
+
+
+def register(palette: Palette, app=None, *, base: str | None = None) -> None:
+    """``palette`` among the themes (Options > Colors lists it), and in ``app``'s Textual themes when given;
+    ``base``: the built-in theme it was made from (``base_of``). ValueError: it would take a built-in theme's
+    name."""
+    if palette.name in BUILT_IN:
+        raise ValueError(f"{palette.name!r} is a built-in theme")
+    THEMES[palette.name] = palette
+    if base is not None:
+        _bases[palette.name] = base_of(base)
+    if app is not None:
+        app.register_theme(palette.textual_theme())
+
+
+def base_of(name: str) -> str:
+    """The built-in theme ``name`` was made from (a built-in theme: itself)."""
+    return name if name in BUILT_IN else _bases.get(name, DEFAULT)
+
+
+def unregister(name: str, app=None) -> None:
+    """Take a user's theme away (a built-in one stays)."""
+    if name in BUILT_IN:
+        return
+    THEMES.pop(name, None)
+    _bases.pop(name, None)
+    if app is not None and name in app.available_themes:
+        app.unregister_theme(name)
+
+
+def theme_data(palette: Palette, base: str | None = None) -> dict:
+    """A user's theme as settings keep it: its base (``base_of`` by default) and only the colours that differ
+    from it."""
+    base = base_of(base or palette.name)
+    origin = THEMES.get(base) or get(None)
+    return {"name": palette.name, "label": palette.label, "base": base,
+            **{part: diff for part in ("ansi", "ui", "syntax")
+               if (diff := {k: v for k, v in getattr(palette, part).items() if getattr(origin, part).get(k) != v})}}
+
+
+def theme_from_data(data: Mapping) -> Palette:
+    """The theme ``theme_data`` gave (ValueError: not one, or its base is unknown)."""
+    if not isinstance(data, Mapping) or not isinstance(data.get("name"), str) or not data["name"]:
+        raise ValueError("a theme needs a name")
+    base = data.get("base")
+    if base not in THEMES:
+        raise ValueError(f"{data['name']}: no base theme {base!r}")
+    tables = {part: data.get(part) or {} for part in ("ansi", "ui", "syntax")}
+    if not all(isinstance(t, Mapping) for t in tables.values()):
+        raise ValueError(f"{data['name']}: colours are objects")
+    return derive(THEMES[base], data["name"], str(data.get("label") or data["name"]), **tables)
+
+
+def load_user_themes(items, app=None) -> list[str]:
+    """Register the themes ``items`` holds (``theme_data``'s, from settings); returns why any was refused."""
+    problems = []
+    for data in items or ():
+        try:
+            register(theme_from_data(data), app, base=data["base"])
+        except ValueError as exc:
+            problems.append(str(exc))
+    return problems
 
 
 # Colour depth: what Rich (and so Textual) sends to the terminal. The labels are msgids: show i18n._(label).

@@ -34,6 +34,7 @@ dependencies.
 |---|---|---|
 | `process` | child process lifecycle (`start`, `track`, `kill`, `kill_group`, `kill_all`, `opening`, `closing`, `settle`), `quiet_env`, `run` (streamed lines, cancel kills), `communicate`, `command_line`, `split_arguments` | |
 | `config` | `JsonStore`: an application's settings in a JSON file; `config_home` | |
+| `settings` | typed settings in layers: `Settings`, `Layer` (defaults, the application's files, runtime overrides), versions and migrations, corrupt files kept aside; `check` | |
 | `recent` | `Recent`: recently opened folders and files over any store | |
 | `files` | `read_source`, `write_source` (atomic, refuses a file changed on disk; `lf=` and `newline=` since v0.2.1), `Stamp`, `SourceFile`, `newline_of`, `lf_text`, `project_files`, `read_text` | |
 | `hosting` | the hosted session's context (`current`, `HostingContext`, `Identity`, `HostedWorkspace`), the execution policy (`programs_allowed`, `check_programs`, `ProgramsNotAllowed`), the account's `Folders` and `session_env` ([multiuser-web.md](multiuser-web.md), 8.1, 8.3, 9) | |
@@ -112,6 +113,8 @@ dependencies.
 | `ui.panes` | `Split`: two panes and a divider |
 | `ui.tabs` | `DocumentTabs`, `TabbedWindow` |
 | `ui.fields` | typed input lines (`NumberField`, `DateField`, `TimeField`) and the calendar (`Calendar`, `CalendarDialog`, `pick_date`) |
+| `ui.themeeditor` | Options > Edit theme: `ThemeEditorDialog`, `edit_theme` |
+| `ui.keymap` | Options > Keys: `KeymapDialog`, `KeyCaptureDialog`, `edit_keys`, `key_overrides` |
 | `ui.data` | records from a data source a page at a time: `DataSource`, `ListSource`, `Query`, `Column`, `RecordTable` (a `DataTable`), `TreeSource`, `RecordTree` (a `Tree`) |
 | `ui.forms` | typed forms over dataclasses (`Form`, `form_field`), `FormDialog` and `prompt`, wizards (`Wizard`, `WizardStep`, `FormStep`, `run_wizard`) |
 
@@ -219,7 +222,7 @@ in `ui.desktop`. No consumer renumbers anything.
 `check_commands(values)` raises `ValueError` when an application command falls
 in the range or two are equal; the example desktop calls it.
 
-The range is allocated by index (v0.2.0 used `FRAMEWORK_COMMANDS[0]` to `[50]`; 63 onward are free):
+The range is allocated by index (v0.2.0 used `FRAMEWORK_COMMANDS[0]` to `[50]`; 67 onward are free):
 
 | Indexes | Module | Commands |
 |---|---|---|
@@ -236,8 +239,10 @@ The range is allocated by index (v0.2.0 used `FRAMEWORK_COMMANDS[0]` to `[50]`; 
 | 53, 54 | `ui.forms` | `CM_WIZARD_BACK`, `CM_WIZARD_NEXT` |
 | 55 to 59 | `ui.dialogs` | the file dialog's local menu: `CM_SORT_NAME`, `CM_SORT_EXTENSION`, `CM_SORT_SIZE`, `CM_SORT_DATE`, `CM_SHOW_HIDDEN` |
 | 60 to 62 | `ui.user` | `CM_PROFILE`, `CM_LOGOUT`, `CM_LOGOUT_ANYWAY` |
+| 63 to 65 | `ui.keymap` | `CM_KEY_CHANGE`, `CM_KEY_REMOVE`, `CM_KEY_DEFAULT` |
+| 66 | `ui.themeeditor` | `CM_THEME_APPLY` |
 
-A new framework command takes the next free index (63 onward); an index is
+A new framework command takes the next free index (67 onward); an index is
 never reused for another meaning, since applications bind keys to these
 values. The tests of `ui.dialogs`, `ui.explorer`, `ui.palette` and
 `ui.language` check that their commands are inside the range, and those of
@@ -624,3 +629,4 @@ screenshots and screencasts from them. An example that needs an extra
 | #14 | Three-state check boxes, sliders and ranges | none in Textual nor textual-vision | deferred, as the matrix decided (capability-matrix.md, 4): until an application asks for one |
 | #15 | File dialogs | `FileDialog`: a wildcard, folders first by name, hidden files never shown, a folder that cannot be read shown empty, Save's checks left to each application | the same dialog, its old calls unchanged, with options: file types (several wildcards with `;`), sorting and hidden files (Alt+F10, Ctrl+H), the folder as breadcrumbs (`PathBar`), Backspace up, several files marked with Ins, Save's name checked (`name_problem`, Windows' rules on Windows) and a question before replacing, Open's file that must exist, a folder that cannot be read not entered, links shown as links; `open_files`, `open_file`, `save_file`, `choose_folder`. Textual's `DirectoryTree` stays native (the explorer uses it); textual-fspicker is not needed (capability-matrix.md, 5.2) |
 | #16 | Large data | `DataTable` and `Tree` hold every row and node in memory; each application loads them all | `ui.data`: `RecordTable` is a `DataTable` (not a new control) fed by an async `DataSource` (`count`, `fetch`, `key`, `update`) a page at a time; a new query drops a load still running (a generation number, and exclusive workers); the cursor stays on its record within the rows loaded before; marks by key; editable cells through `InputDialog` and `Column.parse`; a local menu of the application's actions (`RecordTable.Action`). `RecordTree` is a `Tree` whose children are asked for when a node is first opened. No textual-vision or Textual private names used. With a million records only the first page is read into the table (tests/test_data.py) |
+| #17 | Settings, themes and keys | `JsonStore` (one file, untyped, `{}` when broken), `set_command_keys`, Options > Colors among the built-in themes | `turboframe.settings`: a dataclass schema the application gives, layers it names (defaults, then its files, lowest first, then runtime overrides), each value checked against its type (a wrong one falls to the layer below and is reported), `settings_version` with migrations (a newer file is read, never written), atomic writes that keep other components' keys, a broken file renamed `.corrupt`; no global object. `themes.derive`, `register`, `theme_data`, `load_user_themes`: themes of the user's, kept as the colours that differ from a built-in one (the chrome and the window palettes stay the base's). `ui.themeeditor` and `ui.keymap` edit them; the application keeps what they return |

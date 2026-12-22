@@ -120,8 +120,8 @@ the work.
 | Adornments: margin, border, padding | CSS box model | | native | |
 | Shadows | none in Textual | `ui.shadow` (Turbo Vision drop shadows) | composed | |
 | Line drawing with joined intersections | box borders; textual-vision frames | `RuleFrame` | native | |
-| Themes, schemes, switched at run time | Textual themes, CSS variables | nine palettes, colour roles (`$tf-*`), window palettes, colour depth, Options > Colors | composed | #17 |
-| Layered configuration (JSON files, environment) | none | `JsonStore`, `config_home`, `Recent`; the hosted mode's YAML | composed; keymaps from settings: extend | #17 |
+| Themes, schemes, switched at run time | Textual themes, CSS variables | nine palettes, colour roles (`$tf-*`), window palettes, colour depth, Options > Colors; themes of the user's (`themes.derive`, `theme_data`) and the theme editor (`ui.themeeditor`) | composed | #17 |
+| Layered configuration (JSON files, environment) | none | `JsonStore`, `config_home`, `Recent`; the hosted mode's YAML; `turboframe.settings` (typed, in layers, versioned, corrupt files kept aside); the keys editor (`ui.keymap`) | composed | #17 |
 | Commands and key bindings | `BINDINGS`, actions, `check_action`, keymaps (`set_keymap`); textual-vision `Command`, `CommandSet` | `FRAMEWORK_COMMANDS`, `check_commands`; Alt keys fixed (`fix_alt_keys`); `ui.commands`: each command defined once (`CommandDef`: menu, key, status line, hint, palette, local menu), enabled and checked state, scopes (one key, several windows), modal scope, keys changed by name with clashes refused | native, composed, extended | #12 |
 | Hotkeys (`~F~ile`, Alt+letter) | textual-vision menus, labels and buttons | used everywhere | native | |
 | Kitty keyboard protocol, key release | not checked for this version | | upstream, if missing | |

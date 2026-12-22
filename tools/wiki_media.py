@@ -1033,11 +1033,32 @@ async def shot_data() -> None:
         save(app, "data")
 
 
+async def shot_settings() -> None:
+    """examples/settings: the theme editor, its own frame already in the colour just applied."""
+    import os
+    desk = examples_module("settings_desk", "settings")
+    os.environ["XDG_CONFIG_HOME"] = str(WORK / "settings-config")
+    from turboframe.ui.themeeditor import ThemeEditorDialog
+    app = desk.SettingsDesk(desk.make_settings())
+    async with app.run_test(size=SIZE) as pilot:
+        await settle(pilot)
+        app.theme_editor()
+        await until(pilot, lambda: dialog_ready(app) and isinstance(app.screen.dialog, ThemeEditorDialog))
+        dialog = app.screen.dialog
+        dialog.pick(dialog.roles.index(("ui", "dialog-frame")))
+        dialog.colour_line.data = "yellow"
+        await pilot.press("enter")
+        dialog.name_line.data = "harbour"
+        dialog.pick(dialog.roles.index(("ui", "dialog-frame")))
+        await settle(pilot, 8)
+        save(app, "settings")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
               "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace,
-              "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files, "data": shot_data})
+              "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files, "data": shot_data, "settings": shot_settings})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 

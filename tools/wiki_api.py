@@ -17,14 +17,14 @@ import re
 from pathlib import Path
 
 MODULES = [
-    "turboframe.process", "turboframe.config", "turboframe.recent", "turboframe.files", "turboframe.watch",
+    "turboframe.process", "turboframe.config", "turboframe.settings", "turboframe.recent", "turboframe.files", "turboframe.watch",
     "turboframe.git", "turboframe.search", "turboframe.lsp", "turboframe.lsp.session", "turboframe.text",
     "turboframe.i18n", "turboframe.i18n_tools", "turboframe.ui.app", "turboframe.ui.commands", "turboframe.ui.desktop", "turboframe.ui.windows",
     "turboframe.ui.filter", "turboframe.ui.findfiles", "turboframe.ui.palette", "turboframe.ui.dialogs",
     "turboframe.ui.history", "turboframe.ui.progress", "turboframe.ui.themes", "turboframe.ui.colors",
     "turboframe.ui.language", "turboframe.ui.shadow", "turboframe.ui.icons", "turboframe.ui.diffview",
     "turboframe.ui.completion", "turboframe.ui.editor", "turboframe.ui.localmenu", "turboframe.ui.layout", "turboframe.ui.windowlist", "turboframe.ui.panes",
-    "turboframe.ui.tabs", "turboframe.ui.fields", "turboframe.ui.forms", "turboframe.ui.data",
+    "turboframe.ui.tabs", "turboframe.ui.fields", "turboframe.ui.forms", "turboframe.ui.data", "turboframe.ui.keymap", "turboframe.ui.themeeditor",
     "turboframe.ui.explorer",
     "turboframe.ui.git", "turboframe.ui.debugwindows", "turboframe.ui.editing", "turboframe.ui.searching",
     "turboframe.ui.lsp", "turboframe.ui.compat", "turboframe.testing", "turboframe.testing.i18n",
@@ -232,6 +232,9 @@ SUMMARY = {
     "turboframe.ui.tabs": "tabbed documents in a window",
     "turboframe.ui.fields": "typed input lines (numbers, dates, times) and the calendar",
     "turboframe.ui.forms": "typed forms over dataclasses, the form dialog (prompt) and wizards",
+    "turboframe.settings": "typed settings in layers (defaults, files, runtime), versions, corrupt files",
+    "turboframe.ui.keymap": "Options > Keys: the commands' keys changed by the user",
+    "turboframe.ui.themeeditor": "Options > Edit theme: a theme of the user's, made from one of TurboFrame's",
     "turboframe.ui.data": "records from a data source a page at a time: a DataTable and a Tree fed by a source",
     "turboframe.ui.explorer": "the file explorer: the folder's tree, its file operations, files that unfold",
     "turboframe.ui.git": "the Git windows: changes, history, branches, blame, commit, pull and push",

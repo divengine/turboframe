@@ -33,6 +33,7 @@ from textual_vision.events import CommandMessage
 from textual_vision.input_line import InputLine
 from textual_vision.label import Label as TVLabel
 
+from turboframe.ui import themes
 from turboframe.ui.data import Column, ListSource, RecordTable
 from turboframe.ui.dialogs import FileDialog, InputDialog, confirm, open_files
 from turboframe.ui.diffview import DiffView
@@ -40,8 +41,10 @@ from turboframe.ui.fields import DateField, NumberField, TimeField, pick_date
 from turboframe.ui.forms import FormStep, form_field, prompt, run_wizard
 from turboframe.ui.filter import Filtered
 from turboframe.ui.history import HistoryInput
+from turboframe.ui.keymap import edit_keys
 from turboframe.ui.localmenu import pop_local_menu
 from turboframe.ui.progress import ProgressDialog, run_with_progress
+from turboframe.ui.themeeditor import edit_theme
 from turboframe.ui.themes import WINDOW_PALETTES
 from turboframe.ui.windowlist import choose_window
 from turboframe.ui.windows import MessageList, TVWindow
@@ -358,6 +361,25 @@ async def wizard(app) -> str:
     values = await run_wizard(app, "New project", [FormStep("Project", Project, text="What it is called."),
                                                    FormStep("Licence", Licence)], width=56, height=16)
     return f"{values[0].name} ({values[0].kind}), {values[1].licence}" if values else "Cancelled"
+
+
+@scenario("Change the keys", COMMANDS, TURBOFRAME,
+          "edit_keys(): the commands of COMMAND_DEFS and their keys; Enter, then the new key pressed. A key another "
+          "command has is refused and the dialog says whose. OK puts them in force (this catalog's own); the "
+          "application keeps what it returns.",
+          "Enter, then press the key; Alt+R removes, Alt+D gives the default back", action=True)
+async def change_keys(app) -> str:
+    keys = await edit_keys(app)
+    return "Cancelled" if keys is None else f"Keys changed: {keys or 'none'}"
+
+
+@scenario("Edit a theme", WINDOWS, TURBOFRAME,
+          "edit_theme(): every colour of a theme (the 16 slots, the $tf-* roles, the syntax roles), the desktop "
+          "painted as each one changes; OK keeps it as a theme of the user's (themes.theme_data() to keep it).",
+          "Enter on a colour, type blue or #RRGGBB, Enter", action=True)
+async def theme_editor(app) -> str:
+    palette = await edit_theme(app)
+    return "Cancelled" if palette is None else f"Theme {palette.name}: {themes.theme_data(palette)}"
 
 
 @scenario("The file dialog", DIALOGS, TURBOFRAME,
