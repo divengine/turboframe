@@ -165,7 +165,8 @@ DISTRIBUTIONS = {"textual": "textual", "textual_vision": "textual-vision", "rich
                  "lsprotocol": "lsprotocol", "watchdog": "watchdog", "babel": "babel", "tui_test": "tui-test",
                  "psutil": "psutil", "pytest": "pytest", "aiohttp": "aiohttp",
                  "avt": "pyavt", "winpty": "pywinpty", "ruamel": "ruamel.yaml",
-                 "argon2": "argon2-cffi"}
+                 "argon2": "argon2-cffi", "textual_plotext": "textual-plotext", "plotext": "plotext",
+                 "textual_image": "textual-image"}
 
 
 def test_every_package_imported_is_declared():

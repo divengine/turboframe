@@ -2459,3 +2459,96 @@ msgstr ""
 
 msgid "The bytes have no file to be saved to"
 msgstr ""
+
+msgid " Sample text "
+msgstr ""
+
+msgid "A colour is a name of the 16 or #RRGGBB"
+msgstr ""
+
+msgid "Bac~k~ground"
+msgstr ""
+
+msgid "Charts need the extra \"charts\": pip install \"turboframe[charts]\""
+msgstr ""
+
+msgid "Colour"
+msgstr ""
+
+msgid "Colours"
+msgstr ""
+
+msgid "black"
+msgstr ""
+
+msgid "blue"
+msgstr ""
+
+msgid "brown"
+msgstr ""
+
+msgid "cyan"
+msgstr ""
+
+msgid "dark gray"
+msgstr ""
+
+msgid "default"
+msgstr ""
+
+msgid "green"
+msgstr ""
+
+msgid "light blue"
+msgstr ""
+
+msgid "light cyan"
+msgstr ""
+
+msgid "light gray"
+msgstr ""
+
+msgid "light green"
+msgstr ""
+
+msgid "light magenta"
+msgstr ""
+
+msgid "light red"
+msgstr ""
+
+msgid "magenta"
+msgstr ""
+
+msgid "red"
+msgstr ""
+
+msgid "white"
+msgstr ""
+
+msgid "yellow"
+msgstr ""
+
+msgid "{name}\nnot an image this preview knows"
+msgstr ""
+
+msgid "{name}\n{format}, {width} x {height} pixels"
+msgstr ""
+
+msgid "~B~old"
+msgstr ""
+
+msgid "~I~talic"
+msgstr ""
+
+msgid "~P~ick..."
+msgstr ""
+
+msgid "~R~everse"
+msgstr ""
+
+msgid "~T~ext"
+msgstr ""
+
+msgid "~U~nderline"
+msgstr ""

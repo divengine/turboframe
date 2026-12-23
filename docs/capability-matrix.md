@@ -47,7 +47,7 @@ the work.
 | NumericUpDown | `Input(type="integer")` without buttons | `ui.fields.NumberField`: a whole number or a `Decimal`, a range, Up and Down, Page Up and Page Down, the wheel | composed | #14 |
 | DateEditor, TimeEditor | `MaskedInput` with a template | `ui.fields.DateField` (ISO 8601, spins by day and month), `TimeField` (HH:MM or HH:MM:SS, round the clock) | composed | #14 |
 | DatePicker (calendar) | none | `ui.fields.Calendar`, `CalendarDialog`, `pick_date`; Ctrl+Down or Alt+Down in a `DateField` | extended | #14 |
-| ColorPicker, ColorPicker16, AttributePicker | none | Options > Colors chooses a theme and a colour depth, not a colour | extend (see 5.2) | #19 |
+| ColorPicker, ColorPicker16, AttributePicker | none | `ColorGrid`, `ColorDialog`, `pick_colour`, `pick_attribute`, `Attribute` (`ui.colorpicker`): the theme's 16 colours or a `#RRGGBB`, a background, bold, italic, underline and reverse; the theme editor's Pick... | extend (see 5.2) | #19 |
 | LinearSelector, LinearRange (slider-like) | none | | defer (see 5.2) | #14 |
 | Link | `Link` | | native | |
 
@@ -108,8 +108,8 @@ the work.
 |---|---|---|---|---|
 | ProgressBar | `ProgressBar` | the progress box, `run_with_progress` (Esc stops) | native, composed | |
 | SpinnerView | `LoadingIndicator` | `SPINNER` in the status line, `busy()` | native, composed | |
-| GraphView, LegendAnnotation | `Sparkline` only | | integration (see 5.2) | #19 |
-| ImageView (cells, Sixel, Kitty) | none | | integration (see 5.2) | #19 |
+| GraphView, LegendAnnotation | `Sparkline` only | `BarChart` (`ui.charts`, no dependency): bars with a legend in the theme's colours, a fill per series for monochrome terminals, ASCII fills; `Chart`: lines, scatter and bars on axes through textual-plotext (extra `charts`) | extend, integration (see 5.2) | #19 |
+| ImageView (cells, Sixel, Kitty) | none | `ImagePreview` (`ui.images`) through textual-image (extra `images`): Kitty or Sixel where the terminal answers `prepare()`, half cells in the web modes, the file's name, format and size otherwise | integration (see 5.2) | #19 |
 
 ## 3. Capabilities across views
 
@@ -158,8 +158,9 @@ the work.
      when opened (`ui.data`, `examples/data`);
    - viewers (#18), done: a hex viewer and editor, a viewer of text files of any size and the system's
      clipboard (`ui.hexview`, `ui.textview`, `ui.clipboard`, `examples/viewers`);
-   - charts, colours and images (#19): a colour picker of TurboFrame's own; graphs and images through
-     maintained Textual extensions behind an extra (section 5.2);
+   - charts, colours and images (#19), done: a colour and attribute picker of TurboFrame's own, bars with a
+     legend of TurboFrame's own, plots and images through textual-plotext and textual-image behind the extras
+     `charts` and `images` (section 5.2; `ui.colorpicker`, `ui.charts`, `ui.images`, `examples/charts`);
 3. **Upstream, not here:** moving and resizing a window with the keyboard (Turbo Vision's Size/Move)
    belongs in textual-vision; key release events, if an application ever needs them, belong to Textual.
 4. **Deferred:** three-state check boxes, a character map, drag and drop of data, inline (non full
@@ -188,9 +189,9 @@ All six licences can be used by a GPL-3.0-or-later project.
 
 | Gap | Candidate | Licence | Latest | Textual it declares | Verdict |
 |---|---|---|---|---|---|
-| graphs | textual-plotext (Textualize) | MIT | 1.0.1, Nov 2024 | `>=0.86.2` | integration candidate: try with Textual 8.2 first |
-| graphs | textual-plot | MIT | 0.10.1, Feb 2026 | `>=1.0.0`; needs numpy | integration candidate for numeric applications |
-| images | textual-image (Sixel, Kitty, half cells, fallback) | LGPL-3.0-or-later | 0.14.4, Nov 2026 | `>=0.68.0` | integration candidate |
+| graphs | textual-plotext (Textualize) | MIT | 1.0.1, Nov 2024 | `>=0.86.2` | integrated (#19): the extra `charts`, `ui.charts.Chart`; tested on Textual 8.2 in CI |
+| graphs | textual-plot | MIT | 0.10.1, Feb 2026 | `>=1.0.0`; needs numpy | not chosen (#19): numpy for every application that wants a chart; one that needs it can add it |
+| images | textual-image (Sixel, Kitty, half cells, fallback) | LGPL-3.0-or-later | 0.14.4, Nov 2026 | `>=0.68.0` | integrated (#19): the extra `images`, `ui.images.ImagePreview`; tested on Textual 8.2 in CI |
 | images | rich-pixels | no licence in its metadata | 3.0.1, Mar 2024 | Rich only | not usable until its licence is clear |
 | large tables | textual-fastdatatable (Arrow or Polars back end) | MIT | 0.19.5, Oct 2026 | `>=7.3.0` | integration candidate, for data applications only (pyarrow is heavy) |
 | file dialogs | textual-fspicker | MIT | 1.1.0, Dec 2026 | `>=1.0.0` | not needed: TurboFrame's `FileDialog` has the Turbo Vision look and works on a hosted workspace |

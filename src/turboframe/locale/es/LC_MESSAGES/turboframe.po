@@ -2423,3 +2423,96 @@ msgstr "Bytes"
 
 msgid "The bytes have no file to be saved to"
 msgstr "Los bytes no tienen un archivo donde guardarse"
+
+msgid " Sample text "
+msgstr " Texto de muestra "
+
+msgid "A colour is a name of the 16 or #RRGGBB"
+msgstr "Un color es un nombre de los 16 o #RRGGBB"
+
+msgid "Bac~k~ground"
+msgstr "~F~ondo"
+
+msgid "Charts need the extra \"charts\": pip install \"turboframe[charts]\""
+msgstr "Los gráficos necesitan el extra \"charts\": pip install \"turboframe[charts]\""
+
+msgid "Colour"
+msgstr "Color"
+
+msgid "Colours"
+msgstr "Colores"
+
+msgid "black"
+msgstr "negro"
+
+msgid "blue"
+msgstr "azul"
+
+msgid "brown"
+msgstr "marrón"
+
+msgid "cyan"
+msgstr "cian"
+
+msgid "dark gray"
+msgstr "gris oscuro"
+
+msgid "default"
+msgstr "predeterminado"
+
+msgid "green"
+msgstr "verde"
+
+msgid "light blue"
+msgstr "azul claro"
+
+msgid "light cyan"
+msgstr "cian claro"
+
+msgid "light gray"
+msgstr "gris claro"
+
+msgid "light green"
+msgstr "verde claro"
+
+msgid "light magenta"
+msgstr "magenta claro"
+
+msgid "light red"
+msgstr "rojo claro"
+
+msgid "magenta"
+msgstr "magenta"
+
+msgid "red"
+msgstr "rojo"
+
+msgid "white"
+msgstr "blanco"
+
+msgid "yellow"
+msgstr "amarillo"
+
+msgid "{name}\nnot an image this preview knows"
+msgstr "{name}\nno es una imagen que esta vista previa conozca"
+
+msgid "{name}\n{format}, {width} x {height} pixels"
+msgstr "{name}\n{format}, {width} x {height} píxeles"
+
+msgid "~B~old"
+msgstr "~N~egrita"
+
+msgid "~I~talic"
+msgstr "~C~ursiva"
+
+msgid "~P~ick..."
+msgstr "~E~legir..."
+
+msgid "~R~everse"
+msgstr "In~v~erso"
+
+msgid "~T~ext"
+msgstr "~T~exto"
+
+msgid "~U~nderline"
+msgstr "~S~ubrayado"

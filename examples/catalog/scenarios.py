@@ -36,6 +36,8 @@ from textual_vision.label import Label as TVLabel
 from turboframe.ui import themes
 from turboframe.ui.data import Column, ListSource, RecordTable
 from turboframe.ui.hexview import HexDocument, HexView
+from turboframe.ui.charts import BarChart
+from turboframe.ui.colorpicker import Attribute, pick_attribute
 from turboframe.ui.dialogs import FileDialog, InputDialog, confirm, open_files
 from turboframe.ui.diffview import DiffView
 from turboframe.ui.fields import DateField, NumberField, TimeField, pick_date
@@ -294,6 +296,15 @@ def record_table():
                       id="records")
 
 
+@scenario("Bars with a legend", DATA, TURBOFRAME,
+          "BarChart (ui.charts): a bar for each label and series, the value at its end and a legend, in the theme's "
+          "colours. Each series has a fill of its own, so a monochrome terminal still tells them apart. Plots on "
+          "axes are Chart, through textual-plotext (the extra charts); images are ImagePreview (ui.images).",
+          "")
+def bars_with_a_legend():
+    yield BarChart(["Mon", "Tue", "Wed"], {"Sent": [120, 340, 210], "Failed": [8, 30, 12]}, title="Mail per day")
+
+
 @scenario("Tabs", DATA, TEXTUAL,
           "TabbedContent: one pane at a time.",
           "Left and Right on the tabs")
@@ -329,6 +340,16 @@ async def input_dialog(app) -> str:
 async def calendar_dialog(app) -> str:
     chosen = await pick_date(app, date(2026, 12, 22), maximum=date(2027, 12, 31))
     return f"Chosen: {chosen.isoformat()}" if chosen is not None else "Cancelled"
+
+
+@scenario("A colour and attributes", DIALOGS, TURBOFRAME,
+          "pick_attribute() runs a ColorDialog: the theme's 16 colours for the text and the background, a "
+          "#RRGGBB typed in their lines, bold, italic, underline and reverse, and a sample. pick_colour() asks "
+          "for one colour.",
+          "Arrows choose a colour; Tab to the next control; Enter accepts", action=True)
+async def colour_dialog(app) -> str:
+    chosen = await pick_attribute(app, Attribute("yellow", "blue", bold=True))
+    return f"Chosen: {chosen}" if chosen is not None else "Cancelled"
 
 
 @dataclass
