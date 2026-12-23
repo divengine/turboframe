@@ -189,6 +189,11 @@ dropped) and a `Tree` whose children come when opened, in `examples/data`.
 Settings, themes and keys (#17): `turboframe.settings` (typed settings
 in layers, versions and migrations, corrupt files kept aside), themes of
 the user's with a theme editor, and a keys editor, in `examples/settings`.
+Viewers (#18): `ui.textview` (a text file of any size, read a screen at a
+time, with Find and Go to line), `ui.hexview` (a file's bytes, changed only
+in Editing mode, with undo and an atomic save) and `ui.clipboard` (the
+system's clipboard), in `examples/viewers` with code read only and
+Markdown; the character map stays deferred.
 
 ## 4. History: the original plan
 
