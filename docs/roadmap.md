@@ -1,12 +1,12 @@
 # Roadmap
 
-Status: **stage 2, v0.6.1 released.** Stage 1 (the extraction of the
+Status: **stage 2, v0.7.0 released.** Stage 1 (the extraction of the
 shared infrastructure) is complete and adopted by divide and turbodoo; v0.2.1
 fixed what they met. Stage 2 brought the web mode
 ([#67](https://github.com/divengine/turboframe/issues/67), v0.3.0) and the
 embedded terminal, the console
 ([#21](https://github.com/divengine/turboframe/issues/21), v0.4.0), and the hosted web mode
-([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3, then v0.6.0 (#11 to #13) and its maintenance release v0.6.1.
+([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3, then v0.6.0 (#11 to #13) and its maintenance release v0.6.1, and v0.7.0 (#14 to #20, #22).
 
 ## 1. Implemented
 
@@ -116,6 +116,14 @@ A focus restore queued when a window came up, or a window brought up from
 code, no longer takes the keys from an open menu; when the menu closes, the
 window on top has the focus where it had it (#135). Notes:
 [releases/0.6.1.md](../releases/0.6.1.md).
+
+### 1.12 v0.7.0: forms, data, settings, viewers, charts, tasks and the contract
+
+Forms and wizards (#14), file dialogs' options (#15), large data a page at a
+time (#16), settings, themes and keys (#17), viewers and the system's
+clipboard (#18), charts, colours and images (#19), tasks, notifications and
+inline applications (#20), and the interaction and quality contract (#22).
+Notes: [releases/0.7.0.md](../releases/0.7.0.md).
 
 ## 2. Now
 

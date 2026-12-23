@@ -46,8 +46,8 @@ machine (`--web`). Its windows can hold a terminal of their own: a shell, `vim` 
 TurboFrame is installed from GitHub (it is not on PyPI). Python 3.11 or later, Linux or Windows.
 
 ```bash
-pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.6.1"
-pip install "turboframe[watch,lsp,web,console,hosted] @ git+https://github.com/divengine/turboframe@v0.6.1"   # with extras
+pip install "turboframe @ git+https://github.com/divengine/turboframe@v0.7.0"
+pip install "turboframe[watch,lsp,web,console,hosted,charts,images] @ git+https://github.com/divengine/turboframe@v0.7.0"   # with extras
 ```
 
 | Extra | Installs | For |
@@ -58,6 +58,8 @@ pip install "turboframe[watch,lsp,web,console,hosted] @ git+https://github.com/d
 | `terminal` | tui-test, psutil | the real-terminal test plugin (`turboframe.testing.terminal`) |
 | `web` | aiohttp | the web mode's server: `app --web 127.0.0.1:9090 --res 120x60` (`turboframe.web`) |
 | `hosted` | argon2-cffi, ruamel.yaml (and `web`) | the hosted web mode: `app --web-config FILE`, accounts, workspaces, the `turboframe web` tool ([docs/hosted-web.md](docs/hosted-web.md)) |
+| `charts` | textual-plotext, plotext | plots on axes (`turboframe.ui.charts.Chart`; `BarChart` needs nothing) |
+| `images` | textual-image (Python 3.12 or later) | image previews in pixels or cells (`turboframe.ui.images`) |
 | `console` | pyavt; pywinpty on Windows | the console: its emulator and, on Windows, ConPTY (`turboframe.console`, `turboframe.ui.console`) |
 
 The wheel, the sdist and their `SHA256SUMS` are on the
