@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e ".[dev,terminal,watch,lsp,i18n,web,console,hosted]"
+      - run: python -m pip install -e ".[dev,terminal,watch,lsp,i18n,web,console,hosted,charts,images]"
       - name: bubblewrap for the isolation tests (docs/multiuser-web.md, 11.4)
         if: runner.os == 'Linux'
         run: sudo apt-get install -y --no-install-recommends bubblewrap
@@ -48,6 +48,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev,terminal,watch,lsp,i18n,console]"
+      - name: Charts and images without the extras charts and images (ui.charts, ui.images fallbacks)
+        run: python -m pytest -q -p no:cacheprovider tests/test_charts_colors_images.py tests/test_charts_example.py
       - name: TurboFrame in a real terminal
         env:
           TURBOFRAME_ACCEPTANCE_STRICT: "1"

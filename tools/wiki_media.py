@@ -1079,12 +1079,32 @@ async def shot_viewers() -> None:
         save(app, "viewers")
 
 
+async def shot_charts() -> None:
+    """examples/charts: bars with a legend, a plot on axes, an image in half cells, and the colour dialog."""
+    desk = examples_module("charts_desk", "charts")
+    from turboframe.ui.colorpicker import ColorDialog
+    from turboframe.ui.images import ImagePreview
+    folder = WORK / "charts"
+    folder.mkdir(parents=True, exist_ok=True)
+    app = desk.ChartsDesk(desk.gradient(folder / "gradient.png"))
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: len(app.query(ImagePreview)) == 1 and app.query_one(ImagePreview).children)
+        await settle(pilot, 6)
+        await pilot.press("f9")
+        await until(pilot, lambda: isinstance(getattr(app.screen, "dialog", None), ColorDialog))
+        dialog = app.screen.dialog
+        await until(pilot, lambda: dialog.fg_grid.has_focus)
+        await pilot.press("left", "tab")  # yellow -> light red
+        await settle(pilot, 6)
+        save(app, "charts")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
               "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace,
               "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files, "data": shot_data, "settings": shot_settings,
-              "viewers": shot_viewers})
+              "viewers": shot_viewers, "charts": shot_charts})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 

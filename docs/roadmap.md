@@ -194,6 +194,13 @@ time, with Find and Go to line), `ui.hexview` (a file's bytes, changed only
 in Editing mode, with undo and an atomic save) and `ui.clipboard` (the
 system's clipboard), in `examples/viewers` with code read only and
 Markdown; the character map stays deferred.
+Charts, colours and images (#19): `ui.colorpicker` (the theme's 16
+colours or a `#RRGGBB`, a background and attributes; Pick... in the theme
+editor), `ui.charts` (`BarChart` with a legend, in colour, monochrome or
+ASCII; `Chart`, plots on axes through textual-plotext, the extra
+`charts`) and `ui.images` (`ImagePreview` through textual-image, the extra
+`images`: Kitty, Sixel or half cells, the file's name and size otherwise),
+in `examples/charts`.
 
 ## 4. History: the original plan
 

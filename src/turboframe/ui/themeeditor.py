@@ -4,7 +4,7 @@
 The list holds every colour a theme gives: the 16 ``ansi`` slots, the ``ui`` roles (``$tf-*``) and the
 ``syntax`` roles; typing filters it. Enter on a role puts its colour in the Colour line; a slot name
 (``blue``, ``yellow``...) or a ``#RRGGBB`` there, and Enter (or Apply), changes it, and the whole desktop is
-painted in the theme at once. OK keeps the theme under its Name (letters, digits and dashes; never a built-in
+painted in the theme at once; Pick... chooses it in the colour dialog (``ui.colorpicker``). OK keeps the theme under its Name (letters, digits and dashes; never a built-in
 theme's); Cancel goes back to the theme there was. The menus' and dialogs' own colours (the chrome) and the
 window palettes stay the base theme's.
 
@@ -22,6 +22,7 @@ At the next start: ``themes.load_user_themes(settings.values.themes, app)`` befo
 from __future__ import annotations
 
 import re
+from functools import partial
 
 from textual.app import ComposeResult
 from textual.containers import Horizontal
@@ -38,9 +39,10 @@ from turboframe.ui.dialogs import TVDialog
 from turboframe.ui.filter import Filtered
 from turboframe.ui.windows import MessageList
 
-__all__ = ["CM_THEME_APPLY", "ThemeEditorDialog", "edit_theme"]
+__all__ = ["CM_THEME_APPLY", "CM_THEME_PICK", "ThemeEditorDialog", "edit_theme"]
 
 CM_THEME_APPLY = FRAMEWORK_COMMANDS[66]
+CM_THEME_PICK = FRAMEWORK_COMMANDS[67]  # the colour dialog (ui.colorpicker) for the role chosen
 PREVIEWS = ("tf-theme-preview-a", "tf-theme-preview-b")  # two names in turn: a theme set again repaints
 _NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
@@ -98,6 +100,7 @@ class ThemeEditorDialog(TVDialog):
         yield self.said
         with Horizontal(classes="dlg-buttons"):
             yield Button(_("~A~pply"), CM_THEME_APPLY, is_default=True, id="apply")
+            yield Button(_("~P~ick..."), CM_THEME_PICK, id="pick")
             yield Button(_("O~K~"), Command.OK, id="ok")
             yield Button(_("Cancel"), Command.CANCEL, id="cancel")
 
@@ -170,10 +173,28 @@ class ThemeEditorDialog(TVDialog):
         self.app.theme = name
 
     def on_command_message(self, message) -> None:
+        if message.command == CM_THEME_PICK:
+            message.stop()
+            self.app.run_worker(partial(self.pick_colour), group="theme-pick", exclusive=True)
+            return
         if message.command != CM_THEME_APPLY:
             super().on_command_message(message)
             return
         message.stop()
+        if self.apply():
+            self._focus_list()
+
+    async def pick_colour(self) -> None:
+        """The colour dialog for the role chosen; its colour applied (a slot as its #RRGGBB for an ansi slot)."""
+        from turboframe.ui.colorpicker import pick_colour
+
+        part, role = self.roles[self.chosen]
+        value = await pick_colour(self.app, self.colours[part][role], title=f"{part}.{role}")
+        if value is None:
+            return
+        if part == "ansi" and value in themes.SLOTS:
+            value = self.colours["ansi"][value]
+        self.colour_line.data = value
         if self.apply():
             self._focus_list()
 
