@@ -108,6 +108,10 @@ the work.
 |---|---|---|---|---|
 | ProgressBar | `ProgressBar` | the progress box, `run_with_progress` (Esc stops) | native, composed | |
 | SpinnerView | `LoadingIndicator` | `SPINNER` in the status line, `busy()` | native, composed | |
+| (a task to wait for, sent to the background) | workers | `run_task`, `TaskDialog` (`ui.tasks`): what the job says, a bar, the time, Background and Cancel | composed | #20 |
+| (background tasks) | workers (`run_worker`, `WorkerManager`) | `start_task`, `Task` (progress, state, result, error), `TaskListWindow` (Del cancels, Enter on a failure shows it), cancelled and waited for when the app closes | composed | #20 |
+| (errors reported) | the traceback screen when the app dies | `report_error`, `ErrorDialog` (`ui.tasks`): the message, the traceback in a box that scrolls, Copy | composed | #20 |
+| (notifications) | `notify` and its toasts | `NoticesMixin`, `NoticesWindow` (`ui.notices`): the notifications already gone, listed | native, composed | #20 |
 | GraphView, LegendAnnotation | `Sparkline` only | `BarChart` (`ui.charts`, no dependency): bars with a legend in the theme's colours, a fill per series for monochrome terminals, ASCII fills; `Chart`: lines, scatter and bars on axes through textual-plotext (extra `charts`) | extend, integration (see 5.2) | #19 |
 | ImageView (cells, Sixel, Kitty) | none | `ImagePreview` (`ui.images`) through textual-image (extra `images`): Kitty or Sixel where the terminal answers `prepare()`, half cells in the web modes, the file's name, format and size otherwise | integration (see 5.2) | #19 |
 
@@ -117,7 +121,7 @@ the work.
 |---|---|---|---|---|
 | Layout: Pos and Dim, computed again on resize | CSS layout (grid, dock, layers, `fr`, `auto`, percentages), done again on resize | | native | |
 | Scrolling and virtual content | scrollable containers, `ScrollView`, the line API | | native | |
-| Inline output (scrolling with the terminal) | `App.run(inline=True)` | not supported by the desktop | defer | #20 |
+| Inline output (scrolling with the terminal) | `App.run(inline=True)` (none on Windows: the app takes the screen) | `run_inline`, `run_task_inline`, `TaskApp` (`ui.inline`): a task under a bar, its output left in the terminal; the desktop stays full screen | native, composed | #20 |
 | Adornments: margin, border, padding | CSS box model | | native | |
 | Shadows | none in Textual | `ui.shadow` (Turbo Vision drop shadows) | composed | |
 | Line drawing with joined intersections | box borders; textual-vision frames | `RuleFrame` | native | |
@@ -135,7 +139,7 @@ the work.
 | True colour, fallback to 16 colours | Textual's colour system and depth detection | colour depth chosen in Options > Colors | native, composed | |
 | Localization | none | `i18n` (gettext domain, `es` catalogue), `i18n_tools`, `testing.i18n` | composed | |
 | Accessibility (keyboard first) | keyboard first; no screen reader support documented | every command reachable by keys | native | #22 |
-| Background work and timers | workers, `set_timer`, `set_interval`, async | `process` (children never outlive the app), `run_with_progress` | native, composed | |
+| Background work and timers | workers, `set_timer`, `set_interval`, async | `process` (children never outlive the app), `run_with_progress`, `ui.tasks` | native, composed | #20 |
 | Cancellable value-changing events | messages, `prevent()` | | native | |
 | Logging and frame metrics | `textual console`, `log` | | native | |
 | Testing: input injection, virtual time, test driver | Pilot (`run_test`, `press`, `click`), headless driver; snapshot tests with pytest-textual-snapshot | `wait_for`, `dialog_ready`, `isolated_config`, the real-terminal plugin (`testing.terminal`), `testing.i18n` | native, composed | #22 |
@@ -161,6 +165,9 @@ the work.
    - charts, colours and images (#19), done: a colour and attribute picker of TurboFrame's own, bars with a
      legend of TurboFrame's own, plots and images through textual-plotext and textual-image behind the extras
      `charts` and `images` (section 5.2; `ui.colorpicker`, `ui.charts`, `ui.images`, `examples/charts`);
+   - tasks, notifications and inline applications (#20), done: background tasks with a dialog, a list and
+     error reports, the notifications' history, a task under a bar inline (`ui.tasks`, `ui.notices`,
+     `ui.inline`, `examples/tasks`);
 3. **Upstream, not here:** moving and resizing a window with the keyboard (Turbo Vision's Size/Move)
    belongs in textual-vision; key release events, if an application ever needs them, belong to Textual.
 4. **Deferred:** three-state check boxes, a character map, drag and drop of data, inline (non full

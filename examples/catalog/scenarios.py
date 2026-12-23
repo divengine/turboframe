@@ -37,6 +37,7 @@ from turboframe.ui import themes
 from turboframe.ui.data import Column, ListSource, RecordTable
 from turboframe.ui.hexview import HexDocument, HexView
 from turboframe.ui.charts import BarChart
+from turboframe.ui.tasks import run_task
 from turboframe.ui.colorpicker import Attribute, pick_attribute
 from turboframe.ui.dialogs import FileDialog, InputDialog, confirm, open_files
 from turboframe.ui.diffview import DiffView
@@ -340,6 +341,22 @@ async def input_dialog(app) -> str:
 async def calendar_dialog(app) -> str:
     chosen = await pick_date(app, date(2026, 12, 22), maximum=date(2027, 12, 31))
     return f"Chosen: {chosen.isoformat()}" if chosen is not None else "Cancelled"
+
+
+@scenario("A task to wait for", DIALOGS, TURBOFRAME,
+          "run_task() runs a job under a TaskDialog: what it says, a bar and the time. Background closes the dialog "
+          "and the job goes on, in the task list (TaskListWindow); Cancel stops it and kills its processes; a "
+          "failure opens an ErrorDialog with the traceback and Copy (ui.tasks).",
+          "Wait for it to end; or Enter (Background); or Esc (Cancel)", action=True)
+async def task_dialog(app) -> str:
+    async def count(task):
+        for n in range(40):
+            task.progress(n / 40, f"{n} of 40")
+            await asyncio.sleep(0.05)
+        return 40
+
+    task = await run_task(app, "Count to 40", count)
+    return f"The task is {task.state}" + (f": {task.result}" if task.state == "done" else "")
 
 
 @scenario("A colour and attributes", DIALOGS, TURBOFRAME,

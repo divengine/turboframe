@@ -1099,12 +1099,33 @@ async def shot_charts() -> None:
         save(app, "charts")
 
 
+async def shot_tasks() -> None:
+    """examples/tasks: three tasks and a child process in the task list, one that failed, the task dialog."""
+    desk = examples_module("tasks_desk", "tasks")
+    from textual_vision.events import CommandMessage
+    from turboframe.ui.tasks import TaskDialog, TaskListWindow, start_task, tasks_of
+    app = desk.TasksDesk()
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: len(app.query(TaskListWindow)) == 1)
+        app.query_one(TaskListWindow).zoom()
+        app.post_message(CommandMessage(desk.CM_THREE))
+        app.post_message(CommandMessage(desk.CM_PROCESS))
+        failed = start_task(app, "Read the configuration", desk.fail)
+        await until(pilot, lambda: failed.state == "failed")
+        await settle(pilot, 10)
+        app.post_message(CommandMessage(desk.CM_COUNT))
+        await until(pilot, lambda: isinstance(getattr(app.screen, "dialog", None), TaskDialog))
+        await settle(pilot, 12)
+        save(app, "tasks")
+        tasks_of(app).cancel_all()
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
               "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace,
               "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files, "data": shot_data, "settings": shot_settings,
-              "viewers": shot_viewers, "charts": shot_charts})
+              "viewers": shot_viewers, "charts": shot_charts, "tasks": shot_tasks})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 

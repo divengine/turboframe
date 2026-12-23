@@ -201,6 +201,12 @@ ASCII; `Chart`, plots on axes through textual-plotext, the extra
 `charts`) and `ui.images` (`ImagePreview` through textual-image, the extra
 `images`: Kitty, Sixel or half cells, the file's name and size otherwise),
 in `examples/charts`.
+Tasks, notifications and inline applications (#20): `ui.tasks`
+(background tasks with progress, a dialog to wait for one or send it to
+the background, the task list, cancellation that kills their processes,
+error reports with the traceback; cancelled and waited for when the app
+closes), `ui.notices` (the notifications already gone) and `ui.inline`
+(a task under a bar inline, then back to the shell), in `examples/tasks`.
 
 ## 4. History: the original plan
 

@@ -2516,3 +2516,63 @@ msgstr "~T~exto"
 
 msgid "~U~nderline"
 msgstr "~S~ubrayado"
+
+msgid "(no notifications)"
+msgstr "(sin notificaciones)"
+
+msgid "(no tasks)"
+msgstr "(sin tareas)"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Esc cancels"
+msgstr "Esc cancela"
+
+msgid "Notifications"
+msgstr "Notificaciones"
+
+msgid "Something went wrong"
+msgstr "Algo salió mal"
+
+msgid "Task"
+msgstr "Tarea"
+
+msgid "Task failed"
+msgstr "La tarea falló"
+
+msgid "Tasks"
+msgstr "Tareas"
+
+msgid "The error is in the clipboard"
+msgstr "El error está en el portapapeles"
+
+msgid "cancelled"
+msgstr "cancelada"
+
+msgid "done"
+msgstr "terminada"
+
+msgid "failed"
+msgstr "fallida"
+
+msgid "running"
+msgstr "en curso"
+
+msgid "{seconds:.1f} s"
+msgstr "{seconds:.1f} s"
+
+msgid "{title}: cancelled"
+msgstr "{title}: cancelada"
+
+msgid "{title}: done"
+msgstr "{title}: terminada"
+
+msgid "{title}: {error}"
+msgstr "{title}: {error}"
+
+msgid "~B~ackground"
+msgstr "~S~egundo plano"
+
+msgid "~C~opy"
+msgstr "~C~opiar"
