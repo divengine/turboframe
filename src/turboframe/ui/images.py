@@ -2,7 +2,8 @@
 """An image's preview: real pixels where the terminal can show them, cells otherwise, words when nothing else
 works (#19).
 
-The drawing is textual-image's (the extra ``images``: ``pip install "turboframe[images]"``): the Kitty graphics
+The drawing is textual-image's (the extra ``images``: ``pip install "turboframe[images]"``; it needs Python 3.12,
+so on 3.11 the extra installs nothing and the preview is always the words below): the Kitty graphics
 protocol or Sixel where the terminal answers that it has them, else half cells (two pixels in each cell, by
 colour). TurboFrame adds when each one is used, and what to show without it:
 

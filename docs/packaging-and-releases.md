@@ -34,7 +34,7 @@ https://github.com/divengine/turboframe/releases
   | `hosted` | `turboframe[web]`, `argon2-cffi>=23.1,<26`, `ruamel.yaml>=0.18.6,<0.20` | `turboframe.web.config`: the hosted web mode's configuration; accounts' hashes later in v0.5.0 ([multiuser-web.md](multiuser-web.md)) |
   | `console` | `pyavt==0.1.2`; `pywinpty>=3.1,<4` on Windows only | `turboframe.console.avt` (the emulator), `turboframe.console.local` on Windows (ConPTY): the console ([console.md](console.md)) |
   | `charts` | `textual-plotext>=1.0.1,<2`, `plotext>=5.2.8,<6` | `turboframe.ui.charts.Chart`: plots on axes (`BarChart` needs nothing) (from 0.7.0) |
-  | `images` | `textual-image>=0.14.4,<0.15` (LGPL-3.0-or-later; Pillow with it) | `turboframe.ui.images.ImagePreview`: Kitty, Sixel, half cells (from 0.7.0) |
+  | `images` | `textual-image>=0.14.4,<0.15` on Python 3.12 or later, which it requires (LGPL-3.0-or-later; Pillow with it); nothing on 3.11, where the preview is the file's name and size | `turboframe.ui.images.ImagePreview`: Kitty, Sixel, half cells (from 0.7.0) |
 
   An extra is added only when a module needs it.
 - Package data: `py.typed`, the compiled catalogues
