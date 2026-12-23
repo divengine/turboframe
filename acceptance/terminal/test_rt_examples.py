@@ -5,7 +5,10 @@ when they end.
 RT-TF-3 The workbench (examples/workbench): it opens the project's explorer; Ctrl+P and a few letters open a
         file; F9 runs it and its output shows; Alt+X exits with code 0, nothing is left.
 RT-TF-4 The language server example (examples/lsp): the toy server's warning reaches the Problems window (F8);
-        Alt+X stops the server with the application, nothing is left."""
+        Alt+X stops the server with the application, nothing is left.
+RT-TF-5 Bars inline (examples/tasks/inline_tasks.py, #20): two files under their bars, the summary printed after
+        them, exit code 0, back to the shell; Esc stops a file in progress, its child process is killed, the tool
+        says so and exits with code 1, nothing is left."""
 
 import sys
 from pathlib import Path
@@ -17,6 +20,7 @@ from turboframe.testing import terminal as term
 REPO = Path(__file__).resolve().parents[2]
 WORKBENCH = [sys.executable, str(REPO / "examples" / "workbench" / "workbench.py")]
 LSP_EDITOR = [sys.executable, str(REPO / "examples" / "lsp" / "lsp_editor.py")]
+INLINE = [sys.executable, str(REPO / "examples" / "tasks" / "inline_tasks.py")]
 
 
 async def test_rt_tf_3_the_workbench(box, evidence, checkpoint, no_process_left, terminal):
@@ -62,3 +66,23 @@ async def test_rt_tf_4_the_language_server_example(box, evidence, checkpoint, no
     assert await term.exit_code(terminal) == 0
     left = term.left_behind(box.mark, box.run_id, evidence, timeout=10)
     assert left == [], "left behind:\n" + term.describe(left)
+
+
+async def test_rt_tf_5_bars_inline(box, evidence, checkpoint, no_process_left, terminal):
+    await term.start(terminal, INLINE, box, "--files", "2", "--seconds", "0.5")
+    await terminal.get_by_text("All 2 files downloaded.").expect()
+    await terminal.get_by_text("Downloaded file-1.dat").expect()  # still there: the output stays in the terminal
+    await checkpoint.terminal(terminal, "done", "Two bars inline, then the summary")
+    await terminal.wait_exit(timeout=15_000)
+    assert await term.exit_code(terminal) == 0
+
+
+async def test_rt_tf_5_esc_stops_a_bar_inline(box, evidence, checkpoint, no_process_left, terminal):
+    await term.start(terminal, INLINE, box, "--files", "1", "--seconds", "60")
+    await terminal.get_by_text("Esc cancels").expect()
+    await terminal.get_by_text("file-1.dat").expect()  # the child process is running and says how far
+    await terminal.press("Escape")
+    await terminal.get_by_text("Stopped at file-1.dat").expect()
+    await checkpoint.terminal(terminal, "stopped", "Esc stopped the file in progress")
+    await terminal.wait_exit(timeout=15_000)
+    assert await term.exit_code(terminal) == 1

@@ -2552,3 +2552,63 @@ msgstr ""
 
 msgid "~U~nderline"
 msgstr ""
+
+msgid "(no notifications)"
+msgstr ""
+
+msgid "(no tasks)"
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "Esc cancels"
+msgstr ""
+
+msgid "Notifications"
+msgstr ""
+
+msgid "Something went wrong"
+msgstr ""
+
+msgid "Task"
+msgstr ""
+
+msgid "Task failed"
+msgstr ""
+
+msgid "Tasks"
+msgstr ""
+
+msgid "The error is in the clipboard"
+msgstr ""
+
+msgid "cancelled"
+msgstr ""
+
+msgid "done"
+msgstr ""
+
+msgid "failed"
+msgstr ""
+
+msgid "running"
+msgstr ""
+
+msgid "{seconds:.1f} s"
+msgstr ""
+
+msgid "{title}: cancelled"
+msgstr ""
+
+msgid "{title}: done"
+msgstr ""
+
+msgid "{title}: {error}"
+msgstr ""
+
+msgid "~B~ackground"
+msgstr ""
+
+msgid "~C~opy"
+msgstr ""

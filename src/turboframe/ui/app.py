@@ -161,7 +161,11 @@ class DesktopApp(CommandsMixin, ColorsMixin, Application):
 
     async def on_unmount(self) -> None:
         """Nothing new starts while the app closes, what is being started finishes starting (the loop cannot
-        close while asyncio starts a process: CPython gh-103847), and nothing it started outlives it."""
+        close while asyncio starts a process: CPython gh-103847), and nothing it started outlives it. Its
+        background tasks (``ui.tasks``) are cancelled first, and waited for."""
+        tasks = getattr(self, "_turboframe_tasks", None)
+        if tasks is not None:
+            await tasks.shutdown()
         process.closing()
         await process.settle()
         process.kill_all()
