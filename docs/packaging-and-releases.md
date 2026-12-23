@@ -1,6 +1,6 @@
 # Packaging and releases (GitHub only)
 
-Status: in use since v0.1.0. Current release: v0.6.1. Releases:
+Status: in use since v0.1.0. Current release: v0.7.0. Releases:
 https://github.com/divengine/turboframe/releases
 
 ## 1. Principles
@@ -50,8 +50,8 @@ https://github.com/divengine/turboframe/releases
 
 | Need | Requirement |
 |---|---|
-| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.6.1` |
-| With extras | `turboframe[watch,lsp,console,hosted] @ git+https://github.com/divengine/turboframe@v0.6.1` |
+| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.7.0` |
+| With extras | `turboframe[watch,lsp,console,hosted,charts,images] @ git+https://github.com/divengine/turboframe@v0.7.0` |
 | A specific commit (testing a fix before a release) | `turboframe @ git+https://github.com/divengine/turboframe@<full-sha>` |
 | The latest `main` (never in a consumer's committed dependencies) | `turboframe @ git+https://github.com/divengine/turboframe` |
 | A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.4.0/turboframe-0.4.0-py3-none-any.whl` |
@@ -82,7 +82,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.6.1
+### 4.1 The current state: 0.7.0
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -121,7 +121,10 @@ release 0.6.1 (#135: a deferred focus restore took the keys from an open
 menu) was made on a branch from the tag v0.6.0, `release-0.6`: its pull
 request carried the fix and set `VERSION` to `0.6.1`, and the same fix went
 to `main` in a pull request of its own. The branch is deleted after the tag;
-a later 0.6.x would start again from the last tag.
+a later 0.6.x would start again from the last tag. #14 to #20 and #22 followed
+on `main`, which stayed `0.7.0.dev0`; the release pull request of 0.7.0 set
+`VERSION` to `0.7.0`, and the next functional change bumps it to
+`0.8.0.dev0`.
 
 ## 5. Release procedure
 
@@ -185,3 +188,7 @@ be added only if a demonstration application were worth installing that way.
   to #13); no packaging change.
 - v0.6.1: a maintenance release from the `release-0.6` branch, no packaging
   change (#135).
+- v0.7.0: forms, file dialogs, large data, settings, viewers, charts and
+  images, tasks and the interaction contract (#14 to #20, #22); the extras
+  `charts` and `images` (the release workflow installs both), and Rich's
+  floor at 14.3.
