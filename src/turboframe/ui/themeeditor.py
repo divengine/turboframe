@@ -6,7 +6,8 @@ The list holds every colour a theme gives: the 16 ``ansi`` slots, the ``ui`` rol
 (``blue``, ``yellow``...) or a ``#RRGGBB`` there, and Enter (or Apply), changes it, and the whole desktop is
 painted in the theme at once; Pick... chooses it in the colour dialog (``ui.colorpicker``). OK keeps the theme under its Name (letters, digits and dashes; never a built-in
 theme's); Cancel goes back to the theme there was. The menus' and dialogs' own colours (the chrome) and the
-window palettes stay the base theme's.
+window palettes stay the base theme's. A change that makes a text unreadable with 16 colours or without colour
+(``themes.legibility_problems``, #22) is made, and the line under the list says so.
 
 From a worker::
 
@@ -156,13 +157,19 @@ class ThemeEditorDialog(TVDialog):
             self.say(_("{value} is not a colour: a slot name or #RRGGBB").format(value=value or '""')
                      if part != "ansi" else _("{value} is not a colour: #RRGGBB").format(value=value or '""'))
             return False
+        before = set(themes.legibility_problems(self.theme("check")))
         self.colours[part][role] = value
+        new = [problem for problem in themes.legibility_problems(self.theme("check")) if problem not in before]
         self._show_swatch()
         keep = self.chosen
         self.list.set_list(self.lines())
         self.list.focus_original(keep)
         self.preview()
-        self.say(_("{role} is {value}").format(role=f"{part}.{role}", value=value))
+        if new:  # unreadable in a colour mode it was readable in (#22): said, not refused
+            self.say(_("{role} is {value}; hard to read with {problem}").format(
+                role=f"{part}.{role}", value=value, problem=new[0]))
+        else:
+            self.say(_("{role} is {value}").format(role=f"{part}.{role}", value=value))
         return True
 
     def preview(self) -> None:

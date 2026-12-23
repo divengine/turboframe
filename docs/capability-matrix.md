@@ -133,16 +133,16 @@ the work.
 | Mouse: clicks, wheel, double click, grab | Textual mouse events, `capture_mouse` | windows and lists by mouse; the console passes the mouse to its program | native | |
 | Arrangement: move and resize by keyboard (Ctrl+F5) | textual-vision windows by mouse only (`Command.RESIZE` comes from a drag) | Window > Tile, Zoom, F6, Alt+number | upstream: Turbo Vision's Size/Move belongs in textual-vision | #13 |
 | Drag and drop of data | none | | defer | |
-| Focus and navigation (Tab, groups, F6) | Textual focus chain; textual-vision `StateFlag`, `Group` | F6 between windows, Alt+number, a dialog's Tab order; the window brought up (or left on top when one closes) gets its focus back where it was | native, composed | #12, #22 |
-| Clipboard | `copy_to_clipboard` (OSC 52), `clipboard` | the editor and the console; in the web mode through the browser | native, composed | #22 |
-| Unicode widths and graphemes | Rich's cell widths | `text`: the glyph policy (`CP437`, `screen_text`, `check_glyphs`) | native, composed | #22 |
-| True colour, fallback to 16 colours | Textual's colour system and depth detection | colour depth chosen in Options > Colors | native, composed | |
-| Localization | none | `i18n` (gettext domain, `es` catalogue), `i18n_tools`, `testing.i18n` | composed | |
-| Accessibility (keyboard first) | keyboard first; no screen reader support documented | every command reachable by keys | native | #22 |
+| Focus and navigation (Tab, groups, F6) | Textual focus chain; textual-vision `StateFlag`, `Group` | F6 between windows, Alt+number, a dialog's Tab order; the window brought up (or left on top when one closes) gets its focus back where it was; `contract.focus_problems`, `hotkey_problems`, `mouse_problems` ([interaction-contract.md](interaction-contract.md)) | native, composed | #12, #22 |
+| Clipboard | `copy_to_clipboard` (OSC 52), `clipboard` | the editor and the console; the system's clipboard (`ui.clipboard`); in the web mode through the browser; `clipboard_route()` says which (system, terminal, browser) | native, composed | #18, #22 |
+| Unicode widths and graphemes | Rich's cell widths and graphemes | `text`: the glyph policy (`CP437`, `screen_text`, `check_glyphs`); `cell_width`, `graphemes`, `fit_cells` (cut between graphemes, padded by cells), used by the file dialog and the blame | native, composed | #22 |
+| True colour, fallback to 16 colours, no colour | Textual's colour system and depth detection; `NO_COLOR` drawn in greys | colour depth chosen in Options > Colors; under `NO_COLOR` the theme for greys; `themes.legibility_problems` (16 colours, greys, selections) and the theme editor's warning | native, composed, extended | #22 |
+| Localization | none | `i18n` (gettext domain, `es` catalogue), `i18n_tools`, `testing.i18n`; the hotkeys of every TurboFrame dialog checked in each language | composed | #22 |
+| Accessibility (keyboard first) | keyboard first; no screen reader support documented | every command reachable by keys (`contract.keyboard_problems`); the mouse's keys ([interaction-contract.md](interaction-contract.md), 2) | native, composed | #22 |
 | Background work and timers | workers, `set_timer`, `set_interval`, async | `process` (children never outlive the app), `run_with_progress`, `ui.tasks` | native, composed | #20 |
 | Cancellable value-changing events | messages, `prevent()` | | native | |
 | Logging and frame metrics | `textual console`, `log` | | native | |
-| Testing: input injection, virtual time, test driver | Pilot (`run_test`, `press`, `click`), headless driver; snapshot tests with pytest-textual-snapshot | `wait_for`, `dialog_ready`, `isolated_config`, the real-terminal plugin (`testing.terminal`), `testing.i18n` | native, composed | #22 |
+| Testing: input injection, virtual time, test driver | Pilot (`run_test`, `press`, `click`), headless driver; snapshot tests with pytest-textual-snapshot | `wait_for`, `dialog_ready`, `isolated_config`, the real-terminal plugin (`testing.terminal`), `testing.i18n`, the contract's checks (`ui.contract`) | native, composed | #22 |
 | A terminal inside a view | none | the console (`ui.console`): a local program or a channel of the application | composed | |
 | Serving to a browser | `textual serve`, textual-web | the web mode (`--web`) and the hosted web mode (accounts, workspaces, sandbox) | composed | |
 | Samples catalog (UICatalog) | `textual demo`, the widget gallery | `examples/` (desktop, workbench, tutorial) | extend: a catalog | #11 |
@@ -168,6 +168,9 @@ the work.
    - tasks, notifications and inline applications (#20), done: background tasks with a dialog, a list and
      error reports, the notifications' history, a task under a bar inline (`ui.tasks`, `ui.notices`,
      `ui.inline`, `examples/tasks`);
+   - the interaction and quality contract (#22), done: its rules, the checks an application runs on itself,
+     widths in cells by grapheme, the clipboard's route, themes readable with 16 colours and in greys
+     ([interaction-contract.md](interaction-contract.md); `ui.contract`, `examples/quality`);
 3. **Upstream, not here:** moving and resizing a window with the keyboard (Turbo Vision's Size/Move)
    belongs in textual-vision; key release events, if an application ever needs them, belong to Textual.
 4. **Deferred:** three-state check boxes, a character map, drag and drop of data, inline (non full
@@ -209,7 +212,7 @@ All six licences can be used by a GPL-3.0-or-later project.
 | hex viewer | none (texxd is an application and excludes Textual 8) | | | | extend |
 | terminal | textual-terminal (pyte) | LGPL-3.0-or-later | 0.3.0, Jan 2023 | `>=0.8.0` | superseded by TurboFrame's console |
 | windows | textual-window | MIT | 0.8.1, Aug 2025 | `<6.0.0`, excludes 8 | not usable; textual-vision has windows |
-| serving, snapshots | textual-serve, pytest-textual-snapshot (Textualize) | MIT | 1.1.3; 1.1.0 | | TurboFrame has its own server (web.md says why); snapshots: see #22 |
+| serving, snapshots | textual-serve, pytest-textual-snapshot (Textualize) | MIT | 1.1.3; 1.1.0 | | TurboFrame has its own server (web.md says why); snapshots not adopted (#22): the tests assert what is drawn where it matters (interaction-contract.md, 7) |
 
 None of these packages says it supports Textual 8: an integration starts with a test of the package on
 the pinned Textual, in CI, and becomes an optional extra only if it passes.

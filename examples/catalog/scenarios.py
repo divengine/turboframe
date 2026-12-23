@@ -33,6 +33,7 @@ from textual_vision.events import CommandMessage
 from textual_vision.input_line import InputLine
 from textual_vision.label import Label as TVLabel
 
+from turboframe.text import cell_width, fit_cells
 from turboframe.ui import themes
 from turboframe.ui.data import Column, ListSource, RecordTable
 from turboframe.ui.hexview import HexDocument, HexView
@@ -224,6 +225,15 @@ def filtered_list():
 
 
 # ------------------------------------------------------------------ text
+@scenario("Text in cells", TEXT, TURBOFRAME,
+          "turboframe.text measures and cuts text in cells, as the screen draws it, by grapheme: an accent stays "
+          "on its letter, a CJK character takes two cells, an emoji joined with ZWJ is one. fit_cells() cuts to "
+          "a width and pads, so the bar after each sample stays in one column (#22).",
+          "Up and Down move; the bars do not")
+def text_in_cells():
+    samples = ["Plain ASCII text", "Cafe\u0301 cre\u0300me", "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8",
+               "\U0001f469\u200d\U0001f4bb at work", "\u05e9\u05dc\u05d5\u05dd \u05e2\u05d5\u05dc\u05dd"]
+    yield MessageList([f"{cell_width(text):>3} cells |{fit_cells(text, 12, pad=True)}|" for text in samples])
 
 @scenario("A code editor", TEXT, TEXTUAL,
           "TextArea with line numbers, undo and, with textual[syntax], syntax colours. TurboFrame's "

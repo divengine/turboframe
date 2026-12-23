@@ -45,9 +45,9 @@ from textual_vision.themes import THEME_TURBO_C, THEME_TURBO_PASCAL
 
 from turboframe.i18n import N_
 
-__all__ = ["BUILT_IN", "CGA", "CONSOLE_SLOTS", "CSS_PREFIX", "DEFAULT", "DEPTHS", "DEPTH_LABELS", "PHOSPHORS", "PHOSPHOR_ATTRS", "SLOTS",
+__all__ = ["BUILT_IN", "CGA", "CONSOLE_SLOTS", "CSS_PREFIX", "DEFAULT", "DEPTHS", "DEPTH_LABELS", "MIN_CONTRAST", "NO_COLOR_THEME", "PHOSPHORS", "PHOSPHOR_ATTRS", "SLOTS",
            "SYNTAX_ROLES", "THEMES", "TOKENS", "UI_ROLES", "WINDOW_PALETTES", "WINDOW_ROLES", "Palette", "Phosphor", "add_css_alias", "ansi16", "current",
-           "base_of", "derive", "get", "is_colour", "load_user_themes", "recolour", "register", "set_ansi16", "theme_data",
+           "base_of", "derive", "get", "is_colour", "legibility_problems", "load_user_themes", "recolour", "register", "set_ansi16", "theme_data",
            "theme_from_data", "token", "treesitter_tokens", "unregister", "use"]
 
 SLOTS = (
@@ -859,6 +859,61 @@ def load_user_themes(items, app=None) -> list[str]:
             problems.append(str(exc))
     return problems
 
+
+# ---------------------------------------------------------------- legible in every colour mode (#22)
+NO_COLOR_THEME = "phosphor-white"  # the desktop's theme under NO_COLOR when none was chosen: made for greys
+MIN_CONTRAST = 3.0  # without colour: the least contrast between a text and its background (WCAG's, for large text)
+_SELECTIONS = (("editor-selection-bg", "editor-bg"), ("output-selection-bg", "output-bg"),
+               ("console-selection-bg", "console-bg"), ("list-focused-bg", "list-bg"),
+               ("history-focused-bg", "history-bg"), ("help-selected-bg", "help-bg"), ("debug-selected-bg", "debug-bg"))
+_WINDOW_PAIRS = (("text", "bg"), ("list-text", "list-bg"), ("selected", "selected-bg"),
+                 ("selected-passive", "selected-passive-bg"))
+
+
+def _text_pairs() -> list[tuple[str, str]]:
+    """Each UI role drawn on a background role: ``x`` or ``x-text`` on ``x-bg``."""
+    return [(fg, bg) for bg in UI_ROLES if bg.endswith("-bg")
+            for fg in (bg[:-3], bg[:-3] + "-text") if fg in UI_ROLES]
+
+
+def _contrast(a: str, b: str) -> float:
+    light, dark = sorted((_light(a), _light(b)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+def legibility_problems(palette: Palette, *, no_colour: bool = True) -> list[str]:
+    """Where ``palette`` cannot be read in a colour mode TurboFrame supports, as ``mode: fg on bg``; empty when
+    it can. With 16 colours a text and its background must not become the same ANSI colour (``slot16_of``);
+    without colour (``NO_COLOR``, where Textual draws in greys) their greys must keep ``MIN_CONTRAST``; and a
+    selection must not take its window's own background. ``no_colour=False`` leaves out the greys, for a theme
+    that is not meant for ``NO_COLOR`` (the desktop starts in ``NO_COLOR_THEME`` there). The theme editor shows
+    these; a test asserts that an application's themes have none. The mode's name is translated."""
+    from textual.color import Color
+
+    from turboframe.i18n import _
+
+    def raw(value: str) -> str:
+        return value if value.startswith("#") else palette.ansi[value]
+
+    def grey(value: str) -> str:
+        return Color.parse(raw(value)).monochrome.hex
+
+    pairs = [(fg, bg, palette.ui[fg], palette.ui[bg]) for fg, bg in _text_pairs()
+             if fg in palette.ui and bg in palette.ui]
+    for name in WINDOW_PALETTES:
+        table = _blue_window(palette.chrome) if name == "blue" else (
+            palette.windows.get(name) or _window_fallback(palette, name))
+        pairs += [(f"{name} window {fg}", f"{bg}", table[fg], table[bg]) for fg, bg in _WINDOW_PAIRS]
+    problems = []
+    for fg, bg, fg_value, bg_value in pairs:
+        if palette.slot16_of(raw(fg_value)) == palette.slot16_of(raw(bg_value)):
+            problems.append(f"{_('16 colours')}: {fg} on {bg}")
+        if no_colour and _contrast(grey(fg_value), grey(bg_value)) < MIN_CONTRAST:
+            problems.append(f"{_('no colour')}: {fg} on {bg}")
+    for selection, bg in _SELECTIONS:
+        if selection in palette.ui and bg in palette.ui and raw(palette.ui[selection]) == raw(palette.ui[bg]):
+            problems.append(f"{_('selection')}: {selection} is {bg}")
+    return problems
 
 # Colour depth: what Rich (and so Textual) sends to the terminal. The labels are msgids: show i18n._(label).
 DEPTHS = {"auto": "auto", "truecolor": "truecolor", "256": "256", "16": "standard"}

@@ -235,7 +235,7 @@ class ColorDialog(TVDialog):
                 yield self.fg_line
             if self.background:
                 with Vertical(classes="colour-column"):
-                    yield Label(_("Bac~k~ground"), link=self.bg_grid)
+                    yield Label(_("B~a~ckground"), link=self.bg_grid)
                     yield self.bg_grid
                     yield self.bg_line
         if self.with_attributes:

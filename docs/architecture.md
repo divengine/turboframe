@@ -65,7 +65,7 @@ dependencies.
 | `search` | `SearchOptions`, `find`, `find_wrapping`, `replace_all` over plain text | |
 | `lsp` | LSP positions in UTF-16, snippets, hovers (pure functions) | |
 | `lsp.session` | `LspSession` (`request`, `complete`, `completion`), `LspNoAnswer`, `LspTimeout`, `LspRequestFailed`, `ServerSpec`, `find_command`, `diagnostics_in`, the servers' temporary directories | `lsp` |
-| `text` | the glyph policy: `CP437`, `screen_text`, `check_glyphs` | (uses Rich's cell widths) |
+| `text` | the glyph policy: `CP437`, `screen_text`, `check_glyphs`; widths in cells by grapheme: `cell_width`, `graphemes`, `fit_cells` | (uses Rich's cell widths and graphemes) |
 | `i18n` | the `turboframe` gettext domain, `Domain`, `choose_language`, `N_` | |
 | `i18n_tools` | `python -m turboframe.i18n_tools`: extract, update, init, compile, check catalogues | `i18n` (Babel, run as a subprocess) |
 
@@ -123,6 +123,7 @@ dependencies.
 | `ui.tasks` | background tasks: `Task`, `TaskManager`, `tasks_of`, `start_task`, `run_task`, `TaskDialog`, `TaskListWindow`; errors: `ErrorDialog`, `report_error` |
 | `ui.notices` | the notifications' history: `NoticesMixin`, `NoticesWindow`, `Notice` |
 | `ui.inline` | small applications inline: `run_inline`, `run_task_inline`, `TaskApp` |
+| `ui.contract` | the interaction contract as checks: `keyboard_problems`, `menu_problems`, `hotkey_problems`, `mouse_problems`, `focus_problems`, `resize_problems`, `contract_problems` |
 | `ui.images` | an image's preview: `ImagePreview`, `prepare`, `capability`, `image_info` (the extra `images` for pixels) |
 | `ui.data` | records from a data source a page at a time: `DataSource`, `ListSource`, `Query`, `Column`, `RecordTable` (a `DataTable`), `TreeSource`, `RecordTree` (a `Tree`) |
 | `ui.forms` | typed forms over dataclasses (`Form`, `form_field`), `FormDialog` and `prompt`, wizards (`Wizard`, `WizardStep`, `FormStep`, `run_wizard`) |
@@ -168,7 +169,7 @@ Rules kept by review, not by a test:
 | Dependency | Kind | Used by |
 |---|---|---|
 | `textual>=8.2,<9` | required | `ui.*` |
-| `rich>=14.2` | required | `text`, `testing.i18n`, `ui.*`; the floor Textual 8.2 requires (declared since v0.2.1) |
+| `rich>=14.3` | required | `text`, `testing.i18n`, `ui.*`; declared since v0.2.1; 14.3 since #22, the first with `split_graphemes` (Textual 8.2 asks for 14.2) |
 | `textual-vision==0.0.1` | required, exact | `ui.*`; pre-1.0 with one release, and TurboFrame uses parts of it that may change |
 | `watchdog>=6,<8` | extra `watch` | `watch` |
 | `aiohttp>=3.9.5,<4` | extra `web` | `web.server` |
@@ -393,6 +394,10 @@ behaviour by upgrading.
 The framework's own decorative characters (frames, marks, bars, spinners)
 are ASCII or CP437. `text.check_glyphs` lets an application apply the same
 rule to its sources; `tests/test_text.py` applies it to TurboFrame's.
+Text is measured in cells, by grapheme (`text.cell_width`, `graphemes`), and
+cut with `fit_cells`, never by `len()` or a slice: a slice can split an
+accent from its letter, and a wide character overflows the column
+([interaction-contract.md](interaction-contract.md), 4).
 `ui.compat.install_cell_scrollbars` exists for the same reason: Textual's
 scroll bar thumbs use eighth-cell blocks that are not CP437. Data the user
 owns (file names, records) is never rewritten.
@@ -650,3 +655,8 @@ screenshots and screencasts from them. An example that needs an extra
 | #20 | Background tasks | Textual's workers; the progress box (`run_with_progress`) for one job the user waits for | `ui.tasks`: a `Task` runs `job(task)` in a worker (group `turboframe-tasks`, `exit_on_error=False`: a failure is kept, never closes the app), says how far it is and what it does, ends `done`, `failed` (the exception and its traceback) or `cancelled`; a notification says so. `run_task` waits under a `TaskDialog` whose Background button leaves the task running; `TaskListWindow` lists them all. A cancel lands in the job as `CancelledError`, so `process.run` kills its child. When a DesktopApp closes, `TaskManager.shutdown` cancels the tasks still running and waits (3 s at most) for their `finally` blocks, before the processes are killed |
 | #20 | Errors and notifications | Textual's traceback when the app dies; `notify` toasts that vanish | `ErrorDialog`, `report_error`: the message, the traceback, Copy. `NoticesMixin` keeps what `notify` showed (the last 200) and `NoticesWindow` lists it, so a failure in the background is not lost when its toast goes |
 | #20 | Inline applications | `App.run(inline=True)`, not for the desktop | `ui.inline`: `run_inline` runs an app inline and leaves what it drew; `TaskApp` and `run_task_inline` put a task under a bar (Esc or Ctrl+C cancels) and return the task, for a command-line tool that prints its results after it. Textual has no inline mode on Windows: the app takes the screen and the terminal is as it was afterwards (the printed output stays). The real-terminal test RT-TF-5 runs it, and checks the exit codes and that nothing is left |
+| #22 | The interaction contract | rules kept by each piece and their own tests; no list of what an application can rely on | interaction-contract.md: each rule, what gives it, its class and its check. The checks are `ui.contract` (in `ui`, not `testing`: a running application may show them, and they need no pytest), so an application's test asserts the same; TurboFrame's own dialogs are checked in English and Spanish. The first sweep found Alt+K twice in the colour dialog (#19): Background is now B~a~ckground |
+| #22 | Widths | `len()` and slices cut the file dialog's names and the blame's authors: a wide name overflowed, an accent could lose its letter | `text.fit_cells`, by grapheme and padded by cells, on Rich's `split_graphemes` (Rich 14.3) |
+| #22 | Few colours or none | the 16-colour slots and the monochrome themes; `NO_COLOR` left to Textual's greys over a colour theme | `themes.legibility_problems` (16 colours, greys at a contrast of 3, selections); under `NO_COLOR` the desktop starts in `phosphor-white` unless a theme was chosen (argument, then the store, then `NO_COLOR`); the theme editor warns, it does not refuse. Two selections of colour themes are known not to hold in greys and are listed in the test |
+| #22 | The clipboard's route | which way a copy went was not known to the application | `ClipboardMixin.clipboard_route()`: system, terminal or browser |
+| #22 | Snapshot tests | (not used) | not adopted: whole-screen SVGs change with themes, fonts and Textual; the tests assert what is drawn where it matters |

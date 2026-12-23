@@ -48,6 +48,7 @@ from rich.segment import Segment
 from turboframe import workspace
 from turboframe.i18n import _
 from turboframe.search import SearchOptions
+from turboframe.text import cell_width, fit_cells
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS
 from turboframe.ui.filter import Filtered, FilteredList
 from turboframe.ui.history import HistoryInput
@@ -261,7 +262,8 @@ class FileList(WheelList, FilteredList, ListBox):
         else:
             style = self.get_component_rich_style("list-viewer--marked") if marked else normal
         # a space before, as Turbo Pascal's; Turbo Vision's check mark before a marked file
-        text = (("√" if marked else " ") + self.get_text(item))[:width].ljust(width)
+        # cut and padded by cells: a wide name (CJK, emoji) neither overflows the column nor shifts the next (#22)
+        text = fit_cells(("√" if marked else " ") + self.get_text(item), width, ellipsis="", pad=True)
         return Strip([Segment(text, style)], width)
 
 
@@ -342,14 +344,13 @@ def file_info(path: Path, name: str, width: int) -> str:
         st = path.stat()
     except OSError:
         if link:
-            return f"{name}  {_('Broken link')}"[:width]
-        return name[:width]
+            return fit_cells(f"{name}  {_('Broken link')}", width, ellipsis="")
+        return fit_cells(name, width, ellipsis="")
     t = datetime.fromtimestamp(st.st_mtime)
     when = f"{t:%b} {t.day}, {t.year}  {t.hour % 12 or 12}:{t.minute:02d}{'am' if t.hour < 12 else 'pm'}"
     size = _("Link") if link else _("Directory") if path.is_dir() else str(st.st_size)
-    room = max(1, width - len(when) - len(size) - 4)
-    shown = name if len(name) <= room else name[:room - 3] + "..."
-    return f"{shown:<{room}}  {size}  {when}"[:width]
+    room = max(1, width - cell_width(when) - cell_width(size) - 4)
+    return fit_cells(f"{fit_cells(name, room, pad=True)}  {size}  {when}", width, ellipsis="")
 
 
 # Windows keeps these names for devices, with any extension (CON.txt too).

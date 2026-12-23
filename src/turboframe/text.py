@@ -11,6 +11,12 @@ one platform and not on another. An application's own strings keep to ASCII
 and CP437 (its test calls ``check_glyphs`` on its sources); text that comes
 from elsewhere and must be drawn as it is shown goes through ``screen_text``.
 Data the user owns (file names, records) keeps its Unicode.
+
+Widths are counted as Textual draws them, in cells, by grapheme (#22): what a person sees as one character
+(a letter and its accents, an emoji joined with ZWJ, a character and its variation selector) is never cut in
+two. ``cell_width`` measures, ``graphemes`` splits, ``fit_cells`` cuts a text to a number of cells and pads it.
+A wide character that does not fit whole is left out; padded, a space takes its cell, so the columns after it
+stay where they were.
 """
 
 from __future__ import annotations
@@ -18,9 +24,9 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from rich.cells import cell_len
+from rich.cells import cell_len, split_graphemes
 
-__all__ = ["CP437", "check_glyphs", "drawn_strings", "screen_text"]
+__all__ = ["CP437", "cell_width", "check_glyphs", "drawn_strings", "fit_cells", "graphemes", "screen_text"]
 
 # CP437's glyphs: the control range as DOS drew it, then 0x80-0xFF
 CP437 = frozenset("☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼⌂") | frozenset(bytes(range(128, 256)).decode("cp437"))
@@ -39,6 +45,37 @@ def screen_text(text: str) -> str:
     if text.isascii():
         return text
     return "".join(ch if ch in CP437 or ch.isascii() or cell_len(ch) == 1 else "?" for ch in text)
+
+
+def cell_width(text: str) -> int:
+    """The cells ``text`` takes on the screen (a CJK character two, a combining accent none)."""
+    return cell_len(text)
+
+
+def graphemes(text: str) -> list[tuple[str, int]]:
+    """``text`` as what a person sees as characters, each with its width in cells."""
+    spans, _ = split_graphemes(text)
+    return [(text[start:end], width) for start, end, width in spans]
+
+
+def fit_cells(text: str, width: int, *, ellipsis: str = "...", pad: bool = False) -> str:
+    """``text`` in at most ``width`` cells: cut between graphemes, with ``ellipsis`` at the end when it was cut and
+    there is room for it, and with spaces up to ``width`` when ``pad``. Never more cells than ``width``."""
+    width = max(0, width)
+    if cell_len(text) <= width:
+        return text + " " * (width - cell_len(text)) if pad else text
+    mark = ellipsis if cell_len(ellipsis) < width else ""
+    room = width - cell_len(mark)
+    out: list[str] = []
+    used = 0
+    for piece, cells in graphemes(text):
+        if used + cells > room:
+            break
+        out.append(piece)
+        used += cells
+    shown = "".join(out) + mark
+    shown_width = used + cell_len(mark)
+    return shown + " " * (width - shown_width) if pad else shown
 
 
 def drawn_strings(tree: ast.AST):

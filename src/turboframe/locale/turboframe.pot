@@ -2466,7 +2466,7 @@ msgstr ""
 msgid "A colour is a name of the 16 or #RRGGBB"
 msgstr ""
 
-msgid "Bac~k~ground"
+msgid "B~a~ckground"
 msgstr ""
 
 msgid "Charts need the extra \"charts\": pip install \"turboframe[charts]\""
@@ -2611,4 +2611,16 @@ msgid "~B~ackground"
 msgstr ""
 
 msgid "~C~opy"
+msgstr ""
+
+msgid "16 colours"
+msgstr ""
+
+msgid "no colour"
+msgstr ""
+
+msgid "selection"
+msgstr ""
+
+msgid "{role} is {value}; hard to read with {problem}"
 msgstr ""

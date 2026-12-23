@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from rich.cells import cell_len
 from textual_vision.app import Application
 from textual_vision.constants import Command
 
@@ -64,6 +65,15 @@ def test_file_info(tmp_path):
     line = file_info(path, "about.pas", 50)
     assert line.startswith("about.pas") and line.endswith("77  May 4, 2019  10:16pm") and len(line) <= 50
     assert "Directory" in file_info(tmp_path, "../", 50)
+
+
+def test_file_info_counts_cells(tmp_path):
+    name = "\u65e5\u672c\u8a9e" * 8 + ".txt"  # 24 CJK characters: 48 cells (#22)
+    path = tmp_path / name
+    path.write_text("x", encoding="utf-8")
+    line = file_info(path, name, 50)
+    assert cell_len(line) <= 50 and "..." in line and line.rstrip().endswith("m")  # the size and time still shown
+    assert cell_len(file_info(tmp_path / "gone", name, 20)) <= 20
 
 
 async def test_message_box_letters_default_and_own_buttons():
