@@ -35,6 +35,7 @@ from textual_vision.label import Label as TVLabel
 
 from turboframe.ui import themes
 from turboframe.ui.data import Column, ListSource, RecordTable
+from turboframe.ui.hexview import HexDocument, HexView
 from turboframe.ui.dialogs import FileDialog, InputDialog, confirm, open_files
 from turboframe.ui.diffview import DiffView
 from turboframe.ui.fields import DateField, NumberField, TimeField, pick_date
@@ -250,6 +251,15 @@ def diff():
                       " def hello(name):\n-    return 'Hello ' + name\n+    return f\"Hello, {name}\"\n")
 
     yield SampleDiff()
+
+
+@scenario("Bytes in hexadecimal", TEXT, TURBOFRAME,
+          "HexView: a file's bytes in hexadecimal and as text, read a page at a time. It changes nothing until "
+          "Editing (Ctrl+E); then a digit changes half a byte, Ctrl+Z undoes, and the changes show in another "
+          "colour. TextFileView (ui.textview) shows a text file of any size the same way.",
+          "Arrows; Tab to the text column; Ctrl+E, then type 4 1")
+def hex_bytes():
+    yield HexView(HexDocument(data="TurboFrame\n".encode() + bytes(range(256))), id="bytes")
 
 
 # ------------------------------------------------------------------ data

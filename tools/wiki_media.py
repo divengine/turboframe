@@ -1054,11 +1054,37 @@ async def shot_settings() -> None:
         save(app, "settings")
 
 
+async def shot_viewers() -> None:
+    """examples/viewers: a binary file with two bytes changed beside a log of 200,000 lines, its match found."""
+    desk = examples_module("viewers_desk", "viewers")
+    from turboframe.search import SearchOptions, compile_pattern
+    from turboframe.ui.hexview import HexWindow
+    from turboframe.ui.textview import TextFileWindow
+    folder = WORK / "viewers"
+    paths = desk.make_samples(folder)
+    app = desk.ViewersDesk([paths[1], paths[0]], folder)
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: len(app.query(HexWindow)) == 1 and len(app.query(TextFileWindow)) == 1)
+        await settle(pilot)
+        log = app.query_one(TextFileWindow)
+        await until(pilot, lambda: log.view.index.done)
+        await log.view.find(compile_pattern("café", SearchOptions()))
+        hexes = app.query_one(HexWindow)
+        app.desktop.current = hexes
+        await settle(pilot)
+        hexes.view.editing = True
+        hexes.view.goto(0x10)
+        await pilot.press("c", "a", "f", "e")
+        await settle(pilot, 8)
+        save(app, "viewers")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
               "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace,
-              "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files, "data": shot_data, "settings": shot_settings})
+              "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files, "data": shot_data, "settings": shot_settings,
+              "viewers": shot_viewers})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 

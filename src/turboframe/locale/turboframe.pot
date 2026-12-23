@@ -2453,3 +2453,9 @@ msgstr ""
 
 msgid "~R~emove"
 msgstr ""
+
+msgid "Bytes"
+msgstr ""
+
+msgid "The bytes have no file to be saved to"
+msgstr ""

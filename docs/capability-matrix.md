@@ -66,8 +66,9 @@ the work.
 | Label | `Label`, `Static`; textual-vision `Label` (hotkey that focuses its link) | | native | |
 | TextView (multi-line editor) | `TextArea` (undo, selection, syntax highlighting, line numbers) | `CodeEditor`, `EditorWindow` (atomic saves, newlines, language servers) | native, composed | |
 | Code (read-only highlighted code) | `TextArea(read_only=True, language=...)` | `CodeEditor` read-only | native | |
-| Markdown, MarkdownCodeBlock, MarkdownTable | `Markdown`, `MarkdownViewer` | | native | #18 |
-| HexView | none | | extend | #18 |
+| (a text file of any size, read only) | none: `TextArea` and `Log` hold every line | `TextFileView`, `TextFileWindow` (`ui.textview`): lines indexed in the background, read when drawn, Find, Go to line | extend | #18 |
+| Markdown, MarkdownCodeBlock, MarkdownTable | `Markdown`, `MarkdownViewer` | shown in `examples/viewers` | native | #18 |
+| HexView | none | `HexView`, `HexWindow` (`ui.hexview`): read a page at a time, changes only in Editing mode, undo, an atomic save | extend | #18 |
 | CharMap | none | | defer | #18 |
 
 ### 2.4 Dialogs and wizards
@@ -155,7 +156,8 @@ the work.
      wizard (`ui.fields`, `ui.forms`, `examples/forms`);
    - large tables (#16), done: a table fed by a data source a page at a time and a tree whose children come
      when opened (`ui.data`, `examples/data`);
-   - viewers (#18): a hex viewer;
+   - viewers (#18), done: a hex viewer and editor, a viewer of text files of any size and the system's
+     clipboard (`ui.hexview`, `ui.textview`, `ui.clipboard`, `examples/viewers`);
    - charts, colours and images (#19): a colour picker of TurboFrame's own; graphs and images through
      maintained Textual extensions behind an extra (section 5.2);
 3. **Upstream, not here:** moving and resizing a window with the keyboard (Turbo Vision's Size/Move)

@@ -2417,3 +2417,9 @@ msgstr "~P~redeterminada"
 
 msgid "~R~emove"
 msgstr "~Q~uitar"
+
+msgid "Bytes"
+msgstr "Bytes"
+
+msgid "The bytes have no file to be saved to"
+msgstr "Los bytes no tienen un archivo donde guardarse"

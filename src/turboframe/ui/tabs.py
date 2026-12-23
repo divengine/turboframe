@@ -11,6 +11,8 @@ tab in reverse), and scrolls to keep the active tab in sight when they do not fi
 
 from __future__ import annotations
 
+import asyncio
+
 from collections.abc import Iterator
 
 from rich.segment import Segment
@@ -188,6 +190,13 @@ class DocumentTabs(Container):
         rest = self.keys()
         if was_active:
             self.switcher.current = None
+        # Hidden first, and gone from the screen's map after a refresh: removed at once, a render planned with
+        # the old map could still draw it after Textual dropped its styles (a TextArea's KeyError, #138).
+        widget.display = False
+        if self.is_attached:
+            refreshed = asyncio.Event()
+            self.call_after_refresh(refreshed.set)
+            await refreshed.wait()
         await widget.remove()
         if was_active and rest:
             self.activate(rest[min(index, len(rest) - 1)])
