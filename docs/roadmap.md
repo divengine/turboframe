@@ -207,6 +207,14 @@ the background, the task list, cancellation that kills their processes,
 error reports with the traceback; cancelled and waited for when the app
 closes), `ui.notices` (the notifications already gone) and `ui.inline`
 (a task under a bar inline, then back to the shell), in `examples/tasks`.
+The interaction and quality contract (#22): [interaction-contract.md](interaction-contract.md)
+(keyboard only, the mouse's keys, focus, resize, widths in cells, the
+clipboard's routes, few colours or none, localization, platforms),
+`ui.contract` (the rules as checks an application runs on itself),
+`text.fit_cells` (cut by grapheme and padded by cells), themes checked with
+16 colours and in greys (`themes.legibility_problems`; the theme for greys
+under `NO_COLOR`), in `examples/quality` and the real-terminal test
+RT-TF-6.
 
 ## 4. History: the original plan
 

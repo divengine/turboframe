@@ -77,6 +77,7 @@ from textual_vision.menus import Menu, MenuItem, Separator
 from turboframe import git
 from turboframe.files import FileProblem, read_source
 from turboframe.i18n import N_, _, ngettext
+from turboframe.text import cell_width, fit_cells
 from turboframe.ui import themes
 from turboframe.ui.desktop import FRAMEWORK_COMMANDS
 from turboframe.ui.dialogs import InputDialog, TVDialog, confirm, information
@@ -236,16 +237,16 @@ class BlameWindow(TVWindow):
 
     def show(self, rows: list[git.BlameLine]) -> None:
         self.rows = rows
-        width = min(14, max([6, *(len(r.author) for r in rows)]))
+        width = min(14, max([6, *(cell_width(r.author) for r in rows)]))  # cells: an author's name may be wide (#22)
         text, marks, offset = [], [], 0
         previous = None
         for r in rows:
             if not r.committed:
-                head = f"{'':7} {'':10} {_('not committed')[:width]:<{width}}"
+                head = f"{'':7} {'':10} {fit_cells(_('not committed'), width, ellipsis='', pad=True)}"
             elif r.oid == previous:  # the same commit as the line above: only the bar
                 head = " " * (19 + width)
             else:
-                head = f"{r.oid[:7]} {when(r.time)[:10]} {r.author[:width]:<{width}}"
+                head = f"{r.oid[:7]} {when(r.time)[:10]} {fit_cells(r.author, width, ellipsis='', pad=True)}"
             previous = r.oid
             line = f"{head} │ {r.text}"
             if not r.committed:

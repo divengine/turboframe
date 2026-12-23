@@ -36,6 +36,7 @@ status line, bindings and windows as with ``Application``.
 
 from __future__ import annotations
 
+import os
 from contextlib import contextmanager
 
 from textual import constants as textual_constants
@@ -84,7 +85,8 @@ class DesktopApp(CommandsMixin, ColorsMixin, Application):
         if self.CELL_SCROLLBARS:
             install_cell_scrollbars()
         saved = self.colors_store.load() if self.colors_store is not None else {}
-        palette = palette or saved.get("palette")
+        # NO_COLOR (no-color.org) asks for no colour: the theme made for greys, unless one was chosen (#22)
+        palette = palette or saved.get("palette") or (themes.NO_COLOR_THEME if "NO_COLOR" in os.environ else None)
         palette = palette if palette in themes.THEMES else themes.DEFAULT
         depth = colors or saved.get("colors", "auto")
         # Rich (and so Textual) sends the colours as deep as the terminal says it can, or as asked

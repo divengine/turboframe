@@ -1120,12 +1120,26 @@ async def shot_tasks() -> None:
         tasks_of(app).cancel_all()
 
 
+async def shot_quality() -> None:
+    """examples/quality: the Contract window, every rule checked on the application itself."""
+    desk = examples_module("quality_desk", "quality")
+    app = desk.QualityDesk()
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: app.contract_window.lines)
+        app.contract_window.zoom()
+        await settle(pilot, 8)
+        app.check()
+        await settle(pilot, 4)
+        save(app, "quality")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
               "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace,
               "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files, "data": shot_data, "settings": shot_settings,
-              "viewers": shot_viewers, "charts": shot_charts, "tasks": shot_tasks})
+              "viewers": shot_viewers, "charts": shot_charts, "tasks": shot_tasks,
+              "quality": shot_quality})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 

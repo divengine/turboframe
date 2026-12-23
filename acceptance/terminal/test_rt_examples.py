@@ -8,7 +8,10 @@ RT-TF-4 The language server example (examples/lsp): the toy server's warning rea
         Alt+X stops the server with the application, nothing is left.
 RT-TF-5 Bars inline (examples/tasks/inline_tasks.py, #20): two files under their bars, the summary printed after
         them, exit code 0, back to the shell; Esc stops a file in progress, its child process is killed, the tool
-        says so and exits with code 1, nothing is left."""
+        says so and exits with code 1, nothing is left.
+RT-TF-6 The interaction contract (examples/quality, #22): every rule holds in the terminal it starts in; after
+        a resize the size line follows and the rules still hold; the samples window by keyboard alone, a copy
+        said in the status line; Alt+X exits with code 0. Under NO_COLOR it starts in the theme made for greys."""
 
 import sys
 from pathlib import Path
@@ -21,6 +24,7 @@ REPO = Path(__file__).resolve().parents[2]
 WORKBENCH = [sys.executable, str(REPO / "examples" / "workbench" / "workbench.py")]
 LSP_EDITOR = [sys.executable, str(REPO / "examples" / "lsp" / "lsp_editor.py")]
 INLINE = [sys.executable, str(REPO / "examples" / "tasks" / "inline_tasks.py")]
+QUALITY = [sys.executable, str(REPO / "examples" / "quality" / "quality_desk.py")]
 
 
 async def test_rt_tf_3_the_workbench(box, evidence, checkpoint, no_process_left, terminal):
@@ -86,3 +90,39 @@ async def test_rt_tf_5_esc_stops_a_bar_inline(box, evidence, checkpoint, no_proc
     await checkpoint.terminal(terminal, "stopped", "Esc stopped the file in progress")
     await terminal.wait_exit(timeout=15_000)
     assert await term.exit_code(terminal) == 1
+
+
+async def test_rt_tf_6_the_contract_in_a_real_terminal(box, evidence, checkpoint, no_process_left, terminal):
+    await term.start(terminal, QUALITY, box)
+    await terminal.get_by_text(f"Terminal: {term.COLS}x{term.ROWS}").expect()
+    await terminal.get_by_text("Keyboard: every command").expect()
+    assert "problem(s)" not in await terminal.text()
+    await checkpoint.terminal(terminal, "started", "Every rule holds in the terminal it started in")
+
+    cols, rows = term.COLS - 40, term.ROWS - 10
+    await terminal.resize(cols, rows)
+    await terminal.get_by_text(f"Terminal: {cols}x{rows}").expect()
+    assert "problem(s)" not in await terminal.text()
+    await checkpoint.terminal(terminal, "resized", "After a resize: the size line followed, the rules still hold")
+
+    await term.alt(terminal, "w")
+    await terminal.get_by_text("Text in cells").expect()
+    await terminal.press("t")
+    await terminal.press("F7")
+    await terminal.get_by_text("Copied by").expect()
+    await checkpoint.terminal(terminal, "copied", "The samples by keyboard alone; F7 copied the first")
+
+    await term.alt(terminal, "x")
+    await terminal.wait_exit(timeout=15_000)
+    assert await term.exit_code(terminal) == 0
+
+
+async def test_rt_tf_6_no_color(box, evidence, checkpoint, no_process_left, terminal, monkeypatch):
+    monkeypatch.setenv("NO_COLOR", "1")
+    await term.start(terminal, QUALITY, box)
+    await terminal.get_by_text("phosphor-white: readable").expect()
+    assert "problem(s)" not in await terminal.text()
+    await checkpoint.terminal(terminal, "greys", "Under NO_COLOR: the theme made for greys, readable")
+    await term.alt(terminal, "x")
+    await terminal.wait_exit(timeout=15_000)
+    assert await term.exit_code(terminal) == 0

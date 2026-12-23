@@ -12,7 +12,8 @@ Status: in use since v0.1.0; describes v0.4.0.
 | Catalogue | TurboFrame's Spanish catalogue is complete and compiled | `tests/test_catalogue.py` | `turboframe.testing.i18n` |
 | Examples | The example desktop, the five tutorial steps and the example applications (workbench, language server, Git, watching, debugger, consoles) run and do what the wiki says; the workbench's catalogue passes the checks | `tests/test_example.py`, `tests/test_tutorial.py`, `tests/test_examples_apps.py` | Pilot |
 | Web (browser) | The web mode in Chromium through Playwright: fixed and automatic sizes, keys, the mouse and the menu bar, sessions and their end, the workbench, the clipboard (RT-WEB-1 to 6); the console example: a command, a paste, a full-screen program, a copied selection, a closed tab ending its shell (RT-WEB-8); one-file PyInstaller executables, the second with pyavt (RT-WEB-7, RT-WEB-9); the hosted mode: the workbench with `--web-config`, sign-in, the workspace, reload, two tabs, Profile, Logout (RT-WEB-10) | `acceptance/web/` (CI jobs `web` and `frozen`, Linux and Windows) | Playwright, psutil |
-| Real terminal | Escape sequences Pilot cannot send, the screen a terminal shows, the processes left at exit: the example desktop and a child process (RT-TF-1, 2), the workbench and the language server example with its server (RT-TF-3, 4); the console example: a shell command, a full-screen program, a resize, Ctrl+] and F10 to the menu, nothing left (RT-TF-5) | `acceptance/terminal/` | `turboframe.testing.terminal` (tui-test, psutil) |
+| Real terminal | Escape sequences Pilot cannot send, the screen a terminal shows, the processes left at exit: the example desktop and a child process (RT-TF-1, 2), the workbench and the language server example with its server (RT-TF-3, 4); the console example: a shell command, a full-screen program, a resize, Ctrl+] and F10 to the menu, nothing left (RT-TF-5); bars inline (RT-TF-5, #20); the interaction contract: the rules after a resize, the keyboard alone, `NO_COLOR` (RT-TF-6, #22) | `acceptance/terminal/` | `turboframe.testing.terminal` (tui-test, psutil) |
+| Interaction contract | Keyboard only, hotkeys, mouse parity, focus, resize, widths in cells, the clipboard's route, few colours or none, every TurboFrame dialog in English and Spanish ([interaction-contract.md](interaction-contract.md)) | `tests/test_contract.py`, `tests/test_quality_example.py` | `turboframe.ui.contract`, Pilot |
 
 Most behaviour is tested at the unit level, because a UI test starts a whole
 application and costs memory and time.
@@ -52,6 +53,10 @@ when it is not installed; CI installs every extra.
   folder. A `conftest.py` gets it with
   `pytest_plugins = ["turboframe.testing"]`, as TurboFrame's own does.
 - `turboframe.testing.i18n`: catalogue checks ([i18n.md](i18n.md)).
+- `turboframe.ui.contract`: the interaction contract as checks an application's test asserts empty
+  (`contract_problems`, `resize_problems` and the others; [interaction-contract.md](interaction-contract.md),
+  5). It is in `ui`, not in `testing`, because a running application may show them too, and it needs no
+  pytest.
 - `turboframe.testing.terminal`: the real-terminal plugin. Fixtures `box`
   (a sandbox whose `run_id` marks the test's processes), `evidence` (kept
   only when a test fails), `checkpoint` (screens at meaningful moments),

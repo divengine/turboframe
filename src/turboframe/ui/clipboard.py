@@ -15,6 +15,10 @@ adds the computer's own clipboard, with what the system already has and no new d
 the hex viewer's, ``copy_to_clipboard``) also reach the system's clipboard, and every paste in a ``TextArea``
 read it, so text goes to and comes from other programs. In the web mode and the hosted web mode it does
 nothing more than Textual: the clipboard of the computer serving the application is not the user's.
+
+``ClipboardMixin.clipboard_route()`` says which way a copy goes, for a status line or a message (#22):
+``system`` (the computer's clipboard), ``terminal`` (OSC 52 only: a terminal may ignore it, and a paste gives
+back what was copied in the application) or ``browser`` (the web modes, through the browser's clipboard).
 """
 
 from __future__ import annotations
@@ -26,9 +30,10 @@ import sys
 
 from turboframe import workspace
 
-__all__ = ["ClipboardMixin", "system_copy", "system_paste", "system_tools"]
+__all__ = ["ROUTES", "ClipboardMixin", "system_copy", "system_paste", "system_tools"]
 
 TIMEOUT = 2.0  # seconds a clipboard program may take
+ROUTES = ("system", "terminal", "browser")  # where a copy goes: see ClipboardMixin.clipboard_route
 
 
 def system_tools() -> tuple[list[str], list[str]] | None:
@@ -174,6 +179,13 @@ class ClipboardMixin:
     def uses_system_clipboard(self) -> bool:
         """Whether the computer's clipboard is the user's: not in the web mode nor the hosted one."""
         return not getattr(self, "is_web", False) and not workspace.hosted()
+
+    def clipboard_route(self) -> str:
+        """Where a copy goes (one of ``ROUTES``): ``browser`` in the web modes; ``system`` where the computer's
+        clipboard can be used (Windows, or a copy and a paste program found); else ``terminal``, OSC 52 alone."""
+        if not self.uses_system_clipboard():
+            return "browser"
+        return "system" if os.name == "nt" or system_tools() is not None else "terminal"
 
     def copy_to_clipboard(self, text: str) -> None:
         super().copy_to_clipboard(text)  # type: ignore[misc]

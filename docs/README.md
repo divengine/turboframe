@@ -24,6 +24,7 @@ See [roadmap.md](roadmap.md).
 | [hosted-acceptance.md](hosted-acceptance.md) | the manual acceptance checklist for the hosted mode or a new server |
 | [multiuser-web.md](multiuser-web.md) | the hosted web mode (#90, v0.5.0): the decision, the audit of the web mode, the YAML configuration and its tool, accounts and sign-in, the login desktop, sessions, the User menu, the execution policy, the rooted VFS, isolation, the consumers, tests and the plan |
 | [console.md](console.md) | the embedded terminal, the console (#21, v0.4.0): how to use it, its design, interfaces, dependencies, the emulator's evaluation, security in web mode, tests, acceptance criteria and what building it changed |
+| [interaction-contract.md](interaction-contract.md) | the interaction and quality contract (#22): keyboard only, the mouse's keys, focus, resize, widths in cells, the clipboard's routes, few colours or none, localization, platforms; the checks of `ui.contract` and the known gaps |
 | [i18n.md](i18n.md) | the framework's gettext domain, an application's `Domain`, choosing the language, the catalogue tool and checks, maintaining the framework's catalogue |
 
 ## Process
