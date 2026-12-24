@@ -22,6 +22,7 @@ from turboframe.ui.app import DesktopApp
 from turboframe.ui.colorpicker import ColorDialog
 from turboframe.ui.colors import ColorsDialog
 from turboframe.ui.commands import CommandDef
+from turboframe.ui.designer import FieldDraft
 from turboframe.ui.dialogs import FileDialog, GotoLineDialog, InputDialog, SearchDialog, TVDialog, confirm, information
 from turboframe.ui.fields import CalendarDialog
 from turboframe.ui.findfiles import FindInFilesDialog
@@ -249,6 +250,7 @@ def dialogs(app, folder):
         ColorDialog(),
         CalendarDialog(),
         FormDialog("Contact", Contact),
+        FormDialog("Field", FieldDraft),  # the form designer's field dialog: its labels are TurboFrame's
         KeymapDialog(app),
         KeyCaptureDialog("Key", "f5"),
         LanguageDialog(codes, codes, "auto"),

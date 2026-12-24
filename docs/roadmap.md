@@ -223,6 +223,12 @@ clipboard's routes, few colours or none, localization, platforms),
 16 colours and in greys (`themes.legibility_problems`; the theme for greys
 under `NO_COLOR`), in `examples/quality` and the real-terminal test
 RT-TF-6.
+The UI inspector and the form designer (#21, the rest of the issue after the
+console): [designer.md](designer.md), `ui.inspector` (the widget tree of
+the running application, Ctrl+F12 under `TURBOFRAME_INSPECTOR=1`) and
+`ui.designer` (a form field by field, previewed without executing anything,
+written out as a dataclass), in `examples/designer`; on `main`, for the next
+release. A layout designer is deferred.
 
 ## 4. History: the original plan
 

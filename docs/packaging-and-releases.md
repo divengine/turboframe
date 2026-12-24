@@ -123,8 +123,8 @@ request carried the fix and set `VERSION` to `0.6.1`, and the same fix went
 to `main` in a pull request of its own. The branch is deleted after the tag;
 a later 0.6.x would start again from the last tag. #14 to #20 and #22 followed
 on `main`, which stayed `0.7.0.dev0`; the release pull request of 0.7.0 set
-`VERSION` to `0.7.0`, and the next functional change bumps it to
-`0.8.0.dev0`.
+`VERSION` to `0.7.0`. The next functional change, the inspector and the
+form designer (#21), bumped it to `0.8.0.dev0`.
 
 ## 5. Release procedure
 

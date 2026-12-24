@@ -2588,3 +2588,173 @@ msgstr "selección"
 
 msgid "{role} is {value}; hard to read with {problem}"
 msgstr "{role} es {value}; difícil de leer con {problem}"
+
+#, python-brace-format
+msgid " (and {n} more)"
+msgstr " (y {n} más)"
+
+msgid "(hidden)"
+msgstr "(oculto)"
+
+msgid "(no fields: Ins adds one)"
+msgstr "(sin campos: Ins añade uno)"
+
+msgid "A form: F9 tries it, F8 shows its source"
+msgstr "Un formulario: F9 lo prueba, F8 muestra su código"
+
+msgid "Add a field"
+msgstr "Añadir un campo"
+
+msgid "CSS path"
+msgstr "Ruta CSS"
+
+msgid "Choice"
+msgstr "Opción"
+
+#, python-brace-format
+msgid "Class {name}: {problem}"
+msgstr "Clase {name}: {problem}"
+
+msgid "Classes"
+msgstr "Clases"
+
+msgid "C~h~oices"
+msgstr "Op~c~iones"
+
+msgid "Decimal"
+msgstr "Decimal"
+
+msgid "Disabled"
+msgstr "Desactivado"
+
+#, python-brace-format
+msgid "Field {name}"
+msgstr "Campo {name}"
+
+msgid "Focus"
+msgstr "Foco"
+
+msgid "Form designer"
+msgstr "Diseñador de formularios"
+
+msgid "Id"
+msgstr "Id"
+
+msgid "Inspector"
+msgstr "Inspector"
+
+msgid "Integer"
+msgstr "Entero"
+
+msgid "No fields"
+msgstr "Sin campos"
+
+msgid "Not a form yet"
+msgstr "Todavía no es un formulario"
+
+msgid "Region"
+msgstr "Región"
+
+msgid "Screen"
+msgstr "Pantalla"
+
+msgid "Shown"
+msgstr "Visible"
+
+#, python-brace-format
+msgid "Source: {name}"
+msgstr "Código: {name}"
+
+msgid "TV options"
+msgstr "Opciones TV"
+
+msgid "TV state"
+msgstr "Estado TV"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "The form's class"
+msgstr "La clase del formulario"
+
+msgid "The source is in the clipboard"
+msgstr "El código está en el portapapeles"
+
+msgid "The widget tree is in the clipboard"
+msgstr "El árbol de widgets está en el portapapeles"
+
+#, python-brace-format
+msgid "Try {name}"
+msgstr "Probar {name}"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Yes/no"
+msgstr "Sí/no"
+
+msgid "a Python keyword"
+msgstr "una palabra reservada de Python"
+
+msgid "a choice needs choices, separated by commas"
+msgstr "una opción necesita opciones, separadas por comas"
+
+msgid "can take it"
+msgstr "puede tomarlo"
+
+msgid "empty is None"
+msgstr "vacío es None"
+
+msgid "has it"
+msgstr "lo tiene"
+
+msgid "no name"
+msgstr "sin nombre"
+
+msgid "not a Python name"
+msgstr "no es un nombre de Python"
+
+msgid "starts with _"
+msgstr "empieza por _"
+
+#, python-brace-format
+msgid "the default is not a {kind}: {text}"
+msgstr "el valor por defecto no es de tipo {kind}: {text}"
+
+msgid "the default is not one of the choices"
+msgstr "el valor por defecto no es una de las opciones"
+
+#, python-brace-format
+msgid "{name}: a type the designer does not hold: {type}"
+msgstr "{name}: un tipo que el diseñador no admite: {type}"
+
+#, python-brace-format
+msgid "{name}: choices or validators of its own, which the designer does not hold"
+msgstr "{name}: opciones o validadores propios, que el diseñador no admite"
+
+#, python-brace-format
+msgid "{name}: hotkey {key} is {other}'s too"
+msgstr "{name}: la tecla {key} también es de {other}"
+
+#, python-brace-format
+msgid "{name}: used twice"
+msgstr "{name}: usado dos veces"
+
+#, python-brace-format
+msgid "{name}: {count} field(s)"
+msgstr "{name}: {count} campo(s)"
+
+msgid "~C~lass name"
+msgstr "Nombre de la ~c~lase"
+
+msgid "~E~mpty is None"
+msgstr "~V~acío es None"
+
+msgid "~L~abel"
+msgstr "~E~tiqueta"
+
+msgid "~R~equired"
+msgstr "~O~bligatorio"
+
+msgid "~T~ype"
+msgstr "~T~ipo"

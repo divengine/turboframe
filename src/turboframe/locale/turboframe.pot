@@ -2624,3 +2624,173 @@ msgstr ""
 
 msgid "{role} is {value}; hard to read with {problem}"
 msgstr ""
+
+#, python-brace-format
+msgid " (and {n} more)"
+msgstr ""
+
+msgid "(hidden)"
+msgstr ""
+
+msgid "(no fields: Ins adds one)"
+msgstr ""
+
+msgid "A form: F9 tries it, F8 shows its source"
+msgstr ""
+
+msgid "Add a field"
+msgstr ""
+
+msgid "CSS path"
+msgstr ""
+
+msgid "Choice"
+msgstr ""
+
+#, python-brace-format
+msgid "Class {name}: {problem}"
+msgstr ""
+
+msgid "Classes"
+msgstr ""
+
+msgid "C~h~oices"
+msgstr ""
+
+msgid "Decimal"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+#, python-brace-format
+msgid "Field {name}"
+msgstr ""
+
+msgid "Focus"
+msgstr ""
+
+msgid "Form designer"
+msgstr ""
+
+msgid "Id"
+msgstr ""
+
+msgid "Inspector"
+msgstr ""
+
+msgid "Integer"
+msgstr ""
+
+msgid "No fields"
+msgstr ""
+
+msgid "Not a form yet"
+msgstr ""
+
+msgid "Region"
+msgstr ""
+
+msgid "Screen"
+msgstr ""
+
+msgid "Shown"
+msgstr ""
+
+#, python-brace-format
+msgid "Source: {name}"
+msgstr ""
+
+msgid "TV options"
+msgstr ""
+
+msgid "TV state"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "The form's class"
+msgstr ""
+
+msgid "The source is in the clipboard"
+msgstr ""
+
+msgid "The widget tree is in the clipboard"
+msgstr ""
+
+#, python-brace-format
+msgid "Try {name}"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Yes/no"
+msgstr ""
+
+msgid "a Python keyword"
+msgstr ""
+
+msgid "a choice needs choices, separated by commas"
+msgstr ""
+
+msgid "can take it"
+msgstr ""
+
+msgid "empty is None"
+msgstr ""
+
+msgid "has it"
+msgstr ""
+
+msgid "no name"
+msgstr ""
+
+msgid "not a Python name"
+msgstr ""
+
+msgid "starts with _"
+msgstr ""
+
+#, python-brace-format
+msgid "the default is not a {kind}: {text}"
+msgstr ""
+
+msgid "the default is not one of the choices"
+msgstr ""
+
+#, python-brace-format
+msgid "{name}: a type the designer does not hold: {type}"
+msgstr ""
+
+#, python-brace-format
+msgid "{name}: choices or validators of its own, which the designer does not hold"
+msgstr ""
+
+#, python-brace-format
+msgid "{name}: hotkey {key} is {other}'s too"
+msgstr ""
+
+#, python-brace-format
+msgid "{name}: used twice"
+msgstr ""
+
+#, python-brace-format
+msgid "{name}: {count} field(s)"
+msgstr ""
+
+msgid "~C~lass name"
+msgstr ""
+
+msgid "~E~mpty is None"
+msgstr ""
+
+msgid "~L~abel"
+msgstr ""
+
+msgid "~R~equired"
+msgstr ""
+
+msgid "~T~ype"
+msgstr ""

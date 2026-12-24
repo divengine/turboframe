@@ -49,7 +49,7 @@ from textual_vision.status_line import StatusLine
 from textual_vision.window import Window
 
 from turboframe import hosting, process
-from turboframe.ui import themes, user
+from turboframe.ui import inspector, themes, user
 from turboframe.ui.colors import ColorsMixin
 from turboframe.ui.commands import CommandsMixin
 from turboframe.ui.compat import fix_alt_keys, install_cell_scrollbars
@@ -97,6 +97,8 @@ class DesktopApp(CommandsMixin, ColorsMixin, Application):
         for p in themes.THEMES.values():
             self.register_theme(p.textual_theme())  # textual-vision's, with the $tf-* roles
         self.theme = palette
+        if inspector.inspector_enabled():  # TURBOFRAME_INSPECTOR=1: Ctrl+F12, any application (#21)
+            self.bind("ctrl+f12", "inspector", show=False)
 
     # ------------------------------------------------------------ the shell
     def watch_theme(self, name: str) -> None:
@@ -226,6 +228,10 @@ class DesktopApp(CommandsMixin, ColorsMixin, Application):
         """Bring ``window`` to the top; an application extends it (its status line, its frames)."""
         if self.desktop is not None:
             self.desktop.raise_window(window)
+
+    def action_inspector(self) -> None:
+        """The UI inspector (``ui.inspector``): the widgets of the screen in front."""
+        inspector.open_inspector(self)
 
     def action_window(self, number: int) -> None:
         """Alt+number: the window with that number comes up."""
