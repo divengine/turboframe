@@ -1,12 +1,12 @@
 # Roadmap
 
-Status: **stage 2, v0.7.0 released.** Stage 1 (the extraction of the
+Status: **stage 2, v0.8.0 released.** Stage 1 (the extraction of the
 shared infrastructure) is complete and adopted by divide and turbodoo; v0.2.1
 fixed what they met. Stage 2 brought the web mode
 ([#67](https://github.com/divengine/turboframe/issues/67), v0.3.0) and the
 embedded terminal, the console
 ([#21](https://github.com/divengine/turboframe/issues/21), v0.4.0), and the hosted web mode
-([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3, then v0.6.0 (#11 to #13) and its maintenance release v0.6.1, and v0.7.0 (#14 to #20, #22).
+([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3, then v0.6.0 (#11 to #13) and its maintenance release v0.6.1, v0.7.0 (#14 to #20, #22) and v0.8.0 (the rest of #21).
 
 ## 1. Implemented
 
@@ -125,6 +125,14 @@ clipboard (#18), charts, colours and images (#19), tasks, notifications and
 inline applications (#20), and the interaction and quality contract (#22).
 Notes: [releases/0.7.0.md](../releases/0.7.0.md).
 
+### 1.13 v0.8.0: the UI inspector and the form designer
+
+The rest of #21 after the console: `ui.inspector`, the running application's
+widget tree (Ctrl+F12 under `TURBOFRAME_INSPECTOR=1`), and `ui.designer`, a
+form put together field by field, tried at once and written out as a
+dataclass ([designer.md](designer.md)). Notes:
+[releases/0.8.0.md](../releases/0.8.0.md).
+
 ## 2. Now
 
 ### 2.1 After v0.5.0
@@ -143,7 +151,8 @@ Notes: [releases/0.7.0.md](../releases/0.7.0.md).
 - Turbops replaced its console prototype with TurboFrame's console (v0.4.0)
   and an SSH channel of its own, and pins v0.5.1; v0.5.2 and v0.5.3 fix the
   console on Linux. TurboFrame does not change Turbops.
-- The rest of #21 (UI inspector, form designer) stays in the backlog.
+- The rest of #21 (UI inspector, form designer) shipped in v0.8.0; a layout
+  designer is deferred.
 - #75 (native mode slow to react after a long idle period) waits for a
   manual reproduction; it does not block anything.
 
@@ -227,8 +236,7 @@ The UI inspector and the form designer (#21, the rest of the issue after the
 console): [designer.md](designer.md), `ui.inspector` (the widget tree of
 the running application, Ctrl+F12 under `TURBOFRAME_INSPECTOR=1`) and
 `ui.designer` (a form field by field, previewed without executing anything,
-written out as a dataclass), in `examples/designer`; on `main`, for the next
-release. A layout designer is deferred.
+written out as a dataclass), in `examples/designer`; released in v0.8.0. A layout designer is deferred.
 
 ## 4. History: the original plan
 

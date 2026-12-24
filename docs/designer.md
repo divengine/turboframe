@@ -1,6 +1,6 @@
 # The UI inspector and the form designer
 
-Status: on `main`, after v0.7.0 (#21). The other part of #21, the embedded
+Status: released in v0.8.0 (#21). The other part of #21, the embedded
 terminal, shipped as the console in v0.4.0 ([console.md](console.md)).
 
 Issue #21 asked whether TurboFrame should have a UI inspector and a form
