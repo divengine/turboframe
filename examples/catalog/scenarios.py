@@ -36,6 +36,7 @@ from textual_vision.label import Label as TVLabel
 from turboframe.text import cell_width, fit_cells
 from turboframe.ui import themes
 from turboframe.ui.data import Column, ListSource, RecordTable
+from turboframe.ui.designer import FieldDraft, Kind, dataclass_source
 from turboframe.ui.hexview import HexDocument, HexView
 from turboframe.ui.charts import BarChart
 from turboframe.ui.tasks import run_task
@@ -398,6 +399,17 @@ async def form_dialog(app) -> str:
     meeting = await prompt(app, Meeting, "New meeting")
     return f"{meeting.subject}: {meeting.day} {meeting.starts:%H:%M}, {meeting.minutes} minutes" if meeting \
         else "Cancelled"
+
+
+@scenario("A form written out", DIALOGS, TURBOFRAME,
+          "The form designer (turboframe.ui.designer) turns a list of FieldDraft into the dataclass a person "
+          "would write: dataclass_source() gives the module, build_model() the class for a preview, and nothing "
+          "is executed. examples/designer edits the fields in a window (#21).",
+          "Up and Down move through the source")
+def form_written_out():
+    drafts = [FieldDraft("name", Kind.TEXT, "~N~ame", required=True), FieldDraft("born", Kind.DATE, "~B~orn"),
+              FieldDraft("kind", Kind.CHOICE, "~P~erson or company", choices="person, company")]
+    yield MessageList(dataclass_source("Contact", drafts).splitlines())
 
 
 @dataclass

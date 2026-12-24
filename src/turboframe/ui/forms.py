@@ -130,7 +130,9 @@ def _plain_type(annotation: Any) -> tuple[Any, bool]:
 
 def _choice_label(value: Any) -> str:
     if isinstance(value, enum.Enum):
-        return value.value if isinstance(value.value, str) else value.name.replace("_", " ").capitalize()
+        if isinstance(value.value, str):
+            return _(value.value) if value.value else ""
+        return value.name.replace("_", " ").capitalize()
     return str(value)
 
 
@@ -141,7 +143,9 @@ class _Field:
         self.name = field.name
         self.spec: FieldSpec = field.metadata.get(METADATA_KEY) or FieldSpec()
         self.type, self.optional = _plain_type(annotation)
-        self.label = self.spec.label or field.name.replace("_", " ").capitalize()
+        # TurboFrame's catalogue: a label of its own (the form designer's) in the language in force; an
+        # application's label is not in it and stays as written
+        self.label = _(self.spec.label) if self.spec.label else field.name.replace("_", " ").capitalize()
         self.choices = self._choices()
         self.control = self._make_control()
 

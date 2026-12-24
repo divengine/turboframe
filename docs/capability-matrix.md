@@ -147,7 +147,8 @@ the work.
 | Serving to a browser | `textual serve`, textual-web | the web mode (`--web`) and the hosted web mode (accounts, workspaces, sandbox) | composed | |
 | Samples catalog (UICatalog) | `textual demo`, the widget gallery | `examples/` (desktop, workbench, tutorial) | extend: a catalog | #11 |
 | Project templates (`dotnet new`) | none | the tutorial | extend: starters | #11 |
-| Visual designer (TerminalGuiDesigner) | none | | defer | #21 |
+| Visual designer (TerminalGuiDesigner) | none | `ui.designer`: forms field by field, tried at once, written out as Python ([designer.md](designer.md)); a layout drawn by hand: defer | compose; layout: defer | #21 |
+| A view of the running application's widgets | `textual console` shows logs, not the widget tree | `ui.inspector` | compose | #21 |
 
 ## 4. What the matrix says
 
