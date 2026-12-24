@@ -80,7 +80,7 @@ async def test_the_details_of_a_widget():
         assert int(x) >= 0 and int(y) >= 0
 
 
-async def test_the_window_follows_the_bar_outlines_the_widget_and_goes_to_the_focus():
+async def test_the_window_follows_the_bar_tints_the_widget_and_goes_to_the_focus():
     app = Desk()
     async with app.run_test(size=SIZE) as pilot:
         await wait_for(pilot, lambda: app.form.is_mounted, what="the window")

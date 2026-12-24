@@ -15,7 +15,7 @@ What to try:
   source as (F2) writes it. Nothing is executed: the preview is built with dataclasses.make_dataclass.
 - Form > Rename (Ctrl+R) changes the class's name. File > New starts again with no fields.
 - Window > Inspector (Ctrl+F12) lists the widgets of the screen, as CSS selectors, with ``*`` on the one that had
-  the focus; the one under the bar is outlined, and its details are below (type, region, focus, Turbo Vision's
+  the focus; the one under the bar is tinted, and its details are below (type, region, focus, Turbo Vision's
   flags, styles, CSS path). F5 reads the tree again, Ctrl+F goes to the widget that had the focus, Ctrl+C copies
   the tree. Any TurboFrame application gets it with TURBOFRAME_INSPECTOR=1.
 - Everything by keyboard (F10, the letters, Tab, F6 between windows) and by mouse.

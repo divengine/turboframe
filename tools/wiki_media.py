@@ -1133,13 +1133,47 @@ async def shot_quality() -> None:
         save(app, "quality")
 
 
+async def shot_designer() -> None:
+    """examples/designer: the form designer beside the inspector, which points at the designer's list."""
+    from turboframe.ui.inspector import open_inspector
+
+    desk = examples_module("designer_desk", "designer")
+    app = desk.DesignerDesk()
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: app.designer.is_mounted and app.designer.fields.items)
+        app.designer.fields.focus()
+        await settle(pilot, 4)
+        window = open_inspector(app)
+        await until(pilot, lambda: window.nodes)
+        app.desktop.tile()
+        await settle(pilot, 6)
+        window.action_to_focus()
+        await settle(pilot, 6)
+        save(app, "designer")
+
+
+async def shot_designer_source() -> None:
+    """examples/designer: the source the designer writes, beside its fields."""
+    desk = examples_module("designer_desk", "designer")
+    app = desk.DesignerDesk()
+    async with app.run_test(size=SIZE) as pilot:
+        await until(pilot, lambda: app.designer.is_mounted and app.designer.fields.items)
+        app.designer.fields.focus()
+        source = app.designer.show_source()
+        await settle(pilot, 4)
+        source.zoom()
+        await settle(pilot, 6)
+        save(app, "designer-source")
+
+
 SHOTS.update({"workbench": shot_workbench, "palettes": shot_palettes, "workbench-spanish": shot_workbench_spanish,
               "lsp": shot_lsp,
               "git": shot_git, "watch": shot_watch, "debugger": shot_debugger, "console": shot_console,
               "catalog": shot_catalog, "commands": shot_commands, "workspace": shot_workspace,
               "forms": shot_forms, "forms-wizard": shot_forms_wizard, "files": shot_files, "data": shot_data, "settings": shot_settings,
               "viewers": shot_viewers, "charts": shot_charts, "tasks": shot_tasks,
-              "quality": shot_quality})
+              "quality": shot_quality, "designer": shot_designer,
+              "designer-source": shot_designer_source})
 SCENES.update({"workbench": scene_workbench, "lsp": scene_lsp, "git": scene_git, "watch": scene_watch,
                "debugger": scene_debugger})
 

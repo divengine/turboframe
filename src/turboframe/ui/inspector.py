@@ -2,7 +2,7 @@
 """The UI inspector: the running application's widgets, as a tree, and what each one is (#21).
 
 It reads the widgets Textual already keeps; it adds no dependency, changes nothing in the application but a
-class on the widget it points at (an outline), and is opened only when the application, or the person running
+class on the widget it points at (a tint over it), and is opened only when the application, or the person running
 it, asks for it.
 
 - ``widget_tree(root)`` is the tree as data: one ``Node`` per widget, depth first, with its depth, its label
@@ -13,7 +13,7 @@ it, asks for it.
 - ``inspect_text(app)`` is every screen of the app as an indented text, to log or copy (a bug report, a test
   that fails).
 - ``InspectorWindow`` is the window: the tree of the screen in front (the window itself left out) above, the
-  chosen widget's details below. The widget under the bar is outlined. F5 reads the tree again, Ctrl+F
+  chosen widget's details below. The widget under the bar is tinted. F5 reads the tree again, Ctrl+F
   goes to the widget that had the focus, Ctrl+C copies ``inspect_text``.
 - ``open_inspector(app)`` puts the window on the desktop (or brings it to the front).
 
@@ -166,10 +166,11 @@ class InspectorWindow(TVWindow):
         Binding("ctrl+f", "to_focus", show=False),
         Binding("ctrl+c", "copy_tree", show=False),
     ]
+    SCOPED_CSS = False  # the tint is for a widget outside the window
     DEFAULT_CSS = f"""
     InspectorWindow .inspector-tree {{ height: 1fr; }}
     InspectorWindow .inspector-details {{ height: 12; }}
-    .{INSPECTED} {{ outline: heavy $accent; }}
+    .{INSPECTED} {{ tint: $accent 35%; }}
     """
 
     def __init__(self, title: str = "", *, number: int = 0) -> None:
@@ -215,7 +216,8 @@ class InspectorWindow(TVWindow):
             self.point_at(index)
 
     def point_at(self, index: int) -> None:
-        """Show the details of the node ``index`` and outline its widget."""
+        """Show the details of the node ``index`` and tint its widget (an outline would cover what
+        textual-vision draws)."""
         if not 0 <= index < len(self.nodes):
             return
         widget = self.nodes[index].widget

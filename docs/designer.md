@@ -32,7 +32,7 @@ dependency or an extra.
   a bug report or a test that fails.
 - `InspectorWindow`: the tree of the screen in front above (the window leaves
   itself out), the details of the widget under the bar below. The widget
-  under the bar is outlined (the class `-tf-inspected`). F5 reads the tree
+  under the bar is tinted with the accent colour (the class `-tf-inspected`; an outline would cover what textual-vision widgets draw). F5 reads the tree
   again, Ctrl+F goes to the widget that had the focus before the inspector
   opened, Ctrl+C copies `inspect_text`.
 - `open_inspector(app)`: the window, put on the desktop once and brought to
@@ -84,7 +84,7 @@ As in the [capability matrix](capability-matrix.md):
 |---|---|---|
 | The widget tree, regions, focus, styles | native | Textual keeps them; the inspector only reads them |
 | Turbo Vision's state and options | native | textual-vision's `tv_state`, `tv_options` |
-| The inspector's window, its keys and outline | composed | `ui.windows` lists and a CSS class |
+| The inspector's window, its keys and tint | composed | `ui.windows` lists and a CSS class |
 | A form from a list of fields | composed | `ui.forms` already makes a form from a dataclass |
 | Python source for the form | extended | a small generator in `ui.designer`; the output is ordinary `ui.forms` code |
 | A layout designer (positions, sizes, columns drawn by hand) | deferred | see 3.2 |

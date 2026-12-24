@@ -103,12 +103,16 @@ class FieldDraft:
     def choice_list(self) -> list[str]:
         return _choices(self.choices)
 
-    def line(self) -> str:
-        """The draft as a line of the designer's list."""
+    @property
+    def plain_label(self) -> str:
+        return parse_hotkey_text(self.label)[0] if self.label else ""
+
+    def line(self, name_width: int = 16, label_width: int = 20) -> str:
+        """The draft as a line of the designer's list, in columns of these widths."""
         flags = [flag for flag, on in ((_("required"), self.required), (_("empty is None"), self.optional)) if on]
-        default = f"= {self.default}" if self.default else ""
-        label = parse_hotkey_text(self.label)[0] if self.label else ""
-        return f"{self.name:<16} {_(self.kind.value):<8} {label:<20} {default:<12} {', '.join(flags)}".rstrip()
+        default = [f"= {self.default}"] if self.default else []
+        return " ".join([f"{self.name:<{name_width}}", f"{_(self.kind.value):<8}", f"{self.plain_label:<{label_width}}",
+                         *default, ", ".join(flags)]).rstrip()
 
 
 def parse_default(draft: FieldDraft) -> Any:
@@ -367,7 +371,10 @@ class FormDesigner(TVWindow):
     def show(self, keep: int | None = None) -> None:
         """The list and the state line again; the bar on field ``keep`` (else where it was)."""
         keep = self.at_bar() if keep is None else keep
-        self.fields.set_list([draft.line() for draft in self.drafts] or [_("(no fields: Ins adds one)")])
+        name_width = max((len(draft.name) for draft in self.drafts), default=0)
+        label_width = max((len(draft.plain_label) for draft in self.drafts), default=0)
+        self.fields.set_list([draft.line(name_width, label_width) for draft in self.drafts]
+                             or [_("(no fields: Ins adds one)")])
         if 0 <= keep < len(self.drafts):
             self.fields.focus_original(keep)
         problems = self.problems()
