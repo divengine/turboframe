@@ -182,3 +182,35 @@ async def test_a_channel_without_status_or_failure_still_works():
 
     session = ConsoleSession(Plain(), TinyEmulator())
     assert await session.run(lambda rows: None) is None and session.failure is None
+
+
+async def test_the_focused_console_goes_first_and_the_others_still_move():
+    from turboframe.console import session as session_module
+
+    busy, focused = FakeChannel(max_ahead=1 << 22), FakeChannel(max_ahead=1 << 22)
+    back = ConsoleSession(busy, Counting(20, 5), chunk=1024)
+    front = ConsoleSession(focused, Counting(20, 5), chunk=1024)
+    front.foreground = True
+    busy.give(b"y" * (1 << 20))
+    focused.give(b"y" * (1 << 18))
+    tasks = [asyncio.ensure_future(s.run(lambda rows: None)) for s in (back, front)]
+    await until(lambda: sum(front.emulator.pieces) >= 1 << 18)
+    behind = sum(back.emulator.pieces)
+    assert 0 < behind < 1 << 16  # a piece per pace while the focused one fed: moving, not starved
+    await until(lambda: sum(back.emulator.pieces) >= 1 << 20)  # full speed once the focused one is done
+    for s in (back, front):
+        await s.close()
+    await asyncio.gather(*tasks)
+    session_module._foreground_fed = float("-inf")
+
+
+async def test_without_a_focused_console_every_console_goes_at_full_speed():
+    from turboframe.console import session as session_module
+
+    session_module._foreground_fed = float("-inf")
+    channel, emulator, session = new(chunk=1024)
+    channel.give(b"y" * (1 << 16))
+    running = asyncio.ensure_future(session.run(lambda rows: None))
+    await until(lambda: sum(emulator.pieces) >= 1 << 16, timeout=1)  # 64 pieces paced would take 3 s
+    await session.close()
+    await running

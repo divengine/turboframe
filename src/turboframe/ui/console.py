@@ -140,6 +140,7 @@ class ConsoleView(Widget, can_focus=True):
         if (session.emulator.cols, session.emulator.rows) != (self.size.width, self.size.height) and self.size.width:
             session.resize(self.size.width, self.size.height)
         self.session = session
+        session.foreground = self.has_focus
         early, self._early = self._early, []
         for key, character in early:
             session.send_key(key, character)
@@ -256,9 +257,13 @@ class ConsoleView(Widget, can_focus=True):
     # ---------------------------------------------------------------- keys
     def on_focus(self) -> None:
         self.released = False
+        if self.session is not None:
+            self.session.foreground = True  # this console's output first (docs/console.md, 4.4)
         self.refresh()
 
     def on_blur(self) -> None:
+        if self.session is not None:
+            self.session.foreground = False
         self.refresh()
 
     def on_key(self, event: events.Key) -> None:

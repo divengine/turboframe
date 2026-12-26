@@ -192,7 +192,7 @@ program ended.
 | Topic | Rule |
 |---|---|
 | Output, size | `read()` returns at most `MAX_READ` (64 KiB). The console feeds it in pieces of 16 KiB (section 4.4). |
-| Output, backpressure | A channel reads ahead at most `MAX_AHEAD` (1 MiB). When the console does not read (it is drawing), the channel stops reading, its transport's buffer fills and the program waits on its own writes: a program that floods the screen is slowed down, never buffered without limit. Linux: the PTY's kernel buffer does it (the master is read only when `read()` is awaited). Windows: a reader thread fills a bounded queue and blocks when it is full. |
+| Output, backpressure | A channel reads ahead at most `MAX_AHEAD` (256 KiB since 0.8.1, 1 MiB before). When the console does not read (it is drawing), the channel stops reading, its transport's buffer fills and the program waits on its own writes: a program that floods the screen is slowed down, never buffered without limit. Linux: the PTY's kernel buffer does it (the master is read only when `read()` is awaited). Windows: a reader thread fills a bounded queue and blocks when it is full. |
 | Input, limit | `write()` never waits; it queues. Past `MAX_PENDING` (1 MiB) not yet taken by the program it raises `ChannelFull` and queues nothing of that call. A key never reaches it; a paste can, and the view says the paste is too large instead of sending part of it. |
 | End (EOF) | `b""` means the program's output ended: the program closed it or ended, or the transport was lost. Every `read()` after it returns `b""` at once. The end of the output is not yet the program's status: `exit_status` is set once `close()` returned. |
 | Errors | `read()` does not raise for a transport failure: it returns `b""`, and the failure is kept in `failure` (a short text, or None) for the view to show. `write()` and `resize()` on an ended or closed channel do nothing. Only misuse raises (`TypeError`, `ValueError`), and `ChannelFull`. |
@@ -383,6 +383,11 @@ class ConsoleSession:
 - Output is fed in pieces of at most `chunk` bytes, and `changed` is called at most `fps` times a second with the
   rows changed since the last call (handover rule 4).
 - Between two pieces it yields to the event loop, so keys are read while a program floods the screen.
+- The focused console goes first: the view sets `foreground` on focus and clears it on blur. While the focused
+  console has output to feed, a console without the focus waits `BACKGROUND_PACE` (50 ms) between two pieces;
+  once the focused one has nothing to feed, the others go at full speed again. A key typed in a console that
+  floods the screen then shows behind that console's own output only (at most `MAX_AHEAD`), not behind every
+  console's: measured with eight busy consoles, it was over a second before 0.8.1.
 - `close()` cancels `run()` and closes the channel; a closed session never writes again.
 - It reads the channel only when it has fed what it read before, so the channel's backpressure reaches the
   program (section 4.1). A paste refused with `ChannelFull` is reported to the view, not cut.
