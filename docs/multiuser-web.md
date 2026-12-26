@@ -801,8 +801,10 @@ Not covered by the gate, and documented in the guide:
 | Endpoint Security | Observes; it does not confine. |
 
 On macOS, `isolation: auto` resolves to no backend. `check()` explains why, and in hosted mode programs and
-consoles are disabled with the message. Editing in the workspace works. The work is planned for later:
-Seatbelt with a per-release verification and macOS CI, or Containerization.
+consoles are disabled with the message. Editing in the workspace works.
+
+**Decision (owner, 2026-12-26): macOS stays without programs in hosted mode.** Neither Seatbelt nor
+Containerization is planned. This is the supported behaviour, not a gap waiting for work.
 
 Re-evaluated after v0.5.1 (December 2026) and postponed. Both options are blocked by macOS itself, not by
 TurboFrame:
@@ -813,7 +815,7 @@ TurboFrame:
   machines without nested virtualization, so it could not be tested in CI at all.
 
 The current behaviour was checked on macOS with v0.5.1 (the manual `macos` workflow, Python 3.11 and 3.12):
-`auto` resolves to no backend, and `check()` gives the reason. The task is reopened when a user needs hosted
+`auto` resolves to no backend, and `check()` gives the reason. The decision is revisited only if a user needs hosted
 programs on macOS, or Apple offers a supported way to confine a command-line process.
 
 ### 11.7 What works where
@@ -867,7 +869,7 @@ applies to the whole session even with `programs: deny`.
   each `Sandbox`, and the trial and negative tests on Linux when `bwrap` is present. The server uses it in
   pull request 8.
 - Pull request 13: the AppContainer backend and the Windows gate (11.5), which passed.
-- Planned after v0.5.0: macOS (11.6); per-session cgroups on Linux; a seccomp profile; per-destination
+- Decided: macOS stays without programs in hosted mode (11.6). Possible later: per-session cgroups on Linux; a seccomp profile; per-destination
   network rules.
 
 ## 12. Consumers

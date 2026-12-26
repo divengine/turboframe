@@ -137,8 +137,8 @@ dataclass ([designer.md](designer.md)). Notes:
 
 ### 2.1 After v0.5.0
 
-- Planned after v0.5.0: isolation on macOS (postponed after v0.5.1,
-  [multiuser-web.md, 11.6](multiuser-web.md)); per-session cgroups on Linux;
+- macOS stays without programs in hosted mode (owner's decision, 2026-12-26,
+  [multiuser-web.md, 11.6](multiuser-web.md)). Possible later: per-session cgroups on Linux;
   a seccomp profile; per-destination network rules; git and language servers in
   hosted sessions (they need the workspace's real paths).
 
