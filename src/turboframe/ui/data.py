@@ -202,6 +202,9 @@ class RecordTable(DataTable, Generic[R]):
     def __init__(self, source: DataSource[R], columns: Sequence[Column[R]], *, page_size: int = 200,
                  marks: bool = True, actions: Sequence[tuple[str, int]] = (), id: str | None = None,
                  classes: str | None = None) -> None:
+        # before DataTable's own start-up: built inside a running app it scrolls the cursor into view, and that
+        # asks Textual's _check_disabled, which must not meet a half-built table
+        self._loading = False
         super().__init__(id=id, classes=classes, cursor_type="cell" if any(c.editable for c in columns) else "row",
                          zebra_stripes=False)
         self.source = source
@@ -232,7 +235,9 @@ class RecordTable(DataTable, Generic[R]):
         return list(self._records)
 
     @property
-    def loading(self) -> bool:
+    def fetching(self) -> bool:
+        """A page is being asked of the source. Not Textual's ``loading``, which would take the table out of the
+        focus chain and stop its scrolling while a page comes."""
         return self._loading
 
     def reload(self, query: Query | None = None) -> None:

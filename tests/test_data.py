@@ -66,7 +66,7 @@ def a_table(page_size=50, **kwargs):
 
 
 async def loaded(pilot, table, rows=None):
-    await wait_for(pilot, lambda: not table.loading and table.row_count and (rows is None or table.row_count == rows),
+    await wait_for(pilot, lambda: not table.fetching and table.row_count and (rows is None or table.row_count == rows),
                    what=f"{rows} rows")
 
 
@@ -90,20 +90,20 @@ async def test_sort_filter_and_the_cursor_keeps_its_record():
         await loaded(pilot, table)
         table.move_cursor(row=7)
         table.sort_by("age", descending=True)
-        await wait_for(pilot, lambda: table.query_now.sort == "age" and not table.loading, what="sorted")
+        await wait_for(pilot, lambda: table.query_now.sort == "age" and not table.fetching, what="sorted")
         assert table.records[0].age == 69 and table.row_count == 50
         assert table.cursor_row == 0  # person 7 is not within the 50 rows loaded: the cursor goes to the top
         await table.go_to_key(7)  # loads pages until it comes
         assert table.cursor_record().id == 7 and table.row_count > 50
         table.sort_by("age", descending=False)
-        await wait_for(pilot, lambda: not table.query_now.descending and not table.loading, what="sorted again")
+        await wait_for(pilot, lambda: not table.query_now.descending and not table.fetching, what="sorted again")
         assert table.cursor_record().id == 7  # within the rows loaded: kept
         assert "Age ▲" in str(table.columns["age"].label)
         table.set_filter("person 0999")
-        await wait_for(pilot, lambda: table.total == 10 and not table.loading, what="filtered")
+        await wait_for(pilot, lambda: table.total == 10 and not table.fetching, what="filtered")
         assert {p.id for p in table.records} == set(range(9990, 10_000))
         table.sort_by("age")  # the same column again: the other way
-        await wait_for(pilot, lambda: table.query_now.descending and not table.loading, what="descending")
+        await wait_for(pilot, lambda: table.query_now.descending and not table.fetching, what="descending")
         assert table.records[0].age >= table.records[-1].age
 
 
@@ -124,7 +124,7 @@ async def test_a_stale_load_is_dropped():
         await pilot.pause(0.05)
         source.delay = 0.0
         table.set_filter("person 00002")  # fast, and the last word
-        await wait_for(pilot, lambda: table.total == 1 and not table.loading, what="the last query")
+        await wait_for(pilot, lambda: table.total == 1 and not table.fetching, what="the last query")
         await pilot.pause(0.5)  # the slow answer has come by now: it must not show
         assert [p.id for p in table.records] == [2] and table.row_count == 1
 
@@ -138,9 +138,9 @@ async def test_marks_survive_reloads():
         assert table.marked == {0, 1} and table.cursor_row == 2
         assert table.get_cell_at((0, 0)) == "√"
         table.sort_by("id", descending=True)
-        await wait_for(pilot, lambda: table.query_now.descending and not table.loading, what="sorted")
+        await wait_for(pilot, lambda: table.query_now.descending and not table.fetching, what="sorted")
         table.sort_by("id", descending=False)
-        await wait_for(pilot, lambda: not table.query_now.descending and not table.loading, what="sorted back")
+        await wait_for(pilot, lambda: not table.query_now.descending and not table.fetching, what="sorted back")
         assert [p.id for p in table.marked_records()] == [0, 1] and table.get_cell_at((1, 0)) == "√"
 
 
@@ -257,3 +257,41 @@ async def test_a_tree_drops_a_stale_answer():
         await wait_for(pilot, lambda: tree.loaded(b), what="b again")
         await pilot.pause(0.5)
         assert [n.data for n in b.children] == ["b/0", "b/1", "b/2"]
+
+
+class Empty(App):
+    pass
+
+
+async def test_a_table_built_inside_a_running_app():
+    """DataTable's start-up scrolls the cursor into view, which asks whether the table is disabled: the table
+    built after the app started must answer (it raised AttributeError on _loading until v0.8.0)."""
+    async with Empty().run_test(size=SIZE) as pilot:
+        source, table = a_table()
+        await pilot.app.mount(table)
+        await loaded(pilot, table, 50)
+        assert not table.loading  # Textual's own, untouched
+
+
+async def test_a_table_keeps_the_focus_and_scrolls_while_a_page_comes():
+    source, table = a_table()
+    async with Host(table).run_test(size=SIZE) as pilot:
+        await loaded(pilot, table, 50)
+        table.focus()
+        source.delay = 0.5
+        table.reload()
+        await wait_for(pilot, lambda: table.fetching, what="a page asked for")
+        assert table.focusable and not table.loading
+        assert table in pilot.app.screen.focus_chain
+        assert table.allow_vertical_scroll
+        source.delay = 0.0
+        await loaded(pilot, table)
+        assert pilot.app.focused is table
+
+
+def test_filterable_is_public():
+    from turboframe.ui import filter as filtering
+    assert "Filterable" in filtering.__all__
+    assert filtering._Filter is filtering.Filterable  # the old name still imports
+    assert issubclass(filtering.FilteredList, filtering.Filterable)
+    assert issubclass(filtering.FilteredTree, filtering.Filterable)
