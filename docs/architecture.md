@@ -84,7 +84,7 @@ dependencies.
 | `ui.compat` | terminal compatibility: `fix_alt_keys`, `install_cell_scrollbars` |
 | `ui.themes` | nine palettes, colour roles (`$tf-*`), the six window palettes, token kinds, colour depth |
 | `ui.shadow` | Turbo Vision drop shadows (`ShadowScreen`, `install_shadows`, the `enabled` switch) |
-| `ui.filter` | lists and trees filtered by typing (`FilteredList`, `FilteredTree`, `Filtered`) |
+| `ui.filter` | lists and trees filtered by typing (`FilteredList`, `FilteredTree`, `Filtered`; `Filterable`, their base, for a filter of its own) |
 | `ui.windows` | `TVWindow`, frames, rules, scroll bars on the border, `WheelList`, `LocationsWindow` |
 | `ui.desktop` | `DropMenuBar`, `HintStatusLine`, `SPINNER`, `FRAMEWORK_COMMANDS`, `check_commands` |
 | `ui.app` | `DesktopApp`, the base of an application |
@@ -127,7 +127,7 @@ dependencies.
 | `ui.inspector` | the UI inspector: `widget_tree`, `Node`, `widget_details`, `inspect_text`, `InspectorWindow`, `open_inspector` (Ctrl+F12 under `TURBOFRAME_INSPECTOR=1`) |
 | `ui.designer` | the form designer: `FieldDraft`, `Kind`, `design_problems`, `build_model`, `dataclass_source`, `drafts_from_model`, `FormDesigner`, `SourceWindow` |
 | `ui.images` | an image's preview: `ImagePreview`, `prepare`, `capability`, `image_info` (the extra `images` for pixels) |
-| `ui.data` | records from a data source a page at a time: `DataSource`, `ListSource`, `Query`, `Column`, `RecordTable` (a `DataTable`), `TreeSource`, `RecordTree` (a `Tree`) |
+| `ui.data` | records from a data source a page at a time: `DataSource`, `ListSource`, `Query`, `Column`, `RecordTable` (a `DataTable`; `fetching` while a page comes, never Textual's `loading`), `TreeSource`, `RecordTree` (a `Tree`) |
 | `ui.forms` | typed forms over dataclasses (`Form`, `form_field`), `FormDialog` and `prompt`, wizards (`Wizard`, `WizardStep`, `FormStep`, `run_wizard`) |
 
 `src/turboframe/locale/` holds the framework's catalogue (`turboframe.pot`,

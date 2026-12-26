@@ -21,7 +21,7 @@ Backspace takes one back, Escape empties it; only the items that hold the filter
 
 from __future__ import annotations
 
-__all__ = ["PROMPT", "matches", "FilterLine", "Filtered", "FilteredList", "FilteredTree"]
+__all__ = ["PROMPT", "matches", "FilterLine", "Filtered", "FilteredList", "FilteredTree", "Filterable"]
 
 from rich.style import Style
 from rich.text import Text
@@ -106,8 +106,9 @@ class Filtered(Vertical):
         yield self.widget
 
 
-class _Filter:
-    """What both mixins share: the text, the keys, the line."""
+class Filterable:
+    """What both mixins share: the text, the keys, the line. A base for a filter of one's own (a table, a
+    server-side query): define ``apply_filter`` and ``filter_counts``, call ``filter_key`` from ``on_key``."""
 
     filter_text: str = ""
     filter_line: FilterLine | None = None
@@ -146,7 +147,10 @@ class _Filter:
         return True
 
 
-class FilteredList(_Filter):
+_Filter = Filterable  # its name until v0.8.0
+
+
+class FilteredList(Filterable):
     """ListBox mixin (before ListBox in the bases): the items that hold the filter."""
 
     _all: list[str]
@@ -204,7 +208,7 @@ class FilteredList(_Filter):
         return super().tv_handle_key(event)  # type: ignore[misc]
 
 
-class FilteredTree(_Filter):
+class FilteredTree(Filterable):
     """Tree mixin (before Tree in the bases): what matches, what is above it, and
     what hangs from a node that matches (folds still fold, below a match)."""
 
