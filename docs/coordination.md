@@ -1,6 +1,6 @@
 # Coordination between the three workstreams
 
-Status: in use. Current state: v0.8.1 released (RecordTable's loading, #146; v0.8.0: the UI inspector and the form designer, #21;
+Status: in use. Current state: v0.8.2 released (a key in a busy console, the focused console first; v0.8.1: RecordTable's loading, #146; v0.8.0: the UI inspector and the form designer, #21;
 v0.7.0, #14 to #20 and #22: forms, file dialogs, large data,
 settings, viewers, charts and images, tasks, the interaction contract; v0.6.0: the catalog, commands and the
 desktop's windows, #11 to #13; v0.6.1: the keys stay in an open menu, #135), after v0.4.0 (the console, #21), v0.5.0 (the
@@ -29,8 +29,8 @@ pull requests, CI and releases.
 
 | | TurboFrame | divide | turbodoo | Turbops |
 |---|---|---|---|---|
-| Version | v0.8.1 (#146: RecordTable's loading, `Filterable`); v0.8.0 before it (#21) | pins TurboFrame at `v0.7.0` (adopted in `5b6743d`; v0.5.3 in `daaa224` before it) | pins TurboFrame at `1757c01`, v0.7.0 (adopted in `46b9ff1`; v0.6.1 in `2662ad3` before it) | pins TurboFrame at `1757c01`, v0.7.0 (adopted in `8c8885c`; v0.6.1 in `f8357c5`; v0.5.3 in `fe70b67`; the console since v0.4.0, `baef151`) |
-| Work | stage 2: the web mode (#67, v0.3.0), the console (#21, v0.4.0), the hosted web mode (#90, v0.5.0), the capability matrix (#10), the catalog (#11), commands (#12) and the windows (#13, v0.6.0); forms, file dialogs, large data, settings, viewers, charts and images, tasks and the interaction contract (#14 to #20, #22, v0.7.0); the inspector and the form designer (#21, v0.8.0); RecordTable's loading (#146, v0.8.1); #75 waits for a reproduction | may move to v0.8.1; nothing it uses was removed ([releases/0.8.1.md](../releases/0.8.1.md)) | may move to v0.8.1; nothing it uses was removed | may move to v0.8.1; nothing it uses was removed |
+| Version | v0.8.2 (the focused console's output first, 256 KiB read-ahead); v0.8.1 before it (#146) | pins TurboFrame at `v0.7.0` (adopted in `5b6743d`; v0.5.3 in `daaa224` before it) | pins TurboFrame at `1757c01`, v0.7.0 (adopted in `46b9ff1`; v0.6.1 in `2662ad3` before it) | pins TurboFrame at `1757c01`, v0.7.0 (adopted in `8c8885c`; v0.6.1 in `f8357c5`; v0.5.3 in `fe70b67`; the console since v0.4.0, `baef151`) |
+| Work | stage 2: the web mode (#67, v0.3.0), the console (#21, v0.4.0), the hosted web mode (#90, v0.5.0), the capability matrix (#10), the catalog (#11), commands (#12) and the windows (#13, v0.6.0); forms, file dialogs, large data, settings, viewers, charts and images, tasks and the interaction contract (#14 to #20, #22, v0.7.0); the inspector and the form designer (#21, v0.8.0); RecordTable's loading (#146, v0.8.1); the focused console first (v0.8.2); #75 waits for a reproduction | may move to v0.8.2; nothing it uses was removed ([releases/0.8.2.md](../releases/0.8.2.md)) | may move to v0.8.2; nothing it uses was removed | may move to v0.8.2; nothing it uses was removed; its keys in busy consoles need it |
 
 Before adopting v0.2.0 both consumers pinned `2d2de2b`, the commit on
 TurboFrame's `main` just before the v0.1.0 release commit. What each

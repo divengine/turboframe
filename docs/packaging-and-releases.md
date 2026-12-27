@@ -1,6 +1,6 @@
 # Packaging and releases (GitHub only)
 
-Status: in use since v0.1.0. Current release: v0.8.1. Releases:
+Status: in use since v0.1.0. Current release: v0.8.2. Releases:
 https://github.com/divengine/turboframe/releases
 
 ## 1. Principles
@@ -50,8 +50,8 @@ https://github.com/divengine/turboframe/releases
 
 | Need | Requirement |
 |---|---|
-| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.8.1` |
-| With extras | `turboframe[watch,lsp,console,hosted,charts,images] @ git+https://github.com/divengine/turboframe@v0.8.1` |
+| A released version (recommended) | `turboframe @ git+https://github.com/divengine/turboframe@v0.8.2` |
+| With extras | `turboframe[watch,lsp,console,hosted,charts,images] @ git+https://github.com/divengine/turboframe@v0.8.2` |
 | A specific commit (testing a fix before a release) | `turboframe @ git+https://github.com/divengine/turboframe@<full-sha>` |
 | The latest `main` (never in a consumer's committed dependencies) | `turboframe @ git+https://github.com/divengine/turboframe` |
 | A release wheel | `turboframe @ https://github.com/divengine/turboframe/releases/download/v0.4.0/turboframe-0.4.0-py3-none-any.whl` |
@@ -82,7 +82,7 @@ Notes:
 - Between releases, `main` carries the next version with `.dev0` (after
   v0.1.0, `main` was `0.2.0.dev0` until the 0.2.0 release commit).
 
-### 4.1 The current state: 0.8.1
+### 4.1 The current state: 0.8.2
 
 After v0.2.0 (`5a9e869`) the framework was frozen while divide and turbodoo
 adopted it. It reopened only for the patch release 0.2.1, which fixed the
@@ -125,9 +125,9 @@ a later 0.6.x would start again from the last tag. #14 to #20 and #22 followed
 on `main`, which stayed `0.7.0.dev0`; the release pull request of 0.7.0 set
 `VERSION` to `0.7.0`. The next functional change, the inspector and the
 form designer (#21), bumped it to `0.8.0.dev0`, and the release pull request
-of 0.8.0 set `VERSION` to `0.8.0`. The maintenance release 0.8.1 (#146) was
-made on `main`, which had no other change since; the next functional change
-bumps it to `0.9.0.dev0`.
+of 0.8.0 set `VERSION` to `0.8.0`. The maintenance releases 0.8.1 (#146) and
+0.8.2 (the focused console first) were made on `main`, which had no other
+change since; the next functional change bumps it to `0.9.0.dev0`.
 
 ## 5. Release procedure
 
@@ -198,3 +198,4 @@ be added only if a demonstration application were worth installing that way.
 - v0.8.0: the UI inspector and the form designer (#21); no packaging
   change, no new dependency or extra.
 - v0.8.1: a maintenance release (#146), no packaging change.
+- v0.8.2: a maintenance release (the focused console first, 256 KiB read-ahead), no packaging change.
