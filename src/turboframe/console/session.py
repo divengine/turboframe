@@ -6,6 +6,12 @@ adapter's answers back, and tells the view which rows changed, at most ``fps`` t
 channel again only once it has fed what it read, so the channel's backpressure reaches the program; between two
 pieces it yields to the event loop, so keys are read while a program floods the screen.
 
+The focused console goes first (``foreground``, set by the view): while it has output to feed, a console without
+the focus waits ``BACKGROUND_PACE`` between two pieces, and the focused one feeds pieces for ``FOREGROUND_SLICE``
+before it yields, so a key typed in a busy console shows behind its own output only, not behind every console's
+and every window's drawing. A console without the focus still moves, a piece per pace, and at full
+speed again once the focused one has nothing to feed.
+
 The view's input goes through ``send_key``, ``send_paste`` and ``send_mouse``; ``resize`` tells the emulator and
 the program. ``close()`` ends ``run()`` and the channel; a closed session never writes again.
 
@@ -22,7 +28,13 @@ from turboframe.console.channel import Channel, ChannelFull
 from turboframe.console.emulator import Emulator
 from turboframe.console.vt import Answers, VtAdapter
 
-__all__ = ["ConsoleSession"]
+__all__ = ["BACKGROUND_PACE", "FOREGROUND_SLICE", "ConsoleSession"]
+
+BACKGROUND_PACE = 0.05
+"""Seconds a console without the focus waits between two pieces while the focused one has output to feed."""
+FOREGROUND_SLICE = 0.01
+"""Seconds the focused console feeds pieces before it yields: keys are still read within that time."""
+_foreground_fed = float("-inf")  # when a focused console last fed a piece (time.monotonic())
 
 
 class ConsoleSession:
@@ -39,6 +51,7 @@ class ConsoleSession:
         self.interval = 1 / fps
         self.closed = False
         self.ended = False
+        self.foreground = False  # the view's focus: this console's output goes first
         self.status: int | None = None
         self._changed: Callable[[set[int]], None] | None = None
         self._pending: set[int] = set()
@@ -55,6 +68,7 @@ class ConsoleSession:
             raise RuntimeError("a session runs once")
         self._changed = changed
         self._run = asyncio.current_task()
+        sliced = time.monotonic()  # when this console last yielded
         try:
             while not self.closed:
                 data = await self.channel.read()
@@ -66,7 +80,10 @@ class ConsoleSession:
                         self._write(answers)
                     if rows:
                         self._mark(rows)
-                    await asyncio.sleep(0)  # keys and drawing between two pieces
+                    pause = self._pause()
+                    if pause or not self.foreground or time.monotonic() - sliced >= FOREGROUND_SLICE:
+                        await asyncio.sleep(pause)  # keys and drawing between two pieces (a slice when focused)
+                        sliced = time.monotonic()
                     if self.closed:
                         break
         except asyncio.CancelledError:
@@ -76,6 +93,16 @@ class ConsoleSession:
         self._flush()
         await self._close_channel()
         return self.status
+
+    def _pause(self) -> float:
+        """How long to yield after a piece: nothing for the focused console, which marks that it is feeding;
+        ``BACKGROUND_PACE`` for another while the focused one fed a piece within that time."""
+        global _foreground_fed
+        now = time.monotonic()
+        if self.foreground:
+            _foreground_fed = now
+            return 0
+        return BACKGROUND_PACE if now - _foreground_fed < BACKGROUND_PACE else 0
 
     @property
     def failure(self) -> str | None:

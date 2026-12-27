@@ -90,6 +90,16 @@ async def test_the_program_starts_with_the_view_size_and_its_output_is_drawn():
         assert view._rich(Style(fg=(1, 2, 3)), False).color.triplet.hex == "#010203"
 
 
+async def test_the_focused_console_is_the_one_whose_output_goes_first():
+    app = Desk()
+    async with app.run_test(size=SIZE) as pilot:
+        first, _ = await opened(pilot, app)
+        assert first.view.session.foreground
+        second, _ = await opened(pilot, app)
+        await wait_for(pilot, lambda: second.view.session.foreground and not first.view.session.foreground,
+                       what="the focus to move to the second console")
+
+
 async def test_keys_go_to_the_program_and_the_desktop_key_gives_the_keyboard_back():
     app = Desk()
     async with app.run_test(size=SIZE) as pilot:

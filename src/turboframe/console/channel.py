@@ -34,8 +34,9 @@ __all__ = ["CLOSE_GRACE", "MAX_AHEAD", "MAX_PENDING", "MAX_READ", "Channel", "Ch
 
 MAX_READ = 65536
 """The most bytes one ``read()`` returns."""
-MAX_AHEAD = 1 << 20
-"""The most output a channel reads ahead of the console."""
+MAX_AHEAD = 1 << 18
+"""The most output a channel reads ahead of the console: 256 KiB, so a key's echo behind a program that floods the
+screen waits for little (it was 1 MiB until 0.8.1)."""
 MAX_PENDING = 1 << 20
 """The most input a channel holds that the program has not taken yet."""
 CLOSE_GRACE = 2.0
