@@ -214,3 +214,25 @@ async def test_without_a_focused_console_every_console_goes_at_full_speed():
     await until(lambda: sum(emulator.pieces) >= 1 << 16, timeout=1)  # 64 pieces paced would take 3 s
     await session.close()
     await running
+
+
+async def test_the_focused_console_feeds_a_slice_of_pieces_before_it_yields():
+    from turboframe.console import session as session_module
+
+    channel, emulator, session = new(chunk=256)
+    session.foreground = True
+    turns = []
+
+    async def ticker():
+        while True:
+            turns.append(len(emulator.pieces))
+            await asyncio.sleep(0)
+    ticking = asyncio.ensure_future(ticker())
+    channel.give(b"y" * (1 << 16))
+    running = asyncio.ensure_future(session.run(lambda rows: None))
+    await until(lambda: sum(emulator.pieces) >= 1 << 16)
+    ticking.cancel()
+    assert len(emulator.pieces) == 256 and len(set(turns)) < 256  # several pieces between two turns of the loop
+    await session.close()
+    await running
+    session_module._foreground_fed = float("-inf")

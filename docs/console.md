@@ -384,8 +384,9 @@ class ConsoleSession:
   rows changed since the last call (handover rule 4).
 - Between two pieces it yields to the event loop, so keys are read while a program floods the screen.
 - The focused console goes first: the view sets `foreground` on focus and clears it on blur. While the focused
-  console has output to feed, a console without the focus waits `BACKGROUND_PACE` (50 ms) between two pieces;
-  once the focused one has nothing to feed, the others go at full speed again. A key typed in a console that
+  console has output to feed, a console without the focus waits `BACKGROUND_PACE` (50 ms) between two pieces,
+  and the focused one feeds pieces for `FOREGROUND_SLICE` (10 ms) before it yields (keys are still read within
+  that time); once the focused one has nothing to feed, the others go at full speed again. A key typed in a console that
   floods the screen then shows behind that console's own output only (at most `MAX_AHEAD`), not behind every
   console's: measured with eight busy consoles, it was over a second before 0.8.1.
 - `close()` cancels `run()` and closes the channel; a closed session never writes again.

@@ -7,8 +7,9 @@ channel again only once it has fed what it read, so the channel's backpressure r
 pieces it yields to the event loop, so keys are read while a program floods the screen.
 
 The focused console goes first (``foreground``, set by the view): while it has output to feed, a console without
-the focus waits ``BACKGROUND_PACE`` between two pieces, so a key typed in a busy console shows behind its own
-output only, not behind every console's. A console without the focus still moves, a piece per pace, and at full
+the focus waits ``BACKGROUND_PACE`` between two pieces, and the focused one feeds pieces for ``FOREGROUND_SLICE``
+before it yields, so a key typed in a busy console shows behind its own output only, not behind every console's
+and every window's drawing. A console without the focus still moves, a piece per pace, and at full
 speed again once the focused one has nothing to feed.
 
 The view's input goes through ``send_key``, ``send_paste`` and ``send_mouse``; ``resize`` tells the emulator and
@@ -27,10 +28,12 @@ from turboframe.console.channel import Channel, ChannelFull
 from turboframe.console.emulator import Emulator
 from turboframe.console.vt import Answers, VtAdapter
 
-__all__ = ["BACKGROUND_PACE", "ConsoleSession"]
+__all__ = ["BACKGROUND_PACE", "FOREGROUND_SLICE", "ConsoleSession"]
 
 BACKGROUND_PACE = 0.05
 """Seconds a console without the focus waits between two pieces while the focused one has output to feed."""
+FOREGROUND_SLICE = 0.01
+"""Seconds the focused console feeds pieces before it yields: keys are still read within that time."""
 _foreground_fed = float("-inf")  # when a focused console last fed a piece (time.monotonic())
 
 
@@ -65,6 +68,7 @@ class ConsoleSession:
             raise RuntimeError("a session runs once")
         self._changed = changed
         self._run = asyncio.current_task()
+        sliced = time.monotonic()  # when this console last yielded
         try:
             while not self.closed:
                 data = await self.channel.read()
@@ -76,7 +80,10 @@ class ConsoleSession:
                         self._write(answers)
                     if rows:
                         self._mark(rows)
-                    await asyncio.sleep(self._pause())  # keys and drawing between two pieces
+                    pause = self._pause()
+                    if pause or not self.foreground or time.monotonic() - sliced >= FOREGROUND_SLICE:
+                        await asyncio.sleep(pause)  # keys and drawing between two pieces (a slice when focused)
+                        sliced = time.monotonic()
                     if self.closed:
                         break
         except asyncio.CancelledError:
