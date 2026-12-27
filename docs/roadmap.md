@@ -1,12 +1,12 @@
 # Roadmap
 
-Status: **stage 2, v0.8.1 released.** Stage 1 (the extraction of the
+Status: **stage 2, v0.8.2 released.** Stage 1 (the extraction of the
 shared infrastructure) is complete and adopted by divide and turbodoo; v0.2.1
 fixed what they met. Stage 2 brought the web mode
 ([#67](https://github.com/divengine/turboframe/issues/67), v0.3.0) and the
 embedded terminal, the console
 ([#21](https://github.com/divengine/turboframe/issues/21), v0.4.0), and the hosted web mode
-([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3, then v0.6.0 (#11 to #13) and its maintenance release v0.6.1, v0.7.0 (#14 to #20, #22) and v0.8.0 (the rest of #21), with its maintenance release v0.8.1.
+([#90](https://github.com/divengine/turboframe/issues/90), v0.5.0), with its maintenance releases v0.5.1, v0.5.2 and v0.5.3, then v0.6.0 (#11 to #13) and its maintenance release v0.6.1, v0.7.0 (#14 to #20, #22) and v0.8.0 (the rest of #21), with its maintenance releases v0.8.1 and v0.8.2.
 
 ## 1. Implemented
 
@@ -140,6 +140,14 @@ running application no longer raises, and while a page comes it keeps the
 focus and scrolls; the state is `RecordTable.fetching`. `ui.filter.Filterable`
 is the public name of the filter mixins' base (#146). Notes:
 [releases/0.8.1.md](../releases/0.8.1.md).
+
+### 1.15 v0.8.2: a key in a busy console
+
+The focused console's output goes first: it feeds a 10 ms slice before it
+yields, and while it has output the others wait 50 ms between two pieces. A
+channel reads ahead 256 KiB instead of 1 MiB. A key typed in one of eight
+consoles that flood the screen showed in 2 s; it now shows in tens of
+milliseconds on Linux. Notes: [releases/0.8.2.md](../releases/0.8.2.md).
 
 ## 2. Now
 
